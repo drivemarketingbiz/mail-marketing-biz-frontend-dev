@@ -11,9 +11,8 @@ export type SiteConfig = {
 export type SiteStatus = "coming soon" | "maintainance" | "live"
 
 export const siteConfig: SiteConfig = {
-   name: "AMS Shipcrew",
-   description:
-      "Get Your MVP to Market in Just 30 days",
+   name: "MooseMail",
+   description: "Grow Your Business with Targeted Lead Generation",
    url: "https://ams.shipcrew.co",
    siteStatus: "coming soon",
    links: {

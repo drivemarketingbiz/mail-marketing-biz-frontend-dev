@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Urbanist } from "next/font/google";
+import { Lexend, Lexend_Deca, Outfit, Urbanist } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
@@ -8,7 +8,7 @@ import ReactQueryProvider from "@/providers/ReactQueryProvider";
 // import ogImage from "./opengraph-image.png";
 // import twitterOgImage from "./twitter-opengraph-image.png";
 
-const font = Urbanist({
+const font = Outfit({
 	subsets: ["latin"],
 	weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
 });
