@@ -25,8 +25,8 @@ const PricingPlan: React.FC<PricingPlanProps> = ({
 	return (
 		<div className="w-full flex flex-col items-start gap-6">
 			<div
-				className={`flex flex-col items-start gap-4 p-5 shadow-[0px_2px_3px_-1px_rgba(0,0,0,0.1),0px_1px_0px_0px_rgba(25,28,33,0.02),0px_0px_0px_1px_rgba(25,28,33,0.08)] rounded-xl w-full min-h-[350px] ${
-					popular ? "bg-primary text-white" : ""
+				className={`flex flex-col items-start gap-4 p-5 border rounded-xl w-full min-h-[350px] ${
+					popular ? "bg-primary text-white" : "bg-[#DEF4C6]"
 				}`}
 			>
 				<div className="w-10 h-10 rounded-md bg-[#C3FF93] flex items-center justify-center">
@@ -42,8 +42,10 @@ const PricingPlan: React.FC<PricingPlanProps> = ({
 				<p className="text-base">{description}</p>
 
 				<button
-					className={`px-4 py-2 rounded-full border w-full font-semibold mt-auto flex items-center justify-center gap-2 ${
-						popular ? "bg-[#C3FF93] text-black" : ""
+					className={`px-4 py-2 rounded-full border w-full font-semibold mt-auto flex items-center justify-center gap-2 transition-all duration-300 ${
+						popular
+							? "bg-[#C3FF93] text-black hover:bg-white hover:text-primary"
+							: "hover:bg-primary hover:text-white"
 					}`}
 				>
 					Get Started <ArrowRightIcon />
@@ -85,57 +87,88 @@ export const pricingPlans: PricingPlan[] = [
 	{
 		name: "Basic",
 		description:
-			"Ideal for individuals or small teams who need reliable cloud storage and easy access.",
-		monthlyPrice: 15,
-		yearlyPrice: 150,
+			"Essential email marketing tools for individuals and startups getting started with email collection and campaigns.",
+		monthlyPrice: 49,
+		yearlyPrice: 49 * 12,
 		features: [
-			"Unlimited 5TB Storage",
-			"File Syncing",
-			"Secure Sharing",
-			"Standard Support",
+			"Collect 1000 Emails",
+			"2000 Email Verifications",
+			"5000 Email Sent Monthly",
+			"2000 Contact List",
+			"1 Domain Attach",
+			"No Social Accounts Needed",
+			"No Privacy Needed",
+			"No charge for duplicates",
+			"Export Contacts to CSV",
+			"Email Editor",
+			"Default Domains For Emails",
 		],
 	},
 	{
-		name: "Professional",
+		name: "Growth",
 		description:
-			"Perfect for growing businesses that require enhanced security and collaboration tools.",
-		monthlyPrice: 30,
-		yearlyPrice: 300,
+			"Expanded capabilities for growing businesses needing more email capacity and advanced features.",
+		monthlyPrice: 99,
+		yearlyPrice: 99 * 12,
 		features: [
-			"Unlimited 10TB Storage",
-			"File Syncing",
-			"Enhanced Security",
-			"Priority Support",
-			"Advanced Collaboration Tools",
+			"Collect 3000 Emails",
+			"4000 Email Verifications",
+			"15000 Email Sent Monthly",
+			"6000 Contact List",
+			"3 Domain Attach",
+			"No Social Accounts Needed",
+			"No Privacy Needed",
+			"No charge for duplicates",
+			"Export Contacts to CSV",
+			"Email Editor",
+			"Default Domains For Emails",
+			"Premium Support",
+			"API Access",
 		],
+		popular: true,
 	},
 	{
-		name: "Professional",
+		name: "Business",
 		description:
-			"Perfect for growing businesses that require enhanced security and collaboration tools.",
-		monthlyPrice: 30,
-		yearlyPrice: 300,
+			"Comprehensive solution for established businesses with higher email volumes and multi-domain needs.",
+		monthlyPrice: 299,
+		yearlyPrice: 299 * 12,
 		features: [
-			"Unlimited 10TB Storage",
-			"File Syncing",
-			"Enhanced Security",
-			"Priority Support",
-			"Advanced Collaboration Tools",
+			"Collect 5000 Emails",
+			"6000 Email Verifications",
+			"5000 Email Sent Monthly",
+			"2000 Contact List",
+			"30 Domain Attach",
+			"No Social Accounts Needed",
+			"No Privacy Needed",
+			"No charge for duplicates",
+			"Export Contacts to CSV",
+			"Email Editor",
+			"Default Domains For Emails",
+			"Premium Support",
+			"API Access",
 		],
 	},
 	{
 		name: "Enterprise",
 		description:
-			"Best for large organizations needing extensive storage capabilities and dedicated support.",
-		monthlyPrice: 60,
-		yearlyPrice: 600,
+			"Full-featured solution for large organizations requiring maximum email capacity and complete platform access.",
+		monthlyPrice: 499,
+		yearlyPrice: 499 * 12,
 		features: [
-			"Unlimited 20TB+ Storage",
-			"Advanced File Management",
-			"Premium Security Features",
-			"24/7 Support & Consultation",
-			"Custom Integration Options",
+			"Collect 10000 Emails",
+			"6000 Email Verifications",
+			"5000 Email Sent Monthly",
+			"5000 Contact List",
+			"100 Domain Attach",
+			"No Social Accounts Needed",
+			"No Privacy Needed",
+			"No charge for duplicates",
+			"Export Contacts to CSV",
+			"Email Editor",
+			"Default Domains For Emails",
+			"Premium Support",
+			"API Access",
 		],
-		popular: true,
 	},
 ];
