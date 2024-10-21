@@ -1,3 +1,4 @@
+import Image from "next/image";
 import React from "react";
 
 const Process: React.FC = () => {
@@ -32,7 +33,14 @@ export const FeatureCard: React.FC<FeatureCardProps> = ({ feature }) => (
 		<div className="w-full relative border-b border-gray-200 flex items-center justify-center h-1/2">
 			<div className="flex items-center justify-center">
 				<div className="w-16 h-16 sm:w-[65px] sm:h-[65px] rounded-2xl shadow-[0px_2px_3px_-1px_rgba(0,0,0,0.1),0px_1px_0px_0px_rgba(25,28,33,0.02),0px_0px_0px_1px_rgba(25,28,33,0.08)] bg-white p-1">
-					<div className="h-full w-full rounded-2xl bg-gradient-to-br from-primary/70 to-primary"></div>
+					<Image
+						src={feature.image}
+						alt={feature.number}
+						fill
+						objectFit="cover"
+						objectPosition="top"
+						className="w-full h-full"
+					/>
 				</div>
 			</div>
 		</div>
@@ -45,19 +53,19 @@ export const FeatureCard: React.FC<FeatureCardProps> = ({ feature }) => (
 
 const featureList = [
 	{
-		image: "/images/feature-1.png",
+		image: "/images/process/1.png",
 		number: "01",
 		description:
 			"Collect milions of emails from any social media platform. Don't worry about the platform, we got you covered.",
 	},
 	{
-		image: "/images/feature-2.png",
+		image: "/images/process/2.png",
 		number: "02",
 		description:
 			"Verify emails within one-click. We will check if the email is valid and working. No more invalid emails.",
 	},
 	{
-		image: "/images/feature-3.png",
+		image: "/images/process/3.png",
 		number: "03",
 		description:
 			"Cold Outreach Leads in Seconds. We will send emails to the verified emails and collect the data you need.",
