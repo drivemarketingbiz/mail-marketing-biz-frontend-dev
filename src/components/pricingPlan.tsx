@@ -25,7 +25,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({
 	return (
 		<div className="w-full flex flex-col items-start gap-6">
 			<div
-				className={`flex flex-col items-start gap-4 p-5 border rounded-xl w-full min-h-[350px] ${
+				className={`flex flex-col items-start gap-4 p-5 border rounded-lg w-full min-h-[350px] ${
 					popular ? "bg-primary text-white" : "bg-[#DEF4C6]"
 				}`}
 			>

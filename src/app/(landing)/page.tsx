@@ -1,6 +1,7 @@
 "use client";
 
 import CTA from "./_sections/cta";
+import Features from "./_sections/features";
 import Footer from "./_sections/footer";
 import Header from "./_sections/header";
 import Pricing from "./_sections/pricing";
@@ -13,6 +14,7 @@ export default function Home() {
 			<main className="relative max-w-[1440px] mx-auto space-y-32">
 				<Header />
 				<Process />
+				<Features />
 				<Pricing />
 				<Testimonials />
 				<CTA />
