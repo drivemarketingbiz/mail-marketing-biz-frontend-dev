@@ -46,7 +46,7 @@ const Footer = () => {
 							<Link
 								key={index}
 								href={link.href}
-								className="text-base md:text-lg hover:underline"
+								className="text-base md:text-base hover:underline"
 							>
 								{link.title}
 							</Link>
