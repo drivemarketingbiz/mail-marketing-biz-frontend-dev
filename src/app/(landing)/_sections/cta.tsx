@@ -8,7 +8,7 @@ const font = Tangerine({
 
 const CTA = () => {
 	return (
-		<div className="w-full flex flex-col items-center justify-center gap-5">
+		<div className="w-full flex flex-col items-center justify-center gap-5 pb-32 pt-20">
 			<h1 className="text-5xl font-semibold text-primary">
 				Supercharge Your{" "}
 				<span className={`${font.className} text-[80px] text-primary`}>
