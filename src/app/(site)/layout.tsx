@@ -1,4 +1,5 @@
 import Sidebar from "@/components/sidebar";
+import Topbar from "@/components/topbar";
 import { ReactNode } from "react";
 
 export default async function SiteLayout({
@@ -9,8 +10,11 @@ export default async function SiteLayout({
 	return (
 		<main className="w-full h-screen flex items-start flex-col md:flex-row">
 			<Sidebar />
-			<div className="w-full h-full overflow-y-auto overflow-x-hidden bg-white flex flex-col px-4 py-3 items-start">
-				{children}
+			<div className="w-full h-full flex flex-col">
+				<Topbar />
+				<div className="w-full h-full overflow-y-auto overflow-x-hidden bg-gray-100 flex flex-col px-4 py-3 items-start">
+					{children}
+				</div>
 			</div>
 		</main>
 	);

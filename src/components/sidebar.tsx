@@ -23,6 +23,7 @@ import { MdOutlineImportContacts } from "react-icons/md";
 import { SiScrapbox } from "react-icons/si";
 import { IoSettings } from "react-icons/io5";
 import { FaAngleRight } from "react-icons/fa6";
+import Image from "next/image";
 
 type SidebarItem = {
 	icon: React.ComponentType<any>;
@@ -31,7 +32,7 @@ type SidebarItem = {
 	badge?: number | undefined;
 };
 
-const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
+export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 	{
 		name: "Overview",
 		items: [{ icon: TbHomeFilled, label: "Dashboard", href: "/dashboard" }],
@@ -93,7 +94,15 @@ const Sidebar = () => {
 		<>
 			<div className="p-4 flex items-center justify-between">
 				{(!isCollapsed || isMobile) && (
-					<span className="text-xl font-bold">{siteConfig.name}</span>
+					<div className="flex items-center gap-3">
+						<Image
+							src={siteConfig.logo}
+							alt={siteConfig.name}
+							width={28}
+							height={28}
+						/>
+						<span className="text-xl font-bold">{siteConfig.name}.</span>
+					</div>
 				)}
 				{!isMobile && (
 					<Button
@@ -121,8 +130,8 @@ const Sidebar = () => {
 								</div>
 							)}
 							{group.items.map((item) => (
-								<div className="w-full px-4 my-2 relative">
-									<Link key={item.href} href={item.href}>
+								<div className="w-full px-4 my-2 relative" key={item.href}>
+									<Link href={item.href}>
 										<Button
 											variant="ghost"
 											className={cn(
@@ -169,9 +178,7 @@ const Sidebar = () => {
 				<Button
 					variant="ghost"
 					className={cn(
-						"w-full justify-start",
-						isCollapsed && !isMobile ? "px-2" : "px-4",
-						"text-secondary hover:bg-white/20 hover:text-secondary"
+						"w-full justify-start text-primary hover:bg-secondary/70"
 					)}
 					onClick={handleLogout}
 				>
