@@ -3,6 +3,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
+import { ClipLoader } from "react-spinners";
 
 const buttonVariants = cva(
 	"inline-flex items-center justify-center whitespace-nowrap rounded-full text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
@@ -37,17 +38,40 @@ export interface ButtonProps
 	extends React.ButtonHTMLAttributes<HTMLButtonElement>,
 		VariantProps<typeof buttonVariants> {
 	asChild?: boolean;
+	loading?: boolean;
+	icon?: React.ReactNode;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-	({ className, variant, size, asChild = false, ...props }, ref) => {
+	(
+		{ className, variant, size, asChild = false, loading = false, ...props },
+		ref
+	) => {
 		const Comp = asChild ? Slot : "button";
 		return (
 			<Comp
-				className={cn(buttonVariants({ variant, size, className }))}
+				className={cn(
+					buttonVariants({ variant, size, className }),
+					"flex items-center gap-2"
+				)}
 				ref={ref}
+				disabled={loading}
 				{...props}
-			/>
+			>
+				{props.icon && !loading && props.icon}
+				<ClipLoader
+					size={12}
+					color={
+						variant === "default"
+							? "!#fff"
+							: variant === "destructive"
+							? "!#fff"
+							: "!#000"
+					}
+					loading={loading}
+				/>
+				{props.children}
+			</Comp>
 		);
 	}
 );

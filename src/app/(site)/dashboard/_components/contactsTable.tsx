@@ -1,14 +1,26 @@
+"use client";
+
 import {
-	Table,
-	TableBody,
-	TableCaption,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ColumnDef } from "@tanstack/react-table";
+import { DataTable } from "@/components/dataTable";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { MoreHorizontal } from "lucide-react";
+import Link from "next/link";
 
 interface Contact {
 	id: string;
@@ -30,46 +42,80 @@ const contacts: Contact[] = [
 	{ id: "5", name: "Customer Support", totalCount: 750, status: "active" },
 ];
 
+const columns: ColumnDef<Contact>[] = [
+	{
+		accessorKey: "name",
+		header: "Name",
+	},
+	{
+		accessorKey: "totalCount",
+		header: "Total Count",
+	},
+	{
+		accessorKey: "status",
+		header: "Status",
+	},
+];
+
 export function ContactsTable() {
+	const [status, setStatus] = useState("active");
+
+	const filteredData = contacts.filter(
+		(user) => user.status.toLowerCase() === status.toLowerCase()
+	);
+
+	const filterComponent = (
+		<div className="flex space-x-2">
+			<Select value={status} onValueChange={setStatus}>
+				<SelectTrigger className="w-[150px]">
+					<SelectValue placeholder="Status" />
+				</SelectTrigger>
+				<SelectContent>
+					<SelectItem value="active">Active</SelectItem>
+					<SelectItem value="inactive">Inactive</SelectItem>
+					<SelectItem value="pending">Pending</SelectItem>
+				</SelectContent>
+			</Select>
+		</div>
+	);
 	return (
-		<Card className="w-full h-full">
-			<CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-2 sm:space-y-0">
-				<CardTitle>Contacts List</CardTitle>
-			</CardHeader>
-			<CardContent className="overflow-x-auto">
-				<Table>
-					<TableCaption>A list of your recent contacts.</TableCaption>
-					<TableHeader>
-						<TableRow>
-							<TableHead>Name</TableHead>
-							<TableHead>Total Count</TableHead>
-							<TableHead>Status</TableHead>
-						</TableRow>
-					</TableHeader>
-					<TableBody>
-						{contacts.map((contact) => (
-							<TableRow key={contact.id}>
-								<TableCell className="font-medium">{contact.name}</TableCell>
-								<TableCell>{contact.totalCount.toLocaleString()}</TableCell>
-								<TableCell>
-									<Badge
-										className="capitalize"
-										variant={
-											contact.status === "active"
-												? "default"
-												: contact.status === "inactive"
-												? "secondary"
-												: "outline"
-										}
+		<DataTable
+			title="Contacts List"
+			columns={[
+				...columns,
+				{
+					id: "actions",
+					cell: ({ row }) => {
+						const user = row.original;
+						return (
+							<DropdownMenu>
+								<DropdownMenuTrigger asChild>
+									<Button variant="ghost" className="h-8 w-8 p-0">
+										<span className="sr-only">Open menu</span>
+										<MoreHorizontal className="h-4 w-4" />
+									</Button>
+								</DropdownMenuTrigger>
+								<DropdownMenuContent align="end">
+									<DropdownMenuLabel>Actions</DropdownMenuLabel>
+									<DropdownMenuItem
+										onClick={() => navigator.clipboard.writeText(user.id)}
 									>
-										{contact.status}
-									</Badge>
-								</TableCell>
-							</TableRow>
-						))}
-					</TableBody>
-				</Table>
-			</CardContent>
-		</Card>
+										Copy user ID
+									</DropdownMenuItem>
+									<DropdownMenuSeparator />
+									<Link href={`/users/${user.id}`}>
+										<DropdownMenuItem>View profile</DropdownMenuItem>
+									</Link>
+								</DropdownMenuContent>
+							</DropdownMenu>
+						);
+					},
+				},
+			]}
+			data={filteredData ?? []}
+			filterComponent={filterComponent}
+			refresh={() => {}}
+			loading={false}
+		/>
 	);
 }

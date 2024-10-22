@@ -3,6 +3,7 @@ import PageHeader from "@/components/pageheader";
 import { MdOutlineVerifiedUser } from "react-icons/md";
 import { RiCloseCircleLine, RiProgress1Line } from "react-icons/ri";
 import { RiProgress8Fill } from "react-icons/ri";
+import VerificationJobsTable from "./_components/verificationJobsTable";
 
 const KPIs = [
 	{
@@ -41,6 +42,8 @@ export default function VerifyEmail() {
 					<KPICard kpi={kpi} key={index} />
 				))}
 			</div>
+
+			<VerificationJobsTable />
 		</div>
 	);
 }
