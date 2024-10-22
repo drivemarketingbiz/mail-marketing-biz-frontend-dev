@@ -20,7 +20,7 @@ const PageHeader = ({
 	const router = useRouter();
 
 	return (
-		<div className="flex justify-between items-start sm:items-center sm:flex-row flex-col">
+		<div className="flex justify-between items-start w-full sm:items-center sm:flex-row flex-col">
 			<div className="flex items-center gap-1">
 				{backButton && (
 					<Button onClick={() => router.back()} variant="link" size="sm">
@@ -34,7 +34,7 @@ const PageHeader = ({
 					</p>
 				)}
 			</div>
-			{children && <div className="mt-4 sm:mt-0">{children}</div>}
+			{children && <div className="mt-4 sm:mt-0 ml-auto">{children}</div>}
 		</div>
 	);
 };
