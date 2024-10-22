@@ -33,7 +33,7 @@ const data = [
 
 const ScrapingJobsChart = () => {
 	return (
-		<Card className="w-full col-span-2">
+		<Card className="w-full h-full">
 			<CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-2 sm:space-y-0">
 				<CardTitle>Scraping Jobs</CardTitle>
 				<Select value="weekly" onValueChange={(value) => {}}>
@@ -49,11 +49,11 @@ const ScrapingJobsChart = () => {
 			</CardHeader>
 			<CardContent>
 				{false ? (
-					<div className="flex justify-center items-center h-[300px]">
+					<div className="flex justify-center items-center h-[200px] sm:h-[300px]">
 						<ClipLoader size={30} />
 					</div>
 				) : (
-					<div className="w-full h-[300px]">
+					<div className="w-full h-[200px] sm:h-[300px]">
 						<ResponsiveContainer width="100%" height="100%">
 							<LineChart data={data}>
 								<CartesianGrid strokeDasharray="3 3" className="stroke-muted" />

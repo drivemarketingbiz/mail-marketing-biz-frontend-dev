@@ -18,29 +18,31 @@ export function KPICard({ kpi, loading }: KPICardProps) {
 
 	return (
 		<Card className="overflow-hidden">
-			<CardContent loading={loading} className="p-6">
-				<div className="flex items-center justify-between mb-4">
-					<IconComponent className="text-primary w-6 h-6" />
+			<CardContent loading={loading} className="p-4 sm:p-6">
+				<div className="flex items-center justify-between mb-2 sm:mb-4">
+					<IconComponent className="text-primary w-5 h-5 sm:w-6 sm:h-6" />
 					<span
-						className={`text-sm font-medium px-2 py-1 rounded-full ${
+						className={`text-xs sm:text-sm font-medium px-2 py-1 rounded-full ${
 							kpi.change > 0
 								? "bg-green-100 text-green-800"
 								: "bg-red-100 text-red-800"
 						}`}
 					>
 						{kpi.change > 0 ? (
-							<ArrowUpIcon className="inline h-4 w-4 mr-1" />
+							<ArrowUpIcon className="inline h-3 w-3 sm:h-4 sm:w-4 mr-1" />
 						) : (
-							<ArrowDownIcon className="inline h-4 w-4 mr-1" />
+							<ArrowDownIcon className="inline h-3 w-3 sm:h-4 sm:w-4 mr-1" />
 						)}
 						{Math.abs(kpi.change)}%
 					</span>
 				</div>
 				<div className="space-y-1">
-					<h2 className="text-2xl font-bold tracking-tight">
+					<h2 className="text-xl sm:text-2xl font-bold tracking-tight">
 						{kpi.value.toLocaleString()}
 					</h2>
-					<p className="text-sm text-muted-foreground">{kpi.label}</p>
+					<p className="text-xs sm:text-sm text-muted-foreground">
+						{kpi.label}
+					</p>
 				</div>
 			</CardContent>
 		</Card>

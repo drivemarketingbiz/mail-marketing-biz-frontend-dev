@@ -32,11 +32,11 @@ const contacts: Contact[] = [
 
 export function ContactsTable() {
 	return (
-		<Card className="w-full col-span-2">
+		<Card className="w-full h-full">
 			<CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-2 sm:space-y-0">
-				<CardTitle>Contacts</CardTitle>
+				<CardTitle>Contacts List</CardTitle>
 			</CardHeader>
-			<CardContent>
+			<CardContent className="overflow-x-auto">
 				<Table>
 					<TableCaption>A list of your recent contacts.</TableCaption>
 					<TableHeader>

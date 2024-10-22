@@ -20,12 +20,12 @@ const COLORS = ["#1C7C54", "#B1CF5F"];
 
 const ContactsDistributionChart: React.FC = () => {
 	return (
-		<Card className="w-full col-span-1">
+		<Card className="w-full h-full">
 			<CardHeader>
 				<CardTitle>Contacts Distribution</CardTitle>
 			</CardHeader>
 			<CardContent>
-				<div className="w-full h-[300px]">
+				<div className="w-full h-[200px] sm:h-[300px]">
 					<ResponsiveContainer width="100%" height="100%">
 						<PieChart>
 							<Pie

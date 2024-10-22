@@ -40,12 +40,12 @@ export default class DistributionChart extends PureComponent {
 
 	render() {
 		return (
-			<Card className="w-full col-span-1">
+			<Card className="w-full h-full">
 				<CardHeader>
 					<CardTitle>Scraping Jobs Distribution</CardTitle>
 				</CardHeader>
 				<CardContent>
-					<div className="w-full h-[300px]">
+					<div className="w-full h-[200px] sm:h-[300px]">
 						<ResponsiveContainer width="100%" height="100%">
 							<RadarChart cx="50%" cy="50%" outerRadius="80%" data={data}>
 								<PolarGrid />
