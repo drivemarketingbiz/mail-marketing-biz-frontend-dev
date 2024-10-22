@@ -36,7 +36,7 @@ const Topbar = () => {
 		}
 	};
 	return (
-		<div className="w-full bg-white p-4 flex items-center justify-between">
+		<div className="w-full bg-white p-4 flex items-center justify-between border-b">
 			<Button
 				variant="default"
 				className="justify-start text-left font-normal bg-gray-100 hover:bg-gray-200 text-primary w-[300px]"

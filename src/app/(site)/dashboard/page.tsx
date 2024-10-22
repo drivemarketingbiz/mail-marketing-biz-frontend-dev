@@ -1,8 +1,43 @@
+import { KPICard } from "@/components/KPICard";
+import PageHeader from "@/components/pageheader";
+import { TbBuildingSkyscraper, TbMail } from "react-icons/tb";
+
+const KPIs = [
+	{
+		label: "Total Scraping Job",
+		value: 19,
+		change: 10,
+		icon: TbBuildingSkyscraper,
+	},
+	{
+		label: "Total Email Campaigns",
+		value: 1,
+		change: 78,
+		icon: TbMail,
+	},
+	{
+		label: "Total Contact List",
+		value: 16,
+		change: 100,
+		icon: TbMail,
+	},
+	{
+		label: "Total Connected Mail",
+		value: 10980,
+		change: 100,
+		icon: TbMail,
+	},
+];
+
 export default function Dashboard() {
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-6 sm:gap-6 rounded-lg">
-			<div className="flex items-center justify-between w-full gap-4 pt-1">
-				<h1 className="text-2xl font-semibold">Dashboard</h1>
+			<PageHeader title="Dashboard" />
+
+			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+				{KPIs.map((kpi, index) => (
+					<KPICard kpi={kpi} key={index} />
+				))}
 			</div>
 		</div>
 	);
