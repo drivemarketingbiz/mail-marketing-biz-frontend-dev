@@ -2,6 +2,9 @@ import { KPICard } from "@/components/KPICard";
 import PageHeader from "@/components/pageheader";
 import { TbBuildingSkyscraper, TbMail } from "react-icons/tb";
 import ScrapingJobsChart from "./_charts/scrappingJobsChart";
+import DistributionChart from "./_charts/distributionChart";
+import ContactsDistributionChart from "./_charts/contactsDistributionChart";
+import { ContactsTable } from "@/app/(site)/dashboard/_components/contactsTable";
 
 const KPIs = [
 	{
@@ -40,8 +43,14 @@ export default function Dashboard() {
 					<KPICard kpi={kpi} key={index} />
 				))}
 			</div>
-
-			<ScrapingJobsChart />
+			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
+				<ScrapingJobsChart />
+				<DistributionChart />
+			</div>
+			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
+				<ContactsDistributionChart />
+				<ContactsTable />
+			</div>
 		</div>
 	);
 }

@@ -33,7 +33,7 @@ const data = [
 
 const ScrapingJobsChart = () => {
 	return (
-		<Card className="w-full">
+		<Card className="w-full col-span-2">
 			<CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-2 sm:space-y-0">
 				<CardTitle>Scraping Jobs</CardTitle>
 				<Select value="weekly" onValueChange={(value) => {}}>
