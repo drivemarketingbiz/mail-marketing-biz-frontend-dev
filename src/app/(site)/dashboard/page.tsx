@@ -1,6 +1,7 @@
 import { KPICard } from "@/components/KPICard";
 import PageHeader from "@/components/pageheader";
 import { TbBuildingSkyscraper, TbMail } from "react-icons/tb";
+import ScrapingJobsChart from "./_charts/scrappingJobsChart";
 
 const KPIs = [
 	{
@@ -39,6 +40,8 @@ export default function Dashboard() {
 					<KPICard kpi={kpi} key={index} />
 				))}
 			</div>
+
+			<ScrapingJobsChart />
 		</div>
 	);
 }
