@@ -1,6 +1,8 @@
 import { KPICard } from "@/components/KPICard";
 import PageHeader from "@/components/pageheader";
 import { TbBuildingSkyscraper, TbMail } from "react-icons/tb";
+import { RiContactsLine } from "react-icons/ri";
+import { MdOutlineAttachEmail } from "react-icons/md";
 import ScrapingJobsChart from "./_charts/scrappingJobsChart";
 import DistributionChart from "./_charts/distributionChart";
 import ContactsDistributionChart from "./_charts/contactsDistributionChart";
@@ -23,13 +25,13 @@ const KPIs = [
 		label: "Total Contact List",
 		value: 16,
 		change: 100,
-		icon: TbMail,
+		icon: RiContactsLine,
 	},
 	{
 		label: "Total Connected Mail",
 		value: 10980,
 		change: 100,
-		icon: TbMail,
+		icon: MdOutlineAttachEmail,
 	},
 ];
 
