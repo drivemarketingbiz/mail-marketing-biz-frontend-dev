@@ -1,255 +1,217 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import {
-	ChevronLeftIcon,
-	ChevronRightIcon,
-	CubeIcon,
-	DiscordLogoIcon,
-	ExitIcon,
-	GearIcon,
-	HamburgerMenuIcon,
-	LightningBoltIcon,
-	MixIcon,
-	PieChartIcon,
-	Cross1Icon,
-} from "@radix-ui/react-icons";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
-import { siteConfig } from "@/config/site";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "./ui/button";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { motion } from "framer-motion";
+import { FiCornerUpLeft, FiCornerUpRight } from "react-icons/fi";
+import { RiLogoutCircleLine } from "react-icons/ri";
+import { RiMenuFill } from "react-icons/ri";
+import { useRouter } from "next/navigation";
 import { deleteCookie } from "cookies-next";
-import Image from "next/image";
-import { KeyIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { siteConfig } from "@/config/site";
+import { TbHomeFilled } from "react-icons/tb";
+import { MdAttachEmail } from "react-icons/md";
+import { MdEmail } from "react-icons/md";
+import { MdMarkEmailRead } from "react-icons/md";
+import { MdOutlineImportContacts } from "react-icons/md";
+import { SiScrapbox } from "react-icons/si";
+import { IoSettings } from "react-icons/io5";
 
-type MenuItem = {
-	title: string;
+type SidebarItem = {
+	icon: React.ComponentType<any>;
+	label: string;
 	href: string;
-	icon: React.ReactNode;
+	badge?: number | undefined;
 };
 
-const links: MenuItem[] = [
-	{ title: "My Series", href: "/series", icon: <MixIcon /> },
-	{ title: "Create Series", href: "/create-series", icon: <CubeIcon /> },
-	{ title: "Billing", href: "/billing", icon: <PieChartIcon /> },
-	{ title: "Account Settings", href: "/account-settings", icon: <GearIcon /> },
+const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 	{
-		title: "API Keys",
-		href: "/developers",
-		icon: <KeyIcon className="w-4 h-4" />,
+		name: "Overview",
+		items: [{ icon: TbHomeFilled, label: "Dashboard", href: "/dashboard" }],
+	},
+	{
+		name: "Email Operations",
+		items: [
+			{ icon: MdMarkEmailRead, label: "Verify Email", href: "/verify-email" },
+			{
+				icon: MdEmail,
+				label: "Email Campaign",
+				href: "/email-campaign",
+			},
+			{ icon: MdAttachEmail, label: "Connect Email", href: "/connect-email" },
+		],
+	},
+	{
+		name: "Contact Management",
+		items: [
+			{ icon: MdOutlineImportContacts, label: "Contacts", href: "/contacts" },
+		],
+	},
+	{
+		name: "Data Collection",
+		items: [{ icon: SiScrapbox, label: "Scraping", href: "/scraping" }],
+	},
+	{
+		name: "System",
+		items: [{ icon: IoSettings, label: "Settings", href: "/settings" }],
 	},
 ];
 
-const Sidebar: React.FC = () => {
-	const [open, setOpen] = useState(true);
-	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+const Sidebar = () => {
+	const [isCollapsed, setIsCollapsed] = useState(false);
+	const pathname = usePathname();
+	const router = useRouter();
 
-	const { user, subscription } = {
-		user: {
-			picture: "",
-			firstName: "",
-			lastName: "",
-			email: "",
-		},
-		subscription: { tier: "free" },
-	};
-
-	const path = usePathname();
-
-	useEffect(() => {
-		const handleResize = () => {
-			if (window.innerWidth >= 768) {
-				setMobileMenuOpen(false);
-			}
-		};
-
-		handleResize();
-		window.addEventListener("resize", handleResize);
-		return () => window.removeEventListener("resize", handleResize);
-	}, []);
-
-	const isActive = (href: string) => path === href;
-
-	const toggleMobileMenu = () => setMobileMenuOpen(!mobileMenuOpen);
+	const toggleSidebar = () => setIsCollapsed(!isCollapsed);
 
 	const handleLogout = () => {
 		deleteCookie("authToken");
-		deleteCookie("userId");
-		window.location.reload();
+		router.push("/");
 	};
 
-	const SidebarContent = ({ mobile = false }) => (
-		<div className="flex flex-col items-start w-full gap-2">
-			{links.map((link, index) => (
-				<Link
-					href={link.href}
-					key={index}
-					className={`w-full ${
-						isActive(link.href) ? "bg-white border" : ""
-					} rounded-lg p-2 flex items-center gap-3 hover:bg-white hover:border-secondary border border-transparent transition-all`}
-					onClick={() => mobile && setMobileMenuOpen(false)}
-				>
-					<div className="flex items-center gap-3 cursor-pointer">
-						<div>{link.icon}</div>
-						{(open || mobile) && (
-							<p className="md:text-lg font-medium">{link.title}</p>
+	const updatedSidebarGroups = sidebarGroups.map((group) => {
+		if (group.name === "Notifications") {
+			return {
+				...group,
+				items: group.items.map((item) => ({
+					...item,
+					badge: undefined,
+				})),
+			};
+		}
+		return group;
+	});
+
+	const SidebarContent = ({ isMobile = false }) => (
+		<>
+			<div className="p-4 flex items-center justify-between">
+				{(!isCollapsed || isMobile) && (
+					<span className="text-xl font-bold">{siteConfig.name}</span>
+				)}
+				{!isMobile && (
+					<Button
+						variant="ghost"
+						size="icon"
+						onClick={toggleSidebar}
+						className="hover:bg-secondary hover:text-primary"
+					>
+						{isCollapsed ? (
+							<FiCornerUpRight className="h-4 w-4" />
+						) : (
+							<FiCornerUpLeft className="h-4 w-4" />
 						)}
-					</div>
-				</Link>
-			))}
-		</div>
-	);
-
-	const UserSection = ({ mobile = false }) => (
-		<div
-			className={`w-full flex flex-col items-start gap-5 bg-white mt-auto ${
-				open || mobile ? "p-4 rounded-xl" : "p-0 rounded-full"
-			}`}
-		>
-			<div className="flex items-center justify-start w-full gap-2">
-				<Avatar>
-					<AvatarImage src={user?.picture} />
-					<AvatarFallback>
-						{user?.firstName.charAt(0)}
-						{user?.lastName ? user?.lastName.charAt(0) : ""}
-					</AvatarFallback>
-				</Avatar>
-
-				{(open || mobile) && (
-					<div className="flex w-full items-start flex-col">
-						<div className="flex items-center justify-between w-full gap-2">
-							<h5 className="text-base font-semibold">
-								{user?.firstName.split(" ")[0]}
-							</h5>
-						</div>
-						<p className="text-sm font-normal text-gray-300">{user?.email}</p>
-					</div>
+					</Button>
 				)}
 			</div>
-			{(open || mobile) && (
-				<div className="w-full flex flex-col gap-1">
-					<Link href="/billing">
-						<Button
-							variant="outline"
-							className="flex items-center justify-center gap-2 rounded-xl capitalize w-full py-6 hover:bg-black/50"
-						>
-							<LightningBoltIcon />
-							{subscription?.tier === "free"
-								? "Upgrade to pro"
-								: `You are on ${subscription?.tier}`}
-						</Button>
-					</Link>
-					<Button
-						variant="link"
-						className="flex items-center justify-center gap-2 rounded-xl w-full py-6 hover:bg-black/50"
-						onClick={handleLogout}
-					>
-						<ExitIcon />
-						Logout
-					</Button>
-				</div>
-			)}
-		</div>
+
+			<ScrollArea className="flex-1">
+				<nav className="space-y-4">
+					{updatedSidebarGroups.map((group, index) => (
+						<div key={group.name}>
+							{(!isCollapsed || isMobile) && (
+								<div className="px-4 py-2 text-xs font-semibold text-primary/70 uppercase tracking-wider">
+									{group.name}
+								</div>
+							)}
+							{group.items.map((item) => (
+								<div className="w-full px-4 my-2 relative">
+									<Link key={item.href} href={item.href}>
+										<Button
+											variant="ghost"
+											className={cn(
+												"w-full justify-start px-2",
+												pathname === item.href
+													? `font-medium hover:bg-secondary/70 bg-secondary/70`
+													: "hover:bg-secondary/70"
+											)}
+										>
+											<item.icon
+												className={cn(
+													"h-5 w-5",
+													isCollapsed && !isMobile ? "mr-0" : "mr-2"
+												)}
+											/>
+											{(!isCollapsed || isMobile) && (
+												<span className="text-base font-normal">
+													{item.label}
+													{item.badge && (
+														<Badge variant="destructive" className="ml-2">
+															{item.badge}
+														</Badge>
+													)}
+												</span>
+											)}
+
+											{pathname === item.href && !isCollapsed && (
+												<div className="absolute left-0 top-0 h-full w-2 bg-primary rounded-tr-2xl rounded-br-2xl" />
+											)}
+										</Button>
+									</Link>
+								</div>
+							))}
+						</div>
+					))}
+				</nav>
+			</ScrollArea>
+
+			<div className="px-3 py-4 border-t">
+				<Button
+					variant="ghost"
+					className={cn(
+						"w-full justify-start",
+						isCollapsed && !isMobile ? "px-2" : "px-4",
+						"text-secondary hover:bg-white/20 hover:text-secondary"
+					)}
+					onClick={handleLogout}
+				>
+					<RiLogoutCircleLine
+						className={cn(
+							"h-4 w-4",
+							isCollapsed && !isMobile ? "mr-0" : "mr-2"
+						)}
+					/>
+					{(!isCollapsed || isMobile) && (
+						<span className="text-base font-medium">Logout</span>
+					)}
+				</Button>
+			</div>
+		</>
 	);
 
 	return (
 		<>
-			{/* Mobile Header */}
-			<div className="md:hidden flex justify-between items-center p-4 bg-background w-full">
-				<Link href="/">
-					<div className="flex items-center gap-3">
-						<Image
-							src="/images/logo.png"
-							alt="QuickReels"
-							width={50}
-							height={50}
-						/>
-						<h1 className="text-2xl font-semibold">{siteConfig.name}</h1>
-					</div>
-				</Link>
-				<Button size="icon" onClick={toggleMobileMenu}>
-					<HamburgerMenuIcon className="h-6 w-6" />
-				</Button>
-			</div>
-
-			{/* Mobile Menu */}
-			<AnimatePresence>
-				{mobileMenuOpen && (
-					<motion.div
-						initial={{ opacity: 0, x: -300 }}
-						animate={{ opacity: 1, x: 0 }}
-						exit={{ opacity: 0, x: -300 }}
-						className="fixed inset-0 bg-background z-50 md:hidden"
+			{/* Mobile Sidebar */}
+			<Sheet>
+				<SheetTrigger asChild>
+					<Button
+						variant="default"
+						size="sm"
+						className="fixed top-4 left-6 z-50 md:hidden"
 					>
-						<div className="flex flex-col h-full p-4">
-							<div className="flex justify-between items-center mb-8">
-								<Link href="/">
-									<div className="flex items-center gap-3">
-										<DiscordLogoIcon className="h-8 w-8 text-emerald-400" />
-										<h1 className="text-2xl font-semibold">
-											{siteConfig.name}
-										</h1>
-									</div>
-								</Link>
-								<Button variant="ghost" size="icon" onClick={toggleMobileMenu}>
-									<Cross1Icon className="h-6 w-6" />
-								</Button>
-							</div>
-							<SidebarContent mobile />
-							<UserSection mobile />
-						</div>
-					</motion.div>
-				)}
-			</AnimatePresence>
+						<RiMenuFill className="h-4 w-4" />
+					</Button>
+				</SheetTrigger>
+				<SheetContent side="left" className="p-0 bg-primary text-white w-64">
+					<SidebarContent isMobile={true} />
+				</SheetContent>
+			</Sheet>
 
 			{/* Desktop Sidebar */}
 			<motion.div
-				className={`hidden md:block bg-secondary h-full ${
-					open ? "min-w-[280px]" : "w-fit"
-				} relative`}
-				animate={{ width: open ? 320 : "fit-content" }}
-				transition={{ duration: 0.3, ease: "easeInOut" }}
+				className={cn(
+					"fixed md:relative inset-y-0 h-full left-0 z-40 hidden md:flex flex-col bg-white text-primary border-r",
+					isCollapsed ? "w-16" : "w-[300px]"
+				)}
+				animate={{ width: isCollapsed ? 64 : 300 }}
+				transition={{ duration: 0.3 }}
 			>
-				<div className="flex flex-col p-4 h-full w-full justify-between items-start">
-					<div className="flex flex-col items-start gap-8 h-full w-full">
-						<div className="w-full flex items-center justify-between">
-							{open && (
-								<Link href="/">
-									<motion.div
-										className="w-full flex items-center gap-3"
-										animate={{ opacity: open ? 1 : 0 }}
-										transition={{ duration: 0.2, delay: open ? 0.1 : 0 }}
-									>
-										<Image
-											src="/images/logo.png"
-											alt={siteConfig.name}
-											width={30}
-											height={30}
-										/>
-										<h1 className="text-2xl font-semibold">
-											{siteConfig.name}
-										</h1>
-									</motion.div>
-								</Link>
-							)}
-
-							<div
-								className="rounded-md w-8 h-7 flex items-center justify-center bg-white border cursor-pointer"
-								onClick={() => setOpen(!open)}
-							>
-								{open ? (
-									<ChevronLeftIcon className="h-4 w-4" />
-								) : (
-									<ChevronRightIcon className="h-4 w-4" />
-								)}
-							</div>
-						</div>
-						<SidebarContent />
-						<UserSection />
-					</div>
-				</div>
+				<SidebarContent />
 			</motion.div>
 		</>
 	);
