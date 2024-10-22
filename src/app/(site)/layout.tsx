@@ -1,0 +1,17 @@
+import Sidebar from "@/components/sidebar";
+import { ReactNode } from "react";
+
+export default async function SiteLayout({
+	children,
+}: Readonly<{
+	children: ReactNode;
+}>) {
+	return (
+		<main className="w-full h-screen flex items-start flex-col md:flex-row">
+			<Sidebar />
+			<div className="w-full h-full overflow-y-auto overflow-x-hidden bg-white flex flex-col px-4 py-3 items-start">
+				{children}
+			</div>
+		</main>
+	);
+}

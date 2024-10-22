@@ -23,7 +23,7 @@
 		--border: 140 30% 82%;
 		--input: 140 30% 50%;
 		--ring: 140 50% 21.2%;
-		--radius: 0.75rem;
+		--radius: 0.5rem;
 	}
 	.dark {
 		--background: 140 50% 10%;
@@ -45,7 +45,7 @@
 		--border: 140 30% 50%;
 		--input: 140 30% 50%;
 		--ring: 140 50% 21.2%;
-		--radius: 0.75rem;
+		--radius: 0.5rem;
 	}
 }
 
