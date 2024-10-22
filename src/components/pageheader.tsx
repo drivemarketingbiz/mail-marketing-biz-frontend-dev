@@ -27,7 +27,7 @@ const PageHeader = ({
 						<ArrowLeft className="h-5 w-5" />
 					</Button>
 				)}
-				<h1 className="text-2xl font-medium tracking-tight">{title}</h1>
+				<h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
 				{description && (
 					<p className="text-lg font-medium text-muted-foreground mt-2">
 						{description}
