@@ -36,13 +36,15 @@ const KPIs = [
 export default function VerifyEmail() {
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
-			<PageHeader title="Verify Email"/>
+			<PageHeader title="Verify Email" />
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
 				{KPIs.map((kpi, index) => (
 					<KPICard kpi={kpi} key={index} />
 				))}
 			</div>
+
+			<div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full"></div>
 
 			<VerificationJobsTable />
 		</div>
