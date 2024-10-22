@@ -22,6 +22,7 @@ import { MdMarkEmailRead } from "react-icons/md";
 import { MdOutlineImportContacts } from "react-icons/md";
 import { SiScrapbox } from "react-icons/si";
 import { IoSettings } from "react-icons/io5";
+import { FaAngleRight } from "react-icons/fa6";
 
 type SidebarItem = {
 	icon: React.ComponentType<any>;
@@ -146,6 +147,10 @@ const Sidebar = () => {
 														</Badge>
 													)}
 												</span>
+											)}
+
+											{pathname === item.href && !isCollapsed && (
+												<FaAngleRight className="h-3 w-3 ml-auto" />
 											)}
 
 											{pathname === item.href && !isCollapsed && (
