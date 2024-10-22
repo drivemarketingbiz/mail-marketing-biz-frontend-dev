@@ -94,7 +94,7 @@ const Sidebar: React.FC = () => {
 					<div className="flex items-center gap-3 cursor-pointer">
 						<div>{link.icon}</div>
 						{(open || mobile) && (
-							<p className="md:text-md font-medium">{link.title}</p>
+							<p className="md:text-lg font-medium">{link.title}</p>
 						)}
 					</div>
 				</Link>
@@ -206,7 +206,7 @@ const Sidebar: React.FC = () => {
 
 			{/* Desktop Sidebar */}
 			<motion.div
-				className={`hidden md:block h-full ${
+				className={`hidden md:block bg-secondary h-full ${
 					open ? "min-w-[280px]" : "w-fit"
 				} relative`}
 				animate={{ width: open ? 320 : "fit-content" }}
