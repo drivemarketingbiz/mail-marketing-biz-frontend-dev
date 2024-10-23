@@ -42,20 +42,24 @@ import {
 
 interface DataTableProps<TData, TValue> {
 	title: string;
+	action?: React.ReactNode;
 	columns: ColumnDef<TData, TValue>[];
 	data: TData[];
 	filterComponent?: React.ReactNode;
 	refresh?: () => void;
 	loading?: boolean;
+	className?: string;
 }
 
 export function DataTable<TData, TValue>({
 	title,
+	action,
 	columns,
 	data,
 	filterComponent,
 	refresh,
 	loading,
+	className,
 }: DataTableProps<TData, TValue>) {
 	const [sorting, setSorting] = React.useState<SortingState>([]);
 	const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
@@ -91,9 +95,10 @@ export function DataTable<TData, TValue>({
 	}, [rowsPerPage, table]);
 
 	return (
-		<Card className="w-full">
+		<Card className={`w-full ${className}`}>
 			<CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-2 sm:space-y-0">
 				<CardTitle>{title}</CardTitle>
+				{action}
 			</CardHeader>
 			<CardContent className="overflow-x-auto">
 				<div className="flex flex-col md:flex-row items-start gap-2 md:items-center py-4">

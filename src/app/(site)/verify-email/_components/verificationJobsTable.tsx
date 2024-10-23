@@ -12,7 +12,6 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import Link from "next/link";
 import {
 	Select,
 	SelectContent,
@@ -22,6 +21,8 @@ import {
 } from "@/components/ui/select";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { MdOutlineVerifiedUser } from "react-icons/md";
+import { IoCloudUploadOutline } from "react-icons/io5";
 
 interface VerificationJob {
 	id: string;
@@ -119,6 +120,11 @@ export default function VerificationJobsTable() {
 	return (
 		<DataTable
 			title="Verification Jobs"
+			action={
+				<Button size="sm" icon={<IoCloudUploadOutline />}>
+					Upload CSV
+				</Button>
+			}
 			columns={[
 				...columns,
 				{
@@ -126,25 +132,35 @@ export default function VerificationJobsTable() {
 					cell: ({ row }) => {
 						const user = row.original;
 						return (
-							<DropdownMenu>
-								<DropdownMenuTrigger asChild>
-									<Button variant="ghost" className="h-8 w-8 p-0">
-										<span className="sr-only">Open menu</span>
-										<MoreHorizontal className="h-4 w-4" />
-									</Button>
-								</DropdownMenuTrigger>
-								<DropdownMenuContent align="end">
-									<DropdownMenuLabel>Actions</DropdownMenuLabel>
-									<DropdownMenuItem
-										onClick={() => navigator.clipboard.writeText(user.id)}
-									>
-										Copy Job ID
-									</DropdownMenuItem>
-									<DropdownMenuSeparator />
-									<DropdownMenuItem>View Job</DropdownMenuItem>
-									<DropdownMenuItem>Delete Job</DropdownMenuItem>
-								</DropdownMenuContent>
-							</DropdownMenu>
+							<div className="flex items-center justify-end">
+								<Button
+									variant="link"
+									size="sm"
+									className="flex items-center justify-center gap-2"
+									icon={<MdOutlineVerifiedUser />}
+								>
+									Verify Job
+								</Button>
+								<DropdownMenu>
+									<DropdownMenuTrigger asChild>
+										<Button variant="ghost" className="h-8 w-8 p-0">
+											<span className="sr-only">Open menu</span>
+											<MoreHorizontal className="h-4 w-4" />
+										</Button>
+									</DropdownMenuTrigger>
+									<DropdownMenuContent align="end">
+										<DropdownMenuLabel>Actions</DropdownMenuLabel>
+										<DropdownMenuItem
+											onClick={() => navigator.clipboard.writeText(user.id)}
+										>
+											Copy Job ID
+										</DropdownMenuItem>
+										<DropdownMenuSeparator />
+										<DropdownMenuItem>View Job</DropdownMenuItem>
+										<DropdownMenuItem>Delete Job</DropdownMenuItem>
+									</DropdownMenuContent>
+								</DropdownMenu>
+							</div>
 						);
 					},
 				},

@@ -4,7 +4,6 @@ import { MdOutlineVerifiedUser } from "react-icons/md";
 import { RiCloseCircleLine, RiProgress1Line } from "react-icons/ri";
 import { RiProgress8Fill } from "react-icons/ri";
 import VerificationJobsTable from "./_components/verificationJobsTable";
-import { Button } from "@/components/ui/button";
 
 const KPIs = [
 	{
@@ -43,9 +42,6 @@ export default function VerifyEmail() {
 					<KPICard kpi={kpi} key={index} />
 				))}
 			</div>
-
-			<div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full"></div>
-
 			<VerificationJobsTable />
 		</div>
 	);
