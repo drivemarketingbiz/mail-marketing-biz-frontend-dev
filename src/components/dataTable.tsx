@@ -106,7 +106,7 @@ export function DataTable<TData, TValue>({
 						placeholder="Filter all columns..."
 						value={globalFilter ?? ""}
 						onChange={(event) => setGlobalFilter(String(event.target.value))}
-						className="max-w-sm"
+						className="w-[250px]"
 					/>
 					{filterComponent}
 					<div className="flex items-center gap-2 md:justify-end ml-auto space-x-2 flex-wrap">
@@ -114,7 +114,7 @@ export function DataTable<TData, TValue>({
 							value={rowsPerPage.toString()}
 							onValueChange={(value) => setRowsPerPage(Number(value))}
 						>
-							<SelectTrigger className="w-[180px]">
+							<SelectTrigger className="w-[120px]">
 								<SelectValue placeholder="Rows per page" />
 							</SelectTrigger>
 							<SelectContent>
