@@ -38,6 +38,10 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 		items: [{ icon: TbHomeFilled, label: "Dashboard", href: "/dashboard" }],
 	},
 	{
+		name: "Data Collection",
+		items: [{ icon: SiScrapbox, label: "Scraping", href: "/scraping" }],
+	},
+	{
 		name: "Email Operations",
 		items: [
 			{ icon: MdMarkEmailRead, label: "Verify Email", href: "/verify-email" },
@@ -54,10 +58,6 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 		items: [
 			{ icon: MdOutlineImportContacts, label: "Contacts", href: "/contacts" },
 		],
-	},
-	{
-		name: "Data Collection",
-		items: [{ icon: SiScrapbox, label: "Scraping", href: "/scraping" }],
 	},
 	{
 		name: "System",
