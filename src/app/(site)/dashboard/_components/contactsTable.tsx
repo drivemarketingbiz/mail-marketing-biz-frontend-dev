@@ -1,13 +1,5 @@
 "use client";
 
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuLabel,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/components/dataTable";
 import {
@@ -18,9 +10,7 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { MoreHorizontal } from "lucide-react";
-import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 
 interface Contact {
 	id: string;
@@ -54,6 +44,14 @@ const columns: ColumnDef<Contact>[] = [
 	{
 		accessorKey: "status",
 		header: "Status",
+		cell: ({ row }) => {
+			const status = row.original.status;
+			return (
+				<Badge variant={status === "active" ? "default" : "secondary"}>
+					{status}
+				</Badge>
+			);
+		},
 	},
 ];
 
@@ -81,37 +79,7 @@ export function ContactsTable() {
 	return (
 		<DataTable
 			title="Contacts List"
-			columns={[
-				...columns,
-				{
-					id: "actions",
-					cell: ({ row }) => {
-						const user = row.original;
-						return (
-							<DropdownMenu>
-								<DropdownMenuTrigger asChild>
-									<Button variant="ghost" className="h-8 w-8 p-0">
-										<span className="sr-only">Open menu</span>
-										<MoreHorizontal className="h-4 w-4" />
-									</Button>
-								</DropdownMenuTrigger>
-								<DropdownMenuContent align="end">
-									<DropdownMenuLabel>Actions</DropdownMenuLabel>
-									<DropdownMenuItem
-										onClick={() => navigator.clipboard.writeText(user.id)}
-									>
-										Copy user ID
-									</DropdownMenuItem>
-									<DropdownMenuSeparator />
-									<Link href={`/users/${user.id}`}>
-										<DropdownMenuItem>View profile</DropdownMenuItem>
-									</Link>
-								</DropdownMenuContent>
-							</DropdownMenu>
-						);
-					},
-				},
-			]}
+			columns={columns}
 			data={filteredData ?? []}
 			filterComponent={filterComponent}
 			refresh={() => {}}
