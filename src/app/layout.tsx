@@ -4,6 +4,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
 import ReactQueryProvider from "@/providers/ReactQueryProvider";
+import { Toaster } from "@/components/ui/toaster";
 
 // import ogImage from "./opengraph-image.png";
 // import twitterOgImage from "./twitter-opengraph-image.png";
@@ -71,7 +72,10 @@ export default function RootLayout({
 					enableSystem
 					disableTransitionOnChange
 				>
-					<ReactQueryProvider>{children}</ReactQueryProvider>
+					<ReactQueryProvider>
+						{children}
+						<Toaster />
+					</ReactQueryProvider>
 				</ThemeProvider>
 			</body>
 		</html>
