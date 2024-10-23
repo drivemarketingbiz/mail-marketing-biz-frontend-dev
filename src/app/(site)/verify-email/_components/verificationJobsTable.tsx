@@ -23,6 +23,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { MdOutlineVerifiedUser } from "react-icons/md";
 import { IoCloudUploadOutline } from "react-icons/io5";
+import CSVUploadDialog from "@/components/CSVUploadDialog";
 
 interface VerificationJob {
 	id: string;
@@ -95,6 +96,7 @@ const columns: ColumnDef<VerificationJob>[] = [
 
 export default function VerificationJobsTable() {
 	const [status, setStatus] = useState("all");
+	const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
 
 	const filteredData = verificationJobs.filter(
 		(job) =>
@@ -117,58 +119,75 @@ export default function VerificationJobsTable() {
 		</div>
 	);
 
+	const handleFileUpload = (file: File) => {
+		// Handle the file upload here
+		console.log("Uploaded file:", file);
+		// You can add your file processing logic here
+	};
+
 	return (
-		<DataTable
-			title="Verification Jobs"
-			action={
-				<Button size="sm" icon={<IoCloudUploadOutline />}>
-					Upload CSV
-				</Button>
-			}
-			columns={[
-				...columns,
-				{
-					id: "actions",
-					cell: ({ row }) => {
-						const user = row.original;
-						return (
-							<div className="flex items-center justify-end">
-								<Button
-									variant="link"
-									size="sm"
-									className="flex items-center justify-center gap-2"
-									icon={<MdOutlineVerifiedUser />}
-								>
-									Verify Job
-								</Button>
-								<DropdownMenu>
-									<DropdownMenuTrigger asChild>
-										<Button variant="ghost" className="h-8 w-8 p-0">
-											<span className="sr-only">Open menu</span>
-											<MoreHorizontal className="h-4 w-4" />
-										</Button>
-									</DropdownMenuTrigger>
-									<DropdownMenuContent align="end">
-										<DropdownMenuLabel>Actions</DropdownMenuLabel>
-										<DropdownMenuItem
-											onClick={() => navigator.clipboard.writeText(user.id)}
-										>
-											Copy Job ID
-										</DropdownMenuItem>
-										<DropdownMenuSeparator />
-										<DropdownMenuItem>View Job</DropdownMenuItem>
-										<DropdownMenuItem>Delete Job</DropdownMenuItem>
-									</DropdownMenuContent>
-								</DropdownMenu>
-							</div>
-						);
+		<>
+			<DataTable
+				title="Verification Jobs"
+				action={
+					<Button
+						size="sm"
+						icon={<IoCloudUploadOutline />}
+						onClick={() => setIsUploadDialogOpen(true)}
+					>
+						Upload CSV
+					</Button>
+				}
+				columns={[
+					...columns,
+					{
+						id: "actions",
+						cell: ({ row }) => {
+							const user = row.original;
+							return (
+								<div className="flex items-center justify-end">
+									<Button
+										variant="link"
+										size="sm"
+										className="flex items-center justify-center gap-2"
+										icon={<MdOutlineVerifiedUser />}
+									>
+										Verify Job
+									</Button>
+									<DropdownMenu>
+										<DropdownMenuTrigger asChild>
+											<Button variant="ghost" className="h-8 w-8 p-0">
+												<span className="sr-only">Open menu</span>
+												<MoreHorizontal className="h-4 w-4" />
+											</Button>
+										</DropdownMenuTrigger>
+										<DropdownMenuContent align="end">
+											<DropdownMenuLabel>Actions</DropdownMenuLabel>
+											<DropdownMenuItem
+												onClick={() => navigator.clipboard.writeText(user.id)}
+											>
+												Copy Job ID
+											</DropdownMenuItem>
+											<DropdownMenuSeparator />
+											<DropdownMenuItem>View Job</DropdownMenuItem>
+											<DropdownMenuItem>Delete Job</DropdownMenuItem>
+										</DropdownMenuContent>
+									</DropdownMenu>
+								</div>
+							);
+						},
 					},
-				},
-			]}
-			data={filteredData ?? []}
-			filterComponent={filterComponent}
-			refresh={() => {}}
-			loading={false}
-		/>
+				]}
+				data={filteredData ?? []}
+				filterComponent={filterComponent}
+				refresh={() => {}}
+				loading={false}
+			/>
+			<CSVUploadDialog
+				isOpen={isUploadDialogOpen}
+				onClose={() => setIsUploadDialogOpen(false)}
+				onUpload={handleFileUpload}
+			/>
+		</>
 	);
 }
