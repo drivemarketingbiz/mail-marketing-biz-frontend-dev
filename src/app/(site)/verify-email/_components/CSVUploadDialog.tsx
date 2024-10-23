@@ -59,7 +59,9 @@ const CSVUploadDialog: React.FC<CSVUploadDialogProps> = ({
 					{isDragActive ? (
 						<p>Drop the CSV file here ...</p>
 					) : (
-						<p>Drag 'n' drop a CSV file here, or click to select a file</p>
+						<p>
+							Drag &apos;n&apos; drop a CSV file here, or click to select a file
+						</p>
 					)}
 					<IoCloudUploadOutline className="mx-auto mt-4 h-12 w-12 text-gray-400" />
 				</div>

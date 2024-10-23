@@ -23,7 +23,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { MdOutlineVerifiedUser } from "react-icons/md";
 import { IoCloudUploadOutline } from "react-icons/io5";
-import CSVUploadDialog from "@/components/CSVUploadDialog";
+import CSVUploadDialog from "@/app/(site)/verify-email/_components/CSVUploadDialog";
 
 interface VerificationJob {
 	id: string;
