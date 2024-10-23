@@ -61,7 +61,9 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 	},
 	{
 		name: "Billing",
-		items: [{ icon: RiMoneyDollarCircleFill, label: "Billing", href: "/billing" }],
+		items: [
+			{ icon: RiMoneyDollarCircleFill, label: "Billing", href: "/billing" },
+		],
 	},
 	{
 		name: "System",
@@ -98,15 +100,17 @@ const Sidebar = () => {
 		<>
 			<div className="p-4 flex items-center justify-between">
 				{(!isCollapsed || isMobile) && (
-					<div className="flex items-center gap-3">
-						<Image
-							src={siteConfig.logo}
-							alt={siteConfig.name}
-							width={28}
-							height={28}
-						/>
-						<span className="text-xl font-bold">{siteConfig.name}.</span>
-					</div>
+					<Link href="/">
+						<div className="flex items-center gap-3">
+							<Image
+								src={siteConfig.logo}
+								alt={siteConfig.name}
+								width={28}
+								height={28}
+							/>
+							<span className="text-xl font-bold">{siteConfig.name}.</span>
+						</div>
+					</Link>
 				)}
 				{!isMobile && (
 					<Button
@@ -213,7 +217,10 @@ const Sidebar = () => {
 						<RiMenuFill className="h-4 w-4" />
 					</Button>
 				</SheetTrigger>
-				<SheetContent side="left" className="p-0 bg-primary text-primary bg-white w-64">
+				<SheetContent
+					side="left"
+					className="p-0 bg-primary text-primary bg-white w-64"
+				>
 					<SidebarContent isMobile={true} />
 				</SheetContent>
 			</Sheet>
