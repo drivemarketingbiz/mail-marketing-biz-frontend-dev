@@ -213,7 +213,7 @@ const Sidebar = () => {
 						<RiMenuFill className="h-4 w-4" />
 					</Button>
 				</SheetTrigger>
-				<SheetContent side="left" className="p-0 bg-primary text-white w-64">
+				<SheetContent side="left" className="p-0 bg-primary text-primary bg-white w-64">
 					<SidebarContent isMobile={true} />
 				</SheetContent>
 			</Sheet>

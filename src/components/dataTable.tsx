@@ -96,7 +96,7 @@ export function DataTable<TData, TValue>({
 
 	return (
 		<Card className={`w-full ${className}`}>
-			<CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-2 sm:space-y-0">
+			<CardHeader className="flex flex-row items-center justify-between space-y-2 sm:space-y-0">
 				<CardTitle>{title}</CardTitle>
 				{action}
 			</CardHeader>
@@ -109,7 +109,7 @@ export function DataTable<TData, TValue>({
 						className="max-w-sm"
 					/>
 					{filterComponent}
-					<div className="flex items-center justify-end ml-auto space-x-2">
+					<div className="flex items-center gap-2 md:justify-end ml-auto space-x-2 flex-wrap">
 						<Select
 							value={rowsPerPage.toString()}
 							onValueChange={(value) => setRowsPerPage(Number(value))}
@@ -167,7 +167,7 @@ export function DataTable<TData, TValue>({
 								<TableRow key={headerGroup.id}>
 									{headerGroup.headers.map((header) => {
 										return (
-											<TableHead key={header.id}>
+											<TableHead key={header.id} className="text-nowrap">
 												{header.isPlaceholder
 													? null
 													: flexRender(
