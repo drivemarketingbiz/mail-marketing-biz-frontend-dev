@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion } from "framer-motion";
 import { FiCornerUpLeft, FiCornerUpRight } from "react-icons/fi";
-import { RiLogoutCircleLine } from "react-icons/ri";
+import { RiLogoutCircleLine, RiMoneyDollarCircleFill } from "react-icons/ri";
 import { RiMenuFill } from "react-icons/ri";
 import { useRouter } from "next/navigation";
 import { deleteCookie } from "cookies-next";
@@ -58,6 +58,10 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 		items: [
 			{ icon: MdOutlineImportContacts, label: "Contacts", href: "/contacts" },
 		],
+	},
+	{
+		name: "Billing",
+		items: [{ icon: RiMoneyDollarCircleFill, label: "Billing", href: "/billing" }],
 	},
 	{
 		name: "System",
