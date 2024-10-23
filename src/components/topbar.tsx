@@ -35,20 +35,25 @@ const Topbar = () => {
 			router.push(command);
 		}
 	};
-	return (
-		<div className="w-full bg-white p-4 flex items-center justify-between border-b">
-			<Button
-				variant="default"
-				className="justify-start text-left font-normal bg-gray-100 hover:bg-gray-200 text-primary w-[300px]"
-				onClick={() => setOpen(true)}
-			>
-				<TbBasketSearch className="mr-2 h-4 w-4" />
-				<span>Search...</span>
-			</Button>
 
-			<div className="flex items-center justify-center gap-4">
+	return (
+		<div className="w-full bg-white p-2 sm:p-4 flex items-center justify-between border-b">
+			<div className="flex-1 max-w-xl pl-14 md:pl-0">
+				<Button
+					variant="default"
+					className="justify-start text-left font-normal bg-gray-100 hover:bg-gray-200 text-primary w-full max-w-[300px]"
+					onClick={() => setOpen(true)}
+				>
+					<TbBasketSearch className="mr-2 h-4 w-4" />
+					<span className="hidden sm:inline">Search...</span>
+				</Button>
+			</div>
+
+			<div className="flex items-center justify-end gap-2 sm:gap-4">
 				{!isPro && <Upgrade />}
-				<p className="text-sm font-medium">Hi, {user.name} 👋</p>
+				<p className="text-xs sm:text-sm font-medium hidden lg:block">
+					Hi, {user.name} 👋
+				</p>
 				<ProfileDropdown user={user} isPro={isPro} />
 			</div>
 
@@ -63,7 +68,7 @@ const Topbar = () => {
 									key={item.href}
 									onSelect={() => handleSearch(item.href)}
 								>
-									<item.icon className="mr-2 h-5 w-5" />
+									<item.icon className="mr-2 h-5 w-4" />
 									{item.label}
 								</CommandItem>
 							))}
