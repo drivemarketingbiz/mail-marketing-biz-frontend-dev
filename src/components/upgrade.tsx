@@ -14,9 +14,9 @@ import { CheckIcon } from "@radix-ui/react-icons";
 
 const premiumPricing = {
 	features: [
-		"Unlimited searches",
-		"Unlimited citations",
-		"Unlimited documents",
+		"Unlimited verification jobs",
+		"Unlimited users",
+		"Unlimited API requests",
 	],
 };
 
@@ -24,7 +24,11 @@ const Upgrade = () => {
 	return (
 		<Dialog>
 			<DialogTrigger asChild>
-				<Button className="flex items-center justify-center gap-2" size="sm">
+				<Button
+					className="flex items-center justify-center gap-2"
+					size="sm"
+					variant="outline"
+				>
 					Upgrade
 					<FaCrown />
 				</Button>
