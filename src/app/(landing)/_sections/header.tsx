@@ -82,6 +82,7 @@ const Header = () => {
 					<div className="flex items-center justify-center gap-10">
 						{Platforms.map((platform) => (
 							<Image
+								key={platform.image}
 								src={platform.image}
 								alt={platform.image}
 								width={150}
