@@ -173,7 +173,7 @@ export default function SignIn() {
 								Forgot Password?
 							</Link>
 						</div>
-						<Button type="submit" className="w-full">
+						<Button type="submit" className="w-full" loading={signingInEmail}>
 							Sign In
 						</Button>
 						<Separator />

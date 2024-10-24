@@ -25,7 +25,7 @@ import axios from "axios";
 import GoogleIcon from "@/components/icons/google";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
-import { useState } from "react"; // Add useState import
+import { useState } from "react"; 
 
 const signUpSchema = z.object({
 	fullName: z.string().min(2, "Full name must be at least 2 characters"),
@@ -37,7 +37,7 @@ const signUpSchema = z.object({
 });
 
 export default function SignUp() {
-	const [showPassword, setShowPassword] = useState(false); // Add state for password visibility
+	const [showPassword, setShowPassword] = useState(false);
 
 	const form = useForm<z.infer<typeof signUpSchema>>({
 		resolver: zodResolver(signUpSchema),
