@@ -40,6 +40,21 @@ export default function SignIn() {
 		},
 	});
 
+	const { mutate: signupWithGoogle, isPending: signingupWithGoogle } =
+		useApiMutation<any>("/auth/google", "POST", {
+			onSuccess: (data: {
+				success: boolean;
+				data: { access_token: string; user: { id: string } };
+			}) => {
+				setCookie("authToken", data.data.access_token);
+
+				window.location.href = "/dashboard";
+			},
+			onError: (error) => {
+				console.error("Error during Google login:", error);
+			},
+		});
+
 	const login = useGoogleLogin({
 		onSuccess: async (tokenResponse) => {
 			try {
@@ -52,7 +67,7 @@ export default function SignIn() {
 					}
 				);
 
-				getGoogleUser.mutate(userInfo.data);
+				signupWithGoogle({ params: {}, body: userInfo.data });
 			} catch (error: any) {
 				console.error(
 					"Error during Google login:",
@@ -61,20 +76,6 @@ export default function SignIn() {
 			}
 		},
 		onError: () => console.error("Google Login Error"),
-	});
-
-	const getGoogleUser = useApiMutation<any>("/auth/google", "POST", {
-		onSuccess: (data: {
-			success: boolean;
-			data: { access_token: string; user: { id: string } };
-		}) => {
-			setCookie("authToken", data.data.access_token);
-
-			window.location.href = "/dashboard";
-		},
-		onError: (error) => {
-			console.error("Error during Google login:", error);
-		},
 	});
 
 	function onSubmit(values: z.infer<typeof signInSchema>) {
@@ -134,7 +135,7 @@ export default function SignIn() {
 						<Button
 							variant="outline"
 							onClick={() => login()}
-							loading={getGoogleUser.isPending}
+							loading={signingupWithGoogle}
 							className="w-full"
 							type="button"
 						>
