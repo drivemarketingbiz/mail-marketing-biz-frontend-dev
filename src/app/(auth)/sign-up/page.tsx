@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -24,6 +23,8 @@ import { setCookie } from "cookies-next";
 import { useGoogleLogin } from "@react-oauth/google";
 import axios from "axios";
 import GoogleIcon from "@/components/icons/google";
+import { useToast } from "@/components/ui/use-toast";
+import { useErrorToast } from "@/hooks/useErrorToast";
 
 const signUpSchema = z.object({
 	fullName: z.string().min(2, "Full name must be at least 2 characters"),
@@ -35,8 +36,6 @@ const signUpSchema = z.object({
 });
 
 export default function SignUp() {
-	const [isLoading, setIsLoading] = useState(false);
-
 	const form = useForm<z.infer<typeof signUpSchema>>({
 		resolver: zodResolver(signUpSchema),
 		defaultValues: {
@@ -46,6 +45,10 @@ export default function SignUp() {
 			agreeTerms: false,
 		},
 	});
+
+	const { toast } = useToast();
+
+	const showErrorToast = useErrorToast();
 
 	const { mutate: signupWithGoogle, isPending: signingupWithGoogle } =
 		useApiMutation<any>("/auth/google", "POST", {
@@ -59,8 +62,25 @@ export default function SignUp() {
 			},
 			onError: (error) => {
 				console.error("Error during Google login:", error);
+				showErrorToast(error);
 			},
 		});
+
+	const { mutate: signupEmail, isPending: signingupEmail } = useApiMutation(
+		"/auth/signup",
+		"POST",
+		{
+			onSuccess: () => {
+				toast({
+					title: "Sign up successful",
+					description: "Please check your email for verification!",
+				});
+			},
+			onError: (error) => {
+				showErrorToast(error);
+			},
+		}
+	);
 
 	const login = useGoogleLogin({
 		onSuccess: async (tokenResponse) => {
@@ -82,14 +102,18 @@ export default function SignUp() {
 				);
 			}
 		},
-		onError: () => console.error("Google Login Error"),
+		onError: (error) => showErrorToast(error),
 	});
 
 	function onSubmit(values: z.infer<typeof signUpSchema>) {
-		setIsLoading(true);
-		// Implement your sign-up logic here
-		console.log(values);
-		setTimeout(() => setIsLoading(false), 2000);
+		signupEmail({
+			params: {},
+			body: {
+				...values,
+				firstName: values.fullName.split(" ")[0],
+				lastName: values.fullName.split(" ")[1],
+			},
+		});
 	}
 
 	return (
@@ -155,7 +179,7 @@ export default function SignUp() {
 							control={form.control}
 							name="agreeTerms"
 							render={({ field }) => (
-								<FormItem className="flex flex-row items-start space-x-3 space-y-0">
+								<FormItem className="flex flex-row items-start space-x-3 space-y-0 py-2">
 									<FormControl>
 										<Checkbox
 											checked={field.value}
@@ -177,8 +201,10 @@ export default function SignUp() {
 							)}
 						/>
 
+						<Button type="submit" className="w-full" loading={signingupEmail}>
+							Sign Up <ArrowRightIcon className="ml-2" />
+						</Button>
 						<Separator />
-
 						<Button
 							variant="outline"
 							onClick={() => login()}
@@ -188,10 +214,6 @@ export default function SignUp() {
 						>
 							<GoogleIcon />
 							Sign up with Google
-						</Button>
-
-						<Button type="submit" className="w-full" loading={isLoading}>
-							Sign Up <ArrowRightIcon className="ml-2" />
 						</Button>
 					</form>
 				</Form>
