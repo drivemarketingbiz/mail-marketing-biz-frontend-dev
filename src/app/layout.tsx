@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Lexend, Lexend_Deca, Outfit, Urbanist } from "next/font/google";
+import { Outfit } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
 import ReactQueryProvider from "@/providers/ReactQueryProvider";
 import { Toaster } from "@/components/ui/toaster";
+import { GoogleOAuthProvider } from "@react-oauth/google";
 
 // import ogImage from "./opengraph-image.png";
 // import twitterOgImage from "./twitter-opengraph-image.png";
@@ -73,8 +74,12 @@ export default function RootLayout({
 					disableTransitionOnChange
 				>
 					<ReactQueryProvider>
-						{children}
-						<Toaster />
+						<GoogleOAuthProvider
+							clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!}
+						>
+							{children}
+							<Toaster />
+						</GoogleOAuthProvider>
 					</ReactQueryProvider>
 				</ThemeProvider>
 			</body>

@@ -17,6 +17,12 @@ import { Input } from "@/components/ui/input";
 import { ArrowRightIcon } from "@radix-ui/react-icons";
 import Image from "next/image";
 import Link from "next/link";
+import { Separator } from "@/components/ui/separator";
+import GoogleIcon from "@/components/icons/google";
+import { useGoogleLogin } from "@react-oauth/google";
+import axios from "axios";
+import { useApiMutation } from "@/hooks/useApi";
+import { setCookie } from "cookies-next";
 
 const signInSchema = z.object({
 	email: z.string().email("Invalid email address"),
@@ -31,6 +37,43 @@ export default function SignIn() {
 		defaultValues: {
 			email: "",
 			password: "",
+		},
+	});
+
+	const login = useGoogleLogin({
+		onSuccess: async (tokenResponse) => {
+			try {
+				const userInfo = await axios.get(
+					"https://www.googleapis.com/oauth2/v3/userinfo",
+					{
+						headers: {
+							Authorization: `Bearer ${tokenResponse.access_token}`,
+						},
+					}
+				);
+
+				getGoogleUser.mutate(userInfo.data);
+			} catch (error: any) {
+				console.error(
+					"Error during Google login:",
+					error.response?.data || error.message
+				);
+			}
+		},
+		onError: () => console.error("Google Login Error"),
+	});
+
+	const getGoogleUser = useApiMutation<any>("/auth/google", "POST", {
+		onSuccess: (data: {
+			success: boolean;
+			data: { access_token: string; user: { id: string } };
+		}) => {
+			setCookie("authToken", data.data.access_token);
+
+			window.location.href = "/dashboard";
+		},
+		onError: (error) => {
+			console.error("Error during Google login:", error);
 		},
 	});
 
@@ -86,14 +129,20 @@ export default function SignIn() {
 								</FormItem>
 							)}
 						/>
-						<Button type="submit" className="w-full" disabled={isLoading}>
-							{isLoading ? (
-								"Signing in..."
-							) : (
-								<>
-									Sign In <ArrowRightIcon className="ml-2" />
-								</>
-							)}
+						<Separator />
+
+						<Button
+							variant="outline"
+							onClick={() => login()}
+							loading={getGoogleUser.isPending}
+							className="w-full"
+							type="button"
+						>
+							<GoogleIcon />
+							Sign up with Google
+						</Button>
+						<Button type="submit" className="w-full" loading={isLoading}>
+							Sign In <ArrowRightIcon className="ml-2" />
 						</Button>
 					</form>
 				</Form>

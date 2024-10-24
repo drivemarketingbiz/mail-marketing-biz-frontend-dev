@@ -18,6 +18,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ArrowRightIcon, CheckIcon } from "@radix-ui/react-icons";
 import Image from "next/image";
 import Link from "next/link";
+import { Separator } from "@/components/ui/separator";
+import { useApiMutation } from "@/hooks/useApi";
+import { setCookie } from "cookies-next";
+import { useGoogleLogin } from "@react-oauth/google";
+import axios from "axios";
+import GoogleIcon from "@/components/icons/google";
 
 const signUpSchema = z.object({
 	fullName: z.string().min(2, "Full name must be at least 2 characters"),
@@ -39,6 +45,44 @@ export default function SignUp() {
 			password: "",
 			agreeTerms: false,
 		},
+	});
+
+	const { mutate: signupWithGoogle, isPending: signingupWithGoogle } =
+		useApiMutation<any>("/auth/google", "POST", {
+			onSuccess: (data: {
+				success: boolean;
+				data: { access_token: string; user: { id: string } };
+			}) => {
+				setCookie("authToken", data.data.access_token);
+
+				window.location.href = "/dashboard";
+			},
+			onError: (error) => {
+				console.error("Error during Google login:", error);
+			},
+		});
+
+	const login = useGoogleLogin({
+		onSuccess: async (tokenResponse) => {
+			try {
+				const userInfo = await axios.get(
+					"https://www.googleapis.com/oauth2/v3/userinfo",
+					{
+						headers: {
+							Authorization: `Bearer ${tokenResponse.access_token}`,
+						},
+					}
+				);
+
+				signupWithGoogle({ params: {}, body: userInfo.data });
+			} catch (error: any) {
+				console.error(
+					"Error during Google login:",
+					error.response?.data || error.message
+				);
+			}
+		},
+		onError: () => console.error("Google Login Error"),
 	});
 
 	function onSubmit(values: z.infer<typeof signUpSchema>) {
@@ -132,14 +176,22 @@ export default function SignUp() {
 								</FormItem>
 							)}
 						/>
-						<Button type="submit" className="w-full" disabled={isLoading}>
-							{isLoading ? (
-								"Signing up..."
-							) : (
-								<>
-									Sign Up <ArrowRightIcon className="ml-2" />
-								</>
-							)}
+
+						<Separator />
+
+						<Button
+							variant="outline"
+							onClick={() => login()}
+							loading={signingupWithGoogle}
+							className="w-full"
+							type="button"
+						>
+							<GoogleIcon />
+							Sign up with Google
+						</Button>
+
+						<Button type="submit" className="w-full" loading={isLoading}>
+							Sign Up <ArrowRightIcon className="ml-2" />
 						</Button>
 					</form>
 				</Form>
