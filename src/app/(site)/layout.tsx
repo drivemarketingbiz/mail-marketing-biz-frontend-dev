@@ -1,5 +1,6 @@
 import Sidebar from "@/components/sidebar";
 import Topbar from "@/components/topbar";
+import AuthInitializer from "@/lib/authInitializer";
 import { ReactNode } from "react";
 
 export default async function SiteLayout({
@@ -8,6 +9,8 @@ export default async function SiteLayout({
 	children: ReactNode;
 }>) {
 	return (
+		<AuthInitializer>
+
 		<main className="w-full h-screen flex items-start flex-col md:flex-row bg-white">
 			<Sidebar />
 			<div className="w-full h-full flex flex-col">
@@ -17,5 +20,6 @@ export default async function SiteLayout({
 				</div>
 			</div>
 		</main>
+		</AuthInitializer>
 	);
 }

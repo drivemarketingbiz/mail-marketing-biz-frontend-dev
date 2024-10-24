@@ -14,12 +14,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { FaCrown } from "react-icons/fa6";
-
-interface User {
-	name: string;
-	email: string;
-	image: string;
-}
+import { User } from "@/lib/getCurrentUser";
 
 const ProfileDropdown = ({ user, isPro }: { user: User; isPro?: boolean }) => {
 	return (
@@ -33,7 +28,7 @@ const ProfileDropdown = ({ user, isPro }: { user: User; isPro?: boolean }) => {
 						<FaCrown className="absolute -top-4 right-[6px] z-50 h-5 w-5 text-yellow-400" />
 					)}
 					<Avatar className="h-8 w-8">
-						<AvatarImage src={user?.image!} alt={user?.email!} />
+						<AvatarImage src={user?.picture!} alt={user?.email!} />
 						<AvatarFallback>
 							{user?.email
 								?.split(" ")
@@ -46,7 +41,7 @@ const ProfileDropdown = ({ user, isPro }: { user: User; isPro?: boolean }) => {
 				<DropdownMenuLabel className="font-normal">
 					<div className="flex flex-col space-y-1">
 						<p className="flex items-center justify-between gap-2 text-sm font-medium leading-none">
-							{user?.name}
+							{user?.firstName} {user?.lastName}
 							{isPro && (
 								<span className="text-xs font-semibold text-primary">Pro</span>
 							)}
