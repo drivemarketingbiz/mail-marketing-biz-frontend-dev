@@ -96,9 +96,10 @@ const items = [
 		header: (
 			<Skeleton>
 				<Image
-					src="/images/citation.png"
-					layout="fill"
-					objectFit="cover"
+					src="/images/features/connectDomains.png"
+					width={150}
+					height={150}
+					objectFit="contain"
 					alt="Research"
 					objectPosition="center"
 				/>
@@ -112,7 +113,7 @@ const items = [
 		header: (
 			<Skeleton>
 				<Image
-					src="/images/guides.png"
+					src="/images/features/downloadCSV.png"
 					layout="fill"
 					objectFit="cover"
 					alt="Research"
@@ -145,7 +146,7 @@ const items = [
 		header: (
 			<Skeleton>
 				<Image
-					src="/images/editor-1.png"
+					src="/images/features/domainsWarmup.png"
 					layout="fill"
 					objectFit="cover"
 					alt="Research"
@@ -161,9 +162,10 @@ const items = [
 		header: (
 			<Skeleton>
 				<Image
-					src="/images/editor-1.png"
-					layout="fill"
-					objectFit="cover"
+					src="/images/features/autoBuyDomains.png"
+					width={150}
+					height={150}
+					objectFit="contain"
 					alt="Research"
 					objectPosition="center"
 				/>
