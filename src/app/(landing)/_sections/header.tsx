@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Tangerine } from "next/font/google";
 import Link from "next/link";
 import Navbar from "./navbar";
+import Image from "next/image";
 
 const font = Tangerine({
 	subsets: ["latin"],
@@ -10,9 +11,9 @@ const font = Tangerine({
 
 const Header = () => {
 	return (
-		<header className="w-full min-h-screen flex flex-col justify-between relative py-6">
+		<header className="w-full flex flex-col justify-between relative py-6">
 			<Navbar />
-			<div className="flex-grow flex items-center justify-center flex-col gap-10 relative">
+			<div className="flex-grow flex items-center justify-center flex-col gap-10 relative pt-24">
 				<div className="flex items-center justify-center text-center flex-col gap-6 md:gap-8 max-w-4xl">
 					<h1 className="lg:text-7xl md:text-6xl sm:text-5xl text-3xl font-semibold text-primary">
 						Grow Your Business with Targeted{" "}
@@ -75,9 +76,39 @@ const Header = () => {
 						/>
 					</svg>
 				</div>
+
+				<div className="flex flex-col items-center justify-center gap-8 mt-10">
+					<p className="text-base text-primary font-medium">As seen on</p>
+					<div className="flex items-center justify-center gap-10">
+						{Platforms.map((platform) => (
+							<Image
+								src={platform.image}
+								alt={platform.image}
+								width={150}
+								height={150}
+								className="object-contain"
+							/>
+						))}
+					</div>
+				</div>
 			</div>
 		</header>
 	);
 };
 
 export default Header;
+
+const Platforms = [
+	{
+		image: "/images/platforms/liveblocks.svg",
+	},
+	{
+		image: "/images/platforms/payload.svg",
+	},
+	{
+		image: "/images/platforms/startups.svg",
+	},
+	{
+		image: "/images/platforms/chatbase.svg",
+	},
+];
