@@ -23,6 +23,8 @@ import { useGoogleLogin } from "@react-oauth/google";
 import axios from "axios";
 import { useApiMutation } from "@/hooks/useApi";
 import { setCookie } from "cookies-next";
+import { useErrorToast } from "@/hooks/useErrorToast";
+import { Response } from "@/interfaces/response";
 
 const signInSchema = z.object({
 	email: z.string().email("Invalid email address"),
@@ -30,13 +32,26 @@ const signInSchema = z.object({
 });
 
 export default function SignIn() {
-	const [isLoading, setIsLoading] = useState(false);
-
 	const form = useForm<z.infer<typeof signInSchema>>({
 		resolver: zodResolver(signInSchema),
 		defaultValues: {
 			email: "",
 			password: "",
+		},
+	});
+
+	const showErrorToast = useErrorToast();
+
+	const { mutate: signInEmail, isPending: signingInEmail } = useApiMutation<
+		Response<{ access_token: string }>
+	>("/auth/signin", "POST", {
+		onSuccess: (data) => {
+			setCookie("authToken", data.data.access_token);
+
+			window.location.href = "/dashboard";
+		},
+		onError: (error) => {
+			showErrorToast(error);
 		},
 	});
 
@@ -79,10 +94,7 @@ export default function SignIn() {
 	});
 
 	function onSubmit(values: z.infer<typeof signInSchema>) {
-		setIsLoading(true);
-		// Implement your sign-in logic here
-		console.log(values);
-		setTimeout(() => setIsLoading(false), 2000);
+		signInEmail({ params: {}, body: values });
 	}
 
 	return (
@@ -130,8 +142,11 @@ export default function SignIn() {
 								</FormItem>
 							)}
 						/>
-						<Separator />
 
+						<Button type="submit" className="w-full" loading={signingInEmail}>
+							Sign In <ArrowRightIcon className="ml-2" />
+						</Button>
+						<Separator />
 						<Button
 							variant="outline"
 							onClick={() => login()}
@@ -140,10 +155,7 @@ export default function SignIn() {
 							type="button"
 						>
 							<GoogleIcon />
-							Sign up with Google
-						</Button>
-						<Button type="submit" className="w-full" loading={isLoading}>
-							Sign In <ArrowRightIcon className="ml-2" />
+							Sign In with Google
 						</Button>
 					</form>
 				</Form>
