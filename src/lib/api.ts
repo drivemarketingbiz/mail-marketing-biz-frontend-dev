@@ -18,12 +18,8 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
    (response) => response,
    async (error) => {
-      const originalRequest = error.config;
-      if (error.response.status === 401 && !originalRequest._retry) {
-         originalRequest._retry = true;
-         // Here you can implement token refresh logic if needed
-         // For now, we'll just redirect to login
-         window.location.href = '/auth/login';
+      if (error.response?.status === 401) {
+         return Promise.reject(error);
       }
       return Promise.reject(error);
    }

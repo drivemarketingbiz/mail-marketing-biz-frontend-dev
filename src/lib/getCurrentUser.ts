@@ -1,21 +1,42 @@
-import { cookies } from 'next/headers';
-import { UserProfile } from '@/types';
-import { API_ENDPOINTS } from './apiEndpoints';
-import { serverApi } from './serverApi';
+"use server"
 
-export async function getCurrentUser(): Promise<UserProfile | null> {
-   const cookieStore = cookies();
-   const token = cookieStore.get('authToken')?.value;
+import { cookies } from 'next/headers'
 
-   if (!token) {
-      return null;
-   }
-
-   try {
-      const user = await serverApi<UserProfile>(API_ENDPOINTS.CURRENT_USER);
-      return user;
-   } catch (error) {
-      console.error('Failed to fetch current user:', error);
-      return null;
-   }
+export interface User {
+   id: number;
+   email: string;
+   googleId?: string;
+   firstName: string;
+   lastName: string;
+   picture?: string;
+   magicLinkToken?: string;
+   magicLinkExpiry?: Date;
+   createdAt: Date;
+   updatedAt: Date;
 }
+
+const getCurrentUser = async () => {
+   const cookieStore = cookies()
+
+   const authToken = cookieStore.get('authToken')?.value
+
+   if (!authToken) {
+      return null
+   }
+
+   const response = await fetch(`${process.env.API_URL}/users/me`, {
+      headers: {
+         Authorization: `Bearer ${authToken}`
+      }
+   })
+
+   if (!response.ok) {
+      return null
+   }
+
+   const reqResponse = await response.json()
+
+   return reqResponse.data as User
+}
+
+export { getCurrentUser }

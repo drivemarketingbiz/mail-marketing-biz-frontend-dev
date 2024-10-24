@@ -1,25 +1,22 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-const REDIRECT_URL = "/dashboard";
-
 export function middleware(request: NextRequest) {
-   // const token = request.cookies.get('authToken')?.value;
-   // const isAuthRoute = request.nextUrl.pathname.startsWith('/auth/');
-   // const isLandingPage = request.nextUrl.pathname === '/';
+   const token = request.cookies.get('authToken')?.value;
+   const isAuthRoute = request.nextUrl.pathname === '/';
 
-   // if (isLandingPage) {
-   //    return NextResponse.next();
-   // }
+   if (isAuthRoute) {
+      if (token) {
+         // Redirect to the dashboard if there's a token on the auth route
+         return NextResponse.redirect(new URL('/dashboard', request.url));
+      }
+      return NextResponse.next();
+   }
 
-   // if (!token && !isAuthRoute) {
-   //    // Redirect to signin page only if not already on an auth route
-   //    return NextResponse.redirect(new URL('/auth/signin', request.url));
-   // }
-
-   // if (token && isAuthRoute) {
-   //    return NextResponse.redirect(new URL(REDIRECT_URL, request.url));
-   // }
+   if (!token) {
+      // Redirect to the auth page (root) if there's no token
+      return NextResponse.redirect(new URL('/', request.url));
+   }
 
    // If there's a token, allow access to all non-auth routes
    return NextResponse.next();
