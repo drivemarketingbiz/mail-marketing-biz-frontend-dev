@@ -58,11 +58,15 @@ const Navbar = () => {
 					))}
 				</div>
 				<div className="hidden lg:flex items-center justify-end gap-3">
-					<Button variant="link">Sign In</Button>
-					<Button className="flex items-center gap-2">
-						Get Started
-						<ArrowTopRightIcon />
-					</Button>
+					<Link href="/sign-in">
+						<Button variant="link">Sign In</Button>
+					</Link>
+					<Link href="/sign-up">
+						<Button className="flex items-center gap-2">
+							Get Started
+							<ArrowTopRightIcon />
+						</Button>
+					</Link>
 				</div>
 			</div>
 			<div className="lg:hidden flex items-center gap-4">
