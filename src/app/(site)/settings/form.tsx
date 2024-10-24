@@ -4,6 +4,7 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { EyeOpenIcon, EyeClosedIcon } from "@radix-ui/react-icons";
 
 import {
 	Form,
@@ -57,6 +58,9 @@ const passwordFormSchema = z
 
 export default function SettingsForm() {
 	const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
+	const [showOldPassword, setShowOldPassword] = useState(false);
+	const [showNewPassword, setShowNewPassword] = useState(false);
+	const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
 	const user = {
 		id: "123",
@@ -224,10 +228,20 @@ export default function SettingsForm() {
 									render={({ field }) => (
 										<FormItem>
 											<FormControl>
-												<Input
-													{...field}
-													placeholder="Enter your old password"
-												/>
+												<div className="relative">
+													<Input
+														type={showOldPassword ? "text" : "password"}
+														placeholder="Enter your old password"
+														{...field}
+													/>
+													<button
+														type="button"
+														className="absolute inset-y-0 right-0 pr-3 flex items-center"
+														onClick={() => setShowOldPassword(!showOldPassword)}
+													>
+														{showOldPassword ? <EyeClosedIcon className="h-5 w-5" /> : <EyeOpenIcon className="h-5 w-5" />}
+													</button>
+												</div>
 											</FormControl>
 											<FormMessage />
 										</FormItem>
@@ -239,10 +253,20 @@ export default function SettingsForm() {
 									render={({ field }) => (
 										<FormItem>
 											<FormControl>
-												<Input
-													{...field}
-													placeholder="Enter your new password"
-												/>
+												<div className="relative">
+													<Input
+														type={showNewPassword ? "text" : "password"}
+														placeholder="Enter your new password"
+														{...field}
+													/>
+													<button
+														type="button"
+														className="absolute inset-y-0 right-0 pr-3 flex items-center"
+														onClick={() => setShowNewPassword(!showNewPassword)}
+													>
+														{showNewPassword ? <EyeClosedIcon className="h-5 w-5" /> : <EyeOpenIcon className="h-5 w-5" />}
+													</button>
+												</div>
 											</FormControl>
 											<FormMessage />
 										</FormItem>
@@ -254,10 +278,22 @@ export default function SettingsForm() {
 									render={({ field }) => (
 										<FormItem>
 											<FormControl>
-												<Input
-													{...field}
-													placeholder="Confirm your new password"
-												/>
+												<div className="relative">
+													<Input
+														type={showConfirmPassword ? "text" : "password"}
+														placeholder="Confirm your new password"
+														{...field}
+													/>
+													<button
+														type="button"
+														className="absolute inset-y-0 right-0 pr-3 flex items-center"
+														onClick={() =>
+															setShowConfirmPassword(!showConfirmPassword)
+														}
+													>
+														{showConfirmPassword ? <EyeClosedIcon className="h-5 w-5" /> : <EyeOpenIcon className="h-5 w-5" />}
+													</button>
+												</div>
 											</FormControl>
 											<FormMessage />
 										</FormItem>

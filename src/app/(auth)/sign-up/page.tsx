@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ArrowRightIcon, CheckIcon } from "@radix-ui/react-icons";
+import { ArrowRightIcon, CheckIcon, EyeOpenIcon, EyeClosedIcon } from "@radix-ui/react-icons";
 import Image from "next/image";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
@@ -25,6 +25,7 @@ import axios from "axios";
 import GoogleIcon from "@/components/icons/google";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
+import { useState } from "react"; // Add useState import
 
 const signUpSchema = z.object({
 	fullName: z.string().min(2, "Full name must be at least 2 characters"),
@@ -36,6 +37,8 @@ const signUpSchema = z.object({
 });
 
 export default function SignUp() {
+	const [showPassword, setShowPassword] = useState(false); // Add state for password visibility
+
 	const form = useForm<z.infer<typeof signUpSchema>>({
 		resolver: zodResolver(signUpSchema),
 		defaultValues: {
@@ -169,7 +172,20 @@ export default function SignUp() {
 								<FormItem>
 									<FormLabel>Password</FormLabel>
 									<FormControl>
-										<Input type="password" placeholder="••••••••" {...field} />
+										<div className="relative">
+											<Input
+												type={showPassword ? "text" : "password"}
+												placeholder="••••••••"
+												{...field}
+											/>
+											<button
+												type="button"
+												className="absolute inset-y-0 right-0 pr-3 flex items-center"
+												onClick={() => setShowPassword(!showPassword)}
+											>
+												{showPassword ? <EyeClosedIcon className="h-5 w-5" /> : <EyeOpenIcon className="h-5 w-5" />}
+											</button>
+										</div>
 									</FormControl>
 									<FormMessage />
 								</FormItem>

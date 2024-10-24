@@ -14,7 +14,7 @@ import {
 	FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { ArrowRightIcon } from "@radix-ui/react-icons";
+import { ArrowRightIcon, EyeOpenIcon, EyeClosedIcon } from "@radix-ui/react-icons";
 import Image from "next/image";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
@@ -41,6 +41,8 @@ export default function SignIn() {
 	});
 
 	const showErrorToast = useErrorToast();
+
+	const [showPassword, setShowPassword] = useState(false);
 
 	const { mutate: signInEmail, isPending: signingInEmail } = useApiMutation<
 		Response<{ access_token: string }>
@@ -136,7 +138,20 @@ export default function SignIn() {
 								<FormItem>
 									<FormLabel>Password</FormLabel>
 									<FormControl>
-										<Input type="password" placeholder="••••••••" {...field} />
+										<div className="relative">
+											<Input
+												type={showPassword ? "text" : "password"}
+												placeholder="••••••••"
+												{...field}
+											/>
+											<button
+												type="button"
+												className="absolute inset-y-0 right-0 pr-3 flex items-center"
+												onClick={() => setShowPassword(!showPassword)}
+											>
+												{showPassword ? <EyeClosedIcon className="h-5 w-5" /> : <EyeOpenIcon className="h-5 w-5" />}
+											</button>
+										</div>
 									</FormControl>
 									<FormMessage />
 								</FormItem>
