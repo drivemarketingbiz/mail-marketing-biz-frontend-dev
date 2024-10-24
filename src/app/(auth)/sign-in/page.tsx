@@ -14,7 +14,11 @@ import {
 	FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { ArrowRightIcon, EyeOpenIcon, EyeClosedIcon } from "@radix-ui/react-icons";
+import {
+	ArrowRightIcon,
+	EyeOpenIcon,
+	EyeClosedIcon,
+} from "@radix-ui/react-icons";
 import Image from "next/image";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
@@ -149,7 +153,11 @@ export default function SignIn() {
 												className="absolute inset-y-0 right-0 pr-3 flex items-center"
 												onClick={() => setShowPassword(!showPassword)}
 											>
-												{showPassword ? <EyeClosedIcon className="h-5 w-5" /> : <EyeOpenIcon className="h-5 w-5" />}
+												{showPassword ? (
+													<EyeClosedIcon className="h-5 w-5" />
+												) : (
+													<EyeOpenIcon className="h-5 w-5" />
+												)}
 											</button>
 										</div>
 									</FormControl>
@@ -157,9 +165,16 @@ export default function SignIn() {
 								</FormItem>
 							)}
 						/>
-
-						<Button type="submit" className="w-full" loading={signingInEmail}>
-							Sign In <ArrowRightIcon className="ml-2" />
+						<div className="flex justify-between items-center">
+							<Link
+								href="/forgot-password"
+								className="text-sm text-primary hover:underline"
+							>
+								Forgot Password?
+							</Link>
+						</div>
+						<Button type="submit" className="w-full">
+							Sign In
 						</Button>
 						<Separator />
 						<Button
