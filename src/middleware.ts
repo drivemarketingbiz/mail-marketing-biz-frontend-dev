@@ -15,7 +15,7 @@ export function middleware(request: NextRequest) {
 
    if (!token) {
       // Redirect to the auth page (root) if there's no token
-      return NextResponse.redirect(new URL('/', request.url));
+      return NextResponse.redirect(new URL('/sign-in', request.url));
    }
 
    // If there's a token, allow access to all non-auth routes
