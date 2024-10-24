@@ -62,78 +62,86 @@ export default Footer;
 
 const links = [
 	{
-		title: "Links",
+		title: "Product",
 		links: [
 			{
-				title: "Home",
-				href: "/",
+				title: "Features",
+				href: "/#features",
 			},
 			{
-				title: "About",
-				href: "/",
+				title: "Pricing",
+				href: "/#pricing",
 			},
 			{
-				title: "Services",
-				href: "/",
+				title: "How It Works",
+				href: "/#how-it-works",
+			},
+			{
+				title: "Integrations",
+				href: "/integrations",
+			},
+		],
+	},
+	{
+		title: "Solutions",
+		links: [
+			{
+				title: "Lead Generation",
+				href: "/solutions/lead-generation",
+			},
+			{
+				title: "Email Verification",
+				href: "/solutions/email-verification",
+			},
+			{
+				title: "Cold Outreach",
+				href: "/solutions/cold-outreach",
+			},
+			{
+				title: "Domain Warmup",
+				href: "/solutions/domain-warmup",
+			},
+		],
+	},
+	{
+		title: "Resources",
+		links: [
+			{
+				title: "Blog",
+				href: "/blog",
+			},
+			{
+				title: "Knowledge Base",
+				href: "/knowledge-base",
+			},
+			{
+				title: "API Documentation",
+				href: "/api-docs",
+			},
+			{
+				title: "Case Studies",
+				href: "/case-studies",
+			},
+		],
+	},
+	{
+		title: "Company",
+		links: [
+			{
+				title: "About Us",
+				href: "/about",
+			},
+			{
+				title: "Careers",
+				href: "/careers",
 			},
 			{
 				title: "Contact",
-				href: "/",
-			},
-		],
-	},
-	{
-		title: "Services",
-		links: [
-			{
-				title: "Home Automation",
-				href: "/",
+				href: "/contact",
 			},
 			{
-				title: "Smart Security",
-				href: "/",
-			},
-			{
-				title: "Smart Lighting",
-				href: "/",
-			},
-			{
-				title: "Smart Climate",
-				href: "/",
-			},
-		],
-	},
-	{
-		title: "Contact",
-		links: [
-			{
-				title: "Address",
-				href: "/",
-			},
-			{
-				title: "Phone",
-				href: "/",
-			},
-			{
-				title: "Email",
-				href: "/",
-			},
-		],
-	},
-	{
-		title: "Legal",
-		links: [
-			{
-				title: "Privacy Policy",
-				href: "/",
-			},
-			{
-				title: "Terms of Service",
-				href: "/",
-			},
-			{
-				title: "Accessibility",
-				href: "/",
+				title: "Partners",
+				href: "/partners",
 			},
 		],
 	},

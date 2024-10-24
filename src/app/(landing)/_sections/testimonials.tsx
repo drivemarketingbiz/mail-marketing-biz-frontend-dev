@@ -93,91 +93,91 @@ const TestimonialCard: React.FC<TestimonialProps> = ({ testimonial, user }) => {
 const testimonials = [
 	{
 		testimonial:
-			"This AI chatbot has revolutionized how I manage my digital life. It's like having a personal assistant in my pocket, accessible through WhatsApp. The web interface makes it even easier to organize and retrieve my files.",
+			"MooseMail has revolutionized our lead generation process. The ability to collect and verify emails from various social media platforms is game-changing. Our outreach campaigns have never been more effective!",
 		user: {
 			name: "Sarah K.",
-			designation: "Marketing Executive",
+			designation: "Marketing Director",
 			image: "/images/users/1.png",
 		},
 	},
 	{
 		testimonial:
-			"Incredibly intuitive. Saves me hours every week. The combination of WhatsApp chat and web portal is genius!",
+			"The email verification feature is a lifesaver. No more bounced emails or wasted efforts. MooseMail has significantly improved our email deliverability rates.",
 		user: {
 			name: "Mike R.",
-			designation: "Entrepreneur",
+			designation: "Sales Manager",
 			image: "/images/users/2.png",
 		},
 	},
 	{
 		testimonial:
-			"As a researcher, quick access to my files is crucial. This AI-powered system has transformed how I work. The ability to retrieve any file through a simple WhatsApp message is game-changing.",
+			"As a startup founder, MooseMail has been instrumental in our growth. The all-in-one platform for lead generation, email verification, and campaign management saves us so much time and resources.",
 		user: {
-			name: "Dr. Emily Chen",
-			designation: "Research Scientist",
+			name: "Emily Chen",
+			designation: "CEO, TechStart",
 			image: "/images/users/3.png",
 		},
 	},
 	{
 		testimonial:
-			"Top-notch service! The AI understands context brilliantly. The web interface is a joy to use. I can't imagine my digital life without it now.",
+			"The analytics provided by MooseMail are incredibly insightful. We can now make data-driven decisions to optimize our email campaigns and improve our conversion rates.",
 		user: {
 			name: "Tom L.",
-			designation: "Student",
+			designation: "Digital Marketing Specialist",
 			image: "/images/users/4.png",
 		},
 	},
 	{
 		testimonial:
-			"The web interface is sleek and user-friendly. It complements the WhatsApp bot perfectly, giving me full control over my digital assets.",
+			"MooseMail's domain warmup feature has been a game-changer for our new email domains. We've seen a significant improvement in our email deliverability since using this service.",
 		user: {
 			name: "Jessica M.",
-			designation: "Lawyer",
+			designation: "Email Marketing Manager",
 			image: "/images/users/5.png",
 		},
 	},
 	{
 		testimonial:
-			"Life-changing app. Period. Never losing track of my files again! The AI is incredibly smart and the web interface is a breeze to use.",
+			"The ease of use and powerful features make MooseMail stand out. From scraping leads to running targeted campaigns, everything is streamlined and efficient.",
 		user: {
 			name: "Alex T.",
-			designation: "Freelancer",
+			designation: "Growth Hacker",
 			image: "/images/users/1.png",
 		},
 	},
 	{
 		testimonial:
-			"The AI's ability to understand and retrieve exactly what I need is impressive. The web dashboard provides great insights into my usage patterns.",
+			"MooseMail's customer support is top-notch. They've been incredibly helpful in optimizing our lead generation and email marketing strategies.",
 		user: {
 			name: "Robert J.",
-			designation: "IT Manager",
+			designation: "Customer Success Manager",
 			image: "/images/users/2.png",
 		},
 	},
 	{
 		testimonial:
-			"As an educator, I'm always juggling multiple documents. This system has made my life so much easier. Kudos to the team!",
+			"The ability to automatically buy and warm up domains has streamlined our outreach process. MooseMail truly offers an end-to-end solution for email marketing.",
 		user: {
 			name: "Lisa N.",
-			designation: "Teacher",
+			designation: "Outbound Sales Specialist",
 			image: "/images/users/3.png",
 		},
 	},
 	{
 		testimonial:
-			"The seamless integration between WhatsApp and the web portal is fantastic. I can manage everything on the go or dive deep into analytics on my desktop.",
+			"MooseMail's integration capabilities are excellent. It fits seamlessly into our existing tech stack, making our workflow much more efficient.",
 		user: {
 			name: "David W.",
-			designation: "Business Analyst",
+			designation: "CTO, MarketBoost",
 			image: "/images/users/4.png",
 		},
 	},
 	{
 		testimonial:
-			"Simply brilliant! The AI's understanding of context when searching for files is mind-blowing. The web interface is a joy to use. So much better than traditional cloud storage. Quite simply, a game-changer. So much better than traditional cloud storage. Quite simply, a game-changer.",
+			"The email editor in MooseMail is intuitive and feature-rich. Creating professional-looking email templates has never been easier. It's a fantastic all-in-one platform for our email marketing needs.",
 		user: {
 			name: "Emma S.",
-			designation: "Graphic Designer",
+			designation: "Content Marketing Manager",
 			image: "/images/users/5.png",
 		},
 	},
