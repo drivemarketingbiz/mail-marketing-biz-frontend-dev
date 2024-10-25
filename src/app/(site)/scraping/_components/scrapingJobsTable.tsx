@@ -21,34 +21,9 @@ import {
 } from "@/components/ui/select";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
-
-interface ScrapingJob {
-	id: string;
-	name: string;
-	totalCount: number;
-	status: "done" | "in-progress" | "failed";
-}
-
-const scrapingJobs: ScrapingJob[] = [
-	{
-		id: "1",
-		name: "John",
-		totalCount: 100,
-		status: "done",
-	},
-	{
-		id: "2",
-		name: "Jane",
-		totalCount: 100,
-		status: "in-progress",
-	},
-	{
-		id: "3",
-		name: "Doe",
-		totalCount: 100,
-		status: "failed",
-	},
-];
+import { useApiQuery } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
+import { ScrapingJob, ScrapingStatus } from "@/interfaces/job";
 
 const columns: ColumnDef<ScrapingJob>[] = [
 	{
@@ -65,13 +40,20 @@ const columns: ColumnDef<ScrapingJob>[] = [
 				</Button>
 			);
 		},
-		cell: ({ row }) => <span className="capitalize">{row.original.name}</span>,
+		cell: ({ row }) => (
+			<span className="capitalize">{row.original.username}</span>
+		),
 	},
 	{
-		accessorKey: "totalCount",
-		header: "Total Count",
+		accessorKey: "type",
+		header: "Platform",
+		cell: ({ row }) => <span className="capitalize">{row.original.type}</span>,
+	},
+	{
+		accessorKey: "emailsCollected",
+		header: "Emails Collected",
 		cell: ({ row }) => (
-			<span className="capitalize">{row.original.totalCount}</span>
+			<span className="capitalize">{row.original.emailsCollected}</span>
 		),
 	},
 	{
@@ -80,9 +62,9 @@ const columns: ColumnDef<ScrapingJob>[] = [
 		cell: ({ row }) => (
 			<Badge
 				variant={
-					row.original.status === "done"
+					row.original.status === ScrapingStatus.COMPLETED
 						? "default"
-						: row.original.status === "in-progress"
+						: row.original.status === ScrapingStatus.IN_PROGRESS
 						? "secondary"
 						: "destructive"
 				}
@@ -97,7 +79,13 @@ const columns: ColumnDef<ScrapingJob>[] = [
 export default function CampaignsTable() {
 	const [status, setStatus] = useState("all");
 
-	const filteredData = scrapingJobs.filter(
+	const {
+		data: scrapingJobs,
+		isFetching: isFetchingScrapingJobs,
+		refetch: refetchScrapingJobs,
+	} = useApiQuery<Response<ScrapingJob[]>>(["scraping-jobs"], "/scraping-jobs");
+
+	const filteredData = scrapingJobs?.data.filter(
 		(scrapingJob) =>
 			status === "all" ||
 			scrapingJob.status.toLowerCase() === status.toLowerCase()
@@ -111,9 +99,11 @@ export default function CampaignsTable() {
 				</SelectTrigger>
 				<SelectContent>
 					<SelectItem value="all">All</SelectItem>
-					<SelectItem value="done">Done</SelectItem>
-					<SelectItem value="in-progress">In Progress</SelectItem>
-					<SelectItem value="failed">Failed</SelectItem>
+					{Object.values(ScrapingStatus).map((status) => (
+						<SelectItem value={status} className="capitalize">
+							{status}
+						</SelectItem>
+					))}
 				</SelectContent>
 			</Select>
 		</div>
@@ -158,8 +148,8 @@ export default function CampaignsTable() {
 			]}
 			data={filteredData ?? []}
 			filterComponent={filterComponent}
-			refresh={() => {}}
-			loading={false}
+			refresh={refetchScrapingJobs}
+			loading={isFetchingScrapingJobs}
 		/>
 	);
 }
