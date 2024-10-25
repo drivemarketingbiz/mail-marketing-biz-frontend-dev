@@ -37,6 +37,9 @@ import {
 	FormMessage,
 } from "@/components/ui/form";
 import { useToast } from "@/components/ui/use-toast";
+import { useApiMutation } from "@/hooks/useApi";
+import { useErrorToast } from "@/hooks/useErrorToast";
+import { ScrapingSources } from "@/enums";
 
 const KPIs = [
 	{
@@ -68,14 +71,17 @@ const KPIs = [
 const supportedScrapingSources = [
 	{
 		label: "Instagram",
+		source: ScrapingSources.INSTAGRAM,
 		image: "/images/social-icons/instagram.svg",
 	},
 	{
 		label: "TikTok",
+		source: ScrapingSources.TIKTOK,
 		image: "/images/social-icons/tiktok.svg",
 	},
 	{
 		label: "X (Twitter)",
+		source: ScrapingSources.TWITTER,
 		image: "/images/social-icons/twitter.svg",
 	},
 ];
@@ -112,24 +118,43 @@ export default function Scraping() {
 		},
 	});
 
-	const handleScrapingStart = (values: ScrapingFormValues) => {
-		// Implement the scraping logic here
-		console.log(`Starting scraping for ${selectedSource}`);
-		console.log("Form values:", values);
+	const showErrorToast = useErrorToast();
 
-		// TODO: Send the scraping job to the backend
-		// For now, we'll just show a success toast
-		toast({
-			title: "Scraping job started",
-			description: `Started scraping ${selectedSource} data.`,
+	const { mutate: startScraping, isPending: isScrapingPending } =
+		useApiMutation("/scraping-jobs", "POST", {
+			onSuccess: () => {
+				toast({
+					title: "Scraping job started",
+					description: `Started scraping ${selectedSource} data.`,
+				});
+
+				setIsDialogOpen(false);
+				form.reset();
+			},
+			onError: (error) => {
+				showErrorToast(error);
+			},
 		});
 
-		setIsDialogOpen(false);
-		form.reset();
+	const handleScrapingStart = (values: ScrapingFormValues) => {
+		startScraping({
+			params: {},
+			body: {
+				username: values.username,
+				type: selectedSource,
+				scrapLimit: values.scrapLimit,
+				method: values.scrapingType || "username",
+				postLink: values.postLink,
+				scrapeFollowers: values.scrapeFollowers,
+				scrapeFollowing: values.scrapeFollowing,
+				scrapeComments: values.scrapeComments,
+				scrapeLikes: values.scrapeLikes,
+			},
+		});
 	};
 
 	const renderScrapingForm = () => {
-		if (selectedSource === "TikTok") {
+		if (selectedSource === ScrapingSources.TIKTOK) {
 			return (
 				<Form {...form}>
 					<form
@@ -199,12 +224,14 @@ export default function Scraping() {
 							/>
 						</div>
 						<div className="flex justify-end">
-							<Button type="submit">Start Scraping</Button>
+							<Button type="submit" loading={isScrapingPending}>
+								Start Scraping
+							</Button>
 						</div>
 					</form>
 				</Form>
 			);
-		} else if (selectedSource === "Instagram") {
+		} else if (selectedSource === ScrapingSources.INSTAGRAM) {
 			return (
 				<Form {...form}>
 					<form
@@ -357,7 +384,9 @@ export default function Scraping() {
 							</TabsContent>
 						</Tabs>
 						<div className="flex justify-end">
-							<Button type="submit">Start Scraping</Button>
+							<Button type="submit" loading={isScrapingPending}>
+								Start Scraping
+							</Button>
 						</div>
 					</form>
 				</Form>
@@ -403,7 +432,9 @@ export default function Scraping() {
 							)}
 						/>
 						<div className="flex justify-end">
-							<Button type="submit">Start Scraping</Button>
+							<Button type="submit" loading={isScrapingPending}>
+								Start Scraping
+							</Button>
 						</div>
 					</form>
 				</Form>
@@ -427,7 +458,7 @@ export default function Scraping() {
 						key={index}
 						className="cursor-pointer hover:shadow-lg transition-all duration-300"
 						onClick={() => {
-							setSelectedSource(source.label);
+							setSelectedSource(source.source);
 							setIsDialogOpen(true);
 						}}
 					>
