@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/card";
 import { ScrapingSources } from "@/enums";
 import ScrapingDialog from "./_components/scrapingDialog";
+import { cn } from "@/lib/utils";
 
 const KPIs = [
 	{
@@ -48,16 +49,19 @@ const supportedScrapingSources = [
 		label: "Instagram",
 		source: ScrapingSources.INSTAGRAM,
 		image: "/images/social-icons/instagram.svg",
+		comingSoon: false,
 	},
 	{
 		label: "TikTok",
 		source: ScrapingSources.TIKTOK,
 		image: "/images/social-icons/tiktok.svg",
+		comingSoon: false,
 	},
 	{
 		label: "X (Twitter)",
 		source: ScrapingSources.TWITTER,
 		image: "/images/social-icons/twitter.svg",
+		comingSoon: true,
 	},
 ];
 
@@ -79,10 +83,15 @@ export default function Scraping() {
 				{supportedScrapingSources.map((source, index) => (
 					<Card
 						key={index}
-						className="cursor-pointer hover:shadow-lg transition-all duration-300"
+						className={cn(
+							"cursor-pointer hover:shadow-lg transition-all duration-300",
+							source.comingSoon && "opacity-50 cursor-not-allowed"
+						)}
 						onClick={() => {
-							setSelectedSource(source.source);
-							setIsDialogOpen(true);
+							if (!source.comingSoon) {
+								setSelectedSource(source.source);
+								setIsDialogOpen(true);
+							}
 						}}
 					>
 						<CardHeader>
@@ -94,7 +103,11 @@ export default function Scraping() {
 								className="mb-4"
 							/>
 							<CardTitle>{source.label}</CardTitle>
-							<CardDescription>Scrape data from {source.label}</CardDescription>
+							<CardDescription>
+								{source.comingSoon
+									? "Coming Soon"
+									: `Scrape data from ${source.label}`}
+							</CardDescription>
 						</CardHeader>
 					</Card>
 				))}
