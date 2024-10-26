@@ -16,33 +16,8 @@ import {
 import { ScrapingSources } from "@/enums";
 import ScrapingDialog from "./_components/scrapingDialog";
 import { cn } from "@/lib/utils";
-
-const KPIs = [
-	{
-		label: "Total Scrapping Jobs",
-		value: 3,
-		change: 70,
-		icon: RiProgress8Fill,
-	},
-	{
-		label: "Scrapping Jobs In Progress",
-		value: 0,
-		change: 0,
-		icon: MdPendingActions,
-	},
-	{
-		label: "Completed Scrapping Jobs",
-		value: 3,
-		change: 100,
-		icon: MdDoneAll,
-	},
-	{
-		label: "Failed Scrapping Jobs",
-		value: 0,
-		change: 0,
-		icon: RiCloseCircleLine,
-	},
-];
+import { Response } from "@/interfaces/response";
+import { useApiQuery } from "@/hooks/useApi";
 
 const supportedScrapingSources = [
 	{
@@ -65,9 +40,61 @@ const supportedScrapingSources = [
 	},
 ];
 
+interface ScrapingJobsStats {
+	completedJobs: {
+		change: number;
+		count: number;
+	};
+	failedJobs: {
+		change: number;
+		count: number;
+	};
+	inProgressJobs: {
+		change: number;
+		count: number;
+	};
+	totalJobs: {
+		change: number;
+		count: number;
+	};
+}
+
 export default function Scraping() {
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 	const [selectedSource, setSelectedSource] = useState<string | null>(null);
+
+	const { data: scrapingJobsStats, isFetching: isFetchingScrapingJobsStats } =
+		useApiQuery<Response<ScrapingJobsStats>>(
+			["scraping-jobs-stats"],
+			"/scraping-jobs/stats"
+		);
+
+	const KPIs = [
+		{
+			label: "Total Scrapping Jobs",
+			value: scrapingJobsStats?.data.totalJobs.count || 0,
+			change: scrapingJobsStats?.data.totalJobs.change || 0,
+			icon: RiProgress8Fill,
+		},
+		{
+			label: "Scrapping Jobs In Progress",
+			value: scrapingJobsStats?.data.inProgressJobs.count || 0,
+			change: scrapingJobsStats?.data.inProgressJobs.change || 0,
+			icon: MdPendingActions,
+		},
+		{
+			label: "Completed Scrapping Jobs",
+			value: scrapingJobsStats?.data.completedJobs.count || 0,
+			change: scrapingJobsStats?.data.completedJobs.change || 0,
+			icon: MdDoneAll,
+		},
+		{
+			label: "Failed Scrapping Jobs",
+			value: scrapingJobsStats?.data.failedJobs.count || 0,
+			change: scrapingJobsStats?.data.failedJobs.change || 0,
+			icon: RiCloseCircleLine,
+		},
+	];
 
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
@@ -75,7 +102,11 @@ export default function Scraping() {
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
 				{KPIs.map((kpi, index) => (
-					<KPICard kpi={kpi} key={index} />
+					<KPICard
+						kpi={kpi}
+						key={index}
+						loading={isFetchingScrapingJobsStats}
+					/>
 				))}
 			</div>
 

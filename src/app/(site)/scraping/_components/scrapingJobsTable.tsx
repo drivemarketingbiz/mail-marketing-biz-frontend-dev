@@ -21,9 +21,21 @@ import {
 } from "@/components/ui/select";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { useApiQuery } from "@/hooks/useApi";
+import { useApiMutation, useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { ScrapingJob, ScrapingStatus } from "@/interfaces/job";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useToast } from "@/components/ui/use-toast";
+import { useErrorToast } from "@/hooks/useErrorToast";
 
 const columns: ColumnDef<ScrapingJob>[] = [
 	{
@@ -81,8 +93,11 @@ const columns: ColumnDef<ScrapingJob>[] = [
 	},
 ];
 
-export default function CampaignsTable() {
+export default function ScrapingJobsTable() {
 	const [status, setStatus] = useState("all");
+	const [jobToDelete, setJobToDelete] = useState<ScrapingJob | null>(null);
+	const { toast } = useToast();
+	const showErrorToast = useErrorToast();
 
 	const {
 		data: scrapingJobs,
@@ -118,47 +133,103 @@ export default function CampaignsTable() {
 		</div>
 	);
 
+	const { mutate: deleteScrapingJob, isPending: isDeleting } = useApiMutation<
+		unknown,
+		{},
+		{ id: string }
+	>((params) => `/scraping-jobs/${params.id}`, "DELETE", {
+		onSuccess: () => {
+			toast({
+				title: "Scraping job deleted",
+				description: "The scraping job and related data have been deleted.",
+			});
+			refetchScrapingJobs();
+			setJobToDelete(null);
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
+
+	const handleDeleteConfirm = () => {
+		if (jobToDelete) {
+			deleteScrapingJob({ params: { id: jobToDelete.id }, body: {} });
+		}
+	};
+
 	return (
-		<DataTable
-			title="Scraping Jobs"
-			columns={[
-				...columns,
-				{
-					id: "actions",
-					cell: ({ row }) => {
-						const scrapingJob = row.original;
-						return (
-							<div className="flex items-center justify-end">
-								<DropdownMenu>
-									<DropdownMenuTrigger asChild>
-										<Button variant="ghost" className="h-8 w-8 p-0">
-											<span className="sr-only">Open menu</span>
-											<MoreHorizontal className="h-4 w-4" />
-										</Button>
-									</DropdownMenuTrigger>
-									<DropdownMenuContent align="end">
-										<DropdownMenuLabel>Actions</DropdownMenuLabel>
-										<DropdownMenuItem
-											onClick={() =>
-												navigator.clipboard.writeText(scrapingJob.id)
-											}
-										>
-											Copy Job ID
-										</DropdownMenuItem>
-										<DropdownMenuSeparator />
-										<DropdownMenuItem>View Job</DropdownMenuItem>
-										<DropdownMenuItem>Delete Job</DropdownMenuItem>
-									</DropdownMenuContent>
-								</DropdownMenu>
-							</div>
-						);
+		<>
+			<DataTable
+				title="Scraping Jobs"
+				columns={[
+					...columns,
+					{
+						id: "actions",
+						cell: ({ row }) => {
+							const scrapingJob = row.original;
+							return (
+								<div className="flex items-center justify-end">
+									<DropdownMenu>
+										<DropdownMenuTrigger asChild>
+											<Button variant="ghost" className="h-8 w-8 p-0">
+												<span className="sr-only">Open menu</span>
+												<MoreHorizontal className="h-4 w-4" />
+											</Button>
+										</DropdownMenuTrigger>
+										<DropdownMenuContent align="end">
+											<DropdownMenuLabel>Actions</DropdownMenuLabel>
+											<DropdownMenuItem
+												onClick={() =>
+													navigator.clipboard.writeText(scrapingJob.id)
+												}
+											>
+												Copy Job ID
+											</DropdownMenuItem>
+											<DropdownMenuSeparator />
+											<DropdownMenuItem>View Job</DropdownMenuItem>
+											<DropdownMenuItem
+												onClick={() => setJobToDelete(scrapingJob)}
+											>
+												Delete Job
+											</DropdownMenuItem>
+										</DropdownMenuContent>
+									</DropdownMenu>
+								</div>
+							);
+						},
 					},
-				},
-			]}
-			data={filteredData ?? []}
-			filterComponent={filterComponent}
-			refresh={refetchScrapingJobs}
-			loading={isFetchingScrapingJobs}
-		/>
+				]}
+				data={filteredData ?? []}
+				filterComponent={filterComponent}
+				refresh={refetchScrapingJobs}
+				loading={isFetchingScrapingJobs}
+			/>
+
+			<AlertDialog
+				open={!!jobToDelete}
+				onOpenChange={() => setJobToDelete(null)}
+			>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>
+							Are you sure you want to delete this scraping job?
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							This action will delete the scraping job and all related contacts
+							and emails. This action cannot be undone.
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={handleDeleteConfirm}
+							disabled={isDeleting}
+						>
+							{isDeleting ? "Deleting..." : "Delete"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+		</>
 	);
 }
