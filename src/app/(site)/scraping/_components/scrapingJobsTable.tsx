@@ -50,6 +50,11 @@ const columns: ColumnDef<ScrapingJob>[] = [
 		cell: ({ row }) => <span className="capitalize">{row.original.type}</span>,
 	},
 	{
+		accessorKey: "scrapLimit",
+		header: "Scrap Limit",
+		cell: ({ row }) => <span>{row.original.scrapLimit}</span>,
+	},
+	{
 		accessorKey: "emailsCollected",
 		header: "Emails Collected",
 		cell: ({ row }) => (

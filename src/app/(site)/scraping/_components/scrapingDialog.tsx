@@ -23,7 +23,7 @@ import {
 	FormMessage,
 } from "@/components/ui/form";
 import { useToast } from "@/components/ui/use-toast";
-import { useApiMutation } from "@/hooks/useApi";
+import { useApiMutation, useApiRefetch } from "@/hooks/useApi";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { ScrapingSources } from "@/enums";
 
@@ -68,6 +68,8 @@ export default function ScrapingDialog({
 		},
 	});
 
+	const refetchScrapingJobs = useApiRefetch();
+
 	const { mutate: startScraping, isPending: isScrapingPending } =
 		useApiMutation("/scraping-jobs", "POST", {
 			onSuccess: () => {
@@ -75,6 +77,7 @@ export default function ScrapingDialog({
 					title: "Scraping job started",
 					description: `Started scraping ${selectedSource} data.`,
 				});
+				refetchScrapingJobs(["scraping-jobs"]);
 				onOpenChange(false);
 				form.reset();
 			},
