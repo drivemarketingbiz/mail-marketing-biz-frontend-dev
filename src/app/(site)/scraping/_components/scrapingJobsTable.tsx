@@ -105,7 +105,11 @@ export default function CampaignsTable() {
 				<SelectContent>
 					<SelectItem value="all">All</SelectItem>
 					{Object.values(ScrapingStatus).map((status) => (
-						<SelectItem value={status} className="capitalize">
+						<SelectItem
+							value={status}
+							className="capitalize"
+							key={status.toLowerCase()}
+						>
 							{status}
 						</SelectItem>
 					))}
