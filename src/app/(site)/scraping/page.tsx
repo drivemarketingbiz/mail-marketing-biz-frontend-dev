@@ -63,11 +63,10 @@ export default function Scraping() {
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 	const [selectedSource, setSelectedSource] = useState<string | null>(null);
 
-	const { data: scrapingJobsStats, isFetching: isFetchingScrapingJobsStats } =
-		useApiQuery<Response<ScrapingJobsStats>>(
-			["scraping-jobs-stats"],
-			"/scraping-jobs/stats"
-		);
+	const { data: scrapingJobsStats } = useApiQuery<Response<ScrapingJobsStats>>(
+		["scraping-jobs-stats"],
+		"/scraping-jobs/stats"
+	);
 
 	const KPIs = [
 		{
@@ -102,11 +101,7 @@ export default function Scraping() {
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
 				{KPIs.map((kpi, index) => (
-					<KPICard
-						kpi={kpi}
-						key={index}
-						loading={isFetchingScrapingJobsStats}
-					/>
+					<KPICard kpi={kpi} key={index} />
 				))}
 			</div>
 

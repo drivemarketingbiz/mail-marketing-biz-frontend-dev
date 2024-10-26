@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/select";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { useApiMutation, useApiQuery } from "@/hooks/useApi";
+import { useApiMutation, useApiQuery, useApiRefetch } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { ScrapingJob, ScrapingStatus } from "@/interfaces/job";
 import {
@@ -99,6 +99,8 @@ export default function ScrapingJobsTable() {
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
+	const refetchScrapingStats = useApiRefetch();
+
 	const {
 		data: scrapingJobs,
 		isFetching: isFetchingScrapingJobs,
@@ -144,6 +146,7 @@ export default function ScrapingJobsTable() {
 				description: "The scraping job and related data have been deleted.",
 			});
 			refetchScrapingJobs();
+			refetchScrapingStats(["scraping-jobs-stats"]);
 			setJobToDelete(null);
 		},
 		onError: (error) => {
