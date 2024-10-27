@@ -169,20 +169,24 @@ export default function VerificationJobsTable({
 		unknown,
 		{},
 		{ scrapingJobId: string }
-	>((params) => `/scraping-jobs/${params.scrapingJobId}/verify-emails`, "POST", {
-		onSuccess: () => {
-			toast({
-				title: "Verification started",
-				description: "The verification process has been initiated.",
-			});
-			refetch();
-			refetchVerificationStats(["verification-jobs"]);
-			setIsVerifyDialogOpen(false);
-		},
-		onError: (error) => {
-			showErrorToast(error);
-		},
-	});
+	>(
+		(params) => `/scraping-jobs/${params.scrapingJobId}/verify-emails`,
+		"POST",
+		{
+			onSuccess: () => {
+				toast({
+					title: "Verification started",
+					description: "The verification process has been initiated.",
+				});
+				refetch();
+				refetchVerificationStats(["verification-jobs"]);
+				setIsVerifyDialogOpen(false);
+			},
+			onError: (error) => {
+				showErrorToast(error);
+			},
+		}
+	);
 
 	const handleVerifyJob = (jobId: string) => {
 		startVerification({ params: { scrapingJobId: jobId }, body: {} });
@@ -271,7 +275,8 @@ export default function VerificationJobsTable({
 				<AlertDialogContent>
 					<AlertDialogHeader>
 						<AlertDialogTitle>
-							Are you sure you want to delete this verification job?
+							Are you sure you want to delete the verification job for "
+							{jobToDelete?.scrapingJob.username}"?
 						</AlertDialogTitle>
 						<AlertDialogDescription>
 							This action will delete the verification job and all related data.
