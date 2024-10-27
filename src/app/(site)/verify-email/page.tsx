@@ -30,7 +30,7 @@ export default function VerifyEmail() {
 		{
 			label: "Verification In Progress",
 			value:
-				verificationJobs?.data?.filter((job) => job.status === "in-progress")
+				verificationJobs?.data?.filter((job) => job.status === "in_progress")
 					.length || 0,
 			change: null,
 			icon: RiProgress1Line,

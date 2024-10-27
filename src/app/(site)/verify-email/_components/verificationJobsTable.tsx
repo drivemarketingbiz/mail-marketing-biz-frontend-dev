@@ -38,6 +38,9 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { useApiMutation, useApiRefetch } from "@/hooks/useApi";
 import { useErrorToast } from "@/hooks/useErrorToast";
+import { IoCheckmarkCircleOutline } from "react-icons/io5";
+import VerifyCompletedJobsDialog from "./verifyCompletedJobsDialog";
+import { VerificationStatus } from "@/enums";
 
 const columns: ColumnDef<VerificationJob>[] = [
 	{
@@ -72,15 +75,15 @@ const columns: ColumnDef<VerificationJob>[] = [
 		cell: ({ row }) => (
 			<Badge
 				variant={
-					row.original.status === "completed"
+					row.original.status === VerificationStatus.COMPLETED
 						? "default"
-						: row.original.status === "in-progress"
+						: row.original.status === VerificationStatus.IN_PROGRESS
 						? "secondary"
 						: "destructive"
 				}
 				className="capitalize"
 			>
-				{row.original.status}
+				{row.original.status.replace(/_/g, " ")}
 			</Badge>
 		),
 	},
@@ -100,6 +103,7 @@ export default function VerificationJobsTable({
 	const [status, setStatus] = useState("all");
 	const [jobToDelete, setJobToDelete] = useState<VerificationJob | null>(null);
 	const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
+	const [isVerifyDialogOpen, setIsVerifyDialogOpen] = useState(false);
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
@@ -161,18 +165,51 @@ export default function VerificationJobsTable({
 		}
 	};
 
+	const { mutate: startVerification, isPending: isVerifying } = useApiMutation<
+		unknown,
+		{},
+		{ scrapingJobId: string }
+	>((params) => `/scraping-jobs/${params.scrapingJobId}/verify-emails`, "POST", {
+		onSuccess: () => {
+			toast({
+				title: "Verification started",
+				description: "The verification process has been initiated.",
+			});
+			refetch();
+			refetchVerificationStats(["verification-jobs"]);
+			setIsVerifyDialogOpen(false);
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
+
+	const handleVerifyJob = (jobId: string) => {
+		startVerification({ params: { scrapingJobId: jobId }, body: {} });
+	};
+
 	return (
 		<>
 			<DataTable
 				title="Verification Jobs"
 				action={
-					<Button
-						size="sm"
-						icon={<IoCloudUploadOutline />}
-						onClick={() => setIsUploadDialogOpen(true)}
-					>
-						Upload CSV
-					</Button>
+					<div className="flex items-center gap-2">
+						<Button
+							size="sm"
+							icon={<IoCheckmarkCircleOutline />}
+							onClick={() => setIsVerifyDialogOpen(true)}
+							variant="outline"
+						>
+							Verify Completed Jobs
+						</Button>
+						<Button
+							size="sm"
+							icon={<IoCloudUploadOutline />}
+							onClick={() => setIsUploadDialogOpen(true)}
+						>
+							Upload CSV
+						</Button>
+					</div>
 				}
 				columns={[
 					...columns,
@@ -219,6 +256,12 @@ export default function VerificationJobsTable({
 				isOpen={isUploadDialogOpen}
 				onClose={() => setIsUploadDialogOpen(false)}
 				onUpload={handleFileUpload}
+			/>
+			<VerifyCompletedJobsDialog
+				isOpen={isVerifyDialogOpen}
+				onClose={() => setIsVerifyDialogOpen(false)}
+				onVerify={handleVerifyJob}
+				isVerifying={isVerifying}
 			/>
 
 			<AlertDialog

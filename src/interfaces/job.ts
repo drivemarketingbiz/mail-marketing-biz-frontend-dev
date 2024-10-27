@@ -51,7 +51,7 @@ export interface ScrapingJob {
 
 export interface VerificationJob {
    id: string;
-   status: "completed" | "in-progress" | "failed";
+   status: "completed" | "in_progress" | "failed";
    errorMessage: string | null;
    createdAt: string;
    updatedAt: string;
