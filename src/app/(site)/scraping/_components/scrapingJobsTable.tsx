@@ -38,6 +38,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import Link from "next/link";
 import VerifyEmailsDialog from "./verifyEmailsDialog";
+import { MdOutlineVerifiedUser } from "react-icons/md";
 
 const columns: ColumnDef<ScrapingJob>[] = [
 	{
@@ -204,6 +205,20 @@ export default function ScrapingJobsTable() {
 							const scrapingJob = row.original;
 							return (
 								<div className="flex items-center justify-end">
+									{scrapingJob.status === ScrapingStatus.COMPLETED && (
+										<Button
+											variant="link"
+										size="sm"
+										className="flex items-center justify-center gap-2"
+											icon={<MdOutlineVerifiedUser />}
+											onClick={() => {
+												setSelectedJob(scrapingJob);
+												setVerifyDialogOpen(true);
+											}}
+										>
+											Verify Job
+										</Button>
+									)}
 									<DropdownMenu>
 										<DropdownMenuTrigger asChild>
 											<Button variant="ghost" className="h-8 w-8 p-0">
@@ -224,16 +239,6 @@ export default function ScrapingJobsTable() {
 											<Link href={`/scraping/${scrapingJob.id}`}>
 												<DropdownMenuItem>View Job</DropdownMenuItem>
 											</Link>
-											{scrapingJob.status === ScrapingStatus.COMPLETED && (
-												<DropdownMenuItem
-													onClick={() => {
-														setSelectedJob(scrapingJob);
-														setVerifyDialogOpen(true);
-													}}
-												>
-													Verify Emails
-												</DropdownMenuItem>
-											)}
 											<DropdownMenuItem
 												onClick={() => setJobToDelete(scrapingJob)}
 											>

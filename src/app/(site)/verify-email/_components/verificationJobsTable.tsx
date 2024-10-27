@@ -21,11 +21,23 @@ import {
 } from "@/components/ui/select";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { MdOutlineVerifiedUser } from "react-icons/md";
 import { IoCloudUploadOutline } from "react-icons/io5";
 import CSVUploadDialog from "@/app/(site)/verify-email/_components/CSVUploadDialog";
 import { VerificationJob } from "@/interfaces/job";
 import Link from "next/link";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useToast } from "@/components/ui/use-toast";
+import { useApiMutation, useApiRefetch } from "@/hooks/useApi";
+import { useErrorToast } from "@/hooks/useErrorToast";
 
 const columns: ColumnDef<VerificationJob>[] = [
 	{
@@ -56,7 +68,7 @@ const columns: ColumnDef<VerificationJob>[] = [
 	},
 	{
 		accessorKey: "status",
-		header: "Status",
+		header: "Verification Status",
 		cell: ({ row }) => (
 			<Badge
 				variant={
@@ -86,8 +98,12 @@ export default function VerificationJobsTable({
 	refetch,
 }: VerificationJobsTableProps) {
 	const [status, setStatus] = useState("all");
+	const [jobToDelete, setJobToDelete] = useState<VerificationJob | null>(null);
 	const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
+	const { toast } = useToast();
+	const showErrorToast = useErrorToast();
 
+	const refetchVerificationStats = useApiRefetch();
 
 	const filteredData = Array.isArray(jobs)
 		? jobs.filter(
@@ -118,6 +134,33 @@ export default function VerificationJobsTable({
 		// You can add your file processing logic here
 	};
 
+	const { mutate: deleteVerificationJob, isPending: isDeleting } =
+		useApiMutation<unknown, {}, { id: string }>(
+			(params) => `/verify-email/jobs/${params.id}`,
+			"DELETE",
+			{
+				onSuccess: () => {
+					toast({
+						title: "Verification job deleted",
+						description:
+							"The verification job and related data have been deleted.",
+					});
+					refetch();
+					refetchVerificationStats(["verification-jobs-stats"]);
+					setJobToDelete(null);
+				},
+				onError: (error) => {
+					showErrorToast(error);
+				},
+			}
+		);
+
+	const handleDeleteConfirm = () => {
+		if (jobToDelete) {
+			deleteVerificationJob({ params: { id: jobToDelete.id }, body: {} });
+		}
+	};
+
 	return (
 		<>
 			<DataTable
@@ -139,14 +182,6 @@ export default function VerificationJobsTable({
 							const job = row.original;
 							return (
 								<div className="flex items-center justify-end">
-									<Button
-										variant="link"
-										size="sm"
-										className="flex items-center justify-center gap-2"
-										icon={<MdOutlineVerifiedUser />}
-									>
-										Verify Job
-									</Button>
 									<DropdownMenu>
 										<DropdownMenuTrigger asChild>
 											<Button variant="ghost" className="h-8 w-8 p-0">
@@ -163,9 +198,11 @@ export default function VerificationJobsTable({
 											</DropdownMenuItem>
 											<DropdownMenuSeparator />
 											<Link href={`/verify-email/${job.id}`}>
-											<DropdownMenuItem>View Job</DropdownMenuItem>
+												<DropdownMenuItem>View Job</DropdownMenuItem>
 											</Link>
-											<DropdownMenuItem>Delete Job</DropdownMenuItem>
+											<DropdownMenuItem onClick={() => setJobToDelete(job)}>
+												Delete Job
+											</DropdownMenuItem>
 										</DropdownMenuContent>
 									</DropdownMenu>
 								</div>
@@ -183,6 +220,32 @@ export default function VerificationJobsTable({
 				onClose={() => setIsUploadDialogOpen(false)}
 				onUpload={handleFileUpload}
 			/>
+
+			<AlertDialog
+				open={!!jobToDelete}
+				onOpenChange={() => setJobToDelete(null)}
+			>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>
+							Are you sure you want to delete this verification job?
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							This action will delete the verification job and all related data.
+							This action cannot be undone.
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={handleDeleteConfirm}
+							disabled={isDeleting}
+						>
+							{isDeleting ? "Deleting..." : "Delete"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</>
 	);
 }
