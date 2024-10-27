@@ -264,7 +264,7 @@ export default function ScrapingJobsTable() {
 				<AlertDialogContent>
 					<AlertDialogHeader>
 						<AlertDialogTitle>
-							Are you sure you want to delete the scraping job "{jobToDelete?.username}"?
+							Are you sure you want to delete the scraping job {jobToDelete?.username}?
 						</AlertDialogTitle>
 						<AlertDialogDescription>
 							This action will delete the scraping job and all related contacts

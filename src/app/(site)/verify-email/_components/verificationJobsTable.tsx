@@ -275,8 +275,7 @@ export default function VerificationJobsTable({
 				<AlertDialogContent>
 					<AlertDialogHeader>
 						<AlertDialogTitle>
-							Are you sure you want to delete the verification job for "
-							{jobToDelete?.scrapingJob.username}"?
+							Are you sure you want to delete the verification job for {jobToDelete?.scrapingJob.username}?
 						</AlertDialogTitle>
 						<AlertDialogDescription>
 							This action will delete the verification job and all related data.
