@@ -25,6 +25,7 @@ import { MdOutlineVerifiedUser } from "react-icons/md";
 import { IoCloudUploadOutline } from "react-icons/io5";
 import CSVUploadDialog from "@/app/(site)/verify-email/_components/CSVUploadDialog";
 import { VerificationJob } from "@/interfaces/job";
+import Link from "next/link";
 
 const columns: ColumnDef<VerificationJob>[] = [
 	{
@@ -161,7 +162,9 @@ export default function VerificationJobsTable({
 												Copy Job ID
 											</DropdownMenuItem>
 											<DropdownMenuSeparator />
+											<Link href={`/verify-email/${job.id}`}>
 											<DropdownMenuItem>View Job</DropdownMenuItem>
+											</Link>
 											<DropdownMenuItem>Delete Job</DropdownMenuItem>
 										</DropdownMenuContent>
 									</DropdownMenu>
