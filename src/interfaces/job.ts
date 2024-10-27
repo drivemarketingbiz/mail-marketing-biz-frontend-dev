@@ -49,6 +49,17 @@ export interface ScrapingJob {
    updatedAt: string;
 }
 
+export interface VerificationJob {
+   id: string;
+   status: "completed" | "in-progress" | "failed";
+   errorMessage: string | null;
+   createdAt: string;
+   updatedAt: string;
+   totalEmails: number;
+   verifiedEmails: number;
+   scrapingJob: ScrapingJob;
+}
+
 export function isScrapingStatus(status: string): status is ScrapingStatus {
    return Object.values(ScrapingStatus).includes(status as ScrapingStatus);
 }

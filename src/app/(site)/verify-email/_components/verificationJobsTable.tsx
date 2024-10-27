@@ -24,38 +24,11 @@ import { Badge } from "@/components/ui/badge";
 import { MdOutlineVerifiedUser } from "react-icons/md";
 import { IoCloudUploadOutline } from "react-icons/io5";
 import CSVUploadDialog from "@/app/(site)/verify-email/_components/CSVUploadDialog";
-
-interface VerificationJob {
-	id: string;
-	name: string;
-	contactsCount: number;
-	status: "done" | "in-progress" | "failed";
-}
-
-const verificationJobs: VerificationJob[] = [
-	{
-		id: "1",
-		name: "John",
-		contactsCount: 1000,
-		status: "done",
-	},
-	{
-		id: "2",
-		name: "Jane",
-		contactsCount: 500,
-		status: "in-progress",
-	},
-	{
-		id: "3",
-		name: "Doe",
-		contactsCount: 300,
-		status: "failed",
-	},
-];
+import { VerificationJob } from "@/interfaces/job";
 
 const columns: ColumnDef<VerificationJob>[] = [
 	{
-		accessorKey: "name",
+		accessorKey: "scrapingJob.username",
 		header: ({ column }) => {
 			return (
 				<Button
@@ -63,16 +36,22 @@ const columns: ColumnDef<VerificationJob>[] = [
 					onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
 					className="py-4 px-0 hover:bg-transparent"
 				>
-					Name
+					Username
 					<ArrowUpDown className="ml-2 h-4 w-4" />
 				</Button>
 			);
 		},
-		cell: ({ row }) => <span className="capitalize">{row.original.name}</span>,
+		cell: ({ row }) => (
+			<span className="capitalize">{row.original.scrapingJob.username}</span>
+		),
 	},
 	{
-		accessorKey: "contactsCount",
-		header: "Contacts Count",
+		accessorKey: "totalEmails",
+		header: "Total Emails",
+	},
+	{
+		accessorKey: "verifiedEmails",
+		header: "Verified Emails",
 	},
 	{
 		accessorKey: "status",
@@ -80,7 +59,7 @@ const columns: ColumnDef<VerificationJob>[] = [
 		cell: ({ row }) => (
 			<Badge
 				variant={
-					row.original.status === "done"
+					row.original.status === "completed"
 						? "default"
 						: row.original.status === "in-progress"
 						? "secondary"
@@ -94,14 +73,27 @@ const columns: ColumnDef<VerificationJob>[] = [
 	},
 ];
 
-export default function VerificationJobsTable() {
+interface VerificationJobsTableProps {
+	jobs: VerificationJob[] | undefined;
+	isLoading: boolean;
+	refetch: () => void;
+}
+
+export default function VerificationJobsTable({
+	jobs,
+	isLoading,
+	refetch,
+}: VerificationJobsTableProps) {
 	const [status, setStatus] = useState("all");
 	const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
 
-	const filteredData = verificationJobs.filter(
-		(job) =>
-			status === "all" || job.status.toLowerCase() === status.toLowerCase()
-	);
+
+	const filteredData = Array.isArray(jobs)
+		? jobs.filter(
+				(job) =>
+					status === "all" || job.status.toLowerCase() === status.toLowerCase()
+		  )
+		: [];
 
 	const filterComponent = (
 		<div className="flex space-x-2">
@@ -111,7 +103,7 @@ export default function VerificationJobsTable() {
 				</SelectTrigger>
 				<SelectContent>
 					<SelectItem value="all">All</SelectItem>
-					<SelectItem value="done">Done</SelectItem>
+					<SelectItem value="completed">Completed</SelectItem>
 					<SelectItem value="in-progress">In Progress</SelectItem>
 					<SelectItem value="failed">Failed</SelectItem>
 				</SelectContent>
@@ -143,7 +135,7 @@ export default function VerificationJobsTable() {
 					{
 						id: "actions",
 						cell: ({ row }) => {
-							const user = row.original;
+							const job = row.original;
 							return (
 								<div className="flex items-center justify-end">
 									<Button
@@ -164,7 +156,7 @@ export default function VerificationJobsTable() {
 										<DropdownMenuContent align="end">
 											<DropdownMenuLabel>Actions</DropdownMenuLabel>
 											<DropdownMenuItem
-												onClick={() => navigator.clipboard.writeText(user.id)}
+												onClick={() => navigator.clipboard.writeText(job.id)}
 											>
 												Copy Job ID
 											</DropdownMenuItem>
@@ -178,10 +170,10 @@ export default function VerificationJobsTable() {
 						},
 					},
 				]}
-				data={filteredData ?? []}
+				data={filteredData}
 				filterComponent={filterComponent}
-				refresh={() => {}}
-				loading={false}
+				refresh={refetch}
+				loading={isLoading}
 			/>
 			<CSVUploadDialog
 				isOpen={isUploadDialogOpen}

@@ -1,38 +1,58 @@
+"use client";
+
 import { KPICard } from "@/components/KPICard";
 import PageHeader from "@/components/pageheader";
 import { MdOutlineVerifiedUser } from "react-icons/md";
 import { RiCloseCircleLine, RiProgress1Line } from "react-icons/ri";
 import { RiProgress8Fill } from "react-icons/ri";
 import VerificationJobsTable from "./_components/verificationJobsTable";
-
-const KPIs = [
-	{
-		label: "Total Verification Jobs",
-		value: 3,
-		change: 70,
-		icon: RiProgress8Fill,
-	},
-	{
-		label: "Verification In Progress",
-		value: 0,
-		change: 0,
-		icon: RiProgress1Line,
-	},
-	{
-		label: "Verification Done",
-		value: 3,
-		change: 100,
-		icon: MdOutlineVerifiedUser,
-	},
-	{
-		label: "Verification Failed",
-		value: 0,
-		change: 0,
-		icon: RiCloseCircleLine,
-	},
-];
+import { useApiQuery } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
+import { VerificationJob } from "@/interfaces/job";
 
 export default function VerifyEmail() {
+	const {
+		data: verificationJobs,
+		isFetching: isFetchingVerificationJobs,
+		refetch: refetchVerificationJobs,
+	} = useApiQuery<Response<VerificationJob[]>>(
+		["verification-jobs"],
+		"/verify-email/jobs"
+	);
+
+	const KPIs = [
+		{
+			label: "Total Verification Jobs",
+			value: verificationJobs?.data?.length || 0,
+			change: null,
+			icon: RiProgress8Fill,
+		},
+		{
+			label: "Verification In Progress",
+			value:
+				verificationJobs?.data?.filter((job) => job.status === "in-progress")
+					.length || 0,
+			change: null,
+			icon: RiProgress1Line,
+		},
+		{
+			label: "Verification Done",
+			value:
+				verificationJobs?.data?.filter((job) => job.status === "completed")
+					.length || 0,
+			change: null,
+			icon: MdOutlineVerifiedUser,
+		},
+		{
+			label: "Verification Failed",
+			value:
+				verificationJobs?.data?.filter((job) => job.status === "failed")
+					.length || 0,
+			change: null,
+			icon: RiCloseCircleLine,
+		},
+	];
+
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
 			<PageHeader title="Verify Email" />
@@ -42,7 +62,12 @@ export default function VerifyEmail() {
 					<KPICard kpi={kpi} key={index} />
 				))}
 			</div>
-			<VerificationJobsTable />
+
+			<VerificationJobsTable
+				jobs={verificationJobs?.data}
+				isLoading={isFetchingVerificationJobs}
+				refetch={refetchVerificationJobs}
+			/>
 		</div>
 	);
 }

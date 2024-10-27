@@ -37,6 +37,7 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import Link from "next/link";
+import VerifyEmailsDialog from "./verifyEmailsDialog";
 
 const columns: ColumnDef<ScrapingJob>[] = [
 	{
@@ -97,6 +98,8 @@ const columns: ColumnDef<ScrapingJob>[] = [
 export default function ScrapingJobsTable() {
 	const [status, setStatus] = useState("all");
 	const [jobToDelete, setJobToDelete] = useState<ScrapingJob | null>(null);
+	const [verifyDialogOpen, setVerifyDialogOpen] = useState(false);
+	const [selectedJob, setSelectedJob] = useState<ScrapingJob | null>(null);
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
@@ -161,6 +164,34 @@ export default function ScrapingJobsTable() {
 		}
 	};
 
+	const { mutate: verifyEmails } = useApiMutation(
+		`/scraping-jobs/${selectedJob?.id}/verify-emails`,
+		"POST",
+		{
+			onSuccess: () => {
+				toast({
+					title: "Verification Started",
+					description: "The email verification process has been initiated.",
+				});
+				setVerifyDialogOpen(false);
+				refetchScrapingJobs();
+			},
+			onError: () => {
+				toast({
+					title: "Verification Failed",
+					description: "There was an error starting the verification process.",
+					variant: "destructive",
+				});
+			},
+		}
+	);
+
+	const handleVerifyEmails = () => {
+		if (selectedJob) {
+			verifyEmails({ params: {}, body: {} });
+		}
+	};
+
 	return (
 		<>
 			<DataTable
@@ -193,6 +224,16 @@ export default function ScrapingJobsTable() {
 											<Link href={`/scraping/${scrapingJob.id}`}>
 												<DropdownMenuItem>View Job</DropdownMenuItem>
 											</Link>
+											{scrapingJob.status === ScrapingStatus.COMPLETED && (
+												<DropdownMenuItem
+													onClick={() => {
+														setSelectedJob(scrapingJob);
+														setVerifyDialogOpen(true);
+													}}
+												>
+													Verify Emails
+												</DropdownMenuItem>
+											)}
 											<DropdownMenuItem
 												onClick={() => setJobToDelete(scrapingJob)}
 											>
@@ -236,6 +277,13 @@ export default function ScrapingJobsTable() {
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
+
+			<VerifyEmailsDialog
+				isOpen={verifyDialogOpen}
+				onClose={() => setVerifyDialogOpen(false)}
+				onVerify={handleVerifyEmails}
+				emailCount={selectedJob?.emailsCollected || 0}
+			/>
 		</>
 	);
 }
