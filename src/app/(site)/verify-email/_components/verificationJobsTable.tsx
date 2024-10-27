@@ -136,7 +136,7 @@ export default function VerificationJobsTable({
 
 	const { mutate: deleteVerificationJob, isPending: isDeleting } =
 		useApiMutation<unknown, {}, { id: string }>(
-			(params) => `/verify-email/jobs/${params.id}`,
+			(params) => `/verify-email/job/${params.id}`,
 			"DELETE",
 			{
 				onSuccess: () => {
@@ -146,7 +146,7 @@ export default function VerificationJobsTable({
 							"The verification job and related data have been deleted.",
 					});
 					refetch();
-					refetchVerificationStats(["verification-jobs-stats"]);
+					refetchVerificationStats(["verification-jobs"]);
 					setJobToDelete(null);
 				},
 				onError: (error) => {
