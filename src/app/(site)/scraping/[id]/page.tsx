@@ -44,7 +44,18 @@ const columns: ColumnDef<Contact>[] = [
 	},
 	{
 		accessorKey: "isVerified",
-		header: "Verified",
+		header: ({ column }) => {
+			return (
+				<Button
+					variant="ghost"
+					onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+					className="py-4 px-0 hover:bg-transparent"
+				>
+					Verified
+					<ArrowUpDown className="ml-2 h-4 w-4" />
+				</Button>
+			);
+		},
 		cell: ({ row }) => (
 			<Badge variant={row.original.isVerified ? "default" : "secondary"}>
 				{row.original.isVerified ? "Yes" : "No"}
