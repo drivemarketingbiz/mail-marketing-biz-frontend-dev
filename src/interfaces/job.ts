@@ -16,6 +16,13 @@ export enum ScrapingType {
    TWITTER = "twitter"
 }
 
+export interface Contact {
+   id: string;
+   name: string;
+   email: string;
+   isVerified: boolean;
+}
+
 export interface ScrapingJob {
    id: string;
 
@@ -35,6 +42,8 @@ export interface ScrapingJob {
    verifiedEmails: number;
 
    status: ScrapingStatus;
+
+   contacts: Contact[];
 
    createdAt: string;
    updatedAt: string;

@@ -4,7 +4,7 @@ import { ArrowUpIcon, ArrowDownIcon } from "lucide-react";
 export interface KPI {
 	label: string;
 	value: number;
-	change: number;
+	change: number | null;
 	icon: React.ElementType;
 }
 
@@ -21,20 +21,22 @@ export function KPICard({ kpi, loading }: KPICardProps) {
 			<CardContent loading={loading} className="p-4 sm:p-6">
 				<div className="flex items-center justify-between mb-2 sm:mb-4">
 					<IconComponent className="text-primary w-5 h-5 sm:w-6 sm:h-6" />
-					<span
-						className={`text-xs sm:text-sm font-medium px-2 py-1 rounded-full ${
-							kpi.change > 0
-								? "bg-green-100 text-green-800"
-								: "bg-red-100 text-red-800"
-						}`}
-					>
-						{kpi.change > 0 ? (
-							<ArrowUpIcon className="inline h-3 w-3 sm:h-4 sm:w-4 mr-1" />
-						) : (
-							<ArrowDownIcon className="inline h-3 w-3 sm:h-4 sm:w-4 mr-1" />
-						)}
-						{Math.abs(kpi.change)}%
-					</span>
+					{kpi.change && (
+						<span
+							className={`text-xs sm:text-sm font-medium px-2 py-1 rounded-full ${
+								kpi.change && kpi.change > 0
+									? "bg-green-100 text-green-800"
+									: "bg-red-100 text-red-800"
+							}`}
+						>
+							{kpi.change && kpi.change > 0 ? (
+								<ArrowUpIcon className="inline h-3 w-3 sm:h-4 sm:w-4 mr-1" />
+							) : (
+								<ArrowDownIcon className="inline h-3 w-3 sm:h-4 sm:w-4 mr-1" />
+							)}
+							{kpi.change && Math.abs(kpi.change)}%
+						</span>
+					)}
 				</div>
 				<div className="space-y-1">
 					<h2 className="text-xl sm:text-2xl font-bold tracking-tight">

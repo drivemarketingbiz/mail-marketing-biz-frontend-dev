@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
+import Link from "next/link";
 
 const columns: ColumnDef<ScrapingJob>[] = [
 	{
@@ -189,7 +190,9 @@ export default function ScrapingJobsTable() {
 												Copy Job ID
 											</DropdownMenuItem>
 											<DropdownMenuSeparator />
-											<DropdownMenuItem>View Job</DropdownMenuItem>
+											<Link href={`/scraping/${scrapingJob.id}`}>
+												<DropdownMenuItem>View Job</DropdownMenuItem>
+											</Link>
 											<DropdownMenuItem
 												onClick={() => setJobToDelete(scrapingJob)}
 											>
