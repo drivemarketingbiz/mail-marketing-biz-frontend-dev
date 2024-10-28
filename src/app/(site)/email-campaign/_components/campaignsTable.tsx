@@ -23,6 +23,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
 import { MdOutlineCampaign } from "react-icons/md";
+import NewCampaignSheet from "./newCampaignSheet";
 
 interface Campaign {
 	id: string;
@@ -98,6 +99,7 @@ const columns: ColumnDef<Campaign>[] = [
 
 export default function CampaignsTable() {
 	const [status, setStatus] = useState("all");
+	const [isNewCampaignOpen, setIsNewCampaignOpen] = useState(false);
 
 	const filteredData = campaigns.filter(
 		(campaign) =>
@@ -121,49 +123,59 @@ export default function CampaignsTable() {
 	);
 
 	return (
-		<DataTable
-			title="Campaigns"
-			action={
-				<Button size="sm" icon={<MdOutlineCampaign />}>
-					Start New Campaign
-				</Button>
-			}
-			columns={[
-				...columns,
-				{
-					id: "actions",
-					cell: ({ row }) => {
-						const user = row.original;
-						return (
-							<div className="flex items-center justify-end">
-								<DropdownMenu>
-									<DropdownMenuTrigger asChild>
-										<Button variant="ghost" className="h-8 w-8 p-0">
-											<span className="sr-only">Open menu</span>
-											<MoreHorizontal className="h-4 w-4" />
-										</Button>
-									</DropdownMenuTrigger>
-									<DropdownMenuContent align="end">
-										<DropdownMenuLabel>Actions</DropdownMenuLabel>
-										<DropdownMenuItem
-											onClick={() => navigator.clipboard.writeText(user.id)}
-										>
-											Copy Campaign ID
-										</DropdownMenuItem>
-										<DropdownMenuSeparator />
-										<DropdownMenuItem>View Campaign</DropdownMenuItem>
-										<DropdownMenuItem>Delete Campaign</DropdownMenuItem>
-									</DropdownMenuContent>
-								</DropdownMenu>
-							</div>
-						);
+		<>
+			<DataTable
+				title="Campaigns"
+				action={
+					<Button
+						size="sm"
+						icon={<MdOutlineCampaign />}
+						onClick={() => setIsNewCampaignOpen(true)}
+					>
+						Start New Campaign
+					</Button>
+				}
+				columns={[
+					...columns,
+					{
+						id: "actions",
+						cell: ({ row }) => {
+							const user = row.original;
+							return (
+								<div className="flex items-center justify-end">
+									<DropdownMenu>
+										<DropdownMenuTrigger asChild>
+											<Button variant="ghost" className="h-8 w-8 p-0">
+												<span className="sr-only">Open menu</span>
+												<MoreHorizontal className="h-4 w-4" />
+											</Button>
+										</DropdownMenuTrigger>
+										<DropdownMenuContent align="end">
+											<DropdownMenuLabel>Actions</DropdownMenuLabel>
+											<DropdownMenuItem
+												onClick={() => navigator.clipboard.writeText(user.id)}
+											>
+												Copy Campaign ID
+											</DropdownMenuItem>
+											<DropdownMenuSeparator />
+											<DropdownMenuItem>View Campaign</DropdownMenuItem>
+											<DropdownMenuItem>Delete Campaign</DropdownMenuItem>
+										</DropdownMenuContent>
+									</DropdownMenu>
+								</div>
+							);
+						},
 					},
-				},
-			]}
-			data={filteredData ?? []}
-			filterComponent={filterComponent}
-			refresh={() => {}}
-			loading={false}
-		/>
+				]}
+				data={filteredData ?? []}
+				filterComponent={filterComponent}
+				refresh={() => {}}
+				loading={false}
+			/>
+			<NewCampaignSheet
+				isOpen={isNewCampaignOpen}
+				onClose={() => setIsNewCampaignOpen(false)}
+			/>
+		</>
 	);
 }

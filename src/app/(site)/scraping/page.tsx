@@ -72,25 +72,25 @@ export default function Scraping() {
 		{
 			label: "Total Scrapping Jobs",
 			value: scrapingJobsStats?.data.totalJobs.count || 0,
-			change: scrapingJobsStats?.data.totalJobs.change || 0,
+			change: scrapingJobsStats?.data.totalJobs.change || null,
 			icon: RiProgress8Fill,
 		},
 		{
 			label: "Scrapping Jobs In Progress",
 			value: scrapingJobsStats?.data.inProgressJobs.count || 0,
-			change: scrapingJobsStats?.data.inProgressJobs.change || 0,
+			change: scrapingJobsStats?.data.inProgressJobs.change || null,
 			icon: MdPendingActions,
 		},
 		{
 			label: "Completed Scrapping Jobs",
 			value: scrapingJobsStats?.data.completedJobs.count || 0,
-			change: scrapingJobsStats?.data.completedJobs.change || 0,
+			change: scrapingJobsStats?.data.completedJobs.change || null,
 			icon: MdDoneAll,
 		},
 		{
 			label: "Failed Scrapping Jobs",
 			value: scrapingJobsStats?.data.failedJobs.count || 0,
-			change: scrapingJobsStats?.data.failedJobs.change || 0,
+			change: scrapingJobsStats?.data.failedJobs.change || null,
 			icon: RiCloseCircleLine,
 		},
 	];
