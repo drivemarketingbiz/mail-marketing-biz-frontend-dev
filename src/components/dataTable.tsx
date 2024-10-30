@@ -207,7 +207,7 @@ export function DataTable<TData, TValue>({
 									>
 										{loading ? (
 											<div className="flex items-center justify-center">
-												<ClipLoader size={20} className="mr-2" />
+												<ClipLoader size={14} className="mr-2" />
 												Loading data...
 											</div>
 										) : globalFilter ? (
