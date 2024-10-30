@@ -212,7 +212,9 @@ export function DataTable<TData, TValue>({
 											</div>
 										) : globalFilter ? (
 											<div className="flex flex-col items-center justify-center text-muted-foreground">
-												<p>No results found for "{globalFilter}"</p>
+												<p>
+													No results found for <b>{globalFilter}</b>
+												</p>
 												<p className="text-sm">
 													Try adjusting your search or filters
 												</p>
