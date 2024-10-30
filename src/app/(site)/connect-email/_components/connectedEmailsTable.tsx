@@ -34,7 +34,6 @@ import {
 interface Email {
 	id: string;
 	name: string;
-	provider: string;
 	host: string;
 	port: number;
 	username: string;
@@ -65,13 +64,6 @@ const columns: ColumnDef<Email>[] = [
 				</Button>
 			);
 		},
-	},
-	{
-		accessorKey: "provider",
-		header: "Provider",
-		cell: ({ row }) => (
-			<span className="capitalize">{row.original.provider}</span>
-		),
 	},
 	{
 		accessorKey: "host",

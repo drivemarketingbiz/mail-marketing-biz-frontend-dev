@@ -20,13 +20,6 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { useApiMutation } from "@/hooks/useApi";
 import { useToast } from "@/components/ui/use-toast";
@@ -120,27 +113,30 @@ export default function ConnectEmailDialog({
 
 						<FormField
 							control={form.control}
-							name="provider"
+							name="domainName"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel>Provider</FormLabel>
-									<Select
-										onValueChange={field.onChange}
-										defaultValue={field.value}
-									>
-										<FormControl>
-											<SelectTrigger>
-												<SelectValue placeholder="Select provider" />
-											</SelectTrigger>
-										</FormControl>
-										<SelectContent>
-											{emailProviders.map((provider) => (
-												<SelectItem key={provider} value={provider}>
-													{provider}
-												</SelectItem>
-											))}
-										</SelectContent>
-									</Select>
+									<FormLabel>Domain Name</FormLabel>
+									<FormControl>
+										<Input placeholder="example.com" {...field} />
+									</FormControl>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
+
+						<FormField
+							control={form.control}
+							name="allowedEmails"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel>Allowed Emails (comma-separated)</FormLabel>
+									<FormControl>
+										<Input
+											placeholder="email1@example.com, email2@example.com"
+											{...field}
+										/>
+									</FormControl>
 									<FormMessage />
 								</FormItem>
 							)}
@@ -210,38 +206,7 @@ export default function ConnectEmailDialog({
 							/>
 						</div>
 
-						<FormField
-							control={form.control}
-							name="domainName"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Domain Name</FormLabel>
-									<FormControl>
-										<Input placeholder="example.com" {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-
-						<FormField
-							control={form.control}
-							name="allowedEmails"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Allowed Emails (comma-separated)</FormLabel>
-									<FormControl>
-										<Input
-											placeholder="email1@example.com, email2@example.com"
-											{...field}
-										/>
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-
-						<div className="flex items-center justify-start gap-4">
+						<div className="flex items-start justify-start gap-4 pt-2">
 							<FormField
 								control={form.control}
 								name="secure"
