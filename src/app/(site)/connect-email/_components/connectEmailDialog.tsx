@@ -32,7 +32,7 @@ const connectEmailSchema = z.object({
 	username: z.string().min(1, "Username is required"),
 	password: z.string().min(1, "Password is required"),
 	domainName: z.string().min(1, "Domain name is required"),
-	allowedEmails: z.string().optional(),
+	allowedEmails: z.string().min(1, "At least one allowed email is required"),
 	secure: z.boolean().default(true),
 	isDefault: z.boolean().default(false),
 });
@@ -138,6 +138,10 @@ export default function ConnectEmailDialog({
 										/>
 									</FormControl>
 									<FormMessage />
+									<p className="text-sm text-muted-foreground">
+										These are the email addresses that can be used as senders
+										for this domain
+									</p>
 								</FormItem>
 							)}
 						/>

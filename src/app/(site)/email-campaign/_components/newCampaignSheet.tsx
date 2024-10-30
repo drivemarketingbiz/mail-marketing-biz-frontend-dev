@@ -221,16 +221,20 @@ export default function NewCampaignSheet({
 															.filter(
 																(connection) =>
 																	connection.isDomainVerified &&
-																	connection.domainName === selectedDomain
+																	connection.domainName === selectedDomain &&
+																	connection.allowedEmails &&
+																	connection.allowedEmails.length > 0
 															)
-															.map((connection) => (
-																<SelectItem
-																	key={connection.id}
-																	value={`${connection.username}@${connection.domainName}`}
-																>
-																	{`${connection.username}@${connection.domainName}`}
-																</SelectItem>
-															))}
+															.map((connection) =>
+																connection.allowedEmails?.map((email) => (
+																	<SelectItem
+																		key={`${connection.id}-${email}`}
+																		value={email}
+																	>
+																		{email}
+																	</SelectItem>
+																))
+															)}
 													</SelectContent>
 												</Select>
 											) : (

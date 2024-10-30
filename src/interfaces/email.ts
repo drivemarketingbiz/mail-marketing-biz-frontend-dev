@@ -1,11 +1,17 @@
 export interface Email {
    id: string;
    name: string;
-   username: string;
-   provider: string;
    host: string;
    port: number;
+   username: string;
    domainName: string;
-   isDomainVerified: boolean;
+   secure: boolean;
    isDefault: boolean;
-} 
+   isActive: boolean;
+   isDomainVerified: boolean;
+   allowedEmails: string[] | null;
+   lastErrorMessage: string | null;
+   lastTestedAt: string;
+   createdAt: string;
+   updatedAt: string;
+}
