@@ -37,6 +37,11 @@ import {
 import { CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
+import { useApiQuery } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
+import Link from "next/link";
+import { Email } from "@/interfaces/email";
+import { ArrowRightIcon } from "lucide-react";
 
 const campaignFormSchema = z.object({
 	name: z.string().min(2, "Campaign name must be at least 2 characters"),
@@ -81,11 +86,11 @@ export default function NewCampaignSheet({
 		onClose();
 	}
 
-	// Mock domains data - replace with actual domains from your API
-	const domains = [
-		{ id: "1", name: "example.com" },
-		{ id: "2", name: "mydomain.com" },
-	];
+	// Add query for email connections
+	const { data: emailConnections } = useApiQuery<Response<Email[]>>(
+		["email-connections"],
+		"/email-connections"
+	);
 
 	return (
 		<Sheet open={isOpen} onOpenChange={onClose}>
@@ -119,43 +124,109 @@ export default function NewCampaignSheet({
 							render={({ field }) => (
 								<FormItem>
 									<FormLabel>Domain</FormLabel>
-									<Select
-										onValueChange={field.onChange}
-										defaultValue={field.value}
-									>
-										<FormControl>
-											<SelectTrigger>
-												<SelectValue placeholder="Select a domain" />
-											</SelectTrigger>
-										</FormControl>
-										<SelectContent>
-											{domains.map((domain) => (
-												<SelectItem key={domain.id} value={domain.name}>
-													{domain.name}
-												</SelectItem>
-											))}
-										</SelectContent>
-									</Select>
+									<FormControl>
+										{emailConnections?.data &&
+										emailConnections.data.length > 0 ? (
+											<Select
+												onValueChange={field.onChange}
+												defaultValue={field.value}
+												disabled={
+													!emailConnections.data.some(
+														(connection) => connection.isDomainVerified
+													)
+												}
+											>
+												<FormControl>
+													<SelectTrigger>
+														<SelectValue placeholder="Select a domain" />
+													</SelectTrigger>
+												</FormControl>
+												<SelectContent>
+													{emailConnections.data
+														.filter((connection) => connection.isDomainVerified)
+														.map((connection) => (
+															<SelectItem
+																key={connection.id}
+																value={connection.domainName}
+															>
+																{connection.domainName}
+															</SelectItem>
+														))}
+												</SelectContent>
+											</Select>
+										) : (
+											<div className="space-y-2">
+												<Input placeholder="example.com" {...field} disabled />
+												<Link
+													href="/connect-email"
+													className="text-sm text-primary hover:underline flex items-center gap-2"
+												>
+													Connect an email server to use domains
+													<ArrowRightIcon className="h-4 w-4" />
+												</Link>
+											</div>
+										)}
+									</FormControl>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
+
+						<FormField
+							control={form.control}
+							name="fromEmail"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel>From Email</FormLabel>
+									<FormControl>
+										{emailConnections?.data &&
+										emailConnections.data.length > 0 ? (
+											<Select
+												onValueChange={field.onChange}
+												defaultValue={field.value}
+											>
+												<FormControl>
+													<SelectTrigger>
+														<SelectValue placeholder="Select sender email" />
+													</SelectTrigger>
+												</FormControl>
+												<SelectContent>
+													{emailConnections.data.map((connection) => (
+														<SelectItem
+															key={connection.id}
+															value={connection.username}
+															disabled={!connection.isDomainVerified}
+														>
+															{connection.username}
+															{!connection.isDomainVerified &&
+																" (Domain not verified)"}
+														</SelectItem>
+													))}
+												</SelectContent>
+											</Select>
+										) : (
+											<div className="space-y-2">
+												<Input
+													placeholder="from@example.com"
+													{...field}
+													disabled
+												/>
+												<Link
+													href="/connect-email"
+													className="text-sm text-primary hover:underline flex items-center gap-2"
+												>
+													Connect an email server first
+													<ArrowRightIcon className="h-4 w-4" />
+												</Link>
+											</div>
+										)}
+									</FormControl>
 									<FormMessage />
 								</FormItem>
 							)}
 						/>
 
 						<div className="grid grid-cols-2 gap-4">
-							<FormField
-								control={form.control}
-								name="fromEmail"
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel>From Email</FormLabel>
-										<FormControl>
-											<Input placeholder="from@example.com" {...field} />
-										</FormControl>
-										<FormMessage />
-									</FormItem>
-								)}
-							/>
-
 							<FormField
 								control={form.control}
 								name="toEmail"
@@ -169,9 +240,7 @@ export default function NewCampaignSheet({
 									</FormItem>
 								)}
 							/>
-						</div>
 
-						<div className="grid grid-cols-2 gap-4">
 							<FormField
 								control={form.control}
 								name="replyToEmail"
@@ -185,7 +254,9 @@ export default function NewCampaignSheet({
 									</FormItem>
 								)}
 							/>
+						</div>
 
+						<div className="grid grid-cols-2 gap-4">
 							<FormField
 								control={form.control}
 								name="senderName"
