@@ -21,15 +21,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { useApiMutation } from "@/hooks/useApi";
+import { useApiMutation, useApiRefetch } from "@/hooks/useApi";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
 
-const emailProviders = ["smtp", "gmail", "outlook", "custom"] as const;
-
 const connectEmailSchema = z.object({
 	name: z.string().min(2, "Name must be at least 2 characters"),
-	provider: z.enum(emailProviders),
 	host: z.string().min(1, "Host is required"),
 	port: z.coerce.number().min(1, "Port is required"),
 	username: z.string().min(1, "Username is required"),
@@ -61,6 +58,8 @@ export default function ConnectEmailDialog({
 
 	const showErrorToast = useErrorToast();
 
+	const refetchAPI = useApiRefetch();
+
 	const { mutate: connectEmail, isPending } = useApiMutation(
 		"/email-connections",
 		"POST",
@@ -70,6 +69,7 @@ export default function ConnectEmailDialog({
 					title: "Success",
 					description: "Email server connected successfully",
 				});
+				refetchAPI(["email-connections"]);
 				onClose();
 				form.reset();
 			},

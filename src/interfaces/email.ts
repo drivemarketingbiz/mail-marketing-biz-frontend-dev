@@ -7,5 +7,6 @@ export interface Email {
    port: number;
    domainName: string;
    isDomainVerified: boolean;
+   email: string;
    isDefault: boolean;
 } 
