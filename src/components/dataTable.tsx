@@ -39,6 +39,8 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { ClipLoader } from "react-spinners";
+import { cn } from "@/lib/utils";
 
 interface DataTableProps<TData, TValue> {
 	title: string;
@@ -95,7 +97,7 @@ export function DataTable<TData, TValue>({
 	}, [rowsPerPage, table]);
 
 	return (
-		<Card className={`w-full ${className}`}>
+		<Card className={cn("w-full", className)}>
 			<CardHeader className="flex flex-row items-center justify-between space-y-2 sm:space-y-0">
 				<CardTitle>{title}</CardTitle>
 				{action}
@@ -203,7 +205,23 @@ export function DataTable<TData, TValue>({
 										colSpan={columns.length}
 										className="h-24 text-center"
 									>
-										No results.
+										{loading ? (
+											<div className="flex items-center justify-center">
+												<ClipLoader size={20} className="mr-2" />
+												Loading data...
+											</div>
+										) : globalFilter ? (
+											<div className="flex flex-col items-center justify-center text-muted-foreground">
+												<p>No results found for "{globalFilter}"</p>
+												<p className="text-sm">
+													Try adjusting your search or filters
+												</p>
+											</div>
+										) : (
+											<div className="flex flex-col items-center justify-center text-muted-foreground">
+												<p>No data available</p>
+											</div>
+										)}
 									</TableCell>
 								</TableRow>
 							)}
