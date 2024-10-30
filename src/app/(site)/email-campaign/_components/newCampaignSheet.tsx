@@ -226,9 +226,9 @@ export default function NewCampaignSheet({
 															.map((connection) => (
 																<SelectItem
 																	key={connection.id}
-																	value={connection.email}
+																	value={`${connection.username}@${connection.domainName}`}
 																>
-																	{connection.email}
+																	{`${connection.username}@${connection.domainName}`}
 																</SelectItem>
 															))}
 													</SelectContent>
