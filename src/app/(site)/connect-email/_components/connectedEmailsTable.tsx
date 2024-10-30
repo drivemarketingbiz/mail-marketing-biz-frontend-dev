@@ -15,8 +15,7 @@ import {
 import { useState } from "react";
 import { VscDebugDisconnect } from "react-icons/vsc";
 import ConnectEmailDialog from "./connectEmailDialog";
-import { useApiMutation, useApiQuery } from "@/hooks/useApi";
-import { Response } from "@/interfaces/response";
+import { useApiMutation } from "@/hooks/useApi";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { Badge } from "@/components/ui/badge";
@@ -76,20 +75,21 @@ const columns: ColumnDef<Email>[] = [
 	},
 ];
 
-export default function ConnectedEmailsTable() {
+interface ConnectedEmailsTableProps {
+	emailConnections: Email[];
+	isLoading: boolean;
+	refetch: () => void;
+}
+
+export default function ConnectedEmailsTable({
+	emailConnections,
+	isLoading,
+	refetch,
+}: ConnectedEmailsTableProps) {
 	const [isConnectDialogOpen, setIsConnectDialogOpen] = useState(false);
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 	const [emailToDelete, setEmailToDelete] = useState<Email | null>(null);
-
-	const {
-		data: emailConnections,
-		isFetching,
-		refetch,
-	} = useApiQuery<Response<Email[]>>(
-		["email-connections"],
-		"/email-connections"
-	);
 
 	const { mutate: deleteEmailConnection, isPending: isDeleting } =
 		useApiMutation<unknown, {}, { id: string }>(
@@ -194,9 +194,9 @@ export default function ConnectedEmailsTable() {
 						},
 					},
 				]}
-				data={emailConnections?.data ?? []}
+				data={emailConnections}
 				refresh={refetch}
-				loading={isFetching}
+				loading={isLoading}
 			/>
 			<ConnectEmailDialog
 				isOpen={isConnectDialogOpen}
