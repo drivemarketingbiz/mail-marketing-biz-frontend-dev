@@ -24,36 +24,13 @@ import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
 import { MdOutlineCampaign } from "react-icons/md";
 import NewCampaignSheet from "./newCampaignSheet";
+import { EmailCampaign } from "@/interfaces/email-campaign";
+import { useApiMutation } from "@/hooks/useApi";
+import { useToast } from "@/components/ui/use-toast";
+import { useErrorToast } from "@/hooks/useErrorToast";
+import Link from "next/link";
 
-interface Campaign {
-	id: string;
-	name: string;
-	scheduledAt: Date;
-	status: "done" | "in-progress" | "failed";
-}
-
-const campaigns: Campaign[] = [
-	{
-		id: "1",
-		name: "John",
-		scheduledAt: new Date(),
-		status: "done",
-	},
-	{
-		id: "2",
-		name: "Jane",
-		scheduledAt: new Date(),
-		status: "in-progress",
-	},
-	{
-		id: "3",
-		name: "Doe",
-		scheduledAt: new Date(),
-		status: "failed",
-	},
-];
-
-const columns: ColumnDef<Campaign>[] = [
+const columns: ColumnDef<EmailCampaign>[] = [
 	{
 		accessorKey: "name",
 		header: ({ column }) => {
@@ -68,14 +45,25 @@ const columns: ColumnDef<Campaign>[] = [
 				</Button>
 			);
 		},
-		cell: ({ row }) => <span className="capitalize">{row.original.name}</span>,
 	},
 	{
-		accessorKey: "scheduledAt",
-		header: "Scheduled At",
+		accessorKey: "subject",
+		header: "Subject",
+	},
+	{
+		accessorKey: "scheduledFor",
+		header: "Scheduled For",
 		cell: ({ row }) => (
-			<span className="capitalize">{formatDate(row.original.scheduledAt)}</span>
+			<span>{formatDate(row.original.scheduledFor)}</span>
 		),
+	},
+	{
+		accessorKey: "totalRecipients",
+		header: "Recipients",
+	},
+	{
+		accessorKey: "emailsSent",
+		header: "Sent",
 	},
 	{
 		accessorKey: "status",
@@ -83,23 +71,52 @@ const columns: ColumnDef<Campaign>[] = [
 		cell: ({ row }) => (
 			<Badge
 				variant={
-					row.original.status === "done"
+					row.original.status === "completed"
 						? "default"
-						: row.original.status === "in-progress"
+						: row.original.status === "in_progress"
 						? "secondary"
-						: "destructive"
+						: row.original.status === "failed"
+						? "destructive"
+						: "outline"
 				}
 				className="capitalize"
 			>
-				{row.original.status}
+				{row.original.status.replace(/_/g, " ")}
 			</Badge>
 		),
 	},
 ];
 
-export default function CampaignsTable() {
+interface CampaignsTableProps {
+	campaigns: EmailCampaign[];
+	isLoading: boolean;
+	refetch: () => void;
+}
+
+export default function CampaignsTable({ campaigns, isLoading, refetch }: CampaignsTableProps) {
 	const [status, setStatus] = useState("all");
 	const [isNewCampaignOpen, setIsNewCampaignOpen] = useState(false);
+	const [campaignToDelete, setCampaignToDelete] = useState<EmailCampaign | null>(null);
+	const { toast } = useToast();
+	const showErrorToast = useErrorToast();
+
+	const { mutate: deleteCampaign, isPending: isDeleting } = useApiMutation<
+		unknown,
+		{},
+		{ id: string }
+	>((params) => `/email-campaigns/${params.id}`, "DELETE", {
+		onSuccess: () => {
+			toast({
+				title: "Campaign deleted",
+				description: "The campaign has been deleted successfully.",
+			});
+			refetch();
+			setCampaignToDelete(null);
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
 
 	const filteredData = campaigns.filter(
 		(campaign) =>
@@ -114,9 +131,12 @@ export default function CampaignsTable() {
 				</SelectTrigger>
 				<SelectContent>
 					<SelectItem value="all">All</SelectItem>
-					<SelectItem value="done">Done</SelectItem>
-					<SelectItem value="in-progress">In Progress</SelectItem>
+					<SelectItem value="draft">Draft</SelectItem>
+					<SelectItem value="scheduled">Scheduled</SelectItem>
+					<SelectItem value="in_progress">In Progress</SelectItem>
+					<SelectItem value="completed">Completed</SelectItem>
 					<SelectItem value="failed">Failed</SelectItem>
+					<SelectItem value="cancelled">Cancelled</SelectItem>
 				</SelectContent>
 			</Select>
 		</div>
@@ -140,7 +160,7 @@ export default function CampaignsTable() {
 					{
 						id: "actions",
 						cell: ({ row }) => {
-							const user = row.original;
+							const campaign = row.original;
 							return (
 								<div className="flex items-center justify-end">
 									<DropdownMenu>
@@ -153,13 +173,20 @@ export default function CampaignsTable() {
 										<DropdownMenuContent align="end">
 											<DropdownMenuLabel>Actions</DropdownMenuLabel>
 											<DropdownMenuItem
-												onClick={() => navigator.clipboard.writeText(user.id)}
+												onClick={() => navigator.clipboard.writeText(campaign.id)}
 											>
 												Copy Campaign ID
 											</DropdownMenuItem>
 											<DropdownMenuSeparator />
-											<DropdownMenuItem>View Campaign</DropdownMenuItem>
-											<DropdownMenuItem>Delete Campaign</DropdownMenuItem>
+											<Link href={`/email-campaign/${campaign.id}`}>
+												<DropdownMenuItem>View Campaign</DropdownMenuItem>
+											</Link>
+											<DropdownMenuItem 
+												onClick={() => setCampaignToDelete(campaign)}
+												disabled={campaign.status === "in_progress"}
+											>
+												Delete Campaign
+											</DropdownMenuItem>
 										</DropdownMenuContent>
 									</DropdownMenu>
 								</div>
@@ -167,10 +194,10 @@ export default function CampaignsTable() {
 						},
 					},
 				]}
-				data={filteredData ?? []}
+				data={filteredData}
 				filterComponent={filterComponent}
-				refresh={() => {}}
-				loading={false}
+				refresh={refetch}
+				loading={isLoading}
 			/>
 			<NewCampaignSheet
 				isOpen={isNewCampaignOpen}
