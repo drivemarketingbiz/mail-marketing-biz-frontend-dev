@@ -49,9 +49,18 @@ export interface ScrapingJob {
    updatedAt: string;
 }
 
+export enum VerificationStatus {
+   PENDING = 'pending',
+   IN_PROGRESS = 'in_progress',
+   COMPLETED = 'completed',
+   FAILED = 'failed',
+   CANCELLED = 'cancelled',
+   PAUSED = 'paused',
+}
+
 export interface VerificationJob {
    id: string;
-   status: "completed" | "in_progress" | "failed";
+   status: VerificationStatus;
    errorMessage: string | null;
    createdAt: string;
    updatedAt: string;

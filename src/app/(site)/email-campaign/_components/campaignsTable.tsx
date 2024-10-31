@@ -289,8 +289,8 @@ export default function CampaignsTable({
 				<AlertDialogContent>
 					<AlertDialogHeader>
 						<AlertDialogTitle>
-							Are you sure you want to delete the campaign "
-							{campaignToDelete?.name}"?
+							Are you sure you want to delete the campaign
+							{campaignToDelete?.name}?
 						</AlertDialogTitle>
 						<AlertDialogDescription>
 							This action will delete the campaign and all related data. This
@@ -322,8 +322,8 @@ export default function CampaignsTable({
 				<AlertDialogContent>
 					<AlertDialogHeader>
 						<AlertDialogTitle>
-							Are you sure you want to pause the campaign "
-							{campaignToPause?.name}"?
+							Are you sure you want to pause the campaign
+							{campaignToPause?.name}?
 						</AlertDialogTitle>
 						<AlertDialogDescription>
 							{campaignToPause?.status === "scheduled"

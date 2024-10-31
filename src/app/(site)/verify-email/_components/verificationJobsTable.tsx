@@ -23,7 +23,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { IoCloudUploadOutline } from "react-icons/io5";
 import CSVUploadDialog from "@/app/(site)/verify-email/_components/CSVUploadDialog";
-import { VerificationJob } from "@/interfaces/job";
+import { VerificationJob, VerificationStatus } from "@/interfaces/job";
 import Link from "next/link";
 import {
 	AlertDialog,
@@ -40,7 +40,6 @@ import { useApiMutation, useApiRefetch } from "@/hooks/useApi";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { IoCheckmarkCircleOutline } from "react-icons/io5";
 import VerifyCompletedJobsDialog from "./verifyCompletedJobsDialog";
-import { VerificationStatus } from "@/enums";
 
 const columns: ColumnDef<VerificationJob>[] = [
 	{
@@ -79,6 +78,8 @@ const columns: ColumnDef<VerificationJob>[] = [
 						? "default"
 						: row.original.status === VerificationStatus.IN_PROGRESS
 						? "secondary"
+						: row.original.status === VerificationStatus.PAUSED
+						? "outline"
 						: "destructive"
 				}
 				className="capitalize"
@@ -104,6 +105,8 @@ export default function VerificationJobsTable({
 	const [jobToDelete, setJobToDelete] = useState<VerificationJob | null>(null);
 	const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
 	const [isVerifyDialogOpen, setIsVerifyDialogOpen] = useState(false);
+	const [jobToPause, setJobToPause] = useState<VerificationJob | null>(null);
+	const [jobToResume, setJobToResume] = useState<VerificationJob | null>(null);
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
@@ -235,6 +238,56 @@ export default function VerificationJobsTable({
 		startVerification({ params: { scrapingJobId: jobId }, body: {} });
 	};
 
+	const { mutate: pauseVerification, isPending: isPausing } = useApiMutation<
+		unknown,
+		{},
+		{ id: string }
+	>((params) => `/verify-email/job/${params.id}/pause`, "POST", {
+		onSuccess: () => {
+			toast({
+				title: "Verification paused",
+				description: "The verification process has been paused.",
+			});
+			refetch();
+			refetchVerificationStats(["verification-jobs"]);
+			setJobToPause(null);
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
+
+	const { mutate: resumeVerification, isPending: isResuming } = useApiMutation<
+		unknown,
+		{},
+		{ id: string }
+	>((params) => `/verify-email/job/${params.id}/resume`, "POST", {
+		onSuccess: () => {
+			toast({
+				title: "Verification resumed",
+				description: "The verification process has been resumed.",
+			});
+			refetch();
+			refetchVerificationStats(["verification-jobs"]);
+			setJobToResume(null);
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
+
+	const handlePauseConfirm = () => {
+		if (jobToPause) {
+			pauseVerification({ params: { id: jobToPause.id }, body: {} });
+		}
+	};
+
+	const handleResumeConfirm = () => {
+		if (jobToResume) {
+			resumeVerification({ params: { id: jobToResume.id }, body: {} });
+		}
+	};
+
 	return (
 		<>
 			<DataTable
@@ -284,6 +337,16 @@ export default function VerificationJobsTable({
 											<Link href={`/verify-email/${job.id}`}>
 												<DropdownMenuItem>View Job</DropdownMenuItem>
 											</Link>
+											{job.status === VerificationStatus.IN_PROGRESS && (
+												<DropdownMenuItem onClick={() => setJobToPause(job)}>
+													Pause Job
+												</DropdownMenuItem>
+											)}
+											{job.status === VerificationStatus.PAUSED && (
+												<DropdownMenuItem onClick={() => setJobToResume(job)}>
+													Resume Job
+												</DropdownMenuItem>
+											)}
 											<DropdownMenuItem onClick={() => setJobToDelete(job)}>
 												Delete Job
 											</DropdownMenuItem>
@@ -334,6 +397,56 @@ export default function VerificationJobsTable({
 							disabled={isDeleting}
 						>
 							{isDeleting ? "Deleting..." : "Delete"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+
+			<AlertDialog open={!!jobToPause} onOpenChange={() => setJobToPause(null)}>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>
+							Are you sure you want to pause the verification job for{" "}
+							{jobToPause?.scrapingJob.username}?
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							This action will pause the verification process. You can resume it
+							later.
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={handlePauseConfirm}
+							disabled={isPausing}
+						>
+							{isPausing ? "Pausing..." : "Pause"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+
+			<AlertDialog
+				open={!!jobToResume}
+				onOpenChange={() => setJobToResume(null)}
+			>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>
+							Are you sure you want to resume the verification job for{" "}
+							{jobToResume?.scrapingJob.username}?
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							This action will resume the verification process.
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={handleResumeConfirm}
+							disabled={isResuming}
+						>
+							{isResuming ? "Resuming..." : "Resume"}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>
