@@ -7,20 +7,24 @@ import {
 	DialogContent,
 	DialogHeader,
 	DialogTitle,
+	DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { IoCloudUploadOutline } from "react-icons/io5";
+import { IoCloudUploadOutline, IoDocumentTextOutline } from "react-icons/io5";
+import { cn } from "@/lib/utils";
 
 interface CSVUploadDialogProps {
 	isOpen: boolean;
 	onClose: () => void;
 	onUpload: (file: File) => void;
+	isUploading: boolean;
 }
 
 const CSVUploadDialog: React.FC<CSVUploadDialogProps> = ({
 	isOpen,
 	onClose,
 	onUpload,
+	isUploading,
 }) => {
 	const [file, setFile] = useState<File | null>(null);
 
@@ -36,12 +40,12 @@ const CSVUploadDialog: React.FC<CSVUploadDialogProps> = ({
 			"text/csv": [".csv"],
 		},
 		multiple: false,
+		maxSize: 5 * 1024 * 1024, // 5MB
 	});
 
-	const handleUpload = () => {
+	const handleUpload = async () => {
 		if (file) {
 			onUpload(file);
-			onClose();
 		}
 	};
 
@@ -50,10 +54,17 @@ const CSVUploadDialog: React.FC<CSVUploadDialogProps> = ({
 			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>Upload CSV File</DialogTitle>
+					<DialogDescription>
+						Upload a CSV file containing email addresses to verify. The file
+						should have an "email" column.
+					</DialogDescription>
 				</DialogHeader>
 				<div
 					{...getRootProps()}
-					className="border-2 border-dashed border-gray-300 rounded-md p-6 text-center cursor-pointer"
+					className={cn(
+						"border-2 border-dashed border-gray-300 rounded-md p-6 text-center cursor-pointer transition-colors",
+						isDragActive && "border-primary bg-primary/5"
+					)}
 				>
 					<input {...getInputProps()} />
 					{isDragActive ? (
@@ -64,13 +75,27 @@ const CSVUploadDialog: React.FC<CSVUploadDialogProps> = ({
 						</p>
 					)}
 					<IoCloudUploadOutline className="mx-auto mt-4 h-12 w-12 text-gray-400" />
+					<div className="mt-2 text-sm text-gray-500">
+						Maximum file size: 5MB
+					</div>
 				</div>
-				{file && <p className="mt-2">Selected file: {file.name}</p>}
+				{file && (
+					<div className="mt-2 text-sm">
+						<p className="font-medium">Selected file:</p>
+						<div className="flex items-center gap-2 mt-1">
+							<IoDocumentTextOutline className="h-4 w-4" />
+							<span>{file.name}</span>
+							<span className="text-gray-500">
+								({(file.size / 1024).toFixed(1)} KB)
+							</span>
+						</div>
+					</div>
+				)}
 				<div className="flex justify-end mt-4">
 					<Button onClick={onClose} variant="outline" className="mr-2">
 						Cancel
 					</Button>
-					<Button onClick={handleUpload} disabled={!file}>
+					<Button onClick={handleUpload} loading={isUploading}>
 						Upload
 					</Button>
 				</div>

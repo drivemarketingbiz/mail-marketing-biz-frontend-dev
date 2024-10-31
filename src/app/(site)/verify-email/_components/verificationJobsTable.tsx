@@ -132,10 +132,53 @@ export default function VerificationJobsTable({
 		</div>
 	);
 
-	const handleFileUpload = (file: File) => {
-		// Handle the file upload here
-		console.log("Uploaded file:", file);
-		// You can add your file processing logic here
+	const { mutate: uploadCSV, isPending: isUploading } = useApiMutation<
+		unknown,
+		FormData,
+		{}
+	>(() => `/verify-email/upload-csv`, "POST", {
+		onSuccess: () => {
+			toast({
+				title: "Success",
+				description:
+					"CSV file uploaded successfully. Verification process started.",
+			});
+			refetch();
+			refetchVerificationStats(["verification-jobs"]);
+			setIsUploadDialogOpen(false);
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
+
+	const handleFileUpload = async (file: File) => {
+		// Validate file type
+		if (!file.name.endsWith(".csv")) {
+			toast({
+				title: "Invalid file type",
+				description: "Please upload a CSV file",
+				variant: "destructive",
+			});
+			return;
+		}
+
+		// Validate file size (e.g., max 5MB)
+		const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+		if (file.size > maxSize) {
+			toast({
+				title: "File too large",
+				description: "Please upload a file smaller than 5MB",
+				variant: "destructive",
+			});
+			return;
+		}
+
+		// Create FormData
+		const formData = new FormData();
+		formData.append("file", file);
+
+		uploadCSV({ params: {}, body: formData });
 	};
 
 	const { mutate: deleteVerificationJob, isPending: isDeleting } =
@@ -260,6 +303,7 @@ export default function VerificationJobsTable({
 				isOpen={isUploadDialogOpen}
 				onClose={() => setIsUploadDialogOpen(false)}
 				onUpload={handleFileUpload}
+				isUploading={isUploading}
 			/>
 			<VerifyCompletedJobsDialog
 				isOpen={isVerifyDialogOpen}
@@ -275,7 +319,8 @@ export default function VerificationJobsTable({
 				<AlertDialogContent>
 					<AlertDialogHeader>
 						<AlertDialogTitle>
-							Are you sure you want to delete the verification job for {jobToDelete?.scrapingJob.username}?
+							Are you sure you want to delete the verification job for{" "}
+							{jobToDelete?.scrapingJob.username}?
 						</AlertDialogTitle>
 						<AlertDialogDescription>
 							This action will delete the verification job and all related data.
