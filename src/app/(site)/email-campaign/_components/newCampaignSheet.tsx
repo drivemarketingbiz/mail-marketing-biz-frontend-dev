@@ -37,12 +37,14 @@ import {
 import { CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import { useApiQuery } from "@/hooks/useApi";
+import { useApiMutation, useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import Link from "next/link";
 import { Email } from "@/interfaces/email";
 import { ArrowRightIcon } from "lucide-react";
 import { ScrapingJob } from "@/interfaces/job";
+import { useErrorToast } from "@/hooks/useErrorToast";
+import { useToast } from "@/components/ui/use-toast";
 
 const campaignFormSchema = z.object({
 	name: z.string().min(2, "Campaign name must be at least 2 characters"),
@@ -86,10 +88,38 @@ export default function NewCampaignSheet({
 	// Add a watch for the domain field at the top of the component
 	const selectedDomain = form.watch("domain");
 
+	const { toast } = useToast();
+	const showErrorToast = useErrorToast();
+
+	const { mutate: createCampaign, isPending: isCreatingCampaign } =
+		useApiMutation("/email-campaigns", "POST", {
+			onSuccess: () => {
+				toast({
+					title: "Campaign created successfully",
+					description: "The campaign has been scheduled successfully",
+				});
+				onClose();
+			},
+			onError: (error) => {
+				showErrorToast(error);
+			},
+		});
+
 	function onSubmit(values: z.infer<typeof campaignFormSchema>) {
-		console.log(values);
-		// Handle campaign creation here
-		onClose();
+		createCampaign({
+			params: {},
+			body: {
+				name: values.name,
+				domain: values.domain,
+				fromEmail: values.fromEmail,
+				replyToEmail: values.replyToEmail,
+				senderName: values.senderName,
+				subject: values.subject,
+				body: values.body,
+				scheduledFor: values.scheduleDate.toISOString(),
+				scrapingJobId: values.toEmail,
+			},
+		});
 	}
 
 	// Add query for email connections
@@ -416,7 +446,9 @@ export default function NewCampaignSheet({
 							<Button variant="outline" onClick={onClose}>
 								Cancel
 							</Button>
-							<Button type="submit">Schedule Campaign</Button>
+							<Button type="submit" loading={isCreatingCampaign}>
+								Schedule Campaign
+							</Button>
 						</div>
 					</form>
 				</Form>
