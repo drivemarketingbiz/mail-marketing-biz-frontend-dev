@@ -1,3 +1,5 @@
+import { ScrapingJob } from "./job";
+
 export enum EmailCampaignStatus {
    DRAFT = "draft",
    SCHEDULED = "scheduled",
@@ -5,6 +7,7 @@ export enum EmailCampaignStatus {
    COMPLETED = "completed",
    FAILED = "failed",
    CANCELLED = "cancelled",
+   PAUSED = "paused",
 }
 
 export interface EmailCampaign {
@@ -23,8 +26,5 @@ export interface EmailCampaign {
    emailsFailed: number;
    createdAt: Date;
    updatedAt: Date;
-   scrapingJob?: {
-      id: string;
-      username: string;
-   };
+   scrapingJob: ScrapingJob
 } 

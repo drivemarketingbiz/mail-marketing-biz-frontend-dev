@@ -29,6 +29,16 @@ import { useApiMutation } from "@/hooks/useApi";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import Link from "next/link";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const columns: ColumnDef<EmailCampaign>[] = [
 	{
@@ -53,9 +63,7 @@ const columns: ColumnDef<EmailCampaign>[] = [
 	{
 		accessorKey: "scheduledFor",
 		header: "Scheduled For",
-		cell: ({ row }) => (
-			<span>{formatDate(row.original.scheduledFor)}</span>
-		),
+		cell: ({ row }) => <span>{formatDate(row.original.scheduledFor)}</span>,
 	},
 	{
 		accessorKey: "totalRecipients",
@@ -93,10 +101,18 @@ interface CampaignsTableProps {
 	refetch: () => void;
 }
 
-export default function CampaignsTable({ campaigns, isLoading, refetch }: CampaignsTableProps) {
+export default function CampaignsTable({
+	campaigns,
+	isLoading,
+	refetch,
+}: CampaignsTableProps) {
 	const [status, setStatus] = useState("all");
 	const [isNewCampaignOpen, setIsNewCampaignOpen] = useState(false);
-	const [campaignToDelete, setCampaignToDelete] = useState<EmailCampaign | null>(null);
+	const [campaignToDelete, setCampaignToDelete] =
+		useState<EmailCampaign | null>(null);
+	const [campaignToPause, setCampaignToPause] = useState<EmailCampaign | null>(
+		null
+	);
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
@@ -112,6 +128,41 @@ export default function CampaignsTable({ campaigns, isLoading, refetch }: Campai
 			});
 			refetch();
 			setCampaignToDelete(null);
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
+
+	const { mutate: pauseCampaign, isPending: isPausing } = useApiMutation<
+		unknown,
+		{},
+		{ id: string }
+	>((params) => `/email-campaigns/${params.id}/pause`, "POST", {
+		onSuccess: () => {
+			toast({
+				title: "Campaign paused",
+				description: "The campaign has been paused successfully.",
+			});
+			refetch();
+			setCampaignToPause(null);
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
+
+	const { mutate: resumeCampaign, isPending: isResuming } = useApiMutation<
+		unknown,
+		{},
+		{ id: string }
+	>((params) => `/email-campaigns/${params.id}/resume`, "POST", {
+		onSuccess: () => {
+			toast({
+				title: "Campaign resumed",
+				description: "The campaign has been resumed successfully.",
+			});
+			refetch();
 		},
 		onError: (error) => {
 			showErrorToast(error);
@@ -137,6 +188,7 @@ export default function CampaignsTable({ campaigns, isLoading, refetch }: Campai
 					<SelectItem value="completed">Completed</SelectItem>
 					<SelectItem value="failed">Failed</SelectItem>
 					<SelectItem value="cancelled">Cancelled</SelectItem>
+					<SelectItem value="paused">Paused</SelectItem>
 				</SelectContent>
 			</Select>
 		</div>
@@ -161,6 +213,11 @@ export default function CampaignsTable({ campaigns, isLoading, refetch }: Campai
 						id: "actions",
 						cell: ({ row }) => {
 							const campaign = row.original;
+							const canPause = ["scheduled", "in_progress"].includes(
+								campaign.status
+							);
+							const canResume = campaign.status === "paused";
+
 							return (
 								<div className="flex items-center justify-end">
 									<DropdownMenu>
@@ -173,7 +230,9 @@ export default function CampaignsTable({ campaigns, isLoading, refetch }: Campai
 										<DropdownMenuContent align="end">
 											<DropdownMenuLabel>Actions</DropdownMenuLabel>
 											<DropdownMenuItem
-												onClick={() => navigator.clipboard.writeText(campaign.id)}
+												onClick={() =>
+													navigator.clipboard.writeText(campaign.id)
+												}
 											>
 												Copy Campaign ID
 											</DropdownMenuItem>
@@ -181,7 +240,27 @@ export default function CampaignsTable({ campaigns, isLoading, refetch }: Campai
 											<Link href={`/email-campaign/${campaign.id}`}>
 												<DropdownMenuItem>View Campaign</DropdownMenuItem>
 											</Link>
-											<DropdownMenuItem 
+											{canPause && (
+												<DropdownMenuItem
+													onClick={() => setCampaignToPause(campaign)}
+												>
+													Pause Campaign
+												</DropdownMenuItem>
+											)}
+											{canResume && (
+												<DropdownMenuItem
+													onClick={() => {
+														resumeCampaign({
+															params: { id: campaign.id },
+															body: {},
+														});
+													}}
+													disabled={isResuming}
+												>
+													{isResuming ? "Resuming..." : "Resume Campaign"}
+												</DropdownMenuItem>
+											)}
+											<DropdownMenuItem
 												onClick={() => setCampaignToDelete(campaign)}
 												disabled={campaign.status === "in_progress"}
 											>
@@ -203,6 +282,73 @@ export default function CampaignsTable({ campaigns, isLoading, refetch }: Campai
 				isOpen={isNewCampaignOpen}
 				onClose={() => setIsNewCampaignOpen(false)}
 			/>
+			<AlertDialog
+				open={!!campaignToDelete}
+				onOpenChange={() => setCampaignToDelete(null)}
+			>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>
+							Are you sure you want to delete the campaign "
+							{campaignToDelete?.name}"?
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							This action will delete the campaign and all related data. This
+							action cannot be undone.
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={() => {
+								if (campaignToDelete) {
+									deleteCampaign({
+										params: { id: campaignToDelete.id },
+										body: {},
+									});
+								}
+							}}
+							disabled={isDeleting}
+						>
+							{isDeleting ? "Deleting..." : "Delete Campaign"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+			<AlertDialog
+				open={!!campaignToPause}
+				onOpenChange={() => setCampaignToPause(null)}
+			>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>
+							Are you sure you want to pause the campaign "
+							{campaignToPause?.name}"?
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							{campaignToPause?.status === "scheduled"
+								? "This will prevent the campaign from starting at its scheduled time. You can resume it later."
+								: "This will pause sending any remaining emails in the campaign. You can resume it later."}
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={() => {
+								if (campaignToPause) {
+									pauseCampaign({
+										params: { id: campaignToPause.id },
+										body: {},
+									});
+								}
+							}}
+							disabled={isPausing}
+						>
+							{isPausing ? "Pausing..." : "Pause Campaign"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</>
 	);
 }
