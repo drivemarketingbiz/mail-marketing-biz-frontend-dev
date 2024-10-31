@@ -216,7 +216,7 @@ export default function ScrapingJobsTable() {
 												setVerifyDialogOpen(true);
 											}}
 										>
-											Verify Job
+											Verify Emails
 										</Button>
 									)}
 									<DropdownMenu>
