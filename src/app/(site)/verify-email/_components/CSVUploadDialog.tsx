@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import { useDropzone } from "react-dropzone";
 import {
 	Dialog,
@@ -27,6 +27,12 @@ const CSVUploadDialog: React.FC<CSVUploadDialogProps> = ({
 	isUploading,
 }) => {
 	const [file, setFile] = useState<File | null>(null);
+
+	useEffect(() => {
+		if (!isOpen) {
+			setFile(null);
+		}
+	}, [isOpen]);
 
 	const onDrop = useCallback((acceptedFiles: File[]) => {
 		if (acceptedFiles.length > 0) {
