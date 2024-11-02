@@ -76,10 +76,6 @@ const links = [
 				title: "How It Works",
 				href: "/#how-it-works",
 			},
-			{
-				title: "Integrations",
-				href: "/integrations",
-			},
 		],
 	},
 	{

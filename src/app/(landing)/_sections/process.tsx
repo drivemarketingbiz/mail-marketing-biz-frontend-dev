@@ -3,7 +3,7 @@ import React from "react";
 
 const Process: React.FC = () => {
 	return (
-		<div className="w-full flex items-center justify-center p-4 sm:p-8">
+		<div className="w-full flex items-center justify-center p-4 sm:p-8" id="how-it-works">
 			<div className="flex flex-col items-start gap-8 md:gap-12 w-full">
 				<h1 className="text-3xl sm:text-4xl font-semibold text-primary leading-tight">
 					Reach anyone, anywhere
