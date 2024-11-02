@@ -93,14 +93,6 @@ const links = [
 				title: "Email Verification",
 				href: "/solutions/email-verification",
 			},
-			{
-				title: "Cold Outreach",
-				href: "/solutions/cold-outreach",
-			},
-			{
-				title: "Domain Warmup",
-				href: "/solutions/domain-warmup",
-			},
 		],
 	},
 	{
