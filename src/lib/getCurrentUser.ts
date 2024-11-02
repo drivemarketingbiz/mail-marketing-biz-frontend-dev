@@ -1,6 +1,7 @@
 "use server"
 
 import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation';
 
 export interface User {
    id: number;
@@ -21,7 +22,7 @@ const getCurrentUser = async () => {
    const authToken = cookieStore.get('authToken')?.value
 
    if (!authToken) {
-      return null
+      redirect('/sign-in')
    }
 
    const response = await fetch(`${process.env.API_URL}/users/me`, {
@@ -31,7 +32,7 @@ const getCurrentUser = async () => {
    })
 
    if (!response.ok) {
-      return null
+      redirect('/sign-in')
    }
 
    const reqResponse = await response.json()

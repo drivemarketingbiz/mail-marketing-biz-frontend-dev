@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
-	ArrowRightIcon,
 	EyeOpenIcon,
 	EyeClosedIcon,
 } from "@radix-ui/react-icons";
@@ -26,7 +25,7 @@ import GoogleIcon from "@/components/icons/google";
 import { useGoogleLogin } from "@react-oauth/google";
 import axios from "axios";
 import { useApiMutation } from "@/hooks/useApi";
-import { setCookie } from "cookies-next";
+import { setCookie, deleteCookie } from "cookies-next";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { Response } from "@/interfaces/response";
 
@@ -102,6 +101,10 @@ export default function SignIn() {
 	function onSubmit(values: z.infer<typeof signInSchema>) {
 		signInEmail({ params: {}, body: values });
 	}
+
+	useEffect(() => {
+		deleteCookie("authToken");
+	}, []);
 
 	return (
 		<div className="min-h-screen bg-[#EFFDE0] flex flex-col lg:flex-row">
