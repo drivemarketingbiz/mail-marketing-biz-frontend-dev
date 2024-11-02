@@ -39,7 +39,7 @@ export default function LeadGeneration() {
 								Generate High-Quality Leads at Scale
 							</h1>
 							<p className="text-lg md:text-xl text-gray-600 max-w-xl">
-								Transform your business growth with MooseMail's powerful lead
+								Transform your business growth with MooseMail&apos;s powerful lead
 								generation tools. Collect verified emails from your target
 								audience across multiple platforms.
 							</p>

@@ -117,7 +117,7 @@ export default function FAQ() {
 								Frequently Asked Questions
 							</h1>
 							<p className="text-lg md:text-xl text-gray-600">
-								Find answers to common questions about MooseMail's features,
+								Find answers to common questions about MooseMail&apos;s features,
 								pricing, and services.
 							</p>
 						</div>
@@ -152,7 +152,7 @@ export default function FAQ() {
 								Still have questions?
 							</h2>
 							<p className="text-gray-600 mb-6">
-								Can't find the answer you're looking for? Please contact our
+								Can&apos;t find the answer you&apos;re looking for? Please contact our
 								support team.
 							</p>
 							<Link href="/contact">

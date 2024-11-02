@@ -48,26 +48,30 @@ export default function Contact() {
 			firstName: "",
 			lastName: "",
 			email: "",
-				subject: "",
-				message: "",
+			subject: "",
+			message: "",
 		},
 	});
 
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
-	const { mutate: sendMessage, isPending } = useApiMutation("/contact", "POST", {
-		onSuccess: () => {
-			toast({
-				title: "Message sent successfully",
-				description: "We'll get back to you as soon as possible.",
-			});
-			form.reset();
-		},
-		onError: (error) => {
-			showErrorToast(error);
-		},
-	});
+	const { mutate: sendMessage, isPending } = useApiMutation(
+		"/contact",
+		"POST",
+		{
+			onSuccess: () => {
+				toast({
+					title: "Message sent successfully",
+					description: "We'll get back to you as soon as possible.",
+				});
+				form.reset();
+			},
+			onError: (error) => {
+				showErrorToast(error);
+			},
+		}
+	);
 
 	function onSubmit(values: ContactFormValues) {
 		sendMessage({
@@ -88,8 +92,8 @@ export default function Contact() {
 								Get in Touch
 							</h1>
 							<p className="text-lg md:text-xl text-gray-600">
-								Have questions about MooseMail? We're here to help. Send us a
-								message and we'll get back to you as soon as possible.
+								Have questions about MooseMail? We&apos;re here to help. Send us
+								a message and we&apos;ll get back to you as soon as possible.
 							</p>
 						</div>
 
@@ -100,7 +104,10 @@ export default function Contact() {
 									Send us a Message
 								</h2>
 								<Form {...form}>
-									<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+									<form
+										onSubmit={form.handleSubmit(onSubmit)}
+										className="space-y-6"
+									>
 										<div className="grid grid-cols-2 gap-4">
 											<FormField
 												control={form.control}
@@ -109,7 +116,10 @@ export default function Contact() {
 													<FormItem className="space-y-2">
 														<FormLabel>First Name</FormLabel>
 														<FormControl>
-															<Input placeholder="Enter your first name" {...field} />
+															<Input
+																placeholder="Enter your first name"
+																{...field}
+															/>
 														</FormControl>
 														<FormMessage />
 													</FormItem>
@@ -122,7 +132,10 @@ export default function Contact() {
 													<FormItem className="space-y-2">
 														<FormLabel>Last Name</FormLabel>
 														<FormControl>
-															<Input placeholder="Enter your last name" {...field} />
+															<Input
+																placeholder="Enter your last name"
+																{...field}
+															/>
 														</FormControl>
 														<FormMessage />
 													</FormItem>
@@ -136,7 +149,11 @@ export default function Contact() {
 												<FormItem className="space-y-2">
 													<FormLabel>Email</FormLabel>
 													<FormControl>
-														<Input type="email" placeholder="Enter your email address" {...field} />
+														<Input
+															type="email"
+															placeholder="Enter your email address"
+															{...field}
+														/>
 													</FormControl>
 													<FormMessage />
 												</FormItem>
@@ -149,7 +166,10 @@ export default function Contact() {
 												<FormItem className="space-y-2">
 													<FormLabel>Subject</FormLabel>
 													<FormControl>
-														<Input placeholder="What would you like to discuss?" {...field} />
+														<Input
+															placeholder="What would you like to discuss?"
+															{...field}
+														/>
 													</FormControl>
 													<FormMessage />
 												</FormItem>
@@ -172,7 +192,11 @@ export default function Contact() {
 												</FormItem>
 											)}
 										/>
-										<Button className="w-full" type="submit" disabled={isPending}>
+										<Button
+											className="w-full"
+											type="submit"
+											disabled={isPending}
+										>
 											{isPending ? "Sending..." : "Send Message"}
 										</Button>
 									</form>
@@ -213,10 +237,10 @@ export default function Contact() {
 										Find quick answers to common questions in our FAQ section.
 									</p>
 									<Link href="/faq">
-									<Button variant="outline" className="w-full">
-										Visit FAQ Page
-									</Button>
-                           </Link>
+										<Button variant="outline" className="w-full">
+											Visit FAQ Page
+										</Button>
+									</Link>
 								</div>
 							</div>
 						</div>
