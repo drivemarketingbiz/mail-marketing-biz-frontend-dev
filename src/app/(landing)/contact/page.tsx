@@ -1,22 +1,36 @@
-import { Metadata } from "next";
+"use client";
+
 import Footer from "../_sections/footer";
 import Navbar from "../_sections/navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { MdEmail, MdLocationOn, MdPhone } from "react-icons/md";
+import { MdEmail } from "react-icons/md";
 import Link from "next/link";
+import {
+	Form,
+	FormControl,
+	FormField,
+	FormItem,
+	FormLabel,
+	FormMessage,
+} from "@/components/ui/form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
+import { useToast } from "@/components/ui/use-toast";
+import { useApiMutation } from "@/hooks/useApi";
+import { useErrorToast } from "@/hooks/useErrorToast";
 
-export const metadata: Metadata = {
-	title: "Contact Us | MooseMail",
-	description:
-		"Get in touch with MooseMail's support team. We're here to help you with any questions about our lead generation and email marketing solutions.",
-	openGraph: {
-		title: "Contact Us | MooseMail",
-		description:
-			"Get in touch with MooseMail's support team. We're here to help you with any questions about our lead generation and email marketing solutions.",
-	},
-};
+const contactFormSchema = z.object({
+	firstName: z.string().min(2, "First name must be at least 2 characters"),
+	lastName: z.string().min(2, "Last name must be at least 2 characters"),
+	email: z.string().email("Please enter a valid email address"),
+	subject: z.string().min(5, "Subject must be at least 5 characters"),
+	message: z.string().min(20, "Message must be at least 20 characters"),
+});
+
+type ContactFormValues = z.infer<typeof contactFormSchema>;
 
 const contactInfo = [
 	{
@@ -28,6 +42,40 @@ const contactInfo = [
 ];
 
 export default function Contact() {
+	const form = useForm<ContactFormValues>({
+		resolver: zodResolver(contactFormSchema),
+		defaultValues: {
+			firstName: "",
+			lastName: "",
+			email: "",
+				subject: "",
+				message: "",
+		},
+	});
+
+	const { toast } = useToast();
+	const showErrorToast = useErrorToast();
+
+	const { mutate: sendMessage, isPending } = useApiMutation("/contact", "POST", {
+		onSuccess: () => {
+			toast({
+				title: "Message sent successfully",
+				description: "We'll get back to you as soon as possible.",
+			});
+			form.reset();
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
+
+	function onSubmit(values: ContactFormValues) {
+		sendMessage({
+			params: {},
+			body: values,
+		});
+	}
+
 	return (
 		<>
 			<main className="relative max-w-[1440px] mx-auto">
@@ -51,34 +99,84 @@ export default function Contact() {
 								<h2 className="text-2xl font-bold text-primary mb-6">
 									Send us a Message
 								</h2>
-								<form className="space-y-6">
-									<div className="grid grid-cols-2 gap-4">
-										<div className="space-y-2">
-											<label className="text-sm font-medium">First Name</label>
-											<Input placeholder="John" />
+								<Form {...form}>
+									<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+										<div className="grid grid-cols-2 gap-4">
+											<FormField
+												control={form.control}
+												name="firstName"
+												render={({ field }) => (
+													<FormItem className="space-y-2">
+														<FormLabel>First Name</FormLabel>
+														<FormControl>
+															<Input placeholder="Enter your first name" {...field} />
+														</FormControl>
+														<FormMessage />
+													</FormItem>
+												)}
+											/>
+											<FormField
+												control={form.control}
+												name="lastName"
+												render={({ field }) => (
+													<FormItem className="space-y-2">
+														<FormLabel>Last Name</FormLabel>
+														<FormControl>
+															<Input placeholder="Enter your last name" {...field} />
+														</FormControl>
+														<FormMessage />
+													</FormItem>
+												)}
+											/>
 										</div>
-										<div className="space-y-2">
-											<label className="text-sm font-medium">Last Name</label>
-											<Input placeholder="Doe" />
-										</div>
-									</div>
-									<div className="space-y-2">
-										<label className="text-sm font-medium">Email</label>
-										<Input type="email" placeholder="john@example.com" />
-									</div>
-									<div className="space-y-2">
-										<label className="text-sm font-medium">Subject</label>
-										<Input placeholder="How can we help?" />
-									</div>
-									<div className="space-y-2">
-										<label className="text-sm font-medium">Message</label>
-										<Textarea
-											placeholder="Your message..."
-											className="min-h-[150px]"
+										<FormField
+											control={form.control}
+											name="email"
+											render={({ field }) => (
+												<FormItem className="space-y-2">
+													<FormLabel>Email</FormLabel>
+													<FormControl>
+														<Input type="email" placeholder="Enter your email address" {...field} />
+													</FormControl>
+													<FormMessage />
+												</FormItem>
+											)}
 										/>
-									</div>
-									<Button className="w-full">Send Message</Button>
-								</form>
+										<FormField
+											control={form.control}
+											name="subject"
+											render={({ field }) => (
+												<FormItem className="space-y-2">
+													<FormLabel>Subject</FormLabel>
+													<FormControl>
+														<Input placeholder="What would you like to discuss?" {...field} />
+													</FormControl>
+													<FormMessage />
+												</FormItem>
+											)}
+										/>
+										<FormField
+											control={form.control}
+											name="message"
+											render={({ field }) => (
+												<FormItem className="space-y-2">
+													<FormLabel>Message</FormLabel>
+													<FormControl>
+														<Textarea
+															placeholder="Please provide details about your inquiry..."
+															className="min-h-[150px]"
+															{...field}
+														/>
+													</FormControl>
+													<FormMessage />
+												</FormItem>
+											)}
+										/>
+										<Button className="w-full" type="submit" disabled={isPending}>
+											{isPending ? "Sending..." : "Send Message"}
+										</Button>
+									</form>
+								</Form>
 							</div>
 
 							{/* Contact Information */}
