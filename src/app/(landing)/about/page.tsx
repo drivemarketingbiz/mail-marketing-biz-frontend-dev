@@ -125,7 +125,7 @@ export default function About() {
 								Revolutionizing Lead Generation & Email Marketing
 							</h1>
 							<p className="text-lg md:text-xl text-gray-600">
-								At MooseMail, we're on a mission to help businesses grow by
+								At MooseMail, we&apos;re on a mission to help businesses grow by
 								providing powerful, easy-to-use tools for lead generation and
 								email marketing automation.
 							</p>
@@ -147,9 +147,9 @@ export default function About() {
 									efficient, and more effective.
 								</p>
 								<p className="text-gray-600">
-									Today, we're proud to help thousands of businesses worldwide
-									reach their target audience and grow their customer base
-									through our innovative platform.
+									Today, we&apos;re proud to help thousands of businesses
+									worldwide reach their target audience and grow their customer
+									base through our innovative platform.
 								</p>
 							</div>
 							<div className="space-y-6">
@@ -179,9 +179,9 @@ export default function About() {
 								Join Us in Shaping the Future of Lead Generation
 							</h2>
 							<p className="text-lg text-gray-600">
-								Whether you're a small startup or a large enterprise, we're here
-								to help you reach your business goals through effective lead
-								generation and email marketing.
+								Whether you&apos;re a small startup or a large enterprise,
+								we&apos;re here to help you reach your business goals through
+								effective lead generation and email marketing.
 							</p>
 							<Link href="/sign-up">
 								<Button size="lg" className="flex items-center gap-2">
