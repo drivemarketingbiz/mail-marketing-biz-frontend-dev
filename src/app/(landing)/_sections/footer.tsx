@@ -38,7 +38,7 @@ const Footer = () => {
 				</div>
 			</div>
 
-			<div className="flex flex-col sm:flex-row gap-6 md:gap-10 justify-between w-full md:w-1/2">
+			<div className="flex flex-col sm:flex-row gap-6 md:gap-28 justify-end w-full md:w-1/2">
 				{links.map((link, index) => (
 					<div key={index} className="flex flex-col gap-3">
 						<h3 className="font-bold text-lg md:text-xl">{link.title}</h3>
@@ -88,27 +88,6 @@ const links = [
 			{
 				title: "Email Verification",
 				href: "/solutions/email-verification",
-			},
-		],
-	},
-	{
-		title: "Resources",
-		links: [
-			{
-				title: "Blog",
-				href: "/blog",
-			},
-			{
-				title: "Knowledge Base",
-				href: "/knowledge-base",
-			},
-			{
-				title: "API Documentation",
-				href: "/api-docs",
-			},
-			{
-				title: "Case Studies",
-				href: "/case-studies",
 			},
 		],
 	},
