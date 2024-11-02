@@ -120,16 +120,12 @@ const links = [
 				href: "/about",
 			},
 			{
-				title: "Careers",
-				href: "/careers",
-			},
-			{
 				title: "Contact",
 				href: "/contact",
 			},
 			{
-				title: "Partners",
-				href: "/partners",
+				title: "FAQ",
+				href: "/faq",
 			},
 		],
 	},
