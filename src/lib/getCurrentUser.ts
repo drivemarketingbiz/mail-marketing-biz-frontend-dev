@@ -1,7 +1,6 @@
 "use server"
 
 import { cookies } from 'next/headers'
-import { redirect } from 'next/navigation';
 
 export interface User {
    id: number;
@@ -19,20 +18,21 @@ export interface User {
 const getCurrentUser = async () => {
    const cookieStore = cookies()
 
+   const userId = cookieStore.get('userId')?.value
    const authToken = cookieStore.get('authToken')?.value
 
-   if (!authToken) {
-      redirect('/sign-in')
+   if (!userId || !authToken) {
+      return null
    }
 
-   const response = await fetch(`${process.env.API_URL}/users/me`, {
+   const response = await fetch(`${process.env.API_URL}/users/${userId}`, {
       headers: {
          Authorization: `Bearer ${authToken}`
       }
    })
 
    if (!response.ok) {
-      redirect('/sign-in')
+      return null
    }
 
    const reqResponse = await response.json()
