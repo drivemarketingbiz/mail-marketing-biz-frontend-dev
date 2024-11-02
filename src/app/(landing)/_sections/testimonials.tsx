@@ -3,9 +3,9 @@ import Image from "next/image";
 
 const Testimonials = () => {
 	return (
-		<div className="w-full flex flex-col gap-14 items-center justify-center p-4 sm:p-8">
-			<div className="flex flex-col items-start md:items-center justify-start md:justify-center md:gap-5 gap-3 max-w-2xl md:text-center text-left text-primary">
-				<h2 className="md:text-5xl text-3xl font-bold">
+		<div className="w-full flex flex-col gap-8 md:gap-14 items-center justify-center p-4 sm:p-8">
+			<div className="flex flex-col items-center justify-center md:gap-5 gap-3 max-w-2xl md:text-center text-left text-primary">
+				<h2 className="md:text-5xl text-2xl font-bold">
 					What our customers say
 				</h2>
 				<p className="md:text-lg text-base text-gray-600 font-medium">

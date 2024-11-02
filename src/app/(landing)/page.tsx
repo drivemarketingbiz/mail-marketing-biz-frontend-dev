@@ -11,7 +11,7 @@ import Testimonials from "./_sections/testimonials";
 export default function Home() {
 	return (
 		<>
-			<main className="relative max-w-[1440px] mx-auto space-y-32">
+			<main className="relative max-w-[1440px] mx-auto space-y-16 md:space-y-32">
 				<Header />
 				<Process />
 				<Features />
