@@ -108,6 +108,19 @@ const links = [
 			},
 		],
 	},
+	{
+		title: "Legal",
+		links: [
+			{
+				title: "Privacy Policy",
+				href: "/privacy",
+			},
+			{
+				title: "Terms of Service",
+				href: "/terms",
+			},
+		],
+	},
 ];
 
 const socials = [
