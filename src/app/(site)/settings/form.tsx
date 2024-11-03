@@ -13,10 +13,11 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useApiMutation } from "@/hooks/useApi";
+import { useApiMutation, useApiQuery } from "@/hooks/useApi";
 import { ClipLoader } from "react-spinners";
 import { useToast } from "@/components/ui/use-toast";
 import { User } from "@/lib/getCurrentUser";
+import { Response } from "@/interfaces/response";
 
 const settingsFormSchema = z.object({
 	firstName: z.string().min(2, {
@@ -27,12 +28,14 @@ const settingsFormSchema = z.object({
 	}),
 });
 
-export default function SettingsForm({ user }: { user: User }) {
+export default function SettingsForm() {
+	const { data: userData } = useApiQuery<Response<User>>(["user"], "/users/me");
+
 	const settingsForm = useForm<z.infer<typeof settingsFormSchema>>({
 		resolver: zodResolver(settingsFormSchema),
 		defaultValues: {
-			firstName: user.firstName || "",
-			lastName: user.lastName || "",
+			firstName: userData?.data?.firstName || "",
+			lastName: userData?.data?.lastName || "",
 		},
 	});
 

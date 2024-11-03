@@ -16,9 +16,16 @@ import { sidebarGroups } from "./sidebar";
 import ProfileDropdown from "./profileDropdown";
 import Upgrade from "./upgrade";
 import { User } from "@/lib/getCurrentUser";
+import { useApiQuery } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
+import { ClipLoader } from "react-spinners";
 
-const Topbar = ({ user }: { user: User }) => {
+const Topbar = () => {
 	const [open, setOpen] = useState(false);
+
+	const { data: userData, isFetching: fetchingUser } = useApiQuery<
+		Response<User>
+	>(["user"], "/users/me");
 
 	const isPro = false;
 
@@ -46,10 +53,14 @@ const Topbar = ({ user }: { user: User }) => {
 
 			<div className="flex items-center justify-end gap-2 sm:gap-4">
 				{!isPro && <Upgrade />}
-				<p className="text-xs sm:text-sm font-medium hidden lg:block">
-					Hi, {user?.firstName} 👋
-				</p>
-				<ProfileDropdown user={user!} isPro={isPro} />
+				{fetchingUser ? (
+					<ClipLoader size={13} />
+				) : (
+					<p className="text-xs sm:text-sm font-medium hidden lg:block">
+						Hi, {userData?.data?.firstName} 👋
+					</p>
+				)}
+				<ProfileDropdown user={userData?.data!} isPro={isPro} />
 			</div>
 
 			<CommandDialog open={open} onOpenChange={setOpen}>

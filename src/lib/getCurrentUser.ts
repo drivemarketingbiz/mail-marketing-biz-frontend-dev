@@ -1,7 +1,3 @@
-"use server"
-
-import { cookies } from 'next/headers'
-
 export interface User {
    id: string;
    email: string;
@@ -15,29 +11,3 @@ export interface User {
    createdAt: string;
    updatedAt: string;
 }
-
-const getCurrentUser = async () => {
-   const cookieStore = cookies()
-
-   const authToken = cookieStore.get('authToken')?.value
-
-   if (!authToken) {
-      return null
-   }
-
-   const response = await fetch(`${process.env.API_URL}/users/me`, {
-      headers: {
-         Authorization: `Bearer ${authToken}`
-      }
-   })
-
-   if (!response.ok) {
-      return null
-   }
-
-   const reqResponse = await response.json()
-
-   return reqResponse.data as User
-}
-
-export { getCurrentUser }
