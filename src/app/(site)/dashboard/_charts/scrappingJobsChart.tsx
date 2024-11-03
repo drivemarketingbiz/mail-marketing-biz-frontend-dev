@@ -32,7 +32,7 @@ interface JobAnalytics {
 const ScrapingJobsChart = () => {
 	const [timeRange, setTimeRange] = useState<string>("weekly");
 
-	const { data: stats, isPending: isLoading } = useApiQuery<
+	const { data: stats, isFetching: isLoading } = useApiQuery<
 		Response<JobAnalytics[]>
 	>(
 		["jobs-analytics", timeRange],

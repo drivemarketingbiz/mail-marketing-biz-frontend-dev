@@ -22,7 +22,7 @@ interface Distribution {
 
 const ContactsDistributionChart: React.FC = () => {
 	const { data: distribution } = useApiQuery<Response<Distribution>>(
-		["distribution"],
+		["contacts-distribution"],
 		"/contacts/distribution"
 	);
 

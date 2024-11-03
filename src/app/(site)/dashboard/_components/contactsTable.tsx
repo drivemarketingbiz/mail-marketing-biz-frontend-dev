@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/select";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { useApiQuery } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
 
 interface Contact {
 	id: string;
@@ -18,19 +20,6 @@ interface Contact {
 	totalCount: number;
 	status: "active" | "inactive" | "pending";
 }
-
-const contacts: Contact[] = [
-	{ id: "1", name: "Marketing List", totalCount: 1000, status: "active" },
-	{ id: "2", name: "Sales Prospects", totalCount: 500, status: "inactive" },
-	{
-		id: "3",
-		name: "Newsletter Subscribers",
-		totalCount: 2500,
-		status: "active",
-	},
-	{ id: "4", name: "Event Attendees", totalCount: 300, status: "pending" },
-	{ id: "5", name: "Customer Support", totalCount: 750, status: "active" },
-];
 
 const columns: ColumnDef<Contact>[] = [
 	{
@@ -58,8 +47,17 @@ const columns: ColumnDef<Contact>[] = [
 export function ContactsTable() {
 	const [status, setStatus] = useState("active");
 
-	const filteredData = contacts.filter(
-		(user) => user.status.toLowerCase() === status.toLowerCase()
+	const {
+		data: contactsSummary,
+		isFetching,
+		refetch,
+	} = useApiQuery<Response<Contact[]>>(
+		["contacts-summary"],
+		"/contacts/summary"
+	);
+
+	const filteredData = contactsSummary?.data.filter(
+		(contact: Contact) => contact.status.toLowerCase() === status.toLowerCase()
 	);
 
 	const filterComponent = (
@@ -82,8 +80,8 @@ export function ContactsTable() {
 			columns={columns}
 			data={filteredData ?? []}
 			filterComponent={filterComponent}
-			refresh={() => {}}
-			loading={false}
+			refresh={refetch}
+			loading={isFetching}
 		/>
 	);
 }
