@@ -6,7 +6,6 @@ import * as z from "zod";
 import {
 	Sheet,
 	SheetContent,
-	SheetDescription,
 	SheetHeader,
 	SheetTitle,
 } from "@/components/ui/sheet";
@@ -33,6 +32,8 @@ import { Response } from "@/interfaces/response";
 import { Email } from "@/interfaces/email";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
+import Link from "next/link";
+import { ArrowRightIcon } from "lucide-react";
 
 const warmupFormSchema = z.object({
 	name: z.string().min(2, "Name must be at least 2 characters"),
@@ -104,9 +105,6 @@ export default function WarmupConfigSheet({
 			<SheetContent className="sm:max-w-[600px] overflow-y-auto">
 				<SheetHeader className="mb-6">
 					<SheetTitle>Create Warmup Configuration</SheetTitle>
-					<SheetDescription>
-						Configure your email warmup settings below.
-					</SheetDescription>
 				</SheetHeader>
 
 				<Form {...form}>
@@ -132,23 +130,46 @@ export default function WarmupConfigSheet({
 								render={({ field }) => (
 									<FormItem>
 										<FormLabel>Email Connection</FormLabel>
-										<Select
-											onValueChange={field.onChange}
-											defaultValue={field.value}
-										>
-											<FormControl>
-												<SelectTrigger>
-													<SelectValue placeholder="Select connection" />
-												</SelectTrigger>
-											</FormControl>
-											<SelectContent>
-												{emailConnections?.data.map((connection) => (
-													<SelectItem key={connection.id} value={connection.id}>
-														{connection.domainName}
-													</SelectItem>
-												))}
-											</SelectContent>
-										</Select>
+										{emailConnections?.data &&
+										emailConnections.data.length > 0 ? (
+											<Select
+												onValueChange={field.onChange}
+												defaultValue={field.value}
+											>
+												<FormControl>
+													<SelectTrigger>
+														<SelectValue placeholder="Select connection" />
+													</SelectTrigger>
+												</FormControl>
+												<SelectContent>
+													{emailConnections?.data.map((connection) => (
+														<SelectItem
+															key={connection.id}
+															value={connection.id}
+														>
+															{connection.domainName}
+														</SelectItem>
+													))}
+												</SelectContent>
+											</Select>
+										) : (
+											<div className="space-y-2">
+												<Select disabled>
+													<FormControl>
+														<SelectTrigger>
+															<SelectValue placeholder="No email connections available" />
+														</SelectTrigger>
+													</FormControl>
+												</Select>
+												<Link
+													href="/connect-email"
+													className="text-sm text-primary hover:underline flex items-center gap-2"
+												>
+													Connect an email server first
+													<ArrowRightIcon className="h-4 w-4" />
+												</Link>
+											</div>
+										)}
 										<FormMessage />
 									</FormItem>
 								)}
@@ -278,12 +299,12 @@ export default function WarmupConfigSheet({
 							)}
 						/>
 
-						<div className="flex justify-end space-x-4 pt-4">
+						<div className="flex justify-end space-x-4">
 							<Button variant="outline" onClick={onClose}>
 								Cancel
 							</Button>
 							<Button type="submit" loading={isPending}>
-								Create Warmup
+								Start Warming Up
 							</Button>
 						</div>
 					</form>
