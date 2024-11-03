@@ -27,8 +27,8 @@ const links: link[] = [
 		href: "/#pricing",
 	},
 	{
-		label: "Blog",
-		href: "/#blog",
+		label: "FAQ",
+		href: "/#faq",
 	},
 ];
 

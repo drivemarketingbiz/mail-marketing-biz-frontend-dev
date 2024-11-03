@@ -1,6 +1,7 @@
 "use client";
 
 import CTA from "./_sections/cta";
+import FAQ from "./_sections/faq";
 import Features from "./_sections/features";
 import Footer from "./_sections/footer";
 import Header from "./_sections/header";
@@ -17,6 +18,7 @@ export default function Home() {
 				<Features />
 				<Pricing />
 				<Testimonials />
+				<FAQ />
 				<CTA />
 			</main>
 			<Footer />
