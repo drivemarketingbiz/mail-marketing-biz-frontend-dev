@@ -1,3 +1,5 @@
+"use client";
+
 import { KPICard } from "@/components/KPICard";
 import PageHeader from "@/components/pageheader";
 import { TbBuildingSkyscraper, TbMail } from "react-icons/tb";
@@ -7,35 +9,54 @@ import ScrapingJobsChart from "./_charts/scrappingJobsChart";
 import DistributionChart from "./_charts/distributionChart";
 import ContactsDistributionChart from "./_charts/contactsDistributionChart";
 import { ContactsTable } from "@/app/(site)/dashboard/_components/contactsTable";
+import { useApiQuery } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
 
-const KPIs = [
-	{
-		label: "Total Scraping Job",
-		value: 19,
-		change: 10,
-		icon: TbBuildingSkyscraper,
-	},
-	{
-		label: "Total Email Campaigns",
-		value: 1,
-		change: 78,
-		icon: TbMail,
-	},
-	{
-		label: "Total Contact List",
-		value: 16,
-		change: 100,
-		icon: RiContactsLine,
-	},
-	{
-		label: "Total Connected Mail",
-		value: 10980,
-		change: 100,
-		icon: MdOutlineAttachEmail,
-	},
-];
+interface StatWithChange {
+	count: number;
+	change: number;
+}
+
+interface UserStats {
+	scrapingJobs: StatWithChange;
+	emailCampaigns: StatWithChange;
+	contactLists: StatWithChange;
+	emailConnections: StatWithChange;
+}
 
 export default function Dashboard() {
+	const { data: stats } = useApiQuery<Response<UserStats>>(
+		["stats"],
+		"/users/stats"
+	);
+
+	const KPIs = [
+		{
+			label: "Total Scraping Job",
+			value: stats?.data.scrapingJobs.count ?? 0,
+			change: stats?.data.scrapingJobs.change ?? 0,
+			icon: TbBuildingSkyscraper,
+		},
+		{
+			label: "Total Email Campaigns",
+			value: stats?.data.emailCampaigns.count ?? 0,
+			change: stats?.data.emailCampaigns.change ?? 0,
+			icon: TbMail,
+		},
+		{
+			label: "Total Contact List",
+			value: stats?.data.contactLists.count ?? 0,
+			change: stats?.data.contactLists.change ?? 0,
+			icon: RiContactsLine,
+		},
+		{
+			label: "Total Connected Mail",
+			value: stats?.data.emailConnections.count ?? 0,
+			change: stats?.data.emailConnections.change ?? 0,
+			icon: MdOutlineAttachEmail,
+		},
+	];
+
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
 			<PageHeader title="Dashboard" />
