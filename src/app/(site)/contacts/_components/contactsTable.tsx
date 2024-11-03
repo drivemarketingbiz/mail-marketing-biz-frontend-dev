@@ -1,17 +1,7 @@
 "use client";
 
-import { DataTable } from "@/components/dataTable";
-import { Button } from "@/components/ui/button";
 import { ColumnDef } from "@tanstack/react-table";
-import { ArrowUpDown, MoreHorizontal } from "lucide-react";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuLabel,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DataTable } from "@/components/dataTable";
 import {
 	Select,
 	SelectContent,
@@ -21,86 +11,53 @@ import {
 } from "@/components/ui/select";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { IoCloudUploadOutline } from "react-icons/io5";
+import { useApiQuery } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
 
-interface ContactList {
+interface Contact {
 	id: string;
 	name: string;
-	contactCount: number;
-	status: "done" | "in-progress" | "not-verified" | "failed";
+	totalCount: number;
+	status: "active" | "inactive" | "pending";
 }
 
-const contacts: ContactList[] = [
-	{
-		id: "1",
-		name: "John",
-		contactCount: 100,
-		status: "done",
-	},
-	{
-		id: "2",
-		name: "Jane",
-		contactCount: 100,
-		status: "in-progress",
-	},
-	{
-		id: "3",
-		name: "Doe",
-		contactCount: 100,
-		status: "failed",
-	},
-];
-
-const columns: ColumnDef<ContactList>[] = [
+const columns: ColumnDef<Contact>[] = [
 	{
 		accessorKey: "name",
-		header: ({ column }) => {
-			return (
-				<Button
-					variant="ghost"
-					onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-					className="py-4 px-0 hover:bg-transparent"
-				>
-					Name
-					<ArrowUpDown className="ml-2 h-4 w-4" />
-				</Button>
-			);
-		},
-		cell: ({ row }) => <span className="capitalize">{row.original.name}</span>,
+		header: "Name",
 	},
 	{
-		accessorKey: "contactCount",
-		header: "Contact Count",
-		cell: ({ row }) => (
-			<span className="capitalize">{row.original.contactCount}</span>
-		),
+		accessorKey: "totalCount",
+		header: "Total Count",
 	},
 	{
 		accessorKey: "status",
 		header: "Status",
-		cell: ({ row }) => (
-			<Badge
-				variant={
-					row.original.status === "done"
-						? "default"
-						: row.original.status === "in-progress"
-						? "secondary"
-						: "destructive"
-				}
-				className="capitalize"
-			>
-				{row.original.status}
-			</Badge>
-		),
+		cell: ({ row }) => {
+			const status = row.original.status;
+			return (
+				<Badge variant={status === "active" ? "default" : "secondary"}>
+					{status}
+				</Badge>
+			);
+		},
 	},
 ];
 
-export default function CampaignsTable() {
-	const [status, setStatus] = useState("all");
+export function ContactsTable() {
+	const [status, setStatus] = useState("active");
 
-	const filteredData = contacts.filter(
-		(contact) =>
-			status === "all" || contact.status.toLowerCase() === status.toLowerCase()
+	const {
+		data: contactsSummary,
+		isFetching,
+		refetch,
+	} = useApiQuery<Response<Contact[]>>(
+		["contacts-summary"],
+		"/contacts/summary"
+	);
+
+	const filteredData = contactsSummary?.data.filter(
+		(contact: Contact) => contact.status.toLowerCase() === status.toLowerCase()
 	);
 
 	const filterComponent = (
@@ -110,59 +67,21 @@ export default function CampaignsTable() {
 					<SelectValue placeholder="Status" />
 				</SelectTrigger>
 				<SelectContent>
-					<SelectItem value="all">All</SelectItem>
-					<SelectItem value="done">Done</SelectItem>
-					<SelectItem value="in-progress">In Progress</SelectItem>
-					<SelectItem value="failed">Failed</SelectItem>
+					<SelectItem value="active">Active</SelectItem>
+					<SelectItem value="inactive">Inactive</SelectItem>
+					<SelectItem value="pending">Pending</SelectItem>
 				</SelectContent>
 			</Select>
 		</div>
 	);
-
 	return (
 		<DataTable
-			title="Contacts"
-			action={
-				<Button size="sm" icon={<IoCloudUploadOutline />}>
-					Upload Contact List
-				</Button>
-			}
-			columns={[
-				...columns,
-				{
-					id: "actions",
-					cell: ({ row }) => {
-						const contact = row.original;
-						return (
-							<div className="flex items-center justify-end">
-								<DropdownMenu>
-									<DropdownMenuTrigger asChild>
-										<Button variant="ghost" className="h-8 w-8 p-0">
-											<span className="sr-only">Open menu</span>
-											<MoreHorizontal className="h-4 w-4" />
-										</Button>
-									</DropdownMenuTrigger>
-									<DropdownMenuContent align="end">
-										<DropdownMenuLabel>Actions</DropdownMenuLabel>
-										<DropdownMenuItem
-											onClick={() => navigator.clipboard.writeText(contact.id)}
-										>
-											Copy Contact List ID
-										</DropdownMenuItem>
-										<DropdownMenuSeparator />
-										<DropdownMenuItem>View Contact List</DropdownMenuItem>
-										<DropdownMenuItem>Delete Contact List</DropdownMenuItem>
-									</DropdownMenuContent>
-								</DropdownMenu>
-							</div>
-						);
-					},
-				},
-			]}
+			title="Contacts List"
+			columns={columns}
 			data={filteredData ?? []}
 			filterComponent={filterComponent}
-			refresh={() => {}}
-			loading={false}
+			refresh={refetch}
+			loading={isFetching}
 		/>
 	);
 }
