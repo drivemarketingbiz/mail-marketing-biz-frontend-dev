@@ -2,7 +2,7 @@
 
 import { cookies } from 'next/headers'
 
-interface User {
+export interface User {
    id: string;
    email: string;
    googleId: string;
