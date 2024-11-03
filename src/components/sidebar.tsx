@@ -10,7 +10,6 @@ import { motion } from "framer-motion";
 import { FiCornerUpLeft, FiCornerUpRight } from "react-icons/fi";
 import { RiLogoutCircleLine, RiMoneyDollarCircleFill } from "react-icons/ri";
 import { RiMenuFill } from "react-icons/ri";
-import { useRouter } from "next/navigation";
 import { deleteCookie } from "cookies-next";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -78,13 +77,12 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 const Sidebar = () => {
 	const [isCollapsed, setIsCollapsed] = useState(false);
 	const pathname = usePathname();
-	const router = useRouter();
 
 	const toggleSidebar = () => setIsCollapsed(!isCollapsed);
 
 	const handleLogout = () => {
 		deleteCookie("authToken");
-		router.push("/");
+		window.location.href = "/";
 	};
 
 	const updatedSidebarGroups = sidebarGroups.map((group) => {
