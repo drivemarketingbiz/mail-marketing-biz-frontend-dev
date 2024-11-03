@@ -18,7 +18,7 @@ const FAQ = () => {
 					Frequently Asked Questions
 				</h2>
 				<p className="text-lg text-gray-600">
-					Find answers to common questions about MooseMail's features and
+					Find answers to common questions about MooseMail&apos;s features and
 					services
 				</p>
 			</div>
@@ -42,8 +42,8 @@ const FAQ = () => {
 						Still have questions?
 					</h2>
 					<p className="text-gray-600 mb-6">
-						Can't find the answer you're looking for? Please contact our support
-						team.
+						Can&apos;t find the answer you&apos;re looking for? Please contact
+						our support team.
 					</p>
 					<Link href="/contact">
 						<Button>Contact Support</Button>
