@@ -127,6 +127,10 @@ const links = [
 				title: "GDPR",
 				href: "/legal/gdpr",
 			},
+			{
+				title: "Terms Compliance",
+				href: "/legal/terms-compliance",
+			},
 		],
 	},
 ];
