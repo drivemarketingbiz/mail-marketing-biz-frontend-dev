@@ -1,0 +1,97 @@
+"use client";
+
+import { TimeBasedMetrics } from "@/interfaces/warmup";
+import {
+	LineChart,
+	Line,
+	XAxis,
+	YAxis,
+	CartesianGrid,
+	Tooltip,
+	ResponsiveContainer,
+	Legend,
+} from "recharts";
+import { format } from "date-fns";
+
+interface WarmupMetricsChartProps {
+	data: TimeBasedMetrics[];
+}
+
+export default function WarmupMetricsChart({ data }: WarmupMetricsChartProps) {
+	const formatDate = (dateStr: string) => {
+		return format(new Date(dateStr), "MMM d, yyyy");
+	};
+
+	return (
+		<div className="h-[400px] w-full">
+			<ResponsiveContainer width="100%" height="100%">
+				<LineChart data={data}>
+					<CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+					<XAxis
+						dataKey="date"
+						tickFormatter={formatDate}
+						stroke="hsl(var(--foreground))"
+					/>
+					<YAxis
+						yAxisId="left"
+						stroke="hsl(var(--foreground))"
+						tickFormatter={(value) => `${value}`}
+					/>
+					<YAxis
+						yAxisId="right"
+						orientation="right"
+						stroke="#72BF78"
+						domain={[0, 10]}
+						tickFormatter={(value) => `${value}`}
+					/>
+					<Tooltip
+						contentStyle={{
+							backgroundColor: "hsl(var(--background))",
+							border: "1px solid hsl(var(--border))",
+							borderRadius: "var(--radius)",
+						}}
+						labelStyle={{ color: "hsl(var(--foreground))" }}
+						labelFormatter={formatDate}
+					/>
+					<Legend />
+					<Line
+						yAxisId="left"
+						type="monotone"
+						dataKey="emailsSent"
+						name="Emails Sent"
+						stroke="hsl(var(--primary))"
+						strokeWidth={2}
+						dot={false}
+					/>
+					<Line
+						yAxisId="left"
+						type="monotone"
+						dataKey="emailsOpened"
+						name="Emails Opened"
+						stroke="#72BF78"
+						strokeWidth={2}
+						dot={false}
+					/>
+					<Line
+						yAxisId="left"
+						type="monotone"
+						dataKey="emailsReplied"
+						name="Emails Replied"
+						stroke="#2563eb"
+						strokeWidth={2}
+						dot={false}
+					/>
+					<Line
+						yAxisId="right"
+						type="monotone"
+						dataKey="averageSpamScore"
+						name="Spam Score"
+						stroke="#ef4444"
+						strokeWidth={2}
+						dot={false}
+					/>
+				</LineChart>
+			</ResponsiveContainer>
+		</div>
+	);
+}

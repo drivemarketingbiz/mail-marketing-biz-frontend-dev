@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { siteConfig } from "@/config/site";
 import { TbHomeFilled } from "react-icons/tb";
-import { MdAttachEmail } from "react-icons/md";
+import { MdAttachEmail, MdOutlineAutoMode } from "react-icons/md";
 import { MdEmail } from "react-icons/md";
 import { MdMarkEmailRead } from "react-icons/md";
 import { MdOutlineImportContacts } from "react-icons/md";
@@ -40,6 +40,10 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 	{
 		name: "Data Collection",
 		items: [{ icon: SiScrapbox, label: "Scraping", href: "/scraping" }],
+	},
+	{
+		name: "Email Warmup",
+		items: [{ icon: MdOutlineAutoMode, label: "Warmup", href: "/warmup" }],
 	},
 	{
 		name: "Email Operations",
