@@ -60,6 +60,16 @@ const faqSections = [
 				answer:
 					"The number of leads you can collect depends on your subscription plan. Check our pricing page for detailed information about plan limits.",
 			},
+			{
+				question: "Is scraping publicly available data legal?",
+				answer:
+					"Yes, scraping publicly available data is legal! Twitter and Instagram both lost recent lawsuits trying to stop Bright Data from scraping their data.",
+			},
+			{
+				question: "What kind of data can I scrape?",
+				answer:
+					"You can scrape various types of data, including user profiles, posts, comments, likes, followers, and more. Each platform's API endpoints provide different types of data. Check out our docs. And we're adding more all the time!",
+			},
 		],
 	},
 	{
@@ -100,6 +110,20 @@ const faqSections = [
 				answer:
 					"We offer support through email at support@moosemail.com. Enterprise customers also get access to priority support with faster response times.",
 			},
+			{
+				question: "What support do you offer?",
+				answer:
+					"We offer priority email support for our paid plans. Additionally, our documentation and resources are available to help you get the most out of our APIs.",
+			},
+			{
+				question: "Can I request a custom plan?",
+				answer:
+					"Yes, if you have higher usage requirements or need special features, you can contact us to discuss a custom plan tailored to your needs.",
+			},
+			{
+				question: "What counts as a credit?",
+				answer: "1 credit = 1 request",
+			},
 		],
 	},
 ];
@@ -117,8 +141,8 @@ export default function FAQ() {
 								Frequently Asked Questions
 							</h1>
 							<p className="text-lg md:text-xl text-gray-600">
-								Find answers to common questions about MooseMail&apos;s features,
-								pricing, and services.
+								Find answers to common questions about MooseMail&apos;s
+								features, pricing, and services.
 							</p>
 						</div>
 
@@ -152,8 +176,8 @@ export default function FAQ() {
 								Still have questions?
 							</h2>
 							<p className="text-gray-600 mb-6">
-								Can&apos;t find the answer you&apos;re looking for? Please contact our
-								support team.
+								Can&apos;t find the answer you&apos;re looking for? Please
+								contact our support team.
 							</p>
 							<Link href="/contact">
 								<Button>Contact Support</Button>
