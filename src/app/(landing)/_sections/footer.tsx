@@ -128,6 +128,10 @@ const links = [
 				href: "/legal/gdpr",
 			},
 			{
+				title: "DMCA",
+				href: "/legal/dmca",
+			},
+			{
 				title: "Terms Compliance",
 				href: "/legal/terms-compliance",
 			},
