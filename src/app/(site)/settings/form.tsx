@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { useApiMutation } from "@/hooks/useApi";
 import { ClipLoader } from "react-spinners";
 import { useToast } from "@/components/ui/use-toast";
-import { useAuth } from "@/context/authContext";
+import { User } from "@/lib/getCurrentUser";
 
 const settingsFormSchema = z.object({
 	firstName: z.string().min(2, {
@@ -27,14 +27,12 @@ const settingsFormSchema = z.object({
 	}),
 });
 
-export default function SettingsForm() {
-	const { user } = useAuth();
-
+export default function SettingsForm({ user }: { user: User }) {
 	const settingsForm = useForm<z.infer<typeof settingsFormSchema>>({
 		resolver: zodResolver(settingsFormSchema),
 		defaultValues: {
-			firstName: user?.firstName || "",
-			lastName: user?.lastName || "",
+			firstName: user.firstName || "",
+			lastName: user.lastName || "",
 		},
 	});
 

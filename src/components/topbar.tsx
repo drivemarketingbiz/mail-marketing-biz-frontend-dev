@@ -15,12 +15,10 @@ import { useRouter } from "next/navigation";
 import { sidebarGroups } from "./sidebar";
 import ProfileDropdown from "./profileDropdown";
 import Upgrade from "./upgrade";
-import { useAuth } from "@/context/authContext";
+import { User } from "@/lib/getCurrentUser";
 
-const Topbar = () => {
+const Topbar = ({ user }: { user: User }) => {
 	const [open, setOpen] = useState(false);
-
-	const { user } = useAuth();
 
 	const isPro = false;
 

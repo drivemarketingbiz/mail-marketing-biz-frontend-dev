@@ -1,6 +1,6 @@
 import Sidebar from "@/components/sidebar";
 import Topbar from "@/components/topbar";
-import AuthInitializer from "@/lib/authInitializer";
+import { getCurrentUser } from "@/lib/getCurrentUser";
 import { ReactNode } from "react";
 
 export default async function SiteLayout({
@@ -8,17 +8,21 @@ export default async function SiteLayout({
 }: Readonly<{
 	children: ReactNode;
 }>) {
+	const user = await getCurrentUser();
+
+	if (!user) {
+		return <div>Getting user...</div>;
+	}
+
 	return (
-		<AuthInitializer>
-			<main className="w-full h-screen flex items-start flex-col md:flex-row bg-white">
-				<Sidebar />
-				<div className="w-full h-full flex flex-col">
-					<Topbar />
-					<div className="w-full h-full overflow-y-auto overflow-x-hidden bg-gray-100 flex flex-col px-2 sm:px-4 py-3 items-start">
-						{children}
-					</div>
+		<main className="w-full h-screen flex items-start flex-col md:flex-row bg-white">
+			<Sidebar />
+			<div className="w-full h-full flex flex-col">
+				<Topbar user={user} />
+				<div className="w-full h-full overflow-y-auto overflow-x-hidden bg-gray-100 flex flex-col px-2 sm:px-4 py-3 items-start">
+					{children}
 				</div>
-			</main>
-		</AuthInitializer>
+			</div>
+		</main>
 	);
 }
