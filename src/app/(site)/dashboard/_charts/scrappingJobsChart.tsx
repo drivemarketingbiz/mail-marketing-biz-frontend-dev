@@ -20,23 +20,60 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ClipLoader } from "react-spinners";
+import { useApiQuery } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
+import { useState } from "react";
 
-const data = [
-	{ date: "2024-01-01", totalJobs: 100, totalCompleted: 10 },
-	{ date: "2024-01-02", totalJobs: 1200, totalCompleted: 20 },
-	{ date: "2024-01-03", totalJobs: 300, totalCompleted: 30 },
-	{ date: "2024-01-04", totalJobs: 1400, totalCompleted: 40 },
-	{ date: "2024-01-05", totalJobs: 500, totalCompleted: 50 },
-	{ date: "2024-01-06", totalJobs: 600, totalCompleted: 60 },
-	{ date: "2024-01-07", totalJobs: 0, totalCompleted: 70 },
-];
+interface JobAnalytics {
+	date: string;
+	totalJobs: number;
+}
 
 const ScrapingJobsChart = () => {
+	const [timeRange, setTimeRange] = useState<string>("weekly");
+
+	const { data: stats, isPending: isLoading } = useApiQuery<
+		Response<JobAnalytics[]>
+	>(
+		["jobs-analytics", timeRange],
+		`/scraping-jobs/analytics?period=${timeRange}`
+	);
+
+	const formatDate = (dateStr: string) => {
+		const date = new Date(dateStr);
+		switch (timeRange) {
+			case "daily":
+				return date.toLocaleDateString("en-US", {
+					hour: "2-digit",
+					minute: "2-digit",
+					day: "numeric",
+					month: "short",
+				});
+			case "weekly":
+				return date.toLocaleDateString("en-US", {
+					weekday: "short",
+					month: "short",
+					day: "numeric",
+				});
+			case "monthly":
+				return date.toLocaleDateString("en-US", {
+					day: "numeric",
+					month: "short",
+					year: "numeric",
+				});
+			default:
+				return dateStr;
+		}
+	};
+
 	return (
 		<Card className="w-full h-full">
 			<CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-2 sm:space-y-0">
 				<CardTitle>Scraping Jobs</CardTitle>
-				<Select value="weekly" onValueChange={(value) => {}}>
+				<Select
+					value={timeRange}
+					onValueChange={(value) => setTimeRange(value)}
+				>
 					<SelectTrigger className="w-[180px]">
 						<SelectValue placeholder="Select time range" />
 					</SelectTrigger>
@@ -48,19 +85,19 @@ const ScrapingJobsChart = () => {
 				</Select>
 			</CardHeader>
 			<CardContent>
-				{false ? (
+				{isLoading ? (
 					<div className="flex justify-center items-center h-[200px] sm:h-[300px]">
 						<ClipLoader size={30} />
 					</div>
 				) : (
 					<div className="w-full h-[200px] sm:h-[300px]">
 						<ResponsiveContainer width="100%" height="100%">
-							<LineChart data={data}>
+							<LineChart data={stats?.data}>
 								<CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
 								<XAxis
 									dataKey="date"
 									tick={{ fontSize: 12 }}
-									tickFormatter={(value) => value.split(",")[0]}
+									tickFormatter={formatDate}
 									stroke="hsl(var(--foreground))"
 								/>
 								<YAxis
@@ -82,6 +119,7 @@ const ScrapingJobsChart = () => {
 										borderRadius: "var(--radius)",
 									}}
 									labelStyle={{ color: "hsl(var(--foreground))" }}
+									labelFormatter={formatDate}
 								/>
 								<Legend />
 								<defs>
