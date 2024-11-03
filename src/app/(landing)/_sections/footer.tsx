@@ -123,6 +123,10 @@ const links = [
 				title: "Data Collection",
 				href: "/legal/data-collection",
 			},
+			{
+				title: "GDPR",
+				href: "/legal/gdpr",
+			},
 		],
 	},
 ];
