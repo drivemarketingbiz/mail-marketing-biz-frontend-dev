@@ -37,8 +37,6 @@ const getCurrentUser = async () => {
 
    const reqResponse = await response.json()
 
-   console.log(reqResponse);
-
    return reqResponse.data as User
 }
 
