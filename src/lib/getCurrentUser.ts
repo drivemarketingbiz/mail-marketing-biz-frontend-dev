@@ -2,41 +2,44 @@
 
 import { cookies } from 'next/headers'
 
-export interface User {
-   id: number;
+interface User {
+   id: string;
    email: string;
-   googleId?: string;
+   googleId: string;
    firstName: string;
    lastName: string;
-   picture?: string;
-   magicLinkToken?: string;
-   magicLinkExpiry?: Date;
-   createdAt: Date;
-   updatedAt: Date;
+   picture: string;
+   activeSubscriptionId: string | null;
+   lastLoginAt: string;
+   emailVerifiedAt: string;
+   createdAt: string;
+   updatedAt: string;
 }
 
 const getCurrentUser = async () => {
    const cookieStore = cookies()
 
-   const authToken = cookieStore.get("authToken")?.value;
+   const authToken = cookieStore.get('authToken')?.value
 
    if (!authToken) {
-      return null;
+      return null
    }
 
    const response = await fetch(`${process.env.API_URL}/users/me`, {
       headers: {
-         Authorization: `Bearer ${authToken}`,
-      },
-   });
+         Authorization: `Bearer ${authToken}`
+      }
+   })
 
    if (!response.ok) {
-      return null;
+      return null
    }
 
-   const reqResponse = await response.json();
+   const reqResponse = await response.json()
 
-   return reqResponse.data as User;
-};
+   console.log(reqResponse);
+
+   return reqResponse.data as User
+}
 
 export { getCurrentUser }
