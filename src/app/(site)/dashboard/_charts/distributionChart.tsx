@@ -1,6 +1,6 @@
 "use client";
 
-import React, { PureComponent } from "react";
+import React from "react";
 import {
 	Radar,
 	RadarChart,
@@ -11,58 +11,60 @@ import {
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-const data = [
-	{
-		jobType: "Completed",
-		total: 100,
-		completed: 40,
-	},
-	{
-		jobType: "Running",
-		total: 50,
-		completed: 40,
-	},
-	{
-		jobType: "Failed",
-		total: 100,
-		completed: 100,
-	},
-	{
-		jobType: "Cancelled",
-		total: 120,
-		completed: 110,
-	},
-];
+interface DistributionChartProps {
+	distribution?: {
+		completed: number;
+		failed: number;
+		pending: number;
+		running: number;
+	};
+}
 
-export default class DistributionChart extends PureComponent {
-	static demoUrl =
-		"https://codesandbox.io/s/pie-chart-with-customized-label-dlhhj";
+export default function DistributionChart({
+	distribution,
+}: DistributionChartProps) {
+	const data = [
+		{
+			jobType: "Completed",
+			total: distribution?.completed ?? 0,
+		},
+		{
+			jobType: "Running",
+			total: distribution?.running ?? 0,
+		},
+		{
+			jobType: "Failed",
+			total: distribution?.failed ?? 0,
+		},
+		{
+			jobType: "Pending",
+			total: distribution?.pending ?? 0,
+		},
+	];
 
-	render() {
-		return (
-			<Card className="w-full h-full">
-				<CardHeader>
-					<CardTitle>Scraping Jobs Distribution</CardTitle>
-				</CardHeader>
-				<CardContent>
-					<div className="w-full h-[200px] sm:h-[300px]">
-						<ResponsiveContainer width="100%" height="100%">
-							<RadarChart cx="50%" cy="50%" outerRadius="80%" data={data}>
-								<PolarGrid />
-								<PolarAngleAxis dataKey="jobType" />
-								<PolarRadiusAxis />
-								<Radar
-									name="Mike"
-									dataKey="total"
-									stroke="#1C7C54"
-									fill="#1C7C54"
-									fillOpacity={0.6}
-								/>
-							</RadarChart>
-						</ResponsiveContainer>
-					</div>
-				</CardContent>
-			</Card>
-		);
-	}
+	return (
+		<Card className="w-full h-full">
+			<CardHeader>
+				<CardTitle>Scraping Jobs Distribution</CardTitle>
+			</CardHeader>
+			<CardContent>
+				<div className="w-full h-[200px] sm:h-[300px]">
+					<ResponsiveContainer width="100%" height="100%">
+						<RadarChart cx="50%" cy="50%" outerRadius="80%" data={data}>
+							<PolarGrid />
+							<PolarAngleAxis dataKey="jobType" />
+							<PolarRadiusAxis />
+							<Radar
+								name="Distribution"
+								dataKey="total"
+								stroke="#1C7C54"
+								fill="#1C7C54"
+								fillOpacity={0.6}
+							/>
+						</RadarChart>
+					</ResponsiveContainer>
+				</div>
+			</CardContent>
+		</Card>
+	);
 }

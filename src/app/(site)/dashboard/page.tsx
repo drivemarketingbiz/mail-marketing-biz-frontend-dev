@@ -5,12 +5,12 @@ import PageHeader from "@/components/pageheader";
 import { TbBuildingSkyscraper, TbMail } from "react-icons/tb";
 import { RiContactsLine } from "react-icons/ri";
 import { MdOutlineAttachEmail } from "react-icons/md";
-import ScrapingJobsChart from "./_charts/scrappingJobsChart";
 import DistributionChart from "./_charts/distributionChart";
 import ContactsDistributionChart from "./_charts/contactsDistributionChart";
 import { ContactsTable } from "@/app/(site)/dashboard/_components/contactsTable";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
+import ScrapingJobsChart from "./_charts/scrappingJobsChart";
 
 interface StatWithChange {
 	count: number;
@@ -24,10 +24,22 @@ interface UserStats {
 	emailConnections: StatWithChange;
 }
 
+interface Distribution {
+	completed: number;
+	failed: number;
+	pending: number;
+	running: number;
+}
+
 export default function Dashboard() {
 	const { data: stats } = useApiQuery<Response<UserStats>>(
 		["stats"],
 		"/users/stats"
+	);
+
+	const { data: distribution } = useApiQuery<Response<Distribution>>(
+		["distribution"],
+		"/scraping-jobs/distribution"
 	);
 
 	const KPIs = [
@@ -70,7 +82,7 @@ export default function Dashboard() {
 				<div className="lg:col-span-2">
 					<ScrapingJobsChart />
 				</div>
-				<DistributionChart />
+				<DistributionChart distribution={distribution?.data} />
 			</div>
 			<div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 w-full">
 				<ContactsDistributionChart />
