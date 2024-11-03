@@ -10,15 +10,29 @@ import {
 	Tooltip,
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
-const data = [
-	{ name: "Verified", value: 400 },
-	{ name: "Not Verified", value: 300 },
-];
+import { useApiQuery } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
 
 const COLORS = ["#1C7C54", "#B1CF5F"];
 
+interface Distribution {
+	verified: number;
+	notVerified: number;
+}
+
 const ContactsDistributionChart: React.FC = () => {
+	const { data: distribution } = useApiQuery<Response<Distribution>>(
+		["distribution"],
+		"/contacts/distribution"
+	);
+
+	const data = [
+		{ name: "Verified", value: distribution?.data.verified ?? 0 },
+		{ name: "Not Verified", value: distribution?.data.notVerified ?? 0 },
+	];
+
+	const hasData = data.some((item) => item.value > 0);
+
 	return (
 		<Card className="w-full h-full">
 			<CardHeader>
@@ -26,31 +40,37 @@ const ContactsDistributionChart: React.FC = () => {
 			</CardHeader>
 			<CardContent>
 				<div className="w-full h-[200px] sm:h-[300px]">
-					<ResponsiveContainer width="100%" height="100%">
-						<PieChart>
-							<Pie
-								data={data}
-								cx="50%"
-								cy="50%"
-								labelLine={false}
-								outerRadius={80}
-								fill="#8884d8"
-								dataKey="value"
-								label={({ name, percent }) =>
-									`${name} ${(percent * 100).toFixed(0)}%`
-								}
-							>
-								{data.map((entry, index) => (
-									<Cell
-										key={`cell-${index}`}
-										fill={COLORS[index % COLORS.length]}
-									/>
-								))}
-							</Pie>
-							<Tooltip />
-							<Legend />
-						</PieChart>
-					</ResponsiveContainer>
+					{hasData ? (
+						<ResponsiveContainer width="100%" height="100%">
+							<PieChart>
+								<Pie
+									data={data}
+									cx="50%"
+									cy="50%"
+									labelLine={false}
+									outerRadius={80}
+									fill="#8884d8"
+									dataKey="value"
+									label={({ name, percent }) =>
+										`${name} ${(percent * 100).toFixed(0)}%`
+									}
+								>
+									{data.map((entry, index) => (
+										<Cell
+											key={`cell-${index}`}
+											fill={COLORS[index % COLORS.length]}
+										/>
+									))}
+								</Pie>
+								<Tooltip />
+								<Legend />
+							</PieChart>
+						</ResponsiveContainer>
+					) : (
+						<div className="h-full w-full flex items-center justify-center text-muted-foreground">
+							No contacts data available
+						</div>
+					)}
 				</div>
 			</CardContent>
 		</Card>
