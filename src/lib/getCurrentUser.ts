@@ -18,26 +18,25 @@ export interface User {
 const getCurrentUser = async () => {
    const cookieStore = cookies()
 
-   const userId = cookieStore.get('userId')?.value
-   const authToken = cookieStore.get('authToken')?.value
+   const authToken = cookieStore.get("authToken")?.value;
 
-   if (!userId || !authToken) {
-      return null
+   if (!authToken) {
+      return null;
    }
 
-   const response = await fetch(`${process.env.API_URL}/users/${userId}`, {
+   const response = await fetch(`${process.env.API_URL}/users/me`, {
       headers: {
-         Authorization: `Bearer ${authToken}`
-      }
-   })
+         Authorization: `Bearer ${authToken}`,
+      },
+   });
 
    if (!response.ok) {
-      return null
+      return null;
    }
 
-   const reqResponse = await response.json()
+   const reqResponse = await response.json();
 
-   return reqResponse.data as User
-}
+   return reqResponse.data as User;
+};
 
 export { getCurrentUser }
