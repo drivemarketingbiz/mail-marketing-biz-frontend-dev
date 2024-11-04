@@ -135,6 +135,10 @@ const links = [
 				title: "Terms Compliance",
 				href: "/legal/terms-compliance",
 			},
+			{
+				title: "Refund Policy",
+				href: "/legal/refund",
+			},
 		],
 	},
 ];
