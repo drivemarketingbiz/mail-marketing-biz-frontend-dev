@@ -1,9 +1,12 @@
+"use client";
+
 import React from "react";
 import {
 	ArrowRightIcon,
 	CheckCircledIcon,
 	LightningBoltIcon,
 } from "@radix-ui/react-icons";
+import { useRouter } from "next/navigation";
 
 interface PricingPlanProps {
 	name: string;
@@ -22,6 +25,12 @@ const PricingPlan: React.FC<PricingPlanProps> = ({
 	popular,
 	period,
 }) => {
+	const router = useRouter();
+
+	const handleCheckout = () => {
+		router.push(`/checkout?priceId=pri_01jbytbbxyet41sj7as49m5yf9`);
+	};
+
 	return (
 		<div className="w-full flex flex-col items-start gap-6">
 			<div
@@ -47,6 +56,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({
 							? "bg-[#C3FF93] text-black hover:bg-white hover:text-primary"
 							: "hover:bg-primary hover:text-white"
 					}`}
+					onClick={handleCheckout}
 				>
 					Get Started <ArrowRightIcon />
 				</button>

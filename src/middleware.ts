@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server';
 
 export function middleware(request: NextRequest) {
    const token = request.cookies.get('authToken')?.value;
-   const isAuthRoute = request.nextUrl.pathname === '/';
+   const isAuthRoute = request.nextUrl.pathname === '/sign-in' || request.nextUrl.pathname === '/sign-up' || request.nextUrl.pathname === '/verify' || request.nextUrl.pathname === '/forgot-password';
 
    if (isAuthRoute) {
       if (token) {
@@ -23,5 +23,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-   matcher: ["/((?!api|_next/static|_next/image|images|videos|terms|privacy|favicon.ico|sign-up|sign-in|verify$|forgot-password|solutions|about|contact|faq|legal).*)"],
+   matcher: ["/((?!api|_next/static|_next/image|images|videos|terms|privacy|favicon.ico|sign-up|sign-in|verify$|forgot-password|solutions|about|contact|faq|legal|checkout).*)"],
 };
