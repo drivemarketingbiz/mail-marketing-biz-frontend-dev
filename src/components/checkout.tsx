@@ -6,14 +6,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export interface CheckoutProps {
-	user?: User;
+	user: User;
 }
 
 export function Checkout({ user }: CheckoutProps) {
 	const router = useRouter();
 	const searchParams = useSearchParams();
-
-	if (!user) return null;
 
 	const [paddle, setPaddle] = useState<Paddle>();
 

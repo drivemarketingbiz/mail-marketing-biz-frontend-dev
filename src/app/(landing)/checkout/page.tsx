@@ -10,7 +10,7 @@ export default function Page() {
 		Response<User>
 	>(["user"], "/users/me");
 
-	if (fetchingUser) return <div>Loading...</div>;
+	if (!userData || fetchingUser) return <div>Loading...</div>;
 
-	return <Checkout user={userData?.data} />;
+	return <Checkout user={userData.data} />;
 }
