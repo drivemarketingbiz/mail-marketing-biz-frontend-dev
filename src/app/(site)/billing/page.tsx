@@ -140,7 +140,7 @@ const BillingPage: React.FC = () => {
 								<h4 className="font-medium text-muted-foreground">
 									Plan Features
 								</h4>
-								<div className="grid gap-2">
+								<div className="grid grid-cols-2 gap-2">
 									{currentPlan.features.map((feature, index) => (
 										<div key={index} className="flex items-center gap-2">
 											<div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center">

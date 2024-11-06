@@ -28,7 +28,7 @@ export function Checkout({ user }: CheckoutProps) {
 				switch (event.name) {
 					// Redirect to home page after checkout is closed
 					case "checkout.closed":
-						router.push("/#pricing");
+						router.back();
 						break;
 				}
 			},
