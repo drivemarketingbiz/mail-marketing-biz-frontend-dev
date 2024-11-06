@@ -114,4 +114,13 @@ export interface ITransaction {
 export interface TransactionResponse {
    transactions: ITransaction[];
    total: number;
-} 
+}
+
+export interface UsageMetrics {
+   emailsCollected: number;
+   emailsVerified: number;
+   emailsSent: number;
+   contactListsCreated: number;
+   domainsAttached: number;
+   lastResetAt: Date;
+}

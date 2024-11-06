@@ -20,6 +20,7 @@ import {
 	SubscriptionWithPlan,
 	TransactionResponse,
 	TransactionStatus,
+	UsageMetrics,
 } from "@/interfaces/billing";
 import { getFeaturesList } from "@/lib/utils";
 import {
@@ -78,6 +79,11 @@ const BillingPage: React.FC = () => {
 	} = useApiQuery<Response<TransactionResponse>>(
 		["transactions"],
 		`/billing/transactions?page=1&limit=10`
+	);
+
+	const { data: usage } = useApiQuery<Response<UsageMetrics>>(
+		["usage"],
+		`/billing/usage`
 	);
 
 	const currentPlan = {
@@ -153,7 +159,7 @@ const BillingPage: React.FC = () => {
 
 				<Card>
 					<CardHeader>
-						<CardTitle></CardTitle>
+						<CardTitle>Usage</CardTitle>
 					</CardHeader>
 					<CardContent></CardContent>
 				</Card>
