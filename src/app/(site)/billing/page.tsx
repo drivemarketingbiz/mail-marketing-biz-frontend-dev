@@ -16,7 +16,10 @@ import {
 	BillingInterval,
 	formatPrice,
 	getBillingIntervalLabel,
+	ITransaction,
 	SubscriptionWithPlan,
+	TransactionResponse,
+	TransactionStatus,
 } from "@/interfaces/billing";
 import { getFeaturesList } from "@/lib/utils";
 import {
@@ -26,23 +29,7 @@ import {
 import { useRouter } from "next/navigation";
 import { getCookie } from "cookies-next";
 
-// Define the type for billing history items
-type BillingHistoryItem = {
-	id: string;
-	date: string;
-	amount: number;
-	status: "paid" | "pending" | "failed";
-};
-
-// Sample billing history data
-const billingHistory: BillingHistoryItem[] = [
-	{ id: "1", date: "2023-05-01", amount: 49.99, status: "paid" },
-	{ id: "2", date: "2023-06-01", amount: 49.99, status: "paid" },
-	{ id: "3", date: "2023-07-01", amount: 49.99, status: "pending" },
-];
-
-// Define columns for the billing history table
-const columns: ColumnDef<BillingHistoryItem>[] = [
+const columns: ColumnDef<ITransaction>[] = [
 	{
 		accessorKey: "date",
 		header: "Date",
@@ -59,11 +46,11 @@ const columns: ColumnDef<BillingHistoryItem>[] = [
 			<Badge
 				className="capitalize"
 				variant={
-					row.original.status === "paid"
+					row.original.status === TransactionStatus.COMPLETED
 						? "default"
-						: row.original.status === "pending"
-						? "secondary"
-						: "destructive"
+						: row.original.status === TransactionStatus.FAILED
+						? "destructive"
+						: "secondary"
 				}
 			>
 				{row.original.status}
@@ -83,6 +70,15 @@ const BillingPage: React.FC = () => {
 	const { data: plans, isFetching: isLoadingPlans } = useApiQuery<
 		Response<IPricingPlan[]>
 	>(["plans"], "/billing/plans");
+
+	const {
+		data: transactions,
+		isFetching: isLoadingTransactions,
+		refetch: refetchTransactions,
+	} = useApiQuery<Response<TransactionResponse>>(
+		["transactions"],
+		`/billing/transactions?page=1&limit=10`
+	);
 
 	const currentPlan = {
 		name: activeSubscription?.data.plan.name,
@@ -157,81 +153,9 @@ const BillingPage: React.FC = () => {
 
 				<Card>
 					<CardHeader>
-						<CardTitle>Payment Method</CardTitle>
+						<CardTitle></CardTitle>
 					</CardHeader>
-					<CardContent>
-						<div className="space-y-6">
-							{/* Card Info */}
-							<div className="flex items-start gap-4">
-								<div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center">
-									<svg
-										xmlns="http://www.w3.org/2000/svg"
-										viewBox="0 0 24 24"
-										fill="none"
-										stroke="currentColor"
-										strokeWidth="2"
-										strokeLinecap="round"
-										strokeLinejoin="round"
-										className="h-6 w-6 text-primary"
-									>
-										<rect width="20" height="14" x="2" y="5" rx="2" />
-										<line x1="2" x2="22" y1="10" y2="10" />
-									</svg>
-								</div>
-								<div className="space-y-1">
-									<p className="font-medium">Visa ending in 1234</p>
-									<p className="text-sm text-muted-foreground">
-										Expires 12/2025
-									</p>
-									<Badge variant="outline" className="mt-2">
-										Default Payment Method
-									</Badge>
-								</div>
-							</div>
-
-							{/* Action Buttons */}
-							<div className="flex flex-col gap-2 pt-4 border-t">
-								<Button variant="outline" className="w-full justify-start">
-									<svg
-										xmlns="http://www.w3.org/2000/svg"
-										viewBox="0 0 24 24"
-										fill="none"
-										stroke="currentColor"
-										strokeWidth="2"
-										strokeLinecap="round"
-										strokeLinejoin="round"
-										className="mr-2 h-4 w-4"
-									>
-										<path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14" />
-										<path d="M16.5 9.4 7.55 4.24" />
-										<polyline points="3.29 7 12 12 20.71 7" />
-										<line x1="12" x2="12" y1="22" y2="12" />
-										<circle cx="18.5" cy="15.5" r="2.5" />
-										<path d="M20.27 17.27 22 19" />
-									</svg>
-									Update Payment Method
-								</Button>
-								<Button variant="outline" className="w-full justify-start">
-									<svg
-										xmlns="http://www.w3.org/2000/svg"
-										viewBox="0 0 24 24"
-										fill="none"
-										stroke="currentColor"
-										strokeWidth="2"
-										strokeLinecap="round"
-										strokeLinejoin="round"
-										className="mr-2 h-4 w-4"
-									>
-										<rect width="20" height="14" x="2" y="5" rx="2" />
-										<line x1="2" x2="22" y1="10" y2="10" />
-										<path d="M7 15h.01" />
-										<path d="M11 15h2" />
-									</svg>
-									Add New Card
-								</Button>
-							</div>
-						</div>
-					</CardContent>
+					<CardContent></CardContent>
 				</Card>
 			</div>
 
@@ -333,8 +257,10 @@ const BillingPage: React.FC = () => {
 			<DataTable
 				title="Billing History"
 				columns={columns}
-				data={billingHistory}
+				data={transactions?.data.transactions ?? []}
 				filterComponent={null}
+				loading={isLoadingTransactions}
+				refresh={refetchTransactions}
 			/>
 		</div>
 	);

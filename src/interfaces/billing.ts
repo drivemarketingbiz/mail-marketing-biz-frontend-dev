@@ -87,3 +87,29 @@ export const getBillingIntervalLabel = (interval: BillingInterval): string => {
          return 'unknown';
    }
 };
+
+export enum TransactionStatus {
+   COMPLETED = 'completed',
+   REFUNDED = 'refunded',
+   FAILED = 'failed'
+}
+
+export interface ITransaction {
+   id: string;
+   paddleTransactionId: string;
+   amount: number;
+   currency: string;
+   status: TransactionStatus;
+   createdAt: Date;
+   subscription?: {
+      id: string;
+      planId: string;
+      status: string;
+   };
+   metadata?: Record<string, any>;
+}
+
+export interface TransactionResponse {
+   transactions: ITransaction[];
+   total: number;
+} 
