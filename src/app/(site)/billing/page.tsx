@@ -29,6 +29,7 @@ import {
 } from "@/app/(landing)/_sections/pricing";
 import { useRouter } from "next/navigation";
 import { getCookie } from "cookies-next";
+import { Progress } from "@/components/ui/progress";
 
 const columns: ColumnDef<ITransaction>[] = [
 	{
@@ -161,7 +162,120 @@ const BillingPage: React.FC = () => {
 					<CardHeader>
 						<CardTitle>Usage</CardTitle>
 					</CardHeader>
-					<CardContent></CardContent>
+					<CardContent className="space-y-4">
+						<div className="space-y-2">
+							<div className="flex justify-between text-sm">
+								<span className="text-muted-foreground">Email Collection</span>
+								<span className="font-medium">
+									{usage?.data?.emailsCollected?.toLocaleString() ?? 0} /{" "}
+									{activeSubscription?.data.plan.features.maxEmails.toLocaleString() ??
+										0}
+								</span>
+							</div>
+							<Progress
+								value={
+									usage?.data?.emailsCollected &&
+									activeSubscription?.data.plan.features.maxEmails
+										? (usage.data.emailsCollected /
+												activeSubscription.data.plan.features.maxEmails) *
+										  100
+										: 0
+								}
+								className="h-2"
+							/>
+						</div>
+
+						<div className="space-y-2">
+							<div className="flex justify-between text-sm">
+								<span className="text-muted-foreground">
+									Email Verification
+								</span>
+								<span className="font-medium">
+									{usage?.data?.emailsVerified?.toLocaleString() ?? 0} /{" "}
+									{activeSubscription?.data.plan.features.maxVerifications.toLocaleString() ??
+										0}
+								</span>
+							</div>
+							<Progress
+								value={
+									usage?.data?.emailsVerified &&
+									activeSubscription?.data.plan.features.maxVerifications
+										? (usage.data.emailsVerified /
+												activeSubscription.data.plan.features
+													.maxVerifications) *
+										  100
+										: 0
+								}
+								className="h-2"
+							/>
+						</div>
+
+						<div className="space-y-2">
+							<div className="flex justify-between text-sm">
+								<span className="text-muted-foreground">Emails Sent</span>
+								<span className="font-medium">
+									{usage?.data?.emailsSent?.toLocaleString() ?? 0} /{" "}
+									{activeSubscription?.data.plan.features.maxEmailsSent.toLocaleString() ??
+										0}
+								</span>
+							</div>
+							<Progress
+								value={
+									usage?.data?.emailsSent &&
+									activeSubscription?.data.plan.features.maxEmailsSent
+										? (usage.data.emailsSent /
+												activeSubscription.data.plan.features.maxEmailsSent) *
+										  100
+										: 0
+								}
+								className="h-2"
+							/>
+						</div>
+
+						<div className="space-y-2">
+							<div className="flex justify-between text-sm">
+								<span className="text-muted-foreground">Contact Lists</span>
+								<span className="font-medium">
+									{usage?.data?.contactListsCreated?.toLocaleString() ?? 0} /{" "}
+									{activeSubscription?.data.plan.features.maxContactLists.toLocaleString() ??
+										0}
+								</span>
+							</div>
+							<Progress
+								value={
+									usage?.data?.contactListsCreated &&
+									activeSubscription?.data.plan.features.maxContactLists
+										? (usage.data.contactListsCreated /
+												activeSubscription.data.plan.features.maxContactLists) *
+										  100
+										: 0
+								}
+								className="h-2"
+							/>
+						</div>
+
+						<div className="space-y-2">
+							<div className="flex justify-between text-sm">
+								<span className="text-muted-foreground">Connected Domains</span>
+								<span className="font-medium">
+									{usage?.data?.domainsAttached?.toLocaleString() ?? 0} /{" "}
+									{activeSubscription?.data.plan.features.maxDomains.toLocaleString() ??
+										0}
+								</span>
+							</div>
+							<Progress
+								value={
+									usage?.data?.domainsAttached &&
+									activeSubscription?.data.plan.features.maxDomains
+										? (usage.data.domainsAttached /
+												activeSubscription.data.plan.features.maxDomains) *
+										  100
+										: 0
+								}
+								className="h-2"
+							/>
+						</div>
+					</CardContent>
 				</Card>
 			</div>
 
