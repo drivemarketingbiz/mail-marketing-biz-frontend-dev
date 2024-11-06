@@ -177,12 +177,8 @@ export default function ScrapingJobsTable() {
 				setVerifyDialogOpen(false);
 				refetchScrapingJobs();
 			},
-			onError: () => {
-				toast({
-					title: "Verification Failed",
-					description: "There was an error starting the verification process.",
-					variant: "destructive",
-				});
+			onError: (error) => {
+				showErrorToast(error);
 			},
 		}
 	);
@@ -208,8 +204,8 @@ export default function ScrapingJobsTable() {
 									{scrapingJob.status === ScrapingStatus.COMPLETED && (
 										<Button
 											variant="link"
-										size="sm"
-										className="flex items-center justify-center gap-2"
+											size="sm"
+											className="flex items-center justify-center gap-2"
 											icon={<MdOutlineVerifiedUser />}
 											onClick={() => {
 												setSelectedJob(scrapingJob);
@@ -264,7 +260,8 @@ export default function ScrapingJobsTable() {
 				<AlertDialogContent>
 					<AlertDialogHeader>
 						<AlertDialogTitle>
-							Are you sure you want to delete the scraping job {jobToDelete?.username}?
+							Are you sure you want to delete the scraping job{" "}
+							{jobToDelete?.username}?
 						</AlertDialogTitle>
 						<AlertDialogDescription>
 							This action will delete the scraping job and all related contacts
