@@ -8,6 +8,7 @@ import {
 } from "@radix-ui/react-icons";
 import { useRouter } from "next/navigation";
 import { PlanPeriod } from "@/app/(landing)/_sections/pricing";
+import { getCookie } from "cookies-next";
 
 interface PricingPlanProps {
 	name: string;
@@ -31,6 +32,19 @@ const PricingPlan: React.FC<PricingPlanProps> = ({
 	const router = useRouter();
 
 	const handleCheckout = () => {
+		const authToken = getCookie("authToken");
+
+		if (price === 0) {
+			router.push("/dashboard");
+			return;
+		}
+
+		if (!authToken) {
+			// Store the intended plan in URL params for after login
+			router.push(`/sign-in?redirect=checkout&priceId=${priceId}`);
+			return;
+		}
+
 		router.push(`/checkout?priceId=${priceId}`);
 	};
 

@@ -14,10 +14,7 @@ import {
 	FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import {
-	EyeOpenIcon,
-	EyeClosedIcon,
-} from "@radix-ui/react-icons";
+import { EyeOpenIcon, EyeClosedIcon } from "@radix-ui/react-icons";
 import Image from "next/image";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
@@ -28,6 +25,7 @@ import { useApiMutation } from "@/hooks/useApi";
 import { setCookie, deleteCookie } from "cookies-next";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { Response } from "@/interfaces/response";
+import { useSearchParams } from "next/navigation";
 
 const signInSchema = z.object({
 	email: z.string().email("Invalid email address"),
@@ -43,6 +41,10 @@ export default function SignIn() {
 		},
 	});
 
+	const searchParams = useSearchParams();
+	const redirect = searchParams.get("redirect");
+	const priceId = searchParams.get("priceId");
+
 	const showErrorToast = useErrorToast();
 
 	const [showPassword, setShowPassword] = useState(false);
@@ -53,7 +55,11 @@ export default function SignIn() {
 		onSuccess: (data) => {
 			setCookie("authToken", data.data.access_token);
 
-			window.location.href = "/dashboard";
+			if (redirect === "checkout" && priceId) {
+				window.location.href = `/checkout?priceId=${priceId}`;
+			} else {
+				window.location.href = "/dashboard";
+			}
 		},
 		onError: (error) => {
 			showErrorToast(error);
@@ -68,7 +74,11 @@ export default function SignIn() {
 			}) => {
 				setCookie("authToken", data.data.access_token);
 
-				window.location.href = "/dashboard";
+				if (redirect === "checkout" && priceId) {
+					window.location.href = `/checkout?priceId=${priceId}`;
+				} else {
+					window.location.href = "/dashboard";
+				}
 			},
 			onError: (error) => {
 				console.error("Error during Google login:", error);
