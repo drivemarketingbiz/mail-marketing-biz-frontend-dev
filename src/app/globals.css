@@ -57,3 +57,10 @@
 		@apply bg-[#EFFDE0] text-foreground;
 	}
 }
+
+@layer utilities {
+	.bg-clip-text {
+		-webkit-background-clip: text;
+		background-clip: text;
+	}
+}
