@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import { Switch } from "@/components/ui/switch";
-import PricingPlan, { PlanPeriod } from "@/components/pricingPlan";
+import PricingPlan from "@/components/pricingPlan";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
+
+export type PlanPeriod = "monthly" | "yearly";
 
 export enum PlanType {
 	FREE = "free",
@@ -103,6 +105,11 @@ const Pricing: React.FC = () => {
 							features={getFeaturesList(plan.features)}
 							period={activeTab}
 							popular={plan.popular}
+							priceId={
+								activeTab === "monthly"
+									? plan.monthlyPriceId
+									: plan.yearlyPriceId
+							}
 						/>
 					))
 				)}

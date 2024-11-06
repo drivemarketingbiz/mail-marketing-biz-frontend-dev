@@ -7,6 +7,7 @@ import {
 	LightningBoltIcon,
 } from "@radix-ui/react-icons";
 import { useRouter } from "next/navigation";
+import { PlanPeriod } from "@/app/(landing)/_sections/pricing";
 
 interface PricingPlanProps {
 	name: string;
@@ -15,6 +16,7 @@ interface PricingPlanProps {
 	features: string[];
 	popular?: boolean;
 	period: PlanPeriod;
+	priceId: string;
 }
 
 const PricingPlan: React.FC<PricingPlanProps> = ({
@@ -24,11 +26,12 @@ const PricingPlan: React.FC<PricingPlanProps> = ({
 	features,
 	popular,
 	period,
+	priceId,
 }) => {
 	const router = useRouter();
 
 	const handleCheckout = () => {
-		router.push(`/checkout?priceId=pri_01jbytbbxyet41sj7as49m5yf9`);
+		router.push(`/checkout?priceId=${priceId}`);
 	};
 
 	return (
@@ -81,87 +84,3 @@ const PricingPlan: React.FC<PricingPlanProps> = ({
 };
 
 export default PricingPlan;
-
-export type PlanPeriod = "monthly" | "yearly";
-
-export interface PricingPlan {
-	name: string;
-	description: string;
-	monthlyPrice: number;
-	yearlyPrice: number;
-	features: string[];
-	popular?: boolean;
-}
-
-export const pricingPlans: PricingPlan[] = [
-	{
-		name: "Free",
-		description:
-			"Free plan for individuals and startups getting started with email collection and campaigns.",
-		monthlyPrice: 0,
-		yearlyPrice: 0,
-		features: [
-			"Collect 10 Emails",
-			"10 Email Verifications",
-			"10 Email Sent Monthly",
-			"10 Contact List",
-			"1 Domain Attach",
-			"No charge for duplicates",
-			"Export Contacts to CSV",
-		],
-	},
-	{
-		name: "Basic",
-		description:
-			"Essential email marketing tools for individuals and startups getting started with email collection and campaigns.",
-		monthlyPrice: 49,
-		yearlyPrice: 49 * 12,
-		features: [
-			"Collect 1000 Emails",
-			"2000 Email Verifications",
-			"5000 Email Sent Monthly",
-			"2000 Contact List",
-			"1 Domain Attach",
-			"No charge for duplicates",
-			"Export Contacts to CSV",
-			"Standard Support",
-		],
-	},
-	{
-		name: "Growth",
-		description:
-			"Expanded capabilities for growing businesses needing more email capacity and advanced features.",
-		monthlyPrice: 99,
-		yearlyPrice: 99 * 12,
-		features: [
-			"Collect 3000 Emails",
-			"4000 Email Verifications",
-			"15000 Email Sent Monthly",
-			"6000 Contact List",
-			"3 Domain Attach",
-			"No charge for duplicates",
-			"Export Contacts to CSV",
-			"Premium Support",
-			"API Access",
-		],
-		popular: true,
-	},
-	{
-		name: "Business",
-		description:
-			"Comprehensive solution for established businesses with higher email volumes and multi-domain needs.",
-		monthlyPrice: 299,
-		yearlyPrice: 299 * 12,
-		features: [
-			"Collect 5000 Emails",
-			"6000 Email Verifications",
-			"5000 Email Sent Monthly",
-			"2000 Contact List",
-			"30 Domain Attach",
-			"No charge for duplicates",
-			"Export Contacts to CSV",
-			"Premium Support",
-			"API Access",
-		],
-	},
-];
