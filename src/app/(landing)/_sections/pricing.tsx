@@ -105,7 +105,7 @@ const Pricing: React.FC = () => {
 
 export default Pricing;
 
-const PricingPlanSkeleton = () => {
+export const PricingPlanSkeleton = () => {
 	return (
 		<div className="w-full flex flex-col items-start gap-6">
 			<div className="flex flex-col items-start gap-4 p-5 border rounded-lg w-full min-h-[350px] bg-card animate-pulse">

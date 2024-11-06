@@ -19,6 +19,12 @@ import {
 	SubscriptionWithPlan,
 } from "@/interfaces/billing";
 import { getFeaturesList } from "@/lib/utils";
+import {
+	IPricingPlan,
+	PricingPlanSkeleton,
+} from "@/app/(landing)/_sections/pricing";
+import { useRouter } from "next/navigation";
+import { getCookie } from "cookies-next";
 
 // Define the type for billing history items
 type BillingHistoryItem = {
@@ -67,11 +73,16 @@ const columns: ColumnDef<BillingHistoryItem>[] = [
 ];
 
 const BillingPage: React.FC = () => {
+	const router = useRouter();
 	const [isYearly, setIsYearly] = useState(false);
 
 	const { data: activeSubscription } = useApiQuery<
 		Response<SubscriptionWithPlan>
 	>(["subscription"], "/billing/subscription");
+
+	const { data: plans, isFetching: isLoadingPlans } = useApiQuery<
+		Response<IPricingPlan[]>
+	>(["plans"], "/billing/plans");
 
 	const currentPlan = {
 		name: activeSubscription?.data.plan.name,
@@ -85,33 +96,14 @@ const BillingPage: React.FC = () => {
 			: [],
 	};
 
-	const plans = [
-		{
-			name: "Basic",
-			price: isYearly ? 199 : 19,
-			features: ["100 verification jobs/month", "1 user", "Basic support"],
-		},
-		{
-			name: "Pro",
-			price: isYearly ? 499 : 49,
-			features: [
-				"Unlimited verification jobs",
-				"Unlimited users",
-				"Unlimited API requests",
-				"Priority support",
-			],
-		},
-		{
-			name: "Enterprise",
-			price: "Custom",
-			features: [
-				"All Pro features",
-				"Dedicated account manager",
-				"Custom integrations",
-				"24/7 phone support",
-			],
-		},
-	];
+	const handleUpgrade = (priceId: string) => {
+		const authToken = getCookie("authToken");
+		if (!authToken) {
+			router.push(`/sign-in?redirect=checkout&priceId=${priceId}`);
+			return;
+		}
+		router.push(`/checkout?priceId=${priceId}`);
+	};
 
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-6 rounded-lg">
@@ -123,21 +115,41 @@ const BillingPage: React.FC = () => {
 						<CardTitle>Current Plan</CardTitle>
 					</CardHeader>
 					<CardContent>
-						<div className="flex justify-between items-center mb-4">
-							<div>
-								<h3 className="text-2xl font-bold">{currentPlan.name}</h3>
-								<p className="text-muted-foreground">
-									{currentPlan.price}
-									{currentPlan.period}
-								</p>
-							</div>
-							<div className="space-y-2">
-								{currentPlan.features.map((feature, index) => (
-									<div key={index} className="flex items-center gap-2">
-										<CheckIcon className="h-4 w-4 text-primary" />
-										<span>{feature}</span>
+						<div className="flex flex-col md:flex-row items-start gap-6">
+							<div className="flex-1 space-y-4">
+								<div className="space-y-2">
+									<h3 className="text-3xl font-bold">{currentPlan.name}</h3>
+									<div className="flex items-baseline gap-1">
+										<span className="text-2xl font-bold">
+											{currentPlan.price}
+										</span>
+										<span className="text-muted-foreground">
+											{currentPlan.period}
+										</span>
 									</div>
-								))}
+								</div>
+
+								<div className="flex items-center gap-2">
+									<Badge variant="secondary">Current Plan</Badge>
+									<Badge variant="outline">
+										Auto-renews {currentPlan.period}
+									</Badge>
+								</div>
+							</div>
+							<div className="flex-1 space-y-3">
+								<h4 className="font-medium text-muted-foreground">
+									Plan Features
+								</h4>
+								<div className="grid gap-2">
+									{currentPlan.features.map((feature, index) => (
+										<div key={index} className="flex items-center gap-2">
+											<div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center">
+												<CheckIcon className="h-4 w-4 text-primary" />
+											</div>
+											<span className="text-sm">{feature}</span>
+										</div>
+									))}
+								</div>
 							</div>
 						</div>
 					</CardContent>
@@ -148,62 +160,174 @@ const BillingPage: React.FC = () => {
 						<CardTitle>Payment Method</CardTitle>
 					</CardHeader>
 					<CardContent>
-						<div className="flex flex-col justify-between h-full">
-							<div>
-								<p className="font-medium">Visa ending in 1234</p>
-								<p className="text-muted-foreground">Expires 12/2025</p>
+						<div className="space-y-6">
+							{/* Card Info */}
+							<div className="flex items-start gap-4">
+								<div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center">
+									<svg
+										xmlns="http://www.w3.org/2000/svg"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										strokeWidth="2"
+										strokeLinecap="round"
+										strokeLinejoin="round"
+										className="h-6 w-6 text-primary"
+									>
+										<rect width="20" height="14" x="2" y="5" rx="2" />
+										<line x1="2" x2="22" y1="10" y2="10" />
+									</svg>
+								</div>
+								<div className="space-y-1">
+									<p className="font-medium">Visa ending in 1234</p>
+									<p className="text-sm text-muted-foreground">
+										Expires 12/2025
+									</p>
+									<Badge variant="outline" className="mt-2">
+										Default Payment Method
+									</Badge>
+								</div>
 							</div>
-							<Button variant="outline" className="mt-4">
-								Update
-							</Button>
+
+							{/* Action Buttons */}
+							<div className="flex flex-col gap-2 pt-4 border-t">
+								<Button variant="outline" className="w-full justify-start">
+									<svg
+										xmlns="http://www.w3.org/2000/svg"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										strokeWidth="2"
+										strokeLinecap="round"
+										strokeLinejoin="round"
+										className="mr-2 h-4 w-4"
+									>
+										<path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14" />
+										<path d="M16.5 9.4 7.55 4.24" />
+										<polyline points="3.29 7 12 12 20.71 7" />
+										<line x1="12" x2="12" y1="22" y2="12" />
+										<circle cx="18.5" cy="15.5" r="2.5" />
+										<path d="M20.27 17.27 22 19" />
+									</svg>
+									Update Payment Method
+								</Button>
+								<Button variant="outline" className="w-full justify-start">
+									<svg
+										xmlns="http://www.w3.org/2000/svg"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										strokeWidth="2"
+										strokeLinecap="round"
+										strokeLinejoin="round"
+										className="mr-2 h-4 w-4"
+									>
+										<rect width="20" height="14" x="2" y="5" rx="2" />
+										<line x1="2" x2="22" y1="10" y2="10" />
+										<path d="M7 15h.01" />
+										<path d="M11 15h2" />
+									</svg>
+									Add New Card
+								</Button>
+							</div>
 						</div>
 					</CardContent>
 				</Card>
 			</div>
 
-			<div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
-				{plans.map((plan, index) => (
-					<Card
-						key={index}
-						className={`flex flex-col ${
-							plan.name === currentPlan.name ? "border-primary" : ""
-						}`}
-					>
-						<CardHeader>
-							<CardTitle>{plan.name}</CardTitle>
-						</CardHeader>
-						<CardContent className="flex-grow flex flex-col">
-							<div className="mb-4">
-								<h3 className="text-3xl font-bold">
-									{typeof plan.price === "number"
-										? `$${plan.price}`
-										: plan.price}
-									{typeof plan.price === "number" && (
-										<span className="text-lg font-normal">
-											/{isYearly ? "year" : "month"}
-										</span>
+			<div className="flex items-center gap-4 w-full">
+				<div className="flex items-center gap-2">
+					<Switch
+						checked={isYearly}
+						onCheckedChange={setIsYearly}
+						id="billing-period"
+					/>
+					<Label htmlFor="billing-period">Annual billing</Label>
+				</div>
+				<Badge variant="secondary">Save 10% with annual billing</Badge>
+			</div>
+
+			<div className="grid grid-cols-1 md:grid-cols-4 gap-6 w-full">
+				{isLoadingPlans ? (
+					<>
+						{[...Array(4)].map((_, index) => (
+							<PricingPlanSkeleton key={index} />
+						))}
+					</>
+				) : (
+					plans?.data?.map((plan) => (
+						<Card
+							key={plan.name}
+							className={`flex flex-col ${
+								plan.name === currentPlan.name ? "border-primary" : ""
+							}`}
+						>
+							<CardHeader>
+								<CardTitle className="flex items-center justify-between">
+									{plan.name}
+									{plan.popular && (
+										<Badge variant="secondary">Most Popular</Badge>
 									)}
-								</h3>
-							</div>
-							<div className="space-y-2 flex-grow">
-								{plan.features.map((feature, featureIndex) => (
-									<div key={featureIndex} className="flex items-center gap-2">
-										<CheckIcon className="h-4 w-4 text-primary" />
-										<span>{feature}</span>
+								</CardTitle>
+								<div className="mt-4">
+									<div className="flex items-baseline gap-1">
+										<span className="text-3xl font-bold">
+											{formatPrice(
+												isYearly ? plan.yearlyPrice : plan.monthlyPrice
+											)}
+										</span>
+										<span className="text-muted-foreground">
+											{isYearly ? "/year" : "/month"}
+										</span>
 									</div>
-								))}
-							</div>
-							<Button
-								className="mt-4"
-								variant={plan.name === currentPlan.name ? "outline" : "default"}
-							>
-								{plan.name === currentPlan.name
-									? "Current Plan"
-									: "Select Plan"}
-							</Button>
-						</CardContent>
-					</Card>
-				))}
+									{isYearly && (
+										<p className="text-sm text-muted-foreground mt-1">
+											{formatPrice(
+												(plan.monthlyPrice * 12 - plan.yearlyPrice) / 12
+											)}{" "}
+											savings/month
+										</p>
+									)}
+								</div>
+							</CardHeader>
+							<CardContent className="flex-grow flex flex-col">
+								<div className="space-y-4 flex-grow">
+									<div className="space-y-2">
+										{getFeaturesList(plan.features).map((feature, index) => (
+											<div key={index} className="flex items-center gap-2">
+												<div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center">
+													<CheckIcon className="h-3 w-3 text-primary" />
+												</div>
+												<span className="text-sm">{feature}</span>
+											</div>
+										))}
+									</div>
+								</div>
+								<Button
+									className="w-full mt-6"
+									variant={
+										plan.name === currentPlan.name ? "outline" : "default"
+									}
+									disabled={plan.name === currentPlan.name}
+									onClick={() =>
+										handleUpgrade(
+											isYearly ? plan.yearlyPriceId : plan.monthlyPriceId
+										)
+									}
+								>
+									{plan.name === currentPlan.name ? (
+										"Current Plan"
+									) : (
+										<>
+											{currentPlan.name ? "Upgrade to " : "Get "}
+											{plan.name}
+										</>
+									)}
+								</Button>
+							</CardContent>
+						</Card>
+					))
+				)}
 			</div>
 
 			<DataTable
