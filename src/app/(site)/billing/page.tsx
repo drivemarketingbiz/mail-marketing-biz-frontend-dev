@@ -131,27 +131,14 @@ const BillingPage: React.FC = () => {
 									{currentPlan.period}
 								</p>
 							</div>
-							<div className="flex items-center gap-4">
-								<div className="flex items-center space-x-2">
-									<Switch
-										id="yearly-billing"
-										checked={isYearly}
-										onCheckedChange={setIsYearly}
-									/>
-									<Label htmlFor="yearly-billing">
-										{isYearly ? "Yearly" : "Monthly"} billing
-									</Label>
-								</div>
-								<Button variant="outline">Change Plan</Button>
+							<div className="space-y-2">
+								{currentPlan.features.map((feature, index) => (
+									<div key={index} className="flex items-center gap-2">
+										<CheckIcon className="h-4 w-4 text-primary" />
+										<span>{feature}</span>
+									</div>
+								))}
 							</div>
-						</div>
-						<div className="space-y-2">
-							{currentPlan.features.map((feature, index) => (
-								<div key={index} className="flex items-center gap-2">
-									<CheckIcon className="h-4 w-4 text-primary" />
-									<span>{feature}</span>
-								</div>
-							))}
 						</div>
 					</CardContent>
 				</Card>
