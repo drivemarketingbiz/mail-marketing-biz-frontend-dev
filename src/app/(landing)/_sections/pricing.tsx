@@ -1,15 +1,66 @@
 import React, { useState } from "react";
 import { Switch } from "@/components/ui/switch";
-import PricingPlan, {
-	PlanPeriod,
-	pricingPlans,
-} from "@/components/pricingPlan";
+import PricingPlan, { PlanPeriod } from "@/components/pricingPlan";
+import { useApiQuery } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
+
+export enum PlanType {
+	FREE = "free",
+	BASIC = "basic",
+	GROWTH = "growth",
+	BUSINESS = "business",
+}
+
+export interface PlanFeatures {
+	maxEmails: number;
+	maxVerifications: number;
+	maxEmailsSent: number;
+	maxContactLists: number;
+	maxDomains: number;
+	hasApiAccess: boolean;
+	hasPremiumSupport: boolean;
+}
+
+export interface IPricingPlan {
+	name: string;
+	type: PlanType;
+	description: string;
+	monthlyPrice: number;
+	yearlyPrice: number;
+	monthlyPriceId: string;
+	yearlyPriceId: string;
+	features: PlanFeatures;
+	popular?: boolean;
+}
 
 const Pricing: React.FC = () => {
 	const [activeTab, setActiveTab] = useState<PlanPeriod>("monthly");
 
+	const { data: plans, isFetching: isLoadingPlans } = useApiQuery<
+		Response<IPricingPlan[]>
+	>(["plans"], "/billing/plans");
+
+	const getFeaturesList = (features: PlanFeatures): string[] => {
+		return [
+			`Collect ${features.maxEmails} Emails`,
+			`${features.maxVerifications} Email Verifications`,
+			`${features.maxEmailsSent} Email Sent Monthly`,
+			`${features.maxContactLists} Contact List`,
+			`${features.maxDomains} Domain Attach`,
+			"No charge for duplicates",
+			"Export Contacts to CSV",
+			...(features.hasPremiumSupport
+				? ["Premium Support"]
+				: ["Standard Support"]),
+			...(features.hasApiAccess ? ["API Access"] : []),
+		];
+	};
+
 	return (
-		<div className="w-full flex flex-col gap-8 md:gap-14 items-center justify-center p-4 sm:p-8" id="pricing">
+		<div
+			className="w-full flex flex-col gap-8 md:gap-14 items-center justify-center p-4 sm:p-8"
+			id="pricing"
+		>
 			<div className="flex flex-col items-start md:items-center justify-start md:justify-center md:gap-5 gap-3 max-w-2xl md:text-center text-left text-primary">
 				<h2 className="md:text-5xl text-2xl font-bold">
 					Pricing that scales with you
@@ -34,19 +85,58 @@ const Pricing: React.FC = () => {
 				</div>
 			</div>
 			<div className="grid grid-cols-1 md:grid-cols-4 gap-6 w-full">
-				{pricingPlans.map((plan) => (
-					<PricingPlan
-						key={plan.name}
-						{...plan}
-						price={
-							activeTab === "monthly" ? plan.monthlyPrice : plan.yearlyPrice
-						}
-						period={activeTab}
-					/>
-				))}
+				{isLoadingPlans ? (
+					<>
+						{[...Array(4)].map((_, index) => (
+							<PricingPlanSkeleton key={index} />
+						))}
+					</>
+				) : (
+					plans?.data?.map((plan) => (
+						<PricingPlan
+							key={plan.name}
+							name={plan.name}
+							description={plan.description}
+							price={
+								activeTab === "monthly" ? plan.monthlyPrice : plan.yearlyPrice
+							}
+							features={getFeaturesList(plan.features)}
+							period={activeTab}
+							popular={plan.popular}
+						/>
+					))
+				)}
 			</div>
 		</div>
 	);
 };
 
 export default Pricing;
+
+const PricingPlanSkeleton = () => {
+	return (
+		<div className="w-full flex flex-col items-start gap-6">
+			<div className="flex flex-col items-start gap-4 p-5 border rounded-lg w-full min-h-[350px] bg-card animate-pulse">
+				<div className="w-10 h-10 rounded-md bg-muted"></div>
+				<div className="h-6 w-24 bg-muted rounded"></div>
+				<div className="flex items-center gap-2">
+					<div className="h-12 w-32 bg-muted rounded"></div>
+					<div className="h-6 w-20 bg-muted rounded"></div>
+				</div>
+				<div className="h-16 w-full bg-muted rounded"></div>
+				<div className="w-full h-10 bg-muted rounded-full mt-auto"></div>
+			</div>
+			<div className="flex flex-col gap-3 w-full">
+				<div className="h-6 w-32 bg-muted rounded"></div>
+				<div className="flex flex-col gap-2 w-full">
+					{[...Array(6)].map((_, index) => (
+						<div key={index} className="flex items-center gap-2">
+							<div className="w-4 h-4 rounded-full bg-muted"></div>
+							<div className="h-4 w-full max-w-[200px] bg-muted rounded"></div>
+						</div>
+					))}
+				</div>
+			</div>
+		</div>
+	);
+};

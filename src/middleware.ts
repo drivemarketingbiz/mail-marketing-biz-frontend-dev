@@ -4,6 +4,7 @@ import type { NextRequest } from 'next/server';
 export function middleware(request: NextRequest) {
    const token = request.cookies.get('authToken')?.value;
    const isAuthRoute = request.nextUrl.pathname === '/sign-in' || request.nextUrl.pathname === '/sign-up' || request.nextUrl.pathname === '/verify' || request.nextUrl.pathname === '/forgot-password';
+   const landingPage = request.nextUrl.pathname === '/';
 
    if (isAuthRoute) {
       if (token) {
@@ -13,7 +14,7 @@ export function middleware(request: NextRequest) {
       return NextResponse.next();
    }
 
-   if (!token) {
+   if (!token && !landingPage) {
       // Redirect to the auth page (root) if there's no token
       return NextResponse.redirect(new URL('/sign-in', request.url));
    }
