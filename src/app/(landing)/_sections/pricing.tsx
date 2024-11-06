@@ -3,6 +3,7 @@ import { Switch } from "@/components/ui/switch";
 import PricingPlan from "@/components/pricingPlan";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
+import { getFeaturesList } from "@/lib/utils";
 
 export type PlanPeriod = "monthly" | "yearly";
 
@@ -41,22 +42,6 @@ const Pricing: React.FC = () => {
 	const { data: plans, isFetching: isLoadingPlans } = useApiQuery<
 		Response<IPricingPlan[]>
 	>(["plans"], "/billing/plans");
-
-	const getFeaturesList = (features: PlanFeatures): string[] => {
-		return [
-			`Collect ${features.maxEmails} Emails`,
-			`${features.maxVerifications} Email Verifications`,
-			`${features.maxEmailsSent} Email Sent Monthly`,
-			`${features.maxContactLists} Contact List`,
-			`${features.maxDomains} Domain Attach`,
-			"No charge for duplicates",
-			"Export Contacts to CSV",
-			...(features.hasPremiumSupport
-				? ["Premium Support"]
-				: ["Standard Support"]),
-			...(features.hasApiAccess ? ["API Access"] : []),
-		];
-	};
 
 	return (
 		<div

@@ -10,6 +10,15 @@ import { DataTable } from "@/components/dataTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { useApiQuery } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
+import {
+	BillingInterval,
+	formatPrice,
+	getBillingIntervalLabel,
+	SubscriptionWithPlan,
+} from "@/interfaces/billing";
+import { getFeaturesList } from "@/lib/utils";
 
 // Define the type for billing history items
 type BillingHistoryItem = {
@@ -60,16 +69,20 @@ const columns: ColumnDef<BillingHistoryItem>[] = [
 const BillingPage: React.FC = () => {
 	const [isYearly, setIsYearly] = useState(false);
 
+	const { data: activeSubscription } = useApiQuery<
+		Response<SubscriptionWithPlan>
+	>(["subscription"], "/billing/subscription");
+
 	const currentPlan = {
-		name: "Pro",
-		price: isYearly ? 499 : 49,
-		period: isYearly ? "year" : "month",
-		features: [
-			"Unlimited verification jobs",
-			"Unlimited users",
-			"Unlimited API requests",
-			"Priority support",
-		],
+		name: activeSubscription?.data.plan.name,
+		price: formatPrice(activeSubscription?.data.subscription.amount ?? 0),
+		period: getBillingIntervalLabel(
+			activeSubscription?.data.subscription.billingInterval ??
+				BillingInterval.MONTHLY
+		),
+		features: activeSubscription?.data.plan.features
+			? getFeaturesList(activeSubscription?.data.plan.features)
+			: [],
 	};
 
 	const plans = [
@@ -114,7 +127,8 @@ const BillingPage: React.FC = () => {
 							<div>
 								<h3 className="text-2xl font-bold">{currentPlan.name}</h3>
 								<p className="text-muted-foreground">
-									${currentPlan.price}/{currentPlan.period}
+									{currentPlan.price}
+									{currentPlan.period}
 								</p>
 							</div>
 							<div className="flex items-center gap-4">
@@ -152,7 +166,9 @@ const BillingPage: React.FC = () => {
 								<p className="font-medium">Visa ending in 1234</p>
 								<p className="text-muted-foreground">Expires 12/2025</p>
 							</div>
-							<Button variant="outline" className="mt-4">Update</Button>
+							<Button variant="outline" className="mt-4">
+								Update
+							</Button>
 						</div>
 					</CardContent>
 				</Card>
