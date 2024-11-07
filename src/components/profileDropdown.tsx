@@ -15,8 +15,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { FaCrown } from "react-icons/fa6";
 import { User } from "@/lib/getCurrentUser";
+import { deleteCookie } from "cookies-next";
 
 const ProfileDropdown = ({ user, isPro }: { user: User; isPro?: boolean }) => {
+	const handleLogout = () => {
+		deleteCookie("authToken");
+		window.location.href = "/";
+	};
+
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
@@ -56,18 +62,27 @@ const ProfileDropdown = ({ user, isPro }: { user: User; isPro?: boolean }) => {
 					<Link href="/dashboard">
 						<DropdownMenuItem>Dashboard</DropdownMenuItem>
 					</Link>
-					<Link href="/documents">
-						<DropdownMenuItem>Documents</DropdownMenuItem>
+					<Link href="/scraping">
+						<DropdownMenuItem>Scraping</DropdownMenuItem>
 					</Link>
-					<Link href="/research-helper">
-						<DropdownMenuItem>Research Helper</DropdownMenuItem>
+					<Link href="/verify-email">
+						<DropdownMenuItem>Verify Email</DropdownMenuItem>
 					</Link>
-					<Link href="/citation-library">
-						<DropdownMenuItem>Citation Library</DropdownMenuItem>
+					<Link href="/email-campaign">
+						<DropdownMenuItem>Email Campaign</DropdownMenuItem>
+					</Link>
+					<Link href="/connect-email">
+						<DropdownMenuItem>Connect Email</DropdownMenuItem>
+					</Link>
+					<Link href="/contacts">
+						<DropdownMenuItem>Contacts</DropdownMenuItem>
+					</Link>
+					<Link href="/settings">
+						<DropdownMenuItem>Settings</DropdownMenuItem>
 					</Link>
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
-				<DropdownMenuItem onClick={() => {}}>
+				<DropdownMenuItem onClick={handleLogout}>
 					Log out
 					<DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
 				</DropdownMenuItem>
