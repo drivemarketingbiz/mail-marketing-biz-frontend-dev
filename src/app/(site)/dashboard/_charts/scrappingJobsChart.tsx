@@ -23,6 +23,9 @@ import { ClipLoader } from "react-spinners";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { PlusIcon } from "lucide-react";
 
 interface JobAnalytics {
 	date: string;
@@ -66,28 +69,44 @@ const ScrapingJobsChart = () => {
 		}
 	};
 
+	const hasData = stats?.data?.some((item) => item.totalJobs > 0);
+
 	return (
 		<Card className="w-full h-full">
 			<CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-2 sm:space-y-0">
 				<CardTitle>Scraping Jobs</CardTitle>
-				<Select
-					value={timeRange}
-					onValueChange={(value) => setTimeRange(value)}
-				>
-					<SelectTrigger className="w-[180px]">
-						<SelectValue placeholder="Select time range" />
-					</SelectTrigger>
-					<SelectContent>
-						<SelectItem value="daily">Daily</SelectItem>
-						<SelectItem value="weekly">Weekly</SelectItem>
-						<SelectItem value="monthly">Monthly</SelectItem>
-					</SelectContent>
-				</Select>
+				{hasData && (
+					<Select
+						value={timeRange}
+						onValueChange={(value) => setTimeRange(value)}
+					>
+						<SelectTrigger className="w-[180px]">
+							<SelectValue placeholder="Select time range" />
+						</SelectTrigger>
+						<SelectContent>
+							<SelectItem value="daily">Daily</SelectItem>
+							<SelectItem value="weekly">Weekly</SelectItem>
+							<SelectItem value="monthly">Monthly</SelectItem>
+						</SelectContent>
+					</Select>
+				)}
 			</CardHeader>
 			<CardContent>
 				{isLoading ? (
 					<div className="flex justify-center items-center h-[200px] sm:h-[300px]">
 						<ClipLoader size={30} />
+					</div>
+				) : !hasData ? (
+					<div className="flex flex-col items-center justify-center h-[200px] sm:h-[300px] gap-4">
+						<p className="text-muted-foreground text-center">
+							Start collecting leads by creating your first scraping job
+						</p>
+						<Link href="/scraping">
+							<Button size="sm" className="gap-2">
+								<PlusIcon className="w-4 h-4" />
+								Start Collecting Leads
+							</Button>
+						</Link>
 					</div>
 				) : (
 					<div className="w-full h-[200px] sm:h-[300px]">

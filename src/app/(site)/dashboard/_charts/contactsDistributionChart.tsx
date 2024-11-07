@@ -12,6 +12,9 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { PlusIcon } from "lucide-react";
 
 const COLORS = ["#1C7C54", "#B1CF5F"];
 
@@ -40,7 +43,19 @@ const ContactsDistributionChart: React.FC = () => {
 			</CardHeader>
 			<CardContent>
 				<div className="w-full h-[200px] sm:h-[300px]">
-					{hasData ? (
+					{!hasData ? (
+						<div className="h-full w-full flex flex-col items-center justify-center gap-4">
+							<p className="text-muted-foreground text-center">
+								Import or create your first contact list to get started
+							</p>
+							<Link href="/contacts">
+								<Button size="sm" className="gap-2">
+									<PlusIcon className="w-4 h-4" />
+									Import Contact List
+								</Button>
+							</Link>
+						</div>
+					) : (
 						<ResponsiveContainer width="100%" height="100%">
 							<PieChart>
 								<Pie
@@ -66,10 +81,6 @@ const ContactsDistributionChart: React.FC = () => {
 								<Legend />
 							</PieChart>
 						</ResponsiveContainer>
-					) : (
-						<div className="h-full w-full flex items-center justify-center text-muted-foreground">
-							No contacts data available
-						</div>
 					)}
 				</div>
 			</CardContent>

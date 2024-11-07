@@ -1,5 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowUpIcon, ArrowDownIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export interface KPI {
 	label: string;
@@ -15,12 +16,18 @@ interface KPICardProps {
 
 export function KPICard({ kpi, loading }: KPICardProps) {
 	const IconComponent = kpi.icon;
+	const isEmpty = kpi.value === 0;
 
 	return (
 		<Card className="overflow-hidden">
 			<CardContent loading={loading} className="p-4 sm:p-6">
 				<div className="flex items-center justify-between mb-2 sm:mb-4">
-					<IconComponent className="text-primary w-5 h-5 sm:w-6 sm:h-6" />
+					<IconComponent
+						className={cn(
+							"w-5 h-5 sm:w-6 sm:h-6",
+							isEmpty ? "text-muted-foreground" : "text-primary"
+						)}
+					/>
 					{kpi.change !== null && (
 						<span
 							className={`text-xs sm:text-sm font-medium px-2 py-1 rounded-full ${
@@ -41,7 +48,12 @@ export function KPICard({ kpi, loading }: KPICardProps) {
 					)}
 				</div>
 				<div className="space-y-1">
-					<h2 className="text-xl sm:text-2xl font-bold tracking-tight">
+					<h2
+						className={cn(
+							"text-xl sm:text-2xl font-bold tracking-tight",
+							isEmpty && "text-muted-foreground"
+						)}
+					>
 						{kpi.value.toLocaleString()}
 					</h2>
 					<p className="text-xs sm:text-sm text-muted-foreground">
