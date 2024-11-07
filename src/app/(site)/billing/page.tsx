@@ -30,6 +30,7 @@ import {
 import { useRouter } from "next/navigation";
 import { getCookie } from "cookies-next";
 import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const columns: ColumnDef<ITransaction>[] = [
 	{
@@ -107,6 +108,100 @@ const BillingPage: React.FC = () => {
 		}
 		router.push(`/checkout?priceId=${priceId}`);
 	};
+
+	if (isLoadingPlans || !activeSubscription || !usage) {
+		return (
+			<div className="w-full h-full flex flex-col items-start gap-6 rounded-lg">
+				<PageHeader title="Billing" />
+
+				<div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
+					{/* Current Plan Skeleton */}
+					<Card className="md:col-span-2">
+						<CardHeader>
+							<CardTitle>Current Plan</CardTitle>
+						</CardHeader>
+						<CardContent>
+							<div className="flex flex-col md:flex-row items-start gap-6">
+								<div className="flex-1 space-y-4">
+									<div className="space-y-2">
+										<Skeleton className="h-8 w-32" />
+										<Skeleton className="h-6 w-24" />
+									</div>
+									<div className="flex items-center gap-2">
+										<Skeleton className="h-5 w-24" />
+										<Skeleton className="h-5 w-32" />
+									</div>
+								</div>
+								<div className="flex-1 space-y-3">
+									<Skeleton className="h-5 w-24" />
+									<div className="grid grid-cols-2 gap-2">
+										{[...Array(6)].map((_, i) => (
+											<div key={i} className="flex items-center gap-2">
+												<Skeleton className="h-6 w-6 rounded-full" />
+												<Skeleton className="h-4 w-24" />
+											</div>
+										))}
+									</div>
+								</div>
+							</div>
+						</CardContent>
+					</Card>
+
+					{/* Usage Skeleton */}
+					<Card>
+						<CardHeader>
+							<CardTitle>Usage</CardTitle>
+						</CardHeader>
+						<CardContent className="space-y-4">
+							{[...Array(5)].map((_, i) => (
+								<div key={i} className="space-y-2">
+									<div className="flex justify-between text-sm">
+										<Skeleton className="h-4 w-32" />
+										<Skeleton className="h-4 w-24" />
+									</div>
+									<Skeleton className="h-2 w-full" />
+								</div>
+							))}
+						</CardContent>
+					</Card>
+				</div>
+
+				{/* Billing Period Toggle Skeleton */}
+				<div className="flex items-center gap-4 w-full">
+					<div className="flex items-center gap-2">
+						<Skeleton className="h-5 w-10" />
+						<Skeleton className="h-4 w-24" />
+					</div>
+					<Skeleton className="h-5 w-48" />
+				</div>
+
+				{/* Plans Grid Skeleton */}
+				<div className="grid grid-cols-1 md:grid-cols-4 gap-6 w-full">
+					{[...Array(4)].map((_, index) => (
+						<PricingPlanSkeleton key={index} />
+					))}
+				</div>
+
+				{/* Billing History Table Skeleton */}
+				<Card>
+					<CardHeader>
+						<CardTitle>Billing History</CardTitle>
+					</CardHeader>
+					<CardContent>
+						<div className="space-y-4">
+							{[...Array(5)].map((_, i) => (
+								<div key={i} className="flex justify-between items-center">
+									<Skeleton className="h-4 w-24" />
+									<Skeleton className="h-4 w-20" />
+									<Skeleton className="h-4 w-16" />
+								</div>
+							))}
+						</div>
+					</CardContent>
+				</Card>
+			</div>
+		);
+	}
 
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-6 rounded-lg">

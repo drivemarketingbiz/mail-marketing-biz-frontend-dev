@@ -40,10 +40,10 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 		name: "Data Collection",
 		items: [{ icon: SiScrapbox, label: "Scraping", href: "/scraping" }],
 	},
-	{
-		name: "Email Warmup",
-		items: [{ icon: MdOutlineAutoMode, label: "Warmup", href: "/warmup" }],
-	},
+	// {
+	// 	name: "Email Warmup",
+	// 	items: [{ icon: MdOutlineAutoMode, label: "Warmup", href: "/warmup" }],
+	// },
 	{
 		name: "Email Operations",
 		items: [
