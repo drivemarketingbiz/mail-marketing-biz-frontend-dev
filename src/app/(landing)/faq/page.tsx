@@ -48,7 +48,7 @@ const faqSections = [
 			{
 				question: "Which platforms can I collect leads from?",
 				answer:
-					"MooseMail supports lead generation from major social media platforms including LinkedIn, Twitter, and Instagram. We're constantly adding support for new platforms.",
+					"MooseMail supports lead generation from major professional networks including LinkedIn, Instagram, and Twitter. We're constantly adding support for new platforms.",
 			},
 			{
 				question: "How accurate is the email collection?",

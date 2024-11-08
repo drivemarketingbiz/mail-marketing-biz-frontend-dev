@@ -1,5 +1,5 @@
 export const ScrapingSources = {
    INSTAGRAM: "instagram",
-   TIKTOK: "tiktok",
+   LINKEDIN: "linkedin",
    TWITTER: "twitter",
 } as const;

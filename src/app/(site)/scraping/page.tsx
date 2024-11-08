@@ -21,15 +21,15 @@ import { useApiQuery } from "@/hooks/useApi";
 
 const supportedScrapingSources = [
 	{
-		label: "Instagram",
-		source: ScrapingSources.INSTAGRAM,
-		image: "/images/social-icons/instagram.svg",
+		label: "LinkedIn",
+		source: ScrapingSources.LINKEDIN,
+		image: "/images/social-icons/linkedin.svg",
 		comingSoon: false,
 	},
 	{
-		label: "TikTok",
-		source: ScrapingSources.TIKTOK,
-		image: "/images/social-icons/tiktok.svg",
+		label: "Instagram",
+		source: ScrapingSources.INSTAGRAM,
+		image: "/images/social-icons/instagram.svg",
 		comingSoon: false,
 	},
 	{
@@ -132,7 +132,7 @@ export default function Scraping() {
 							<CardDescription>
 								{source.comingSoon
 									? "Coming Soon"
-									: `Scrape data from ${source.label}`}
+									: `Collect emails from ${source.label}`}
 							</CardDescription>
 						</CardHeader>
 					</Card>

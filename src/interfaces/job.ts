@@ -12,7 +12,7 @@ export enum ScrapingMethod {
 
 export enum ScrapingType {
    INSTAGRAM = "instagram",
-   TIKTOK = "tiktok",
+   LINKEDIN = "linkedin",
    TWITTER = "twitter"
 }
 
@@ -31,6 +31,7 @@ export interface ScrapingJob {
    type: ScrapingType;
    scrapLimit: string;
    postLink: string;
+   searchQuery?: string;
 
    scrapeFollowers: boolean;
    scrapeFollowing: boolean;

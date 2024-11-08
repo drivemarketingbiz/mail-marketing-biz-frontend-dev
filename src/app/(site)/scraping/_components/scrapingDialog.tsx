@@ -26,11 +26,19 @@ import { useToast } from "@/components/ui/use-toast";
 import { useApiMutation, useApiRefetch } from "@/hooks/useApi";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { ScrapingSources } from "@/enums";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { InfoIcon } from "lucide-react";
 
 const scrapingFormSchema = z.object({
 	scrapingType: z.enum(["username", "post"]),
 	username: z.string().optional(),
 	postLink: z.string().optional(),
+	searchQuery: z.string().optional(),
 	scrapLimit: z.string().min(1, "Scrap limit is required"),
 	scrapeFollowers: z.boolean().optional(),
 	scrapeFollowing: z.boolean().optional(),
@@ -60,6 +68,7 @@ export default function ScrapingDialog({
 			scrapingType: "username",
 			username: "",
 			postLink: "",
+			searchQuery: "",
 			scrapLimit: "",
 			scrapeFollowers: false,
 			scrapeFollowing: false,
@@ -99,11 +108,12 @@ export default function ScrapingDialog({
 				scrapeFollowing: values.scrapeFollowing,
 				scrapeComments: values.scrapeComments,
 				scrapeLikes: values.scrapeLikes,
+				searchQuery: values.searchQuery,
 			},
 		});
 	};
 
-	const renderTikTokForm = () => (
+	const renderLinkedInForm = () => (
 		<Form {...form}>
 			<form
 				onSubmit={form.handleSubmit(handleScrapingStart)}
@@ -111,12 +121,47 @@ export default function ScrapingDialog({
 			>
 				<FormField
 					control={form.control}
-					name="username"
+					name="searchQuery"
 					render={({ field }) => (
 						<FormItem>
-							<FormLabel>Username</FormLabel>
+							<div className="flex items-center gap-2">
+								<FormLabel>Search Query</FormLabel>
+								<TooltipProvider>
+									<Tooltip>
+										<TooltipTrigger asChild>
+											<InfoIcon className="h-4 w-4 text-muted-foreground" />
+										</TooltipTrigger>
+										<TooltipContent className="max-w-[400px] p-4 space-y-2">
+											<p>Search query for LinkedIn profiles. Supports:</p>
+											<ul className="list-disc pl-4 space-y-1">
+												<li>
+													Keywords in quotes for exact match: "Growth Marketing"
+												</li>
+												<li>Boolean operators: OR, AND</li>
+												<li>Job titles: "Marketing Manager" OR "CMO"</li>
+												<li>Companies: "Google" OR "Meta"</li>
+												<li>Industries: "SaaS" OR "Fintech"</li>
+												<li>Locations: "San Francisco" OR "New York"</li>
+												<li>Education: "Stanford" OR "MIT"</li>
+											</ul>
+											<p className="font-medium mt-2">Examples:</p>
+											<ul className="list-disc pl-4 space-y-1">
+												<li>"CEO" AND ("Startup" OR "Y Combinator")</li>
+												<li>"Marketing Manager" AND ("SaaS" OR "Tech")</li>
+												<li>"Founder" AND ("Series A" OR "Seed Funding")</li>
+												<li>
+													"Product Manager" AND ("Google" OR "Meta" OR "Apple")
+												</li>
+											</ul>
+										</TooltipContent>
+									</Tooltip>
+								</TooltipProvider>
+							</div>
 							<FormControl>
-								<Input placeholder="Enter TikTok username" {...field} />
+								<Input
+									placeholder="Enter LinkedIn search query (e.g. 'Software Engineers at Google')"
+									{...field}
+								/>
 							</FormControl>
 							<FormMessage />
 						</FormItem>
@@ -131,7 +176,7 @@ export default function ScrapingDialog({
 							<FormControl>
 								<Input
 									type="number"
-									placeholder="Enter scrap limit"
+									placeholder="Enter number of emails you want to collect"
 									{...field}
 								/>
 							</FormControl>
@@ -139,41 +184,10 @@ export default function ScrapingDialog({
 						</FormItem>
 					)}
 				/>
-				<div className="flex space-x-4 mt-2">
-					<FormField
-						control={form.control}
-						name="scrapeFollowers"
-						render={({ field }) => (
-							<FormItem className="flex flex-row items-center gap-2">
-								<FormControl>
-									<Checkbox
-										checked={field.value}
-										onCheckedChange={field.onChange}
-									/>
-								</FormControl>
-								<FormLabel className="!m-0">Scrape Followers</FormLabel>
-							</FormItem>
-						)}
-					/>
-					<FormField
-						control={form.control}
-						name="scrapeFollowing"
-						render={({ field }) => (
-							<FormItem className="flex flex-row items-center gap-2">
-								<FormControl>
-									<Checkbox
-										checked={field.value}
-										onCheckedChange={field.onChange}
-									/>
-								</FormControl>
-								<FormLabel className="!m-0">Scrape Following</FormLabel>
-							</FormItem>
-						)}
-					/>
-				</div>
+
 				<div className="flex justify-end">
 					<Button type="submit" loading={isScrapingPending}>
-						Start Scraping
+						Start Collecting
 					</Button>
 				</div>
 			</form>
@@ -219,7 +233,7 @@ export default function ScrapingDialog({
 									<FormControl>
 										<Input
 											type="number"
-											placeholder="Enter scrap limit"
+											placeholder="Enter number of emails you want to collect"
 											{...field}
 										/>
 									</FormControl>
@@ -283,7 +297,7 @@ export default function ScrapingDialog({
 									<FormControl>
 										<Input
 											type="number"
-											placeholder="Enter scrap limit"
+											placeholder="Enter number of emails you want to collect"
 											{...field}
 										/>
 									</FormControl>
@@ -327,82 +341,27 @@ export default function ScrapingDialog({
 				</Tabs>
 				<div className="flex justify-end">
 					<Button type="submit" loading={isScrapingPending}>
-						Start Scraping
+						Start Collecting
 					</Button>
 				</div>
 			</form>
 		</Form>
 	);
-
-	const renderDefaultForm = () => (
-		<Form {...form}>
-			<form
-				onSubmit={form.handleSubmit(handleScrapingStart)}
-				className="space-y-4"
-			>
-				<FormField
-					control={form.control}
-					name="username"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>Username</FormLabel>
-							<FormControl>
-								<Input
-									placeholder={`Enter ${selectedSource} username`}
-									{...field}
-								/>
-							</FormControl>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
-				<FormField
-					control={form.control}
-					name="scrapLimit"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>Scrap Limit</FormLabel>
-							<FormControl>
-								<Input
-									type="number"
-									placeholder="Enter scrap limit"
-									{...field}
-								/>
-							</FormControl>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
-				<div className="flex justify-end">
-					<Button type="submit" loading={isScrapingPending}>
-						Start Scraping
-					</Button>
-				</div>
-			</form>
-		</Form>
-	);
-
-	const renderScrapingForm = () => {
-		switch (selectedSource) {
-			case ScrapingSources.TIKTOK:
-				return renderTikTokForm();
-			case ScrapingSources.INSTAGRAM:
-				return renderInstagramForm();
-			default:
-				return renderDefaultForm();
-		}
-	};
 
 	return (
 		<Dialog open={isOpen} onOpenChange={onOpenChange}>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Start Scraping - {selectedSource}</DialogTitle>
+					<DialogTitle>Start Collecting Emails</DialogTitle>
 					<DialogDescription>
-						Configure your scraping options below.
+						{selectedSource === ScrapingSources.INSTAGRAM
+							? "Start collecting emails from Instagram"
+							: "Start collecting emails from LinkedIn"}
 					</DialogDescription>
 				</DialogHeader>
-				<div className="py-4">{renderScrapingForm()}</div>
+				{selectedSource === ScrapingSources.INSTAGRAM
+					? renderInstagramForm()
+					: renderLinkedInForm()}
 			</DialogContent>
 		</Dialog>
 	);
