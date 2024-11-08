@@ -135,22 +135,45 @@ export default function ScrapingDialog({
 											<p>Search query for LinkedIn profiles. Supports:</p>
 											<ul className="list-disc pl-4 space-y-1">
 												<li>
-													Keywords in quotes for exact match: "Growth Marketing"
+													Keywords in quotes for exact match: &quot;Growth
+													Marketing&quot;
 												</li>
 												<li>Boolean operators: OR, AND</li>
-												<li>Job titles: "Marketing Manager" OR "CMO"</li>
-												<li>Companies: "Google" OR "Meta"</li>
-												<li>Industries: "SaaS" OR "Fintech"</li>
-												<li>Locations: "San Francisco" OR "New York"</li>
-												<li>Education: "Stanford" OR "MIT"</li>
+												<li>
+													Job titles: &quot;Marketing Manager&quot; OR
+													&quot;CMO&quot;
+												</li>
+												<li>
+													Companies: &quot;Google&quot; OR &quot;Meta&quot;
+												</li>
+												<li>
+													Industries: &quot;SaaS&quot; OR &quot;Fintech&quot;
+												</li>
+												<li>
+													Locations: &quot;San Francisco&quot; OR &quot;New
+													York&quot;
+												</li>
+												<li>
+													Education: &quot;Stanford&quot; OR &quot;MIT&quot;
+												</li>
 											</ul>
 											<p className="font-medium mt-2">Examples:</p>
 											<ul className="list-disc pl-4 space-y-1">
-												<li>"CEO" AND ("Startup" OR "Y Combinator")</li>
-												<li>"Marketing Manager" AND ("SaaS" OR "Tech")</li>
-												<li>"Founder" AND ("Series A" OR "Seed Funding")</li>
 												<li>
-													"Product Manager" AND ("Google" OR "Meta" OR "Apple")
+													&quot;CEO&quot; AND (&quot;Startup&quot; OR &quot;Y
+													Combinator&quot;)
+												</li>
+												<li>
+													&quot;Marketing Manager&quot; AND (&quot;SaaS&quot; OR
+													&quot;Tech&quot;)
+												</li>
+												<li>
+													&quot;Founder&quot; AND (&quot;Series A&quot; OR
+													&quot;Seed Funding&quot;)
+												</li>
+												<li>
+													&quot;Product Manager&quot; AND (&quot;Google&quot; OR
+													&quot;Meta&quot; OR &quot;Apple&quot;)
 												</li>
 											</ul>
 										</TooltipContent>
