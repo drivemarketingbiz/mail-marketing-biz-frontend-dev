@@ -42,7 +42,7 @@ const ContactsDistributionChart: React.FC = () => {
 				<CardTitle>Contacts Distribution</CardTitle>
 			</CardHeader>
 			<CardContent>
-				<div className="w-full h-[200px] sm:h-[300px]">
+				<div className="w-full h-[300px]">
 					{!hasData ? (
 						<div className="h-full w-full flex flex-col items-center justify-center gap-4">
 							<p className="text-muted-foreground text-center">

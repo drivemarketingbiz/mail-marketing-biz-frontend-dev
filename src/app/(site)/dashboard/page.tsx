@@ -85,7 +85,9 @@ export default function Dashboard() {
 				<DistributionChart distribution={distribution?.data} />
 			</div>
 			<div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 w-full">
-				<ContactsDistributionChart />
+				<div className="h-[400px]">
+					<ContactsDistributionChart />
+				</div>
 				<div className="lg:col-span-2">
 					<ContactsTable />
 				</div>
