@@ -76,7 +76,7 @@ export function Checkout({ user }: CheckoutProps) {
 				},
 				// You can pass additional data to the subscription
 				customData: {
-					userId: user.id,
+					user_id: user.id,
 				},
 			});
 			return;
