@@ -1,5 +1,6 @@
 "use client";
 
+import { useApiRefetch } from "@/hooks/useApi";
 import { User } from "@/lib/getCurrentUser";
 import { initializePaddle, Paddle } from "@paddle/paddle-js";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -12,6 +13,8 @@ export interface CheckoutProps {
 export function Checkout({ user }: CheckoutProps) {
 	const router = useRouter();
 	const searchParams = useSearchParams();
+
+	const refetch = useApiRefetch();
 
 	const [paddle, setPaddle] = useState<Paddle>();
 
@@ -28,6 +31,10 @@ export function Checkout({ user }: CheckoutProps) {
 				switch (event.name) {
 					// Redirect to home page after checkout is closed
 					case "checkout.closed":
+						refetch(["subscription"]);
+						refetch(["transactions"]);
+						refetch(["plans"]);
+						refetch(["usage"]);
 						router.back();
 						break;
 				}
