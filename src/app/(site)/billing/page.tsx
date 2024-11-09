@@ -22,7 +22,7 @@ import {
 	TransactionStatus,
 	UsageMetrics,
 } from "@/interfaces/billing";
-import { getFeaturesList } from "@/lib/utils";
+import { formatDate, getFeaturesList } from "@/lib/utils";
 import {
 	IPricingPlan,
 	PricingPlanSkeleton,
@@ -34,13 +34,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 const columns: ColumnDef<ITransaction>[] = [
 	{
-		accessorKey: "date",
+		accessorKey: "createdAt",
 		header: "Date",
+		cell: ({ row }) => <span>{formatDate(row.original.createdAt)}</span>,
 	},
 	{
 		accessorKey: "amount",
 		header: "Amount",
-		cell: ({ row }) => <span>${row.original.amount.toFixed(2)}</span>,
+		cell: ({ row }) => (
+			<span>{formatPrice(Number(row.original.amount ?? 0))}</span>
+		),
 	},
 	{
 		accessorKey: "status",
