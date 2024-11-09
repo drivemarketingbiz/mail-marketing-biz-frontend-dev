@@ -9,6 +9,7 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 
 import ogImage from "./opengraph-image.png";
 import twitterOgImage from "./twitter-opengraph-image.png";
+import Script from "next/script";
 
 const font = Outfit({
 	subsets: ["latin"],
@@ -82,6 +83,8 @@ export default function RootLayout({
 						</GoogleOAuthProvider>
 					</ReactQueryProvider>
 				</ThemeProvider>
+
+				<Script src="https://scripts.simpleanalyticscdn.com/latest.js" />
 			</body>
 		</html>
 	);
