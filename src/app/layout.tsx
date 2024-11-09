@@ -7,8 +7,8 @@ import ReactQueryProvider from "@/providers/ReactQueryProvider";
 import { Toaster } from "@/components/ui/toaster";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 
-// import ogImage from "./opengraph-image.png";
-// import twitterOgImage from "./twitter-opengraph-image.png";
+import ogImage from "./opengraph-image.png";
+import twitterOgImage from "./twitter-opengraph-image.png";
 
 const font = Outfit({
 	subsets: ["latin"],
@@ -30,25 +30,25 @@ export const metadata: Metadata = {
 		title: siteConfig.name,
 		description: siteConfig.description,
 		siteName: siteConfig.name,
-		// images: [
-		// 	{
-		// 		url: ogImage.src,
-		// 		width: ogImage.width,
-		// 		height: ogImage.height,
-		// 	},
-		// ],
+		images: [
+			{
+				url: ogImage.src,
+				width: ogImage.width,
+				height: ogImage.height,
+			},
+		],
 	},
 	twitter: {
 		card: "summary_large_image",
 		title: siteConfig.name,
 		description: siteConfig.description,
-		// images: [
-		// 	{
-		// 		url: twitterOgImage.src,
-		// 		width: twitterOgImage.width,
-		// 		height: twitterOgImage.height,
-		// 	},
-		// ],
+		images: [
+			{
+				url: twitterOgImage.src,
+				width: twitterOgImage.width,
+				height: twitterOgImage.height,
+			},
+		],
 		creator: "@salmandotweb",
 	},
 	icons: {
