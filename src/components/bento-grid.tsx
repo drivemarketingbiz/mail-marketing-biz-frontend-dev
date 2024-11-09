@@ -39,7 +39,7 @@ export const BentoGridItem = ({
 			<div className="space-y-2 transition duration-200">
 				{icon}
 				<h3 className="text-xl font-semibold">{title}</h3>
-				<p className="text-sm font-normal">{description}</p>
+				<p className="text-base font-normal">{description}</p>
 			</div>
 			{header}
 		</div>

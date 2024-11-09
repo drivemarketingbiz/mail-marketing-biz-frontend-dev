@@ -39,9 +39,9 @@ const Skeleton = ({ children }: { children?: React.ReactNode }) => (
 );
 const items = [
 	{
-		title: "Leads Generation",
+		title: "Lead Discovery",
 		description:
-			"Elevate your writing with real-time suggestions, grammar checks, and stylistic improvements.",
+			"Find potential customers from your target audience across multiple platforms with our advanced prospecting tools.",
 		header: (
 			<Skeleton>
 				<Image
@@ -56,9 +56,9 @@ const items = [
 		),
 	},
 	{
-		title: "Email Verification",
+		title: "Email Validation",
 		description:
-			"Jumpstart your writing process with AI-driven titles and structured outlines.",
+			"Ensure high deliverability rates with our advanced email verification system that checks email validity and quality.",
 		header: (
 			<Skeleton>
 				<Image
@@ -73,9 +73,9 @@ const items = [
 		),
 	},
 	{
-		title: "Upload Contact Lists",
+		title: "Contact Management",
 		description:
-			"Simplify your research process with quick access to scholarly articles, journals, and citations.",
+			"Easily organize and manage your contact lists with our intuitive interface. Import, segment, and maintain your leads effortlessly.",
 		header: (
 			<Skeleton>
 				<Image
@@ -90,9 +90,9 @@ const items = [
 		),
 	},
 	{
-		title: "Connect Domains",
+		title: "Domain Management",
 		description:
-			"Automatically format citations in APA, MLA, Chicago, and more, making referencing a breeze.",
+			"Manage multiple sending domains and improve deliverability with our comprehensive domain management system.",
 		header: (
 			<Skeleton>
 				<Image
@@ -100,32 +100,32 @@ const items = [
 					width={150}
 					height={150}
 					objectFit="contain"
-					alt="Research"
+					alt="Domain Management"
 					objectPosition="center"
 				/>
 			</Skeleton>
 		),
 	},
 	{
-		title: "Download in CSV",
+		title: "Data Export",
 		description:
-			"Access comprehensive guides on various academic subjects to kickstart your learning or deepen your understanding.",
+			"Export your contact lists and campaign data in CSV format for seamless integration with your existing tools and workflows.",
 		header: (
 			<Skeleton>
 				<Image
 					src="/images/features/downloadCSV.png"
 					layout="fill"
 					objectFit="cover"
-					alt="Research"
+					alt="Data Export"
 					objectPosition="center"
 				/>
 			</Skeleton>
 		),
 	},
 	{
-		title: "Email Editors",
+		title: "Email Campaign Builder",
 		description:
-			"Dive deeper into topics with our question-solving feature, offering detailed explanations.",
+			"Create professional email campaigns with our intuitive drag-and-drop editor. Customize templates and personalize content easily.",
 		header: (
 			<Skeleton>
 				<Image
@@ -140,25 +140,25 @@ const items = [
 		),
 	},
 	{
-		title: "Domains Warmup",
+		title: "Domain Warmup",
 		description:
-			"An Intelligent writing assistant that helps you write better, faster, and with confidence.",
+			"Gradually build your domain's reputation with our automated warmup process to ensure optimal email deliverability.",
 		header: (
 			<Skeleton>
 				<Image
 					src="/images/features/domainsWarmup.png"
 					layout="fill"
 					objectFit="cover"
-					alt="Research"
+					alt="Domain Warmup"
 					objectPosition="center"
 				/>
 			</Skeleton>
 		),
 	},
 	{
-		title: "Auto Buy Domains",
+		title: "Domain Acquisition",
 		description:
-			"An Intelligent writing assistant that helps you write better, faster, and with confidence.",
+			"Streamline your email infrastructure by easily purchasing and setting up new sending domains through our platform.",
 		header: (
 			<Skeleton>
 				<Image
@@ -166,7 +166,7 @@ const items = [
 					width={150}
 					height={150}
 					objectFit="contain"
-					alt="Research"
+					alt="Domain Acquisition"
 					objectPosition="center"
 				/>
 			</Skeleton>
