@@ -10,7 +10,7 @@ import {
 	CommandItem,
 	CommandList,
 } from "@/components/ui/command";
-import { useState } from "react";
+import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { sidebarGroups } from "./sidebar";
 import ProfileDropdown from "./profileDropdown";
@@ -19,6 +19,7 @@ import { User } from "@/lib/getCurrentUser";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { ClipLoader } from "react-spinners";
+import { setCookie } from "cookies-next";
 
 const Topbar = () => {
 	const [open, setOpen] = useState(false);
@@ -37,6 +38,13 @@ const Topbar = () => {
 			router.push(command);
 		}
 	};
+
+	useEffect(() => {
+		if (!userData?.data && !fetchingUser) {
+			setCookie("authToken", "");
+			window.location.href = "/sign-in";
+		}
+	}, [userData, fetchingUser]);
 
 	return (
 		<div className="w-full bg-white p-2 sm:p-4 flex items-center justify-between border-b">
