@@ -64,7 +64,7 @@ export default function ContactDetails() {
 				<Card>
 					<CardHeader>
 						<CardTitle>Basic Information</CardTitle>
-						<CardDescription>Contact's primary details</CardDescription>
+						<CardDescription>Contact&apos;s primary details</CardDescription>
 					</CardHeader>
 					<CardContent className="space-y-4">
 						<div className="space-y-1">
