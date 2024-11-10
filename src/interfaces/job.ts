@@ -16,11 +16,24 @@ export enum ScrapingType {
    TWITTER = "twitter"
 }
 
+export interface LinkedinMetadata {
+   company: string;
+   country: string;
+   position: string;
+   linkedin: string;
+}
+
 export interface Contact {
    id: string;
    name: string;
    email: string;
    isVerified: boolean;
+   linkedinMetadata?: {
+      position?: string;
+      company?: string;
+      country?: string;
+      linkedin?: string;
+   };
 }
 
 export interface ScrapingJob {

@@ -25,11 +25,7 @@ interface ContactStats {
 }
 
 export default function Contacts() {
-	const {
-		data: contactsStats,
-		isFetching,
-		refetch,
-	} = useApiQuery<Response<ContactStats>>(
+	const { data: contactsStats } = useApiQuery<Response<ContactStats>>(
 		["contacts-stats"],
 		"/contacts/stats"
 	);
