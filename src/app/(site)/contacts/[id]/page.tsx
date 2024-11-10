@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import PageHeader from "@/components/pageheader";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
@@ -21,6 +21,7 @@ import { useToast } from "@/components/ui/use-toast";
 
 export default function ContactDetails() {
 	const params = useParams();
+	const router = useRouter();
 	const contactId = params.id as string;
 	const { toast } = useToast();
 
@@ -51,12 +52,10 @@ export default function ContactDetails() {
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
 			<div className="w-full flex items-center justify-between">
-				<Link href="/contacts">
-					<Button variant="ghost" className="gap-2">
-						<ArrowLeft className="h-4 w-4" />
-						Back to Contacts
-					</Button>
-				</Link>
+				<Button variant="ghost" className="gap-2" onClick={() => router.back()}>
+					<ArrowLeft className="h-4 w-4" />
+					Back to Contacts
+				</Button>
 			</div>
 
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
