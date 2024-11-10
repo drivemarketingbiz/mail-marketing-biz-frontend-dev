@@ -1,5 +1,4 @@
 import Marquee from "react-fast-marquee";
-import Image from "next/image";
 
 const Testimonials = () => {
 	return (
@@ -59,7 +58,6 @@ export default Testimonials;
 interface User {
 	name: string;
 	designation: string;
-	image: string;
 }
 
 interface TestimonialProps {
@@ -73,14 +71,6 @@ const TestimonialCard: React.FC<TestimonialProps> = ({ testimonial, user }) => {
 			<p className="text-base text-gray-800">{testimonial}</p>
 
 			<div className="flex items-center gap-2">
-				<div className="w-10 h-10 rounded-full overflow-hidden relative">
-					<Image
-						src={user.image}
-						layout="fill"
-						objectFit="cover"
-						alt={user.name}
-					/>
-				</div>
 				<div className="flex flex-col items-start">
 					<h3 className="text-base font-bold">{user.name}</h3>
 					<p className="text-[13px] text-gray-700">@{user.designation}</p>
@@ -93,92 +83,82 @@ const TestimonialCard: React.FC<TestimonialProps> = ({ testimonial, user }) => {
 const testimonials = [
 	{
 		testimonial:
-			"MooseMail has revolutionized our lead generation process. The ability to collect and verify emails from various social media platforms is game-changing. Our outreach campaigns have never been more effective!",
+			"MooseMail has transformed our lead generation process. The ability to collect and verify emails from LinkedIn and Instagram has helped us reach the right prospects. Our conversion rates have improved significantly!",
 		user: {
 			name: "Sarah K.",
 			designation: "Marketing Director",
-			image: "/images/users/1.png",
 		},
 	},
 	{
 		testimonial:
-			"The email verification feature is a lifesaver. No more bounced emails or wasted efforts. MooseMail has significantly improved our email deliverability rates.",
+			"The email verification feature is incredibly accurate. We used to waste time on bounced emails, but now our deliverability rate is consistently above 95%. Worth every penny!",
 		user: {
 			name: "Mike R.",
 			designation: "Sales Manager",
-			image: "/images/users/2.png",
 		},
 	},
 	{
 		testimonial:
-			"As a startup founder, MooseMail has been instrumental in our growth. The all-in-one platform for lead generation, email verification, and campaign management saves us so much time and resources.",
+			"As a startup founder, I needed a cost-effective solution for lead generation. MooseMail not only fits our budget but also provides enterprise-level features. It's been crucial for our growth.",
 		user: {
 			name: "Emily Chen",
 			designation: "CEO, TechStart",
-			image: "/images/users/3.png",
 		},
 	},
 	{
 		testimonial:
-			"The analytics provided by MooseMail are incredibly insightful. We can now make data-driven decisions to optimize our email campaigns and improve our conversion rates.",
+			"The analytics dashboard gives us clear insights into our campaign performance. We can now make data-driven decisions to optimize our outreach strategy.",
 		user: {
 			name: "Tom L.",
 			designation: "Digital Marketing Specialist",
-			image: "/images/users/4.png",
 		},
 	},
 	{
 		testimonial:
-			"MooseMail's domain warmup feature has been a game-changer for our new email domains. We've seen a significant improvement in our email deliverability since using this service.",
+			"I was skeptical about automated lead generation, but MooseMail changed my mind. The quality of leads is consistently high, and the verification process saves us from wasting time on invalid contacts.",
 		user: {
 			name: "Jessica M.",
 			designation: "Email Marketing Manager",
-			image: "/images/users/5.png",
 		},
 	},
 	{
 		testimonial:
-			"The ease of use and powerful features make MooseMail stand out. From scraping leads to running targeted campaigns, everything is streamlined and efficient.",
+			"The platform is intuitive and powerful. We've automated our entire lead generation process, from scraping to verification to outreach. It's a game-changer for our sales team.",
 		user: {
 			name: "Alex T.",
 			designation: "Growth Hacker",
-			image: "/images/users/1.png",
 		},
 	},
 	{
 		testimonial:
-			"MooseMail's customer support is top-notch. They've been incredibly helpful in optimizing our lead generation and email marketing strategies.",
+			"Customer support has been exceptional. They helped us optimize our targeting strategy and improved our campaign performance significantly.",
 		user: {
 			name: "Robert J.",
 			designation: "Customer Success Manager",
-			image: "/images/users/2.png",
 		},
 	},
 	{
 		testimonial:
-			"The ability to automatically buy and warm up domains has streamlined our outreach process. MooseMail truly offers an end-to-end solution for email marketing.",
+			"We've tried other lead generation tools, but MooseMail stands out for its accuracy and ease of use. The automated verification process is a huge time-saver.",
 		user: {
 			name: "Lisa N.",
 			designation: "Outbound Sales Specialist",
-			image: "/images/users/3.png",
 		},
 	},
 	{
 		testimonial:
-			"MooseMail's integration capabilities are excellent. It fits seamlessly into our existing tech stack, making our workflow much more efficient.",
+			"The API integration was seamless. We've connected MooseMail with our CRM, and the workflow automation has increased our team's productivity by 3x.",
 		user: {
 			name: "David W.",
 			designation: "CTO, MarketBoost",
-			image: "/images/users/4.png",
 		},
 	},
 	{
 		testimonial:
-			"The email editor in MooseMail is intuitive and feature-rich. Creating professional-looking email templates has never been easier. It's a fantastic all-in-one platform for our email marketing needs.",
+			"MooseMail's lead quality is consistently high. The platform helps us target the right prospects, and the verification system ensures we're only reaching out to valid contacts.",
 		user: {
 			name: "Emma S.",
 			designation: "Content Marketing Manager",
-			image: "/images/users/5.png",
 		},
 	},
 ];
