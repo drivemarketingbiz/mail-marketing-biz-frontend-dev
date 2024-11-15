@@ -36,7 +36,7 @@ export default function DocsNav() {
 	const pathname = usePathname();
 
 	return (
-		<nav className="w-64 bg-gray-50 p-6 hidden lg:block sticky top-0">
+		<nav className="w-64 bg-gray-50 p-6 h-full overflow-y-auto hidden lg:block">
 			<div className="space-y-8">
 				{navigation.map((section) => (
 					<div key={section.title}>

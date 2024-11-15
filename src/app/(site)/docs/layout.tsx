@@ -12,7 +12,7 @@ export default function DocsLayout({
 	children: React.ReactNode;
 }) {
 	return (
-		<div className="flex min-h-screen">
+		<div className="flex h-screen relative">
 			<DocsNav />
 			<div className="flex-1 px-4 py-6 lg:px-8">{children}</div>
 		</div>
