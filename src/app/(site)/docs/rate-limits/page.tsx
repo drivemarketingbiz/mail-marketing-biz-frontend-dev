@@ -16,16 +16,12 @@ export default function RateLimitsPage() {
 				<h2 className="text-2xl font-semibold">Rate Limit Overview</h2>
 				<div className="space-y-4">
 					<div className="flex items-center gap-2">
-						<Badge>Free</Badge>
+						<Badge>Growth</Badge>
 						<span className="text-gray-600">100 requests/hour</span>
 					</div>
 					<div className="flex items-center gap-2">
-						<Badge variant="secondary">Pro</Badge>
+						<Badge>Business</Badge>
 						<span className="text-gray-600">1,000 requests/hour</span>
-					</div>
-					<div className="flex items-center gap-2">
-						<Badge>Enterprise</Badge>
-						<span className="text-gray-600">Custom limits</span>
 					</div>
 				</div>
 			</div>
