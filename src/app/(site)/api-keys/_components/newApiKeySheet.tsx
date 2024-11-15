@@ -97,8 +97,8 @@ export default function NewApiKeySheet({
 					<div className="mt-6 space-y-4">
 						<Alert>
 							<AlertDescription>
-								Make sure to copy your API key now. You won't be able to see it
-								again!
+								Make sure to copy your API key now. You won&apos;t be able to
+								see it again!
 							</AlertDescription>
 						</Alert>
 						<div className="flex items-center gap-2">
