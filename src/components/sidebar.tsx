@@ -8,14 +8,18 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion } from "framer-motion";
 import { FiCornerUpLeft, FiCornerUpRight } from "react-icons/fi";
-import { RiLogoutCircleLine, RiMoneyDollarCircleFill } from "react-icons/ri";
+import {
+	RiKey2Line,
+	RiLogoutCircleLine,
+	RiMoneyDollarCircleFill,
+} from "react-icons/ri";
 import { RiMenuFill } from "react-icons/ri";
 import { deleteCookie } from "cookies-next";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { siteConfig } from "@/config/site";
 import { TbHomeFilled } from "react-icons/tb";
-import { MdAttachEmail, MdOutlineAutoMode } from "react-icons/md";
+import { MdAttachEmail } from "react-icons/md";
 import { MdEmail } from "react-icons/md";
 import { MdMarkEmailRead } from "react-icons/md";
 import { MdOutlineImportContacts } from "react-icons/md";
@@ -70,7 +74,10 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 	},
 	{
 		name: "System",
-		items: [{ icon: IoSettings, label: "Settings", href: "/settings" }],
+		items: [
+			{ icon: IoSettings, label: "Settings", href: "/settings" },
+			{ icon: RiKey2Line, label: "API Keys", href: "/api-keys" },
+		],
 	},
 ];
 
