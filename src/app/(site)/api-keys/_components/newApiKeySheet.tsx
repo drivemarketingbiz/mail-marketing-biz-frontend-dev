@@ -22,10 +22,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { useApiMutation } from "@/hooks/useApi";
 import { useToast } from "@/components/ui/use-toast";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ApiKey } from "@/interfaces/api-key";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Copy } from "lucide-react";
+import { Response } from "@/interfaces/response";
 
 const formSchema = z.object({
 	name: z.string().min(3, "Name must be at least 3 characters"),
@@ -52,12 +53,19 @@ export default function NewApiKeySheet({
 		},
 	});
 
+	useEffect(() => {
+		if (!isOpen) {
+			setNewKey(null);
+			form.reset();
+		}
+	}, [isOpen]);
+
 	const { mutate: createApiKey, isPending } = useApiMutation<
-		ApiKey,
+		Response<ApiKey>,
 		z.infer<typeof formSchema>
 	>("/api-keys", "POST", {
 		onSuccess: (data) => {
-			setNewKey(data);
+			setNewKey(data.data);
 			onSuccess();
 			form.reset();
 		},
