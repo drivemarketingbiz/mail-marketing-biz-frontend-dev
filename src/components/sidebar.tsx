@@ -42,12 +42,11 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 	},
 	{
 		name: "Data Collection",
-		items: [{ icon: SiScrapbox, label: "Scraping", href: "/scraping" }],
+		items: [
+			{ icon: SiScrapbox, label: "Scraping", href: "/scraping" },
+			{ icon: MdOutlineImportContacts, label: "Contacts", href: "/contacts" },
+		],
 	},
-	// {
-	// 	name: "Email Warmup",
-	// 	items: [{ icon: MdOutlineAutoMode, label: "Warmup", href: "/warmup" }],
-	// },
 	{
 		name: "Email Operations",
 		items: [
@@ -58,12 +57,6 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 				href: "/email-campaign",
 			},
 			{ icon: MdAttachEmail, label: "Connect Email", href: "/connect-email" },
-		],
-	},
-	{
-		name: "Contact Management",
-		items: [
-			{ icon: MdOutlineImportContacts, label: "Contacts", href: "/contacts" },
 		],
 	},
 	{

@@ -17,6 +17,7 @@ import { useState } from "react";
 import NewApiKeySheet from "./newApiKeySheet";
 import DeleteApiKeyDialog from "./deleteApiKeyDialog";
 import { useToast } from "@/components/ui/use-toast";
+import Link from "next/link";
 
 interface ApiKeysTableProps {
 	apiKeys: ApiKey[];
@@ -100,9 +101,16 @@ export default function ApiKeysTable({
 				loading={isLoading}
 				title="API Keys"
 				action={
-					<Button size="sm" onClick={() => setIsNewKeyOpen(true)}>
-						Create New Key
-					</Button>
+					<div className="flex items-center gap-2">
+						<Link href="/docs">
+							<Button size="sm" variant="outline">
+								Documentation
+							</Button>
+						</Link>
+						<Button size="sm" onClick={() => setIsNewKeyOpen(true)}>
+							Create New Key
+						</Button>
+					</div>
 				}
 			/>
 
