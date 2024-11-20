@@ -27,7 +27,6 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
 import {
 	Popover,
@@ -45,6 +44,7 @@ import { ArrowRightIcon } from "lucide-react";
 import { ScrapingJob } from "@/interfaces/job";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { useToast } from "@/components/ui/use-toast";
+import { Editor } from "@/components/editor";
 
 const campaignFormSchema = z.object({
 	name: z.string().min(2, "Campaign name must be at least 2 characters"),
@@ -390,10 +390,10 @@ export default function NewCampaignSheet({
 								<FormItem>
 									<FormLabel>Email Body</FormLabel>
 									<FormControl>
-										<Textarea
+										<Editor
+											value={field.value}
+											onChange={field.onChange}
 											placeholder="Enter email content"
-											className="min-h-[200px]"
-											{...field}
 										/>
 									</FormControl>
 									<FormMessage />
