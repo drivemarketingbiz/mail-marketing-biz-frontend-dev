@@ -19,7 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { siteConfig } from "@/config/site";
 import { TbHomeFilled } from "react-icons/tb";
-import { MdAttachEmail } from "react-icons/md";
+import { MdAttachEmail, MdOutlineAutoMode } from "react-icons/md";
 import { MdEmail } from "react-icons/md";
 import { MdMarkEmailRead } from "react-icons/md";
 import { MdOutlineImportContacts } from "react-icons/md";
@@ -57,6 +57,7 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 				href: "/email-campaign",
 			},
 			{ icon: MdAttachEmail, label: "Connect Email", href: "/connect-email" },
+			{ icon: MdOutlineAutoMode, label: "Warmup Email", href: "/warmup" },
 		],
 	},
 	{

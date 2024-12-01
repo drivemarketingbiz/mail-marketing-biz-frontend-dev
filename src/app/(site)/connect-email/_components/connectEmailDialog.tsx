@@ -27,12 +27,16 @@ import { useErrorToast } from "@/hooks/useErrorToast";
 
 const connectEmailSchema = z.object({
 	name: z.string().min(2, "Name must be at least 2 characters"),
-	host: z.string().min(1, "Host is required"),
-	port: z.coerce.number().min(1, "Port is required"),
-	username: z.string().min(1, "Username is required"),
-	password: z.string().min(1, "Password is required"),
+	smtpHost: z.string().min(1, "SMTP Host is required"),
+	smtpPort: z.coerce.number().min(1, "SMTP Port is required"),
+	smtpUsername: z.string().min(1, "SMTP Username is required"),
+	smtpPassword: z.string().min(1, "SMTP Password is required"),
+	imapHost: z.string().min(1, "IMAP Host is required"),
+	imapPort: z.coerce.number().min(1, "IMAP Port is required"),
+	imapUsername: z.string().min(1, "IMAP Username is required"),
+	imapPassword: z.string().min(1, "IMAP Password is required"),
 	domainName: z.string().min(1, "Domain name is required"),
-	allowedEmails: z.string().min(1, "At least one allowed email is required"),
+	senderEmail: z.string().email("Invalid email address"),
 	secure: z.boolean().default(true),
 	isDefault: z.boolean().default(false),
 });
@@ -82,9 +86,7 @@ export default function ConnectEmailDialog({
 	function onSubmit(values: z.infer<typeof connectEmailSchema>) {
 		const formattedValues = {
 			...values,
-			allowedEmails: values.allowedEmails
-				? values.allowedEmails.split(",").map((email) => email.trim())
-				: undefined,
+			senderEmail: values.senderEmail ? values.senderEmail.trim() : undefined,
 		};
 		connectEmail({ params: {}, body: formattedValues });
 	}
@@ -127,87 +129,153 @@ export default function ConnectEmailDialog({
 
 						<FormField
 							control={form.control}
-							name="allowedEmails"
+							name="senderEmail"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel>Allowed Emails (comma-separated)</FormLabel>
+									<FormLabel>Sender Email</FormLabel>
 									<FormControl>
-										<Input
-											placeholder="email1@example.com, email2@example.com"
-											{...field}
-										/>
+										<Input placeholder="sender@example.com" {...field} />
 									</FormControl>
 									<FormMessage />
 									<p className="text-sm text-muted-foreground">
-										These are the email addresses that can be used as senders
-										for this domain
+										This email will be used as the sender for this domain
 									</p>
 								</FormItem>
 							)}
 						/>
 
-						<div className="grid grid-cols-2 gap-4">
-							<FormField
-								control={form.control}
-								name="host"
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel>Host</FormLabel>
-										<FormControl>
-											<Input placeholder="smtp.example.com" {...field} />
-										</FormControl>
-										<FormMessage />
-									</FormItem>
-								)}
-							/>
+						<div className="space-y-4">
+							<h3 className="text-lg font-medium">SMTP Configuration</h3>
+							<div className="grid grid-cols-2 gap-4">
+								<FormField
+									control={form.control}
+									name="smtpHost"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>SMTP Host</FormLabel>
+											<FormControl>
+												<Input placeholder="smtp.example.com" {...field} />
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
 
-							<FormField
-								control={form.control}
-								name="port"
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel>Port</FormLabel>
-										<FormControl>
-											<Input type="number" placeholder="587" {...field} />
-										</FormControl>
-										<FormMessage />
-									</FormItem>
-								)}
-							/>
+								<FormField
+									control={form.control}
+									name="smtpPort"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>SMTP Port</FormLabel>
+											<FormControl>
+												<Input type="number" placeholder="587" {...field} />
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+							</div>
+
+							<div className="grid grid-cols-2 gap-4">
+								<FormField
+									control={form.control}
+									name="smtpUsername"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>SMTP Username</FormLabel>
+											<FormControl>
+												<Input placeholder="username" {...field} />
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+
+								<FormField
+									control={form.control}
+									name="smtpPassword"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>SMTP Password</FormLabel>
+											<FormControl>
+												<Input
+													type="password"
+													placeholder="••••••••"
+													{...field}
+												/>
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+							</div>
 						</div>
 
-						<div className="grid grid-cols-2 gap-4">
-							<FormField
-								control={form.control}
-								name="username"
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel>Username</FormLabel>
-										<FormControl>
-											<Input placeholder="username" {...field} />
-										</FormControl>
-										<FormMessage />
-									</FormItem>
-								)}
-							/>
+						<div className="space-y-4">
+							<h3 className="text-lg font-medium">IMAP Configuration</h3>
+							<div className="grid grid-cols-2 gap-4">
+								<FormField
+									control={form.control}
+									name="imapHost"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>IMAP Host</FormLabel>
+											<FormControl>
+												<Input placeholder="imap.example.com" {...field} />
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
 
-							<FormField
-								control={form.control}
-								name="password"
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel>Password</FormLabel>
-										<FormControl>
-											<Input
-												type="password"
-												placeholder="••••••••"
-												{...field}
-											/>
-										</FormControl>
-										<FormMessage />
-									</FormItem>
-								)}
-							/>
+								<FormField
+									control={form.control}
+									name="imapPort"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>IMAP Port</FormLabel>
+											<FormControl>
+												<Input type="number" placeholder="993" {...field} />
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+							</div>
+
+							<div className="grid grid-cols-2 gap-4">
+								<FormField
+									control={form.control}
+									name="imapUsername"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>IMAP Username</FormLabel>
+											<FormControl>
+												<Input placeholder="username" {...field} />
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+
+								<FormField
+									control={form.control}
+									name="imapPassword"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>IMAP Password</FormLabel>
+											<FormControl>
+												<Input
+													type="password"
+													placeholder="••••••••"
+													{...field}
+												/>
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+							</div>
 						</div>
 
 						<div className="flex items-start justify-start gap-4 pt-2">
