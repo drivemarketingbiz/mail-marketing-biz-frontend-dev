@@ -48,7 +48,11 @@ const columns: ColumnDef<Email>[] = [
 		},
 	},
 	{
-		accessorKey: "host",
+		accessorKey: "senderEmail",
+		header: "Email",
+	},
+	{
+		accessorKey: "smtpHost",
 		header: "Host",
 	},
 	{
