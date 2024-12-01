@@ -62,8 +62,8 @@ export default function WarmupConfigSheet({
 			name: "",
 			emailConnectionId: "",
 			fromEmail: "",
-			startingVolume: 5,
-			targetVolume: 50,
+			startingVolume: 2,
+			targetVolume: 20,
 			increasePercentage: 10,
 		},
 	});
