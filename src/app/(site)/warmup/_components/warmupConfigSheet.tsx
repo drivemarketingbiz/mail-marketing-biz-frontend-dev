@@ -198,13 +198,28 @@ export default function WarmupConfigSheet({
 												</SelectTrigger>
 											</FormControl>
 											<SelectContent>
-												{emailConnections?.data
-													.find((conn) => conn.id === selectedConnectionId)
-													?.allowedEmails?.map((email) => (
-														<SelectItem key={email} value={email}>
-															{email}
-														</SelectItem>
-													))}
+												{emailConnections?.data.find(
+													(conn) => conn.id === selectedConnectionId
+												)?.senderEmail && (
+													<SelectItem
+														key={
+															emailConnections.data.find(
+																(conn) => conn.id === selectedConnectionId
+															)?.senderEmail
+														}
+														value={
+															emailConnections.data.find(
+																(conn) => conn.id === selectedConnectionId
+															)?.senderEmail!
+														}
+													>
+														{
+															emailConnections.data.find(
+																(conn) => conn.id === selectedConnectionId
+															)?.senderEmail
+														}
+													</SelectItem>
+												)}
 											</SelectContent>
 										</Select>
 										<FormMessage />
