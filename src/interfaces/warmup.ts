@@ -22,6 +22,27 @@ export interface WarmupConfig {
    currentVolume: number;
    createdAt: Date;
    updatedAt: Date;
+   ditLeadData?: {
+      success: boolean;
+      data: {
+         warmingData: {
+            maximumSendPerDay: number;
+            dailyLimit: number;
+            increasePerDay: number;
+            replyRate: number;
+            scheduledToday: number;
+            sentToday: number;
+            repliesNeeded: number;
+            repliesReceived: number;
+            isActive: boolean;
+            dateStarted: string;
+         };
+      };
+   };
+   currentDailyVolume: number;
+   totalEmailsSent: number;
+   totalOpens: number;
+   totalReplies: number;
 }
 
 export interface DomainMetrics {
