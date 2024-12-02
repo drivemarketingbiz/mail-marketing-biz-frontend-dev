@@ -1,7 +1,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { WarmupConfig } from "@/interfaces/warmup";
 import { Button } from "@/components/ui/button";
-import { ArrowUpDown, MoreHorizontal } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
 	DropdownMenu,
@@ -14,21 +14,6 @@ import {
 import Link from "next/link";
 
 export const columns: ColumnDef<WarmupConfig>[] = [
-	{
-		accessorKey: "name",
-		header: ({ column }) => {
-			return (
-				<Button
-					variant="ghost"
-					onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-					className="py-4 px-0 hover:bg-transparent"
-				>
-					Name
-					<ArrowUpDown className="ml-2 h-4 w-4" />
-				</Button>
-			);
-		},
-	},
 	{
 		accessorKey: "fromEmail",
 		header: "Email",
