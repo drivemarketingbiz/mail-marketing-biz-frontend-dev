@@ -19,13 +19,19 @@ export const columns: ColumnDef<WarmupConfig>[] = [
 		header: "Email",
 	},
 	{
-		accessorKey: "currentVolume",
-		header: "Current Volume",
-		cell: ({ row }) => (
-			<span>
-				{row.original.currentVolume}/{row.original.targetVolume} emails/day
-			</span>
-		),
+		accessorKey: "startingVolume",
+		header: "Starting Volume",
+		cell: ({ row }) => <span>{row.original.startingVolume} emails/day</span>,
+	},
+	{
+		accessorKey: "targetVolume",
+		header: "Target Volume",
+		cell: ({ row }) => <span>{row.original.targetVolume} emails/day</span>,
+	},
+	{
+		accessorKey: "increasePercentage",
+		header: "Increase Percentage",
+		cell: ({ row }) => <span>{row.original.increasePercentage}%</span>,
 	},
 	{
 		accessorKey: "status",
@@ -51,9 +57,6 @@ export const columns: ColumnDef<WarmupConfig>[] = [
 		id: "actions",
 		cell: ({ row }) => {
 			const config = row.original;
-			const canPause = config.status === "active";
-			const canResume = config.status === "paused";
-
 			return (
 				<div className="flex items-center justify-end">
 					<DropdownMenu>
@@ -74,14 +77,11 @@ export const columns: ColumnDef<WarmupConfig>[] = [
 							<Link href={`/warmup/${config.id}`}>
 								<DropdownMenuItem>View Details</DropdownMenuItem>
 							</Link>
-							{canPause && <DropdownMenuItem>Pause Warmup</DropdownMenuItem>}
-							{canResume && <DropdownMenuItem>Resume Warmup</DropdownMenuItem>}
-							<DropdownMenuItem>Edit Config</DropdownMenuItem>
 							<DropdownMenuItem
 								className="text-destructive"
 								disabled={config.status === "active"}
 							>
-								Delete Config
+								Delete Warmup
 							</DropdownMenuItem>
 						</DropdownMenuContent>
 					</DropdownMenu>
