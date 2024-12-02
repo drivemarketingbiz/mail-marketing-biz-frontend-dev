@@ -12,6 +12,7 @@ import { MdOutlineEmail, MdOpenInNew, MdReply } from "react-icons/md";
 import { formatDate } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { ClipLoader } from "react-spinners";
 
 interface WarmupDetailsProps {
 	id: string;
@@ -36,7 +37,11 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 	>(["warmup-analytics", id], `/warmup/${id}/analytics`);
 
 	if (isLoadingConfig || isLoadingAnalytics) {
-		return <div>Loading...</div>;
+		return (
+			<div className="h-[calc(100vh-10rem)] w-full flex items-center justify-center">
+				<ClipLoader size={40} />
+			</div>
+		);
 	}
 
 	if (!config?.data) {
@@ -48,19 +53,19 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 	const KPIs = [
 		{
 			label: "Emails Sent Today",
-			value: warmupData?.sentToday || 0,
+			value: warmupAnalytics?.data?.summary?.sentToday || 0,
 			change: null,
 			icon: MdOutlineEmail,
 		},
 		{
-			label: "Total Opens",
-			value: config.data.totalOpens || 0,
+			label: "Replies Sent Today",
+			value: warmupAnalytics?.data?.summary?.repliesSent || 0,
 			change: null,
 			icon: MdOpenInNew,
 		},
 		{
-			label: "Total Replies",
-			value: config.data.totalReplies || 0,
+			label: "Replies Received Today",
+			value: warmupAnalytics?.data?.summary?.repliesReceived || 0,
 			change: null,
 			icon: MdReply,
 		},
@@ -233,15 +238,18 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 										{warmupAnalytics?.data?.summary?.repliesSent || 0}
 									</span>
 								</div>
-								<Progress 
+								<Progress
 									value={
-										warmupAnalytics?.data?.summary?.repliesSent && warmupData?.dailyLimit
-											? (warmupAnalytics.data.summary.repliesSent / warmupData.dailyLimit) * 100
+										warmupAnalytics?.data?.summary?.repliesSent &&
+										warmupData?.dailyLimit
+											? (warmupAnalytics.data.summary.repliesSent /
+													warmupData.dailyLimit) *
+											  100
 											: 0
-									} 
+									}
 								/>
 							</div>
-							
+
 							<div className="space-y-1">
 								<div className="flex items-center justify-between text-sm">
 									<span>Replies Received</span>
@@ -249,12 +257,15 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 										{warmupAnalytics?.data?.summary?.repliesReceived || 0}
 									</span>
 								</div>
-								<Progress 
+								<Progress
 									value={
-										warmupAnalytics?.data?.summary?.repliesReceived && warmupData?.dailyLimit
-											? (warmupAnalytics.data.summary.repliesReceived / warmupData.dailyLimit) * 100
+										warmupAnalytics?.data?.summary?.repliesReceived &&
+										warmupData?.dailyLimit
+											? (warmupAnalytics.data.summary.repliesReceived /
+													warmupData.dailyLimit) *
+											  100
 											: 0
-									} 
+									}
 								/>
 							</div>
 						</CardContent>
