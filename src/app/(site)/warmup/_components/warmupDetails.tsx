@@ -10,6 +10,8 @@ import Link from "next/link";
 import { KPICard } from "@/components/KPICard";
 import { MdOutlineEmail, MdOpenInNew, MdReply } from "react-icons/md";
 import { formatDate } from "@/lib/utils";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 
 interface WarmupDetailsProps {
 	id: string;
@@ -20,7 +22,20 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 		Response<WarmupConfig>
 	>(["warmup-config", id], `/warmup/${id}`);
 
-	if (isLoadingConfig) {
+	const { data: warmupAnalytics, isFetching: isLoadingAnalytics } = useApiQuery<
+		Response<{
+			data: any[];
+			summary: {
+				sentToday: number;
+				receivedToday: number;
+				repliesReceived: number;
+				repliesSent: number;
+				pullFromSpam: number;
+			};
+		}>
+	>(["warmup-analytics", id], `/warmup/${id}/analytics`);
+
+	if (isLoadingConfig || isLoadingAnalytics) {
 		return <div>Loading...</div>;
 	}
 
@@ -117,18 +132,6 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 									{config.data.currentDailyVolume} emails/day
 								</p>
 							</div>
-							<div>
-								<p className="text-sm text-muted-foreground">Created At</p>
-								<p className="font-medium">
-									{formatDate(config.data.createdAt)}
-								</p>
-							</div>
-							<div>
-								<p className="text-sm text-muted-foreground">Last Updated</p>
-								<p className="font-medium">
-									{formatDate(config.data.updatedAt)}
-								</p>
-							</div>
 						</div>
 					</div>
 				</div>
@@ -150,19 +153,133 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 								<p className="font-medium">{warmupData?.replyRate || 0}%</p>
 							</div>
 							<div>
-								<p className="text-sm text-muted-foreground">Replies Needed</p>
-								<p className="font-medium">{warmupData?.repliesNeeded || 0}</p>
+								<p className="text-sm text-muted-foreground">Created At</p>
+								<p className="font-medium">
+									{formatDate(config.data.createdAt)}
+								</p>
 							</div>
 							<div>
-								<p className="text-sm text-muted-foreground">
-									Replies Received
-								</p>
+								<p className="text-sm text-muted-foreground">Last Updated</p>
 								<p className="font-medium">
-									{warmupData?.repliesReceived || 0}
+									{formatDate(config.data.updatedAt)}
 								</p>
 							</div>
 						</div>
 					</div>
+				</div>
+			</div>
+
+			<div className="space-y-4">
+				<h2 className="text-xl font-semibold">Analytics Summary</h2>
+				<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+					<Card>
+						<CardHeader className="pb-2">
+							<CardTitle className="text-sm font-medium text-muted-foreground">
+								Today's Activity
+							</CardTitle>
+						</CardHeader>
+						<CardContent className="space-y-2">
+							<div className="space-y-1">
+								<div className="flex items-center justify-between text-sm">
+									<span>Emails Sent</span>
+									<span className="font-medium">
+										{warmupAnalytics?.data?.summary?.sentToday || 0}
+									</span>
+								</div>
+								<Progress
+									value={
+										warmupAnalytics?.data?.summary?.sentToday &&
+										warmupData?.dailyLimit
+											? (warmupAnalytics.data.summary.sentToday /
+													warmupData.dailyLimit) *
+											  100
+											: 0
+									}
+								/>
+							</div>
+
+							<div className="space-y-1">
+								<div className="flex items-center justify-between text-sm">
+									<span>Emails Received</span>
+									<span className="font-medium">
+										{warmupAnalytics?.data?.summary?.receivedToday || 0}
+									</span>
+								</div>
+								<Progress
+									value={
+										warmupAnalytics?.data?.summary?.receivedToday &&
+										warmupData?.dailyLimit
+											? (warmupAnalytics.data.summary.receivedToday /
+													warmupData.dailyLimit) *
+											  100
+											: 0
+									}
+								/>
+							</div>
+						</CardContent>
+					</Card>
+
+					<Card>
+						<CardHeader className="pb-2">
+							<CardTitle className="text-sm font-medium text-muted-foreground">
+								Replies Overview
+							</CardTitle>
+						</CardHeader>
+						<CardContent className="space-y-2">
+							<div className="space-y-1">
+								<div className="flex items-center justify-between text-sm">
+									<span>Replies Sent</span>
+									<span className="font-medium">
+										{warmupAnalytics?.data?.summary?.repliesSent || 0}
+									</span>
+								</div>
+								<Progress 
+									value={
+										warmupAnalytics?.data?.summary?.repliesSent && warmupData?.dailyLimit
+											? (warmupAnalytics.data.summary.repliesSent / warmupData.dailyLimit) * 100
+											: 0
+									} 
+								/>
+							</div>
+							
+							<div className="space-y-1">
+								<div className="flex items-center justify-between text-sm">
+									<span>Replies Received</span>
+									<span className="font-medium">
+										{warmupAnalytics?.data?.summary?.repliesReceived || 0}
+									</span>
+								</div>
+								<Progress 
+									value={
+										warmupAnalytics?.data?.summary?.repliesReceived && warmupData?.dailyLimit
+											? (warmupAnalytics.data.summary.repliesReceived / warmupData.dailyLimit) * 100
+											: 0
+									} 
+								/>
+							</div>
+						</CardContent>
+					</Card>
+
+					<Card>
+						<CardHeader className="pb-2">
+							<CardTitle className="text-sm font-medium text-muted-foreground">
+								Spam Management
+							</CardTitle>
+						</CardHeader>
+						<CardContent>
+							<div className="flex flex-col gap-2">
+								<div className="flex items-center justify-between">
+									<span className="text-sm">Pulled from Spam</span>
+									<span className="text-2xl font-bold">
+										{warmupAnalytics?.data?.summary?.pullFromSpam || 0}
+									</span>
+								</div>
+								<p className="text-xs text-muted-foreground">
+									Emails successfully rescued from spam folders
+								</p>
+							</div>
+						</CardContent>
+					</Card>
 				</div>
 			</div>
 		</div>

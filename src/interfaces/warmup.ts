@@ -63,10 +63,9 @@ export interface TimeBasedMetrics {
 }
 
 export interface WarmupAnalytics {
-   overallDeliveryRate: number;
-   overallOpenRate: number;
-   overallReplyRate: number;
-   averageSpamScore: number;
-   domainMetrics: DomainMetrics[];
-   timeBasedMetrics: TimeBasedMetrics[];
-} 
+   pullFromSpam: number;
+   receivedToday: number;
+   repliesReceived: number;
+   repliesSent: number;
+   sentToday: number;
+}
