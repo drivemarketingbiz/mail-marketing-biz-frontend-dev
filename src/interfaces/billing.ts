@@ -40,6 +40,7 @@ export interface PlanFeatures {
    maxEmailsSent: number;
    maxContactLists: number;
    maxDomains: number;
+   maxInboxWarming: number;
    hasApiAccess: boolean;
    hasPremiumSupport: boolean;
 }

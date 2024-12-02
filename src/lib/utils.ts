@@ -29,6 +29,10 @@ export const getFeaturesList = (features: PlanFeatures): string[] => {
       ? "Unlimited"
       : features.maxDomains
     } Domain Attach`,
+    `${features.maxInboxWarming === -1
+      ? "Unlimited"
+      : features.maxInboxWarming
+    } Inbox Warmup`,
     "No charge for duplicates",
     "Export Contacts to CSV",
     ...(features.hasPremiumSupport
