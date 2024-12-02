@@ -27,7 +27,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { useApiMutation, useApiQuery } from "@/hooks/useApi";
+import { useApiMutation, useApiQuery, useApiRefetch } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { Email } from "@/interfaces/email";
 import { useToast } from "@/components/ui/use-toast";
@@ -70,6 +70,7 @@ export default function WarmupConfigSheet({
 
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
+	const refetch = useApiRefetch();
 
 	const { data: emailConnections } = useApiQuery<Response<Email[]>>(
 		["email-connections"],
@@ -86,6 +87,8 @@ export default function WarmupConfigSheet({
 					description: "Your email warmup has been scheduled successfully.",
 				});
 				onClose();
+				form.reset();
+				refetch(["warmup-configs"]);
 			},
 			onError: (error) => {
 				showErrorToast(error);
