@@ -1,6 +1,6 @@
 "use client";
 
-import { useApiQuery } from "@/hooks/useApi";
+import { useApiQuery, useApiMutation } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { WarmupConfig } from "@/interfaces/warmup";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { RiCloseCircleLine, RiProgress8Fill } from "react-icons/ri";
 import { useState } from "react";
 import WarmupConfigSheet from "./warmupConfigSheet";
 import { DataTable } from "@/components/dataTable";
-import { columns } from "./columns";
+import { createColumns } from "./columns";
 import {
 	Select,
 	SelectContent,
@@ -18,10 +18,27 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { KPICard } from "@/components/KPICard";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useToast } from "@/components/ui/use-toast";
+import { useErrorToast } from "@/hooks/useErrorToast";
 
 export default function WarmupDashboard() {
 	const [isNewConfigOpen, setIsNewConfigOpen] = useState(false);
 	const [status, setStatus] = useState("all");
+	const [configToDelete, setConfigToDelete] = useState<WarmupConfig | null>(
+		null
+	);
+	const { toast } = useToast();
+	const showErrorToast = useErrorToast();
 
 	const {
 		data: warmupConfigs,
@@ -93,6 +110,32 @@ export default function WarmupDashboard() {
 		},
 	];
 
+	const { mutate: deleteWarmup, isPending: isDeleting } = useApiMutation<
+		unknown,
+		{},
+		{ id: string }
+	>((params) => `/warmup/${params.id}`, "DELETE", {
+		onSuccess: () => {
+			toast({
+				title: "Warmup configuration deleted",
+				description: "The warmup configuration has been deleted successfully.",
+			});
+			refetch();
+			setConfigToDelete(null);
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
+
+	const handleDeleteConfirm = () => {
+		if (configToDelete) {
+			deleteWarmup({ params: { id: configToDelete.id }, body: {} });
+		}
+	};
+
+	const columns = createColumns(setConfigToDelete);
+
 	return (
 		<>
 			<div className="flex flex-col gap-6 w-full">
@@ -124,6 +167,32 @@ export default function WarmupDashboard() {
 				isOpen={isNewConfigOpen}
 				onClose={() => setIsNewConfigOpen(false)}
 			/>
+			<AlertDialog
+				open={!!configToDelete}
+				onOpenChange={() => setConfigToDelete(null)}
+			>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>
+							Are you sure you want to delete the warmup configuration for{" "}
+							{configToDelete?.fromEmail}?
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							This action will delete the warmup configuration and all related
+							data. This action cannot be undone.
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={handleDeleteConfirm}
+							disabled={isDeleting}
+						>
+							{isDeleting ? "Deleting..." : "Delete"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</>
 	);
 }

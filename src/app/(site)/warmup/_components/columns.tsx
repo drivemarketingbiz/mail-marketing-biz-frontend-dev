@@ -13,7 +13,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import Link from "next/link";
 
-export const columns: ColumnDef<WarmupConfig>[] = [
+export const createColumns = (
+	setConfigToDelete: (config: WarmupConfig | null) => void
+): ColumnDef<WarmupConfig>[] => [
 	{
 		accessorKey: "fromEmail",
 		header: "Email",
@@ -78,8 +80,8 @@ export const columns: ColumnDef<WarmupConfig>[] = [
 								<DropdownMenuItem>View Details</DropdownMenuItem>
 							</Link>
 							<DropdownMenuItem
+								onClick={() => setConfigToDelete(config)}
 								className="text-destructive"
-								disabled={config.status === "active"}
 							>
 								Delete Warmup
 							</DropdownMenuItem>
