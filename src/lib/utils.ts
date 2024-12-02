@@ -13,10 +13,22 @@ export function formatDate(date: Date) {
 export const getFeaturesList = (features: PlanFeatures): string[] => {
   return [
     `Collect ${features.maxEmails} Emails`,
-    `${features.maxVerifications} Email Verifications`,
-    `${features.maxEmailsSent} Email Sent Monthly`,
-    `${features.maxContactLists} Contact List`,
-    `${features.maxDomains} Domain Attach`,
+    `${features.maxVerifications === -1
+      ? "Unlimited"
+      : features.maxVerifications
+    } Email Verifications`,
+    `${features.maxEmailsSent === -1
+      ? "Unlimited"
+      : features.maxEmailsSent
+    } Email Sent Monthly`,
+    `${features.maxContactLists === -1
+      ? "Unlimited"
+      : features.maxContactLists
+    } Contact List`,
+    `${features.maxDomains === -1
+      ? "Unlimited"
+      : features.maxDomains
+    } Domain Attach`,
     "No charge for duplicates",
     "Export Contacts to CSV",
     ...(features.hasPremiumSupport
