@@ -2,7 +2,7 @@
 
 import { useParams, useRouter } from "next/navigation";
 import PageHeader from "@/components/pageheader";
-import { useApiQuery } from "@/hooks/useApi";
+import { useApiQuery, useApiMutation } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { Contact } from "@/interfaces/job";
 import {
@@ -26,6 +26,19 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useToast } from "@/components/ui/use-toast";
+import { useErrorToast } from "@/hooks/useErrorToast";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useState } from "react";
 
 // Add new interface for contact list details
 interface ContactList {
@@ -43,11 +56,35 @@ export default function ContactDetails() {
 	const params = useParams();
 	const router = useRouter();
 	const contactId = params.id as string;
+	const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+	const { toast } = useToast();
+	const showErrorToast = useErrorToast();
 
 	const { data: contact, isFetching } = useApiQuery<Response<ContactList>>(
 		["contact", contactId],
 		`/contacts/${contactId}`
 	);
+
+	const { mutate: deleteContact, isPending: isDeleting } = useApiMutation<
+		unknown,
+		{},
+		{ id: string }
+	>((params) => `/contacts/${params.id}`, "DELETE", {
+		onSuccess: () => {
+			toast({
+				title: "Contact list deleted",
+				description: "The contact list has been deleted successfully.",
+			});
+			router.push("/contacts");
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
+
+	const handleDelete = () => {
+		deleteContact({ params: { id: contactId }, body: {} });
+	};
 
 	const columns: ColumnDef<Contact>[] = [
 		{
@@ -136,6 +173,9 @@ export default function ContactDetails() {
 					<ArrowLeft className="h-4 w-4" />
 					Back to Contacts
 				</Button>
+				<Button variant="destructive" onClick={() => setShowDeleteDialog(true)}>
+					Delete List
+				</Button>
 			</div>
 
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
@@ -210,6 +250,26 @@ export default function ContactDetails() {
 				data={contact?.data.contacts ?? []}
 				loading={isFetching}
 			/>
+
+			<AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>
+							Are you sure you want to delete this contact list?
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							This action will delete the contact list and all associated
+							contacts. This action cannot be undone.
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogAction onClick={handleDelete} disabled={isDeleting}>
+							{isDeleting ? "Deleting..." : "Delete"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</div>
 	);
 }
