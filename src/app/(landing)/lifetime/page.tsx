@@ -337,34 +337,6 @@ export default function LifetimeDeals() {
 						</div>
 					</div>
 
-					{/* Guarantee Section */}
-					<div className="py-20 px-6 bg-[#EFFDE0]">
-						<div className="max-w-4xl mx-auto text-center space-y-8">
-							<div className="w-20 h-20 bg-white rounded-full mx-auto flex items-center justify-center">
-								<MdVerified className="w-10 h-10 text-primary" />
-							</div>
-							<h2 className="text-3xl md:text-5xl font-bold text-primary">
-								Our Lifetime Deal Guarantee
-							</h2>
-							<p className="text-xl text-gray-600">
-								Your investment is protected. If you're not satisfied with
-								MooseMail within the first 30 days, we'll refund your purchase -
-								no questions asked.
-							</p>
-							<div className="flex flex-col items-center gap-4">
-								<Link href="https://cal.com/mtaimoor/30min" target="_blank">
-									<Button size="lg" className="px-8 py-6 text-lg">
-										Secure Your Lifetime Access{" "}
-										<ArrowRightIcon className="ml-2" />
-									</Button>
-								</Link>
-								<p className="text-sm text-gray-500">
-									30-day money-back guarantee • Lifetime updates included
-								</p>
-							</div>
-						</div>
-					</div>
-
 					{/* Final CTA Section */}
 					<div className="py-20 px-6 bg-primary text-white text-center">
 						<div className="max-w-3xl mx-auto space-y-8 flex items-center flex-col">
@@ -378,15 +350,20 @@ export default function LifetimeDeals() {
 								Join thousands of businesses already using MooseMail to generate
 								and convert leads. Lock in your lifetime access today.
 							</p>
-							<Link href="https://cal.com/mtaimoor/30min" target="_blank">
-								<Button
-									size="lg"
-									className="bg-white text-primary hover:bg-white/90 px-8 py-6 text-lg"
-								>
-									Secure Your Lifetime Deal{" "}
-									<ArrowRightIcon className="w-5 h-5 ml-2" />
-								</Button>
-							</Link>
+							<div className="flex flex-col items-center gap-4">
+								<Link href="https://cal.com/mtaimoor/30min" target="_blank">
+									<Button
+										size="lg"
+										className="bg-white text-primary hover:bg-white/90 px-8 py-6 text-lg"
+									>
+										Secure Your Lifetime Deal{" "}
+										<ArrowRightIcon className="w-5 h-5 ml-2" />
+									</Button>
+								</Link>
+								<p className="text-sm text-white/80">
+									30-day money-back guarantee • Lifetime updates included
+								</p>
+							</div>
 						</div>
 					</div>
 				</div>
