@@ -290,8 +290,10 @@ const BillingPage: React.FC = () => {
 								</span>
 								<span className="font-medium">
 									{usage?.data?.emailsVerified?.toLocaleString() ?? 0} /{" "}
-									{activeSubscription?.data.plan.features.maxVerifications.toLocaleString() ??
-										0}
+									{activeSubscription?.data.plan.features.maxVerifications ===
+									-1
+										? "Unlimited"
+										: activeSubscription.data.plan.features.maxVerifications.toLocaleString()}
 								</span>
 							</div>
 							<Progress
@@ -313,8 +315,9 @@ const BillingPage: React.FC = () => {
 								<span className="text-muted-foreground">Emails Sent</span>
 								<span className="font-medium">
 									{usage?.data?.emailsSent?.toLocaleString() ?? 0} /{" "}
-									{activeSubscription?.data.plan.features.maxEmailsSent.toLocaleString() ??
-										0}
+									{activeSubscription?.data.plan.features.maxEmailsSent === -1
+										? "Unlimited"
+										: activeSubscription.data.plan.features.maxEmailsSent.toLocaleString()}
 								</span>
 							</div>
 							<Progress
@@ -335,8 +338,9 @@ const BillingPage: React.FC = () => {
 								<span className="text-muted-foreground">Contact Lists</span>
 								<span className="font-medium">
 									{usage?.data?.contactListsCreated?.toLocaleString() ?? 0} /{" "}
-									{activeSubscription?.data.plan.features.maxContactLists.toLocaleString() ??
-										0}
+									{activeSubscription?.data.plan.features.maxContactLists === -1
+										? "Unlimited"
+										: activeSubscription.data.plan.features.maxContactLists.toLocaleString()}
 								</span>
 							</div>
 							<Progress
@@ -357,8 +361,9 @@ const BillingPage: React.FC = () => {
 								<span className="text-muted-foreground">Connected Domains</span>
 								<span className="font-medium">
 									{usage?.data?.domainsAttached?.toLocaleString() ?? 0} /{" "}
-									{activeSubscription?.data.plan.features.maxDomains.toLocaleString() ??
-										0}
+									{activeSubscription?.data.plan.features.maxDomains === -1
+										? "Unlimited"
+										: activeSubscription.data.plan.features.maxDomains.toLocaleString()}
 								</span>
 							</div>
 							<Progress
