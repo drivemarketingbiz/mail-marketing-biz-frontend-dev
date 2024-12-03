@@ -14,29 +14,109 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Copy, ExternalLink } from "lucide-react";
-import Link from "next/link";
-import { useToast } from "@/components/ui/use-toast";
+import { ArrowLeft } from "lucide-react";
+import { DataTable } from "@/components/dataTable";
+import { ColumnDef } from "@tanstack/react-table";
+import { MoreHorizontal } from "lucide-react";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+// Add new interface for contact list details
+interface ContactList {
+	id: string;
+	name: string;
+	status: string;
+	createdAt: string;
+	updatedAt: string;
+	contactsCount: number;
+	verifiedContactsCount: number;
+	contacts: Contact[];
+}
 
 export default function ContactDetails() {
 	const params = useParams();
 	const router = useRouter();
 	const contactId = params.id as string;
-	const { toast } = useToast();
 
-	const { data: contact, isFetching } = useApiQuery<Response<Contact>>(
+	const { data: contact, isFetching } = useApiQuery<Response<ContactList>>(
 		["contact", contactId],
-		`/contacts/contact/${contactId}`
+		`/contacts/${contactId}`
 	);
 
-	const copyToClipboard = (text: string, label: string) => {
-		navigator.clipboard.writeText(text);
-		toast({
-			title: "Copied to clipboard",
-			description: `${label} has been copied to your clipboard.`,
-		});
-	};
+	const columns: ColumnDef<Contact>[] = [
+		{
+			accessorKey: "name",
+			header: "Name",
+		},
+		{
+			accessorKey: "email",
+			header: "Email",
+		},
+		{
+			accessorKey: "linkedinMetadata.company",
+			header: "Company",
+			cell: ({ row }) => row.original.linkedinMetadata?.company || "-",
+		},
+		{
+			accessorKey: "linkedinMetadata.country",
+			header: "Country",
+			cell: ({ row }) => row.original.linkedinMetadata?.country || "-",
+		},
+		{
+			accessorKey: "isVerified",
+			header: "Status",
+			cell: ({ row }) => (
+				<Badge variant={row.original.isVerified ? "default" : "secondary"}>
+					{row.original.isVerified ? "Verified" : "Not Verified"}
+				</Badge>
+			),
+		},
+		{
+			id: "actions",
+			cell: ({ row }) => {
+				const contact = row.original;
+				return (
+					<DropdownMenu>
+						<DropdownMenuTrigger asChild>
+							<Button variant="ghost" className="h-8 w-8 p-0">
+								<span className="sr-only">Open menu</span>
+								<MoreHorizontal className="h-4 w-4" />
+							</Button>
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="end">
+							<DropdownMenuLabel>Actions</DropdownMenuLabel>
+							<DropdownMenuItem
+								onClick={() => navigator.clipboard.writeText(contact.email)}
+							>
+								Copy Email
+							</DropdownMenuItem>
+							{contact.linkedinMetadata?.linkedin && (
+								<>
+									<DropdownMenuSeparator />
+									<DropdownMenuItem>
+										<a
+											href={contact.linkedinMetadata.linkedin}
+											target="_blank"
+											rel="noopener noreferrer"
+											className="w-full"
+										>
+											View LinkedIn Profile
+										</a>
+									</DropdownMenuItem>
+								</>
+							)}
+						</DropdownMenuContent>
+					</DropdownMenu>
+				);
+			},
+		},
+	];
 
 	if (isFetching) {
 		return (
@@ -59,11 +139,11 @@ export default function ContactDetails() {
 			</div>
 
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
-				{/* Basic Information */}
+				{/* Contact List Information */}
 				<Card>
 					<CardHeader>
-						<CardTitle>Basic Information</CardTitle>
-						<CardDescription>Contact&apos;s primary details</CardDescription>
+						<CardTitle>Contact List Information</CardTitle>
+						<CardDescription>Contact list details</CardDescription>
 					</CardHeader>
 					<CardContent className="space-y-4">
 						<div className="space-y-1">
@@ -71,86 +151,65 @@ export default function ContactDetails() {
 							<p className="font-medium">{contact?.data.name}</p>
 						</div>
 						<div className="space-y-1">
-							<div className="flex items-center justify-between">
-								<p className="text-sm text-muted-foreground">Email</p>
-								<Button
-									variant="ghost"
-									size="sm"
-									className="h-8 w-8 p-0"
-									onClick={() =>
-										copyToClipboard(contact?.data.email || "", "Email")
-									}
-								>
-									<Copy className="h-4 w-4" />
-								</Button>
-							</div>
-							<p className="font-medium">{contact?.data.email}</p>
+							<p className="text-sm text-muted-foreground">Status</p>
+							<Badge
+								variant={
+									contact?.data.status === "active" ? "default" : "secondary"
+								}
+							>
+								{contact?.data.status}
+							</Badge>
 						</div>
 						<div className="space-y-1">
-							<p className="text-sm text-muted-foreground">
-								Verification Status
+							<p className="text-sm text-muted-foreground">Created At</p>
+							<p className="font-medium">
+								{new Date(contact?.data.createdAt || "").toLocaleDateString()}
 							</p>
-							<Badge
-								variant={contact?.data.isVerified ? "default" : "secondary"}
-							>
-								{contact?.data.isVerified ? "Verified" : "Not Verified"}
-							</Badge>
 						</div>
 					</CardContent>
 				</Card>
 
-				{/* LinkedIn Information */}
-				{contact?.data.linkedinMetadata && (
-					<Card>
-						<CardHeader>
-							<CardTitle>LinkedIn Information</CardTitle>
-							<CardDescription>
-								Professional details from LinkedIn
-							</CardDescription>
-						</CardHeader>
-						<CardContent className="space-y-4">
-							<div className="space-y-1">
-								<p className="text-sm text-muted-foreground">Position</p>
-								<p className="font-medium">
-									{contact.data.linkedinMetadata.position || "-"}
-								</p>
-							</div>
-							<div className="space-y-1">
-								<p className="text-sm text-muted-foreground">Company</p>
-								<p className="font-medium">
-									{contact.data.linkedinMetadata.company || "-"}
-								</p>
-							</div>
-							<div className="space-y-1">
-								<p className="text-sm text-muted-foreground">Country</p>
-								<p className="font-medium">
-									{contact.data.linkedinMetadata.country || "-"}
-								</p>
-							</div>
-							<Separator />
-							<div className="pt-2">
-								{contact.data.linkedinMetadata.linkedin ? (
-									<a
-										href={contact.data.linkedinMetadata.linkedin}
-										target="_blank"
-										rel="noopener noreferrer"
-										className="w-full"
-									>
-										<Button variant="outline" className="w-full gap-2">
-											View LinkedIn Profile
-											<ExternalLink className="h-4 w-4" />
-										</Button>
-									</a>
-								) : (
-									<Button variant="outline" disabled className="w-full">
-										No LinkedIn Profile
-									</Button>
-								)}
-							</div>
-						</CardContent>
-					</Card>
-				)}
+				{/* Statistics */}
+				<Card>
+					<CardHeader>
+						<CardTitle>Statistics</CardTitle>
+						<CardDescription>Contact list statistics</CardDescription>
+					</CardHeader>
+					<CardContent className="space-y-4">
+						<div className="space-y-1">
+							<p className="text-sm text-muted-foreground">Total Contacts</p>
+							<p className="font-medium">{contact?.data.contactsCount}</p>
+						</div>
+						<div className="space-y-1">
+							<p className="text-sm text-muted-foreground">Verified Contacts</p>
+							<p className="font-medium">
+								{contact?.data.verifiedContactsCount}
+							</p>
+						</div>
+						<div className="space-y-1">
+							<p className="text-sm text-muted-foreground">Verification Rate</p>
+							<p className="font-medium">
+								{contact?.data.contactsCount
+									? Math.round(
+											(contact.data.verifiedContactsCount /
+												contact.data.contactsCount) *
+												100
+									  )
+									: 0}
+								%
+							</p>
+						</div>
+					</CardContent>
+				</Card>
 			</div>
+
+			{/* Contacts Table */}
+			<DataTable
+				title="Contacts"
+				columns={columns}
+				data={contact?.data.contacts ?? []}
+				loading={isFetching}
+			/>
 		</div>
 	);
 }

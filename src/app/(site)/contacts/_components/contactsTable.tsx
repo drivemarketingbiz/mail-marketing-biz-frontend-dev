@@ -13,6 +13,8 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 interface Contact {
 	id: string;
@@ -39,6 +41,17 @@ const columns: ColumnDef<Contact>[] = [
 				<Badge variant={status === "active" ? "default" : "secondary"}>
 					{status}
 				</Badge>
+			);
+		},
+	},
+	{
+		accessorKey: "actions",
+		header: "Actions",
+		cell: ({ row }) => {
+			return (
+				<Link href={`/contacts/${row.original.id}`}>
+					<Button variant="link">View</Button>
+				</Link>
 			);
 		},
 	},
