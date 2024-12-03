@@ -25,7 +25,7 @@ export default function LifetimeDeals() {
 	return (
 		<>
 			<main className="relative max-w-[1440px] mx-auto">
-				<div className="w-full flex flex-col justify-between relative py-6">
+				<div className="w-full flex flex-col justify-between relative pt-6">
 					<Navbar />
 
 					{/* Hero Section with Background Pattern */}
@@ -77,7 +77,7 @@ export default function LifetimeDeals() {
 					{/* Pricing Plans */}
 					<div
 						id="pricing"
-						className="py-20 px-6 bg-gradient-to-b from-white to-[#EFFDE0]/30"
+						className="py-20 px-6 bg-gradient-to-b from-white/70 to-[#EFFDE0]/30"
 					>
 						<h2 className="text-3xl md:text-5xl font-bold text-center text-primary mb-16">
 							Choose Your Lifetime Plan
@@ -86,9 +86,9 @@ export default function LifetimeDeals() {
 							{lifetimePlans.map((plan, index) => (
 								<div
 									key={index}
-									className={`flex flex-col p-8 rounded-xl border-2 transition-all duration-300 hover:shadow-xl ${
+									className={`flex flex-col p-8 rounded-xl border-2 transition-all duration-300 ${
 										plan.id === "enterprise"
-											? "border-primary bg-primary/5"
+											? "border-primary/5 bg-primary/5"
 											: "border-gray-200 bg-white"
 									}`}
 								>
@@ -152,7 +152,7 @@ export default function LifetimeDeals() {
 							{benefits.map((benefit, index) => (
 								<div
 									key={index}
-									className="bg-white p-8 rounded-xl shadow-sm hover:shadow-lg transition-all duration-300"
+									className="bg-white/40 p-8 rounded-xl transition-all duration-300 border"
 								>
 									<div className="w-14 h-14 bg-[#DEF4C6] rounded-xl flex items-center justify-center mb-6">
 										{benefit.icon}
