@@ -21,7 +21,7 @@ export default function Home() {
 				<Features />
 				<Pricing />
 				<div className="w-full bg-[#DEF4C6] py-20 px-6">
-					<div className="max-w-4xl mx-auto text-center space-y-8">
+					<div className="max-w-4xl mx-auto text-center space-y-8 flex items-center flex-col">
 						<div className="inline-flex items-center justify-center">
 							<span className="px-4 py-1.5 rounded-full text-sm font-medium bg-primary/10 text-primary">
 								🔥 Limited Time Offer
