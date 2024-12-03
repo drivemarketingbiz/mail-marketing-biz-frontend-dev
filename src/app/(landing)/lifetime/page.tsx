@@ -55,9 +55,15 @@ export default function LifetimeDeals() {
 											View Pricing
 										</Button>
 									</Link>
-									<Button variant="outline" size="lg" className="min-w-[200px]">
-										Book a Demo
-									</Button>
+									<Link href="https://cal.com/mtaimoor/30min" target="_blank">
+										<Button
+											variant="outline"
+											size="lg"
+											className="min-w-[200px]"
+										>
+											Book a Demo
+										</Button>
+									</Link>
 								</div>
 							</div>
 						</div>
@@ -129,13 +135,13 @@ export default function LifetimeDeals() {
 										))}
 									</div>
 
-									<Link href={`/sign-up?plan=${plan.id}`} className="mt-auto">
+									<Link href="https://cal.com/mtaimoor/30min" target="_blank">
 										<Button
 											className={`w-full flex items-center justify-center gap-2 py-6 text-lg ${
 												plan.id === "enterprise" ? "" : "variant-outline"
 											}`}
 										>
-											Get Started <ArrowRightIcon className="w-5 h-5" />
+											I&apos;m Interested <ArrowRightIcon />
 										</Button>
 									</Link>
 								</div>
@@ -181,7 +187,7 @@ export default function LifetimeDeals() {
 								Join thousands of businesses already using MooseMail to generate
 								and convert leads. Lock in your lifetime access today.
 							</p>
-							<Link href="/sign-up">
+							<Link href="https://cal.com/mtaimoor/30min" target="_blank">
 								<Button
 									size="lg"
 									className="bg-white text-primary hover:bg-white/90 px-8 py-6 text-lg"
