@@ -34,17 +34,41 @@ import {
 } from "@/components/ui/tooltip";
 import { InfoIcon } from "lucide-react";
 
-const scrapingFormSchema = z.object({
-	scrapingType: z.enum(["username", "post"]),
-	username: z.string().optional(),
-	postLink: z.string().optional(),
-	searchQuery: z.string().optional(),
-	scrapLimit: z.string().min(1, "Scrap limit is required"),
-	scrapeFollowers: z.boolean().optional(),
-	scrapeFollowing: z.boolean().optional(),
-	scrapeComments: z.boolean().optional(),
-	scrapeLikes: z.boolean().optional(),
-});
+const scrapingFormSchema = z
+	.object({
+		scrapingType: z.enum(["username", "post"]),
+		username: z.string().optional(),
+		postLink: z.string().optional(),
+		searchQuery: z.string().optional(),
+		jobTitles: z.string().optional(),
+		companies: z.string().optional(),
+		industries: z.string().optional(),
+		locations: z.string().optional(),
+		education: z.string().optional(),
+		scrapLimit: z.string().min(1, "Scrap limit is required"),
+		scrapeFollowers: z.boolean().optional(),
+		scrapeFollowing: z.boolean().optional(),
+		scrapeComments: z.boolean().optional(),
+		scrapeLikes: z.boolean().optional(),
+	})
+	.refine(
+		(data) => {
+			if (!data.username && !data.postLink) {
+				return !!(
+					data.jobTitles ||
+					data.companies ||
+					data.industries ||
+					data.locations ||
+					data.education
+				);
+			}
+			return true;
+		},
+		{
+			message: "At least one search field is required",
+			path: ["jobTitles"],
+		}
+	);
 
 type ScrapingFormValues = z.infer<typeof scrapingFormSchema>;
 
@@ -69,6 +93,11 @@ export default function ScrapingDialog({
 			username: "",
 			postLink: "",
 			searchQuery: "",
+			jobTitles: "",
+			companies: "",
+			industries: "",
+			locations: "",
+			education: "",
 			scrapLimit: "",
 			scrapeFollowers: false,
 			scrapeFollowing: false,
@@ -96,6 +125,37 @@ export default function ScrapingDialog({
 		});
 
 	const handleScrapingStart = (values: ScrapingFormValues) => {
+		const searchParts = [];
+
+		if (values.jobTitles) {
+			const titles = values.jobTitles.split(",").map((t) => `"${t.trim()}"`);
+			searchParts.push(`(${titles.join(" OR ")})`);
+		}
+
+		if (values.companies) {
+			const companies = values.companies.split(",").map((c) => `"${c.trim()}"`);
+			searchParts.push(`(${companies.join(" OR ")})`);
+		}
+
+		if (values.industries) {
+			const industries = values.industries
+				.split(",")
+				.map((i) => `"${i.trim()}"`);
+			searchParts.push(`(${industries.join(" OR ")})`);
+		}
+
+		if (values.locations) {
+			const locations = values.locations.split(",").map((l) => `"${l.trim()}"`);
+			searchParts.push(`(${locations.join(" OR ")})`);
+		}
+
+		if (values.education) {
+			const education = values.education.split(",").map((e) => `"${e.trim()}"`);
+			searchParts.push(`(${education.join(" OR ")})`);
+		}
+
+		const constructedSearchQuery = searchParts.join(" AND ");
+
 		startScraping({
 			params: {},
 			body: {
@@ -108,7 +168,7 @@ export default function ScrapingDialog({
 				scrapeFollowing: values.scrapeFollowing,
 				scrapeComments: values.scrapeComments,
 				scrapeLikes: values.scrapeLikes,
-				searchQuery: values.searchQuery,
+				searchQuery: constructedSearchQuery,
 			},
 		});
 	};
@@ -119,77 +179,83 @@ export default function ScrapingDialog({
 				onSubmit={form.handleSubmit(handleScrapingStart)}
 				className="space-y-4"
 			>
+				<div className="grid grid-cols-2 gap-4">
+					<FormField
+						control={form.control}
+						name="jobTitles"
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel>Job Titles</FormLabel>
+								<FormControl>
+									<Input placeholder="e.g. Marketing Manager, CMO" {...field} />
+								</FormControl>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+
+					<FormField
+						control={form.control}
+						name="companies"
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel>Companies</FormLabel>
+								<FormControl>
+									<Input placeholder="e.g. Google, Meta, Apple" {...field} />
+								</FormControl>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+				</div>
+
+				<div className="grid grid-cols-2 gap-4">
+					<FormField
+						control={form.control}
+						name="industries"
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel>Industries</FormLabel>
+								<FormControl>
+									<Input placeholder="e.g. SaaS, Fintech" {...field} />
+								</FormControl>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+
+					<FormField
+						control={form.control}
+						name="locations"
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel>Locations</FormLabel>
+								<FormControl>
+									<Input
+										placeholder="e.g. San Francisco, New York"
+										{...field}
+									/>
+								</FormControl>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+				</div>
+
 				<FormField
 					control={form.control}
-					name="searchQuery"
+					name="education"
 					render={({ field }) => (
 						<FormItem>
-							<div className="flex items-center gap-2">
-								<FormLabel>Search Query</FormLabel>
-								<TooltipProvider>
-									<Tooltip>
-										<TooltipTrigger asChild>
-											<InfoIcon className="h-4 w-4 text-muted-foreground" />
-										</TooltipTrigger>
-										<TooltipContent className="max-w-[400px] p-4 space-y-2">
-											<p>Search query for LinkedIn profiles. Supports:</p>
-											<ul className="list-disc pl-4 space-y-1">
-												<li>
-													Keywords in quotes for exact match: &quot;Growth
-													Marketing&quot;
-												</li>
-												<li>Boolean operators: OR, AND</li>
-												<li>
-													Job titles: &quot;Marketing Manager&quot; OR
-													&quot;CMO&quot;
-												</li>
-												<li>
-													Companies: &quot;Google&quot; OR &quot;Meta&quot;
-												</li>
-												<li>
-													Industries: &quot;SaaS&quot; OR &quot;Fintech&quot;
-												</li>
-												<li>
-													Locations: &quot;San Francisco&quot; OR &quot;New
-													York&quot;
-												</li>
-												<li>
-													Education: &quot;Stanford&quot; OR &quot;MIT&quot;
-												</li>
-											</ul>
-											<p className="font-medium mt-2">Examples:</p>
-											<ul className="list-disc pl-4 space-y-1">
-												<li>
-													&quot;CEO&quot; AND (&quot;Startup&quot; OR &quot;Y
-													Combinator&quot;)
-												</li>
-												<li>
-													&quot;Marketing Manager&quot; AND (&quot;SaaS&quot; OR
-													&quot;Tech&quot;)
-												</li>
-												<li>
-													&quot;Founder&quot; AND (&quot;Series A&quot; OR
-													&quot;Seed Funding&quot;)
-												</li>
-												<li>
-													&quot;Product Manager&quot; AND (&quot;Google&quot; OR
-													&quot;Meta&quot; OR &quot;Apple&quot;)
-												</li>
-											</ul>
-										</TooltipContent>
-									</Tooltip>
-								</TooltipProvider>
-							</div>
+							<FormLabel>Education</FormLabel>
 							<FormControl>
-								<Input
-									placeholder="Enter LinkedIn search query (e.g. 'Software Engineers at Google')"
-									{...field}
-								/>
+								<Input placeholder="e.g. Stanford, MIT" {...field} />
 							</FormControl>
 							<FormMessage />
 						</FormItem>
 					)}
 				/>
+
 				<FormField
 					control={form.control}
 					name="scrapLimit"
