@@ -55,7 +55,7 @@ export default function LifetimeDeals() {
 											View Pricing
 										</Button>
 									</Link>
-									<Link href="https://cal.com/mtaimoor/30min" target="_blank">
+									<Link href="mailto:contact@taimoor.xyz">
 										<Button
 											variant="outline"
 											size="lg"
@@ -135,7 +135,7 @@ export default function LifetimeDeals() {
 										))}
 									</div>
 
-									<Link href="https://cal.com/mtaimoor/30min" target="_blank">
+									<Link href="mailto:contact@taimoor.xyz">
 										<Button
 											className={`w-full flex items-center justify-center gap-2 py-6 text-lg ${
 												plan.id === "enterprise" ? "" : "variant-outline"
@@ -351,7 +351,7 @@ export default function LifetimeDeals() {
 								and convert leads. Lock in your lifetime access today.
 							</p>
 							<div className="flex flex-col items-center gap-4">
-								<Link href="https://cal.com/mtaimoor/30min" target="_blank">
+								<Link href="mailto:contact@taimoor.xyz">
 									<Button
 										size="lg"
 										className="bg-white text-primary hover:bg-white/90 px-8 py-6 text-lg"
