@@ -307,7 +307,8 @@ export default function NewCampaignSheet({
 													<SelectContent>
 														{scrapingJobs.data.map((job) => (
 															<SelectItem key={job.id} value={job.id}>
-																{job.username} ({job.emailsCollected} emails)
+																{job.type}: {job.searchQuery || job.username} (
+																{job.emailsCollected} emails)
 															</SelectItem>
 														))}
 													</SelectContent>
