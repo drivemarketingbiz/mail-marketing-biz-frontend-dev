@@ -3,6 +3,8 @@ import { Tangerine } from "next/font/google";
 import Link from "next/link";
 import Navbar from "./navbar";
 import Image from "next/image";
+import { Badge } from "@/components/ui/badge";
+import { Sparkles } from "lucide-react";
 
 const font = Tangerine({
 	subsets: ["latin"],
@@ -13,8 +15,20 @@ const Header = () => {
 	return (
 		<header className="w-full flex flex-col justify-between relative py-6">
 			<Navbar />
-			<div className="flex-grow flex items-center justify-center flex-col gap-6 md:gap-10 relative pt-16 md:pt-24">
+			<div className="flex-grow flex items-center justify-center flex-col gap-6 md:gap-10 relative pt-24 md:pt-32">
 				<div className="flex items-center justify-center text-center flex-col gap-4 md:gap-8 max-w-4xl px-4">
+					<Link href="/lifetime">
+						<div className="flex items-center gap-2 bg-white/80 backdrop-blur-lg px-4 py-2 rounded-full border border-primary/15 hover:scale-105 transition-all duration-200">
+							<Sparkles className="h-3 w-3 text-yellow-500" />
+							<span className="text-sm font-medium text-primary">
+								Get Lifetime Offer Now
+							</span>
+							<Badge variant="secondary" className="bg-primary/10">
+								-67%
+							</Badge>
+						</div>
+					</Link>
+
 					<h1 className="lg:text-7xl md:text-6xl sm:text-5xl text-4xl font-semibold text-primary">
 						Grow Your Business with Targeted{" "}
 						<span
