@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export interface CheckoutProps {
-	user: User;
+	user?: User;
 }
 
 export function Checkout({ user }: CheckoutProps) {
@@ -68,7 +68,7 @@ export function Checkout({ user }: CheckoutProps) {
 		// Pass the priceId as a search parameter to the checkout page.
 		let priceId = searchParams.get("priceId");
 
-		if (priceId) {
+		if (priceId && user) {
 			paddle?.Checkout.open({
 				settings: {
 					// Prevent user from changing their email
@@ -78,15 +78,23 @@ export function Checkout({ user }: CheckoutProps) {
 				customer: {
 					// You can pass the customer ID if you have it
 					// This is the Paddle customer ID, not the user ID from your database
-					id: user.id,
+					id: user?.id || "",
 					// You can pass the customer email if you have it
 					// You can't use it if you're passing id.
 					// email: user.email,
 				},
 				// You can pass additional data to the subscription
 				customData: {
-					user_id: user.id,
+					user_id: user?.id || "",
 				},
+			});
+			return;
+		} else if (priceId && lifetime) {
+			paddle?.Checkout.open({
+				settings: {
+					allowLogout: false,
+				},
+				items: [{ priceId: priceId, quantity: 1 }],
 			});
 			return;
 		}
