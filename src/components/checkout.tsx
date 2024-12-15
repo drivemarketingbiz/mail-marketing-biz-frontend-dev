@@ -14,6 +14,8 @@ export function Checkout({ user }: CheckoutProps) {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 
+	const lifetime = searchParams.get("lifetime");
+
 	const refetch = useApiRefetch();
 
 	const [paddle, setPaddle] = useState<Paddle>();
@@ -90,7 +92,11 @@ export function Checkout({ user }: CheckoutProps) {
 		}
 
 		// Redirect to the home page if no transactionId or priceId
-		router.push("/");
+		if (lifetime) {
+			router.push("https://app.formberry.io/lifetime");
+		} else {
+			router.push("/");
+		}
 	}, [paddle?.Checkout, searchParams]);
 
 	return <p>Preparing checkout...</p>;

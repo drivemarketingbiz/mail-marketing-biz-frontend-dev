@@ -6,8 +6,9 @@ import Link from "next/link";
 import { ArrowRightIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { CheckIcon } from "@radix-ui/react-icons";
-import { MdDiamond, MdRocketLaunch, MdTimer, MdVerified } from "react-icons/md";
+import { MdDiamond, MdRocketLaunch, MdTimer } from "react-icons/md";
 import { FaCrown } from "react-icons/fa";
+import { LifetimeButton } from "@/components/lifetimeButton";
 
 export const metadata: Metadata = {
 	title: "Lifetime Deals | MooseMail",
@@ -135,15 +136,7 @@ export default function LifetimeDeals() {
 										))}
 									</div>
 
-									<Link href="mailto:contact@taimoor.xyz">
-										<Button
-											className={`w-full flex items-center justify-center gap-2 py-6 text-lg ${
-												plan.id === "enterprise" ? "" : "variant-outline"
-											}`}
-										>
-											I&apos;m Interested <ArrowRightIcon />
-										</Button>
-									</Link>
+									<LifetimeButton priceId={plan.id} />
 								</div>
 							))}
 						</div>
@@ -390,6 +383,7 @@ const lifetimePlans = [
 			"Premium support",
 			"All future updates",
 		],
+		priceId: "pri_01jf54wp55jhczagnfvfqwvh01",
 	},
 	{
 		id: "enterprise",
@@ -407,6 +401,7 @@ const lifetimePlans = [
 			"24/7 Premium support",
 			"All future updates",
 		],
+		priceId: "pri_01jf54xtfp252vy7975j6cje1c",
 	},
 ];
 
