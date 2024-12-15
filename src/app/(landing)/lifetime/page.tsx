@@ -237,14 +237,14 @@ export default function LifetimeDeals() {
 										<div className="space-y-6">
 											<div className="flex justify-between items-center border-b border-primary/10 pb-4">
 												<span className="text-gray-600">Growth Plan</span>
-												<span className="font-semibold">$1,999 once</span>
+												<span className="font-semibold">$1,499 once</span>
 											</div>
 											<div className="flex justify-between items-center border-b border-primary/10 pb-4">
 												<span className="text-gray-600">
 													Total Cost Forever
 												</span>
 												<span className="font-bold text-2xl text-green-600">
-													$1,999
+													$1,499
 												</span>
 											</div>
 											<div className="space-y-3">
@@ -379,7 +379,7 @@ const lifetimePlans = [
 		name: "Growth",
 		icon: <MdRocketLaunch className="w-6 h-6 text-primary" />,
 		price: {
-			once: 1999,
+			once: 1499,
 			annual: 1499,
 		},
 		features: [
@@ -396,7 +396,7 @@ const lifetimePlans = [
 		name: "Enterprise",
 		icon: <FaCrown className="w-6 h-6 text-primary" />,
 		price: {
-			once: 3999,
+			once: 2999,
 			annual: 2499,
 		},
 		features: [
