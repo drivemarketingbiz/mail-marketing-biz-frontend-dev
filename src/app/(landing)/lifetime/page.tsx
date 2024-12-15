@@ -136,7 +136,7 @@ export default function LifetimeDeals() {
 										))}
 									</div>
 
-									<LifetimeButton priceId={plan.id} />
+									<LifetimeButton priceId={plan.priceId} />
 								</div>
 							))}
 						</div>
