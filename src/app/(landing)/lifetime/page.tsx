@@ -372,7 +372,7 @@ const lifetimePlans = [
 		name: "Growth",
 		icon: <MdRocketLaunch className="w-6 h-6 text-primary" />,
 		price: {
-			once: 1499,
+			once: 999,
 			annual: 1499,
 		},
 		features: [
@@ -390,7 +390,7 @@ const lifetimePlans = [
 		name: "Enterprise",
 		icon: <FaCrown className="w-6 h-6 text-primary" />,
 		price: {
-			once: 2999,
+			once: 1499,
 			annual: 2499,
 		},
 		features: [
