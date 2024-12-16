@@ -254,7 +254,7 @@ export default function LifetimeDeals() {
 													features included
 												</p>
 												<p className="text-gray-600 flex items-center gap-2">
-													<span className="text-green-500">✓</span> Save $2,498
+													<span className="text-green-500">✓</span> Save $3,498
 													in 3 years
 												</p>
 											</div>
