@@ -56,7 +56,10 @@ const columns: ColumnDef<ScrapingJob>[] = [
 			);
 		},
 		cell: ({ row }) => (
-			<span className="capitalize">{row.original.username}</span>
+			<span className="capitalize">
+				{row.original.username} {row.original.searchQuery ? "-" : ""}{" "}
+				{row.original.searchQuery}
+			</span>
 		),
 	},
 	{
