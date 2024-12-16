@@ -310,6 +310,19 @@ export default function LifetimeDeals() {
 						</div>
 					</div>
 
+					<div className="flex justify-center items-center pb-20">
+						<a
+							href="https://theresanaiforthat.com/ai/moosemail/?ref=featured&v=3626321"
+							target="_blank"
+							rel="nofollow"
+						>
+							<img
+								width="300"
+								src="https://media.theresanaiforthat.com/featured-on-taaft.png?width=600"
+							/>
+						</a>
+					</div>
+
 					{/* FAQ Section */}
 					<div className="py-20 px-6 bg-white">
 						<div className="max-w-4xl mx-auto space-y-12">
