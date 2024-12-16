@@ -62,7 +62,7 @@ export const metadata: Metadata = {
 
 const CrispChat = () => {
 	return (
-		<Script strategy="afterInteractive">
+		<Script strategy="afterInteractive" id="crisp-widget">
 			{`
 				window.$crisp=[];
 				window.CRISP_WEBSITE_ID="405e99fa-5545-41de-a666-7839e05b5662";
