@@ -47,6 +47,7 @@ const Footer = () => {
 								key={index}
 								href={link.href}
 								className="text-base md:text-base hover:underline"
+								target={link.newWindow ? "_blank" : "_self"}
 							>
 								{link.title}
 							</Link>
@@ -79,6 +80,11 @@ const links = [
 			{
 				title: "Lifetime Deals",
 				href: "/lifetime",
+			},
+			{
+				title: "Need a product like this?",
+				href: "https://www.shipcrew.co?utm_source=moosemail",
+				newWindow: true,
 			},
 		],
 	},
