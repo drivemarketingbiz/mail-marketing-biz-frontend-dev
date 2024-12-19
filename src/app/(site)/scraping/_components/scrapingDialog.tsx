@@ -109,6 +109,43 @@ interface ScrapingDialogProps {
 	selectedSource: string | null;
 }
 
+const extractUrlsFromCsv = async (file: File): Promise<string[]> => {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onload = (event) => {
+			try {
+				const text = event.target?.result as string;
+				const lines = text.split("\n");
+
+				// Find the linkedin_url column index
+				const headers = lines[0].toLowerCase().split(",");
+				const urlColumnIndex = headers.findIndex(
+					(header) =>
+						header.trim() === "linkedin_url" || header.trim() === "url"
+				);
+
+				if (urlColumnIndex === -1) {
+					throw new Error(
+						"CSV file must contain a 'linkedin_url' or 'url' column"
+					);
+				}
+
+				// Extract URLs from the column
+				const urls = lines
+					.slice(1)
+					.map((line) => line.split(",")[urlColumnIndex]?.trim())
+					.filter((url) => url && url.length > 0);
+
+				resolve(urls);
+			} catch (error) {
+				reject(error);
+			}
+		};
+		reader.onerror = () => reject(new Error("Failed to read file"));
+		reader.readAsText(file);
+	});
+};
+
 export default function ScrapingDialog({
 	isOpen,
 	onOpenChange,
@@ -144,15 +181,39 @@ export default function ScrapingDialog({
 		form.setValue("activeTab", value as "search" | "bulk-links" | "csv-upload");
 	};
 
-	const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+	const handleFileUpload = async (
+		event: React.ChangeEvent<HTMLInputElement>
+	) => {
 		const file = event.target.files?.[0];
 		if (file) {
-			form.setValue("csvFile", file);
+			try {
+				const urls = await extractUrlsFromCsv(file);
+				form.setValue("csvFile", file);
+				form.setValue("linkedinUrls", urls.join("\n"));
+			} catch (error) {
+				toast({
+					title: "Error processing CSV",
+					description:
+						error instanceof Error
+							? error.message
+							: "Failed to process CSV file",
+					variant: "destructive",
+				});
+			}
 		}
 	};
 
 	const handleSubmit = (values: ScrapingFormValues) => {
-		console.log("Form submitted:", values);
+		if (selectedSource === "linkedin") {
+			if (values.activeTab === "search") {
+				handleScrapingStart(values);
+			} else if (
+				values.activeTab === "bulk-links" ||
+				values.activeTab === "csv-upload"
+			) {
+				handleBulkLinksScrapingStart(values);
+			}
+		}
 	};
 
 	const refetchScrapingJobs = useApiRefetch();
@@ -172,6 +233,21 @@ export default function ScrapingDialog({
 				showErrorToast(error);
 			},
 		});
+
+	const {
+		mutate: startBulkLinksScraping,
+		isPending: isBulkLinksScrapingPending,
+	} = useApiMutation("/scraping-jobs/linkedin/bulk-scrape", "POST", {
+		onSuccess: () => {
+			toast({
+				title: "Scraping job started",
+				description: `Started scraping ${selectedSource} data.`,
+			});
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
 
 	const handleScrapingStart = (values: ScrapingFormValues) => {
 		const searchParts = [];
@@ -219,6 +295,21 @@ export default function ScrapingDialog({
 				scrapeLikes: values.scrapeLikes,
 				searchQuery: constructedSearchQuery,
 				linkedinUrls: values.linkedinUrls,
+			},
+		});
+	};
+
+	const handleBulkLinksScrapingStart = (values: ScrapingFormValues) => {
+		const urls = values.linkedinUrls
+			?.split(/[\n,]/)
+			.map((url) => url.trim())
+			.filter((url) => url.length > 0)
+			.join("\n");
+
+		startBulkLinksScraping({
+			params: {},
+			body: {
+				urls: urls,
 			},
 		});
 	};
@@ -399,7 +490,10 @@ export default function ScrapingDialog({
 					</TabsContent>
 
 					<div className="flex justify-end pt-4">
-						<Button type="submit" loading={isScrapingPending}>
+						<Button
+							type="submit"
+							loading={isScrapingPending || isBulkLinksScrapingPending}
+						>
 							Start Collecting
 						</Button>
 					</div>

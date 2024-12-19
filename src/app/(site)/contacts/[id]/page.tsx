@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import { DataTable } from "@/components/dataTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal } from "lucide-react";
@@ -52,6 +52,37 @@ interface ContactList {
 	contacts: Contact[];
 }
 
+// Helper function to convert contacts to CSV
+function convertToCSV(contacts: Contact[]) {
+	// Define CSV headers
+	const headers = [
+		"Name",
+		"Email",
+		"Company",
+		"Country",
+		"Position",
+		"LinkedIn URL",
+		"Verification Status",
+	];
+
+	// Convert contacts to CSV rows
+	const rows = contacts.map((contact) => [
+		contact.name || "",
+		contact.email || "",
+		contact.linkedinMetadata?.company || "",
+		contact.linkedinMetadata?.country || "",
+		contact.linkedinMetadata?.position || "",
+		contact.linkedinMetadata?.linkedin || "",
+		contact.isVerified ? "Verified" : "Not Verified",
+	]);
+
+	// Combine headers and rows
+	return [
+		headers.join(","),
+		...rows.map((row) => row.map((cell) => `"${cell}"`).join(",")),
+	].join("\n");
+}
+
 export default function ContactDetails() {
 	const params = useParams();
 	const router = useRouter();
@@ -84,6 +115,29 @@ export default function ContactDetails() {
 
 	const handleDelete = () => {
 		deleteContact({ params: { id: contactId }, body: {} });
+	};
+
+	const handleDownloadCSV = () => {
+		if (!contact?.data.contacts.length) {
+			toast({
+				title: "No contacts to download",
+				description: "This contact list is empty.",
+				variant: "destructive",
+			});
+			return;
+		}
+
+		const csv = convertToCSV(contact.data.contacts);
+		const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+		const link = document.createElement("a");
+		const url = URL.createObjectURL(blob);
+
+		link.setAttribute("href", url);
+		link.setAttribute("download", `${contact.data.name}-contacts.csv`);
+		link.style.visibility = "hidden";
+		document.body.appendChild(link);
+		link.click();
+		document.body.removeChild(link);
 	};
 
 	const columns: ColumnDef<Contact>[] = [
@@ -173,9 +227,23 @@ export default function ContactDetails() {
 					<ArrowLeft className="h-4 w-4" />
 					Back to Contacts
 				</Button>
-				<Button variant="destructive" onClick={() => setShowDeleteDialog(true)}>
-					Delete List
-				</Button>
+				<div className="flex gap-2">
+					<Button
+						variant="outline"
+						className="gap-2"
+						onClick={handleDownloadCSV}
+						disabled={!contact?.data.contacts.length}
+					>
+						<Download className="h-4 w-4" />
+						Download CSV
+					</Button>
+					<Button
+						variant="destructive"
+						onClick={() => setShowDeleteDialog(true)}
+					>
+						Delete List
+					</Button>
+				</div>
 			</div>
 
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
