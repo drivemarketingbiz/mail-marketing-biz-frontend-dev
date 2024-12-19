@@ -243,6 +243,9 @@ export default function ScrapingDialog({
 				title: "Scraping job started",
 				description: `Started scraping ${selectedSource} data.`,
 			});
+			refetchScrapingJobs(["scraping-jobs"]);
+			onOpenChange(false);
+			form.reset();
 		},
 		onError: (error) => {
 			showErrorToast(error);
