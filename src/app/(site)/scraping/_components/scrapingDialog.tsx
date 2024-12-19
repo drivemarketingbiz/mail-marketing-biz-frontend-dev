@@ -17,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
 	Form,
 	FormControl,
+	FormDescription,
 	FormField,
 	FormItem,
 	FormLabel,
@@ -26,16 +27,13 @@ import { useToast } from "@/components/ui/use-toast";
 import { useApiMutation, useApiRefetch } from "@/hooks/useApi";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { ScrapingSources } from "@/enums";
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { InfoIcon } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { IoCloudUploadOutline } from "react-icons/io5";
+import { useState } from "react";
 
 const scrapingFormSchema = z
 	.object({
+		activeTab: z.enum(["search", "bulk-links", "csv-upload"]),
 		scrapingType: z.enum(["username", "post"]),
 		username: z.string().optional(),
 		postLink: z.string().optional(),
@@ -45,30 +43,63 @@ const scrapingFormSchema = z
 		industries: z.string().optional(),
 		locations: z.string().optional(),
 		education: z.string().optional(),
-		scrapLimit: z.string().min(1, "Scrap limit is required"),
+		scrapLimit: z.string().optional(),
 		scrapeFollowers: z.boolean().optional(),
 		scrapeFollowing: z.boolean().optional(),
 		scrapeComments: z.boolean().optional(),
 		scrapeLikes: z.boolean().optional(),
+		linkedinUrls: z.string().optional(),
+		csvFile: z.any().optional(),
 	})
-	.refine(
-		(data) => {
-			if (!data.username && !data.postLink) {
-				return !!(
+	.superRefine((data, ctx) => {
+		switch (data.activeTab) {
+			case "search":
+				if (!data.scrapLimit) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: "Scrap limit is required",
+						path: ["scrapLimit"],
+					});
+				}
+
+				const hasSearchField = !!(
 					data.jobTitles ||
 					data.companies ||
 					data.industries ||
 					data.locations ||
 					data.education
 				);
-			}
-			return true;
-		},
-		{
-			message: "At least one search field is required",
-			path: ["jobTitles"],
+
+				if (!hasSearchField) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: "At least one search field is required",
+						path: ["jobTitles"],
+					});
+				}
+				break;
+
+			case "bulk-links":
+				if (!data.linkedinUrls?.trim()) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: "LinkedIn URLs are required",
+						path: ["linkedinUrls"],
+					});
+				}
+				break;
+
+			case "csv-upload":
+				if (!data.csvFile) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: "CSV file is required",
+						path: ["csvFile"],
+					});
+				}
+				break;
 		}
-	);
+	});
 
 type ScrapingFormValues = z.infer<typeof scrapingFormSchema>;
 
@@ -89,6 +120,7 @@ export default function ScrapingDialog({
 	const form = useForm<ScrapingFormValues>({
 		resolver: zodResolver(scrapingFormSchema),
 		defaultValues: {
+			activeTab: "search",
 			scrapingType: "username",
 			username: "",
 			postLink: "",
@@ -103,8 +135,25 @@ export default function ScrapingDialog({
 			scrapeFollowing: false,
 			scrapeComments: false,
 			scrapeLikes: false,
+			linkedinUrls: "",
+			csvFile: null,
 		},
 	});
+
+	const handleTabChange = (value: string) => {
+		form.setValue("activeTab", value as "search" | "bulk-links" | "csv-upload");
+	};
+
+	const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+		const file = event.target.files?.[0];
+		if (file) {
+			form.setValue("csvFile", file);
+		}
+	};
+
+	const handleSubmit = (values: ScrapingFormValues) => {
+		console.log("Form submitted:", values);
+	};
 
 	const refetchScrapingJobs = useApiRefetch();
 
@@ -169,116 +218,192 @@ export default function ScrapingDialog({
 				scrapeComments: values.scrapeComments,
 				scrapeLikes: values.scrapeLikes,
 				searchQuery: constructedSearchQuery,
+				linkedinUrls: values.linkedinUrls,
 			},
 		});
 	};
 
 	const renderLinkedInForm = () => (
 		<Form {...form}>
-			<form
-				onSubmit={form.handleSubmit(handleScrapingStart)}
-				className="space-y-4"
-			>
-				<div className="grid grid-cols-2 gap-4">
-					<FormField
-						control={form.control}
-						name="jobTitles"
-						render={({ field }) => (
-							<FormItem>
-								<FormLabel>Job Titles</FormLabel>
-								<FormControl>
-									<Input placeholder="e.g. Marketing Manager, CMO" {...field} />
-								</FormControl>
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
+			<form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+				<Tabs defaultValue="search" onValueChange={handleTabChange}>
+					<TabsList className="grid w-full grid-cols-3 mb-4">
+						<TabsTrigger value="search">Search</TabsTrigger>
+						<TabsTrigger value="bulk-links">Bulk Links</TabsTrigger>
+						<TabsTrigger value="csv-upload">CSV Upload</TabsTrigger>
+					</TabsList>
 
-					<FormField
-						control={form.control}
-						name="companies"
-						render={({ field }) => (
-							<FormItem>
-								<FormLabel>Companies</FormLabel>
-								<FormControl>
-									<Input placeholder="e.g. Google, Meta, Apple" {...field} />
-								</FormControl>
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
-				</div>
+					<TabsContent value="search" className="space-y-4">
+						<div className="grid grid-cols-2 gap-4">
+							<FormField
+								control={form.control}
+								name="jobTitles"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Job Titles</FormLabel>
+										<FormControl>
+											<Input
+												placeholder="e.g. Marketing Manager, CMO"
+												{...field}
+											/>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
 
-				<div className="grid grid-cols-2 gap-4">
-					<FormField
-						control={form.control}
-						name="industries"
-						render={({ field }) => (
-							<FormItem>
-								<FormLabel>Industries</FormLabel>
-								<FormControl>
-									<Input placeholder="e.g. SaaS, Fintech" {...field} />
-								</FormControl>
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
+							<FormField
+								control={form.control}
+								name="companies"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Companies</FormLabel>
+										<FormControl>
+											<Input
+												placeholder="e.g. Google, Meta, Apple"
+												{...field}
+											/>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+						</div>
 
-					<FormField
-						control={form.control}
-						name="locations"
-						render={({ field }) => (
-							<FormItem>
-								<FormLabel>Locations</FormLabel>
-								<FormControl>
-									<Input
-										placeholder="e.g. San Francisco, New York"
-										{...field}
-									/>
-								</FormControl>
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
-				</div>
+						<div className="grid grid-cols-2 gap-4">
+							<FormField
+								control={form.control}
+								name="industries"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Industries</FormLabel>
+										<FormControl>
+											<Input placeholder="e.g. SaaS, Fintech" {...field} />
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
 
-				<FormField
-					control={form.control}
-					name="education"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>Education</FormLabel>
-							<FormControl>
-								<Input placeholder="e.g. Stanford, MIT" {...field} />
-							</FormControl>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
+							<FormField
+								control={form.control}
+								name="locations"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Locations</FormLabel>
+										<FormControl>
+											<Input
+												placeholder="e.g. San Francisco, New York"
+												{...field}
+											/>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+						</div>
 
-				<FormField
-					control={form.control}
-					name="scrapLimit"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>Scrap Limit</FormLabel>
-							<FormControl>
-								<Input
-									type="number"
-									placeholder="Enter number of emails you want to collect"
-									{...field}
-								/>
-							</FormControl>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
+						<FormField
+							control={form.control}
+							name="education"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel>Education</FormLabel>
+									<FormControl>
+										<Input placeholder="e.g. Stanford, MIT" {...field} />
+									</FormControl>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
 
-				<div className="flex justify-end">
-					<Button type="submit" loading={isScrapingPending}>
-						Start Collecting
-					</Button>
-				</div>
+						<FormField
+							control={form.control}
+							name="scrapLimit"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel>Scrap Limit</FormLabel>
+									<FormControl>
+										<Input
+											type="number"
+											placeholder="Enter number of emails you want to collect"
+											{...field}
+										/>
+									</FormControl>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
+					</TabsContent>
+
+					<TabsContent value="bulk-links" className="space-y-4">
+						<FormField
+							control={form.control}
+							name="linkedinUrls"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel>LinkedIn Profile URLs</FormLabel>
+									<FormControl>
+										<Textarea
+											placeholder="https://linkedin.com/in/profile1, https://linkedin.com/in/profile2"
+											className="min-h-[150px]"
+											{...field}
+										/>
+									</FormControl>
+									<p className="text-sm text-muted-foreground mt-2">
+										Note: The URLs should be separated by commas.
+									</p>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
+					</TabsContent>
+
+					<TabsContent value="csv-upload" className="space-y-4">
+						<FormField
+							control={form.control}
+							name="csvFile"
+							render={({ field }) => (
+								<FormItem>
+									<div className="border-2 border-dashed border-gray-300 rounded-md p-6 text-center cursor-pointer hover:border-primary transition-colors">
+										<Input
+											type="file"
+											accept=".csv"
+											className="hidden"
+											id="csv-upload"
+											onChange={(e) => {
+												handleFileUpload(e);
+												field.onChange(e);
+											}}
+										/>
+										<label htmlFor="csv-upload" className="cursor-pointer">
+											<div className="space-y-2">
+												<div className="flex justify-center">
+													<IoCloudUploadOutline className="h-10 w-10 text-gray-400" />
+												</div>
+												<div className="text-sm text-muted-foreground">
+													Upload a CSV file containing LinkedIn profile URLs
+												</div>
+											</div>
+										</label>
+									</div>
+
+									<p className="text-sm text-muted-foreground mt-2">
+										Note: The CSV file should have a column named "linkedin_url"
+										containing the LinkedIn profile URLs.
+									</p>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
+					</TabsContent>
+
+					<div className="flex justify-end pt-4">
+						<Button type="submit" loading={isScrapingPending}>
+							Start Collecting
+						</Button>
+					</div>
+				</Tabs>
 			</form>
 		</Form>
 	);
@@ -443,12 +568,12 @@ export default function ScrapingDialog({
 				<DialogHeader>
 					<DialogTitle>Start Collecting Emails</DialogTitle>
 					<DialogDescription>
-						{selectedSource === ScrapingSources.INSTAGRAM
+						{selectedSource === "instagram"
 							? "Start collecting emails from Instagram"
 							: "Start collecting emails from LinkedIn"}
 					</DialogDescription>
 				</DialogHeader>
-				{selectedSource === ScrapingSources.INSTAGRAM
+				{selectedSource === "instagram"
 					? renderInstagramForm()
 					: renderLinkedInForm()}
 			</DialogContent>
