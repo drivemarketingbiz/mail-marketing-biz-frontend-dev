@@ -83,10 +83,20 @@ export function ContactsTable() {
 		}
 	};
 
+	const truncateText = (text: string, maxLength: number) => {
+		if (text.length <= maxLength) return text;
+		return text.slice(0, maxLength) + "...";
+	};
+
 	const columns: ColumnDef<Contact>[] = [
 		{
 			accessorKey: "name",
 			header: "Name",
+			cell: ({ row }) => (
+				<span className="capitalize">
+					{truncateText(row.original.name, 50)}
+				</span>
+			),
 		},
 		{
 			accessorKey: "totalCount",
