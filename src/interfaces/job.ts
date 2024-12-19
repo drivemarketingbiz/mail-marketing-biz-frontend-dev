@@ -7,7 +7,9 @@ export enum ScrapingStatus {
 
 export enum ScrapingMethod {
    USERNAME = "username",
-   POST = "post"
+   POST = "post",
+   BULK_URLS = "bulk-urls",
+   CSV_UPLOAD = "csv-upload"
 }
 
 export enum ScrapingType {

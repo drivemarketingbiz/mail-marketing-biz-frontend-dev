@@ -23,7 +23,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { useApiMutation, useApiQuery, useApiRefetch } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
-import { ScrapingJob, ScrapingStatus } from "@/interfaces/job";
+import { ScrapingJob, ScrapingMethod, ScrapingStatus } from "@/interfaces/job";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -57,8 +57,17 @@ const columns: ColumnDef<ScrapingJob>[] = [
 		},
 		cell: ({ row }) => (
 			<span className="capitalize">
-				{row.original.username} {row.original.searchQuery ? "-" : ""}{" "}
-				{row.original.searchQuery}
+				{row.original.username}{" "}
+				{row.original.method === ScrapingMethod.BULK_URLS
+					? ""
+					: row.original.method === ScrapingMethod.CSV_UPLOAD
+					? ""
+					: row.original.searchQuery
+					? "-"
+					: ""}{" "}
+				{row.original.method !== ScrapingMethod.BULK_URLS &&
+					row.original.method !== ScrapingMethod.CSV_UPLOAD &&
+					row.original.searchQuery}
 			</span>
 		),
 	},
