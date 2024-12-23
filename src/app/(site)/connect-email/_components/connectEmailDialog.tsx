@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -24,6 +24,9 @@ import { Switch } from "@/components/ui/switch";
 import { useApiMutation, useApiRefetch } from "@/hooks/useApi";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
+import { Card } from "@/components/ui/card";
+import { FaGoogle } from "react-icons/fa";
+import { MdEmail } from "react-icons/md";
 
 const connectEmailSchema = z.object({
 	name: z.string().min(2, "Name must be at least 2 characters"),
@@ -41,21 +44,75 @@ const connectEmailSchema = z.object({
 	isDefault: z.boolean().default(false),
 });
 
+const connectGoogleSchema = z.object({
+	name: z.string().min(2, "Name must be at least 2 characters"),
+	email: z.string().email("Invalid email address"),
+	appPassword: z.string().min(1, "App password is required"),
+});
+
 interface ConnectEmailDialogProps {
 	isOpen: boolean;
 	onClose: () => void;
 }
 
+type ConnectionMethod = "google" | "smtp" | null;
+
+const GoogleInstructions = () => (
+	<div className="space-y-6 mb-8">
+		<div className="space-y-2">
+			<h3 className="font-medium">Step 1: Enable 2-Step Verification</h3>
+			<p className="text-sm text-muted-foreground">
+				Before generating an App Password, you need to enable 2-Step
+				Verification on your Google Account.
+			</p>
+			<a
+				href="https://myaccount.google.com/security"
+				target="_blank"
+				rel="noopener noreferrer"
+				className="text-sm text-primary hover:underline inline-flex items-center gap-1"
+			>
+				Go to Google Account Security →
+			</a>
+		</div>
+
+		<div className="space-y-2">
+			<h3 className="font-medium">Step 2: Generate App Password</h3>
+			<ol className="text-sm text-muted-foreground list-decimal list-inside space-y-1">
+				<li>Go to your Google Account settings</li>
+				<li>Navigate to Security → App Passwords</li>
+				<li>Select "Mail" and your device</li>
+				<li>Click "Generate"</li>
+				<li>Copy the 16-character password</li>
+			</ol>
+			<a
+				href="https://myaccount.google.com/apppasswords"
+				target="_blank"
+				rel="noopener noreferrer"
+				className="text-sm text-primary hover:underline inline-flex items-center gap-1"
+			>
+				Generate App Password →
+			</a>
+		</div>
+	</div>
+);
+
 export default function ConnectEmailDialog({
 	isOpen,
 	onClose,
 }: ConnectEmailDialogProps) {
+	const [connectionMethod, setConnectionMethod] =
+		useState<ConnectionMethod>(null);
+
 	const form = useForm<z.infer<typeof connectEmailSchema>>({
 		resolver: zodResolver(connectEmailSchema),
 		defaultValues: {
 			secure: true,
 			isDefault: false,
 		},
+	});
+
+	const googleForm = useForm<z.infer<typeof connectGoogleSchema>>({
+		resolver: zodResolver(connectGoogleSchema),
 	});
 
 	const { toast } = useToast();
@@ -83,6 +140,22 @@ export default function ConnectEmailDialog({
 		}
 	);
 
+	const { mutate: connectGoogleEmail, isPending: isGooglePending } =
+		useApiMutation("/email-connections/google", "POST", {
+			onSuccess: () => {
+				toast({
+					title: "Success",
+					description: "Email server connected successfully",
+				});
+				refetchAPI(["email-connections"]);
+				onClose();
+				form.reset();
+			},
+			onError: (error) => {
+				showErrorToast(error);
+			},
+		});
+
 	function onSubmit(values: z.infer<typeof connectEmailSchema>) {
 		const formattedValues = {
 			...values,
@@ -91,239 +164,371 @@ export default function ConnectEmailDialog({
 		connectEmail({ params: {}, body: formattedValues });
 	}
 
+	function onGoogleSubmit(values: z.infer<typeof connectGoogleSchema>) {
+		connectGoogleEmail({
+			params: {},
+			body: {
+				name: values.name,
+				gmailAddress: values.email,
+				appPassword: values.appPassword,
+			},
+		});
+	}
+
+	useEffect(() => {
+		if (!isOpen) {
+			setConnectionMethod(null);
+		}
+	}, [isOpen]);
+
+	const renderConnectionSelection = () => (
+		<div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
+			<Card
+				className="p-6 cursor-pointer hover:border-primary transition-colors flex flex-col items-center text-center gap-4"
+				onClick={() => setConnectionMethod("google")}
+			>
+				<div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+					<FaGoogle className="w-6 h-6 text-red-500" />
+				</div>
+				<div>
+					<h3 className="font-semibold text-lg mb-2">Connect with Google</h3>
+					<p className="text-sm text-muted-foreground">
+						Quick setup using your Google Workspace account
+					</p>
+				</div>
+			</Card>
+
+			<Card
+				className="p-6 cursor-pointer hover:border-primary transition-colors flex flex-col items-center text-center gap-4"
+				onClick={() => setConnectionMethod("smtp")}
+			>
+				<div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+					<MdEmail className="w-6 h-6 text-blue-500" />
+				</div>
+				<div>
+					<h3 className="font-semibold text-lg mb-2">Manual SMTP/IMAP</h3>
+					<p className="text-sm text-muted-foreground">
+						Configure using custom SMTP and IMAP settings
+					</p>
+				</div>
+			</Card>
+		</div>
+	);
+
 	return (
 		<Dialog open={isOpen} onOpenChange={onClose}>
 			<DialogContent className="sm:max-w-[600px]">
 				<DialogHeader>
 					<DialogTitle>Connect Email Server</DialogTitle>
 				</DialogHeader>
-				<Form {...form}>
-					<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-						<FormField
-							control={form.control}
-							name="name"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Connection Name</FormLabel>
-									<FormControl>
-										<Input placeholder="My Email Server" {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
 
-						<FormField
-							control={form.control}
-							name="domainName"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Domain Name</FormLabel>
-									<FormControl>
-										<Input placeholder="example.com" {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-
-						<FormField
-							control={form.control}
-							name="senderEmail"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Sender Email</FormLabel>
-									<FormControl>
-										<Input placeholder="sender@example.com" {...field} />
-									</FormControl>
-									<FormMessage />
-									<p className="text-sm text-muted-foreground">
-										This email will be used as the sender for this domain
-									</p>
-								</FormItem>
-							)}
-						/>
-
-						<div className="space-y-4">
-							<h3 className="text-lg font-medium">SMTP Configuration</h3>
-							<div className="grid grid-cols-2 gap-4">
-								<FormField
-									control={form.control}
-									name="smtpHost"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>SMTP Host</FormLabel>
-											<FormControl>
-												<Input placeholder="smtp.example.com" {...field} />
-											</FormControl>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-
-								<FormField
-									control={form.control}
-									name="smtpPort"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>SMTP Port</FormLabel>
-											<FormControl>
-												<Input type="number" placeholder="587" {...field} />
-											</FormControl>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-							</div>
-
-							<div className="grid grid-cols-2 gap-4">
-								<FormField
-									control={form.control}
-									name="smtpUsername"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>SMTP Username</FormLabel>
-											<FormControl>
-												<Input placeholder="username" {...field} />
-											</FormControl>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-
-								<FormField
-									control={form.control}
-									name="smtpPassword"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>SMTP Password</FormLabel>
-											<FormControl>
-												<Input
-													type="password"
-													placeholder="••••••••"
-													{...field}
-												/>
-											</FormControl>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-							</div>
-						</div>
-
-						<div className="space-y-4">
-							<h3 className="text-lg font-medium">IMAP Configuration</h3>
-							<div className="grid grid-cols-2 gap-4">
-								<FormField
-									control={form.control}
-									name="imapHost"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>IMAP Host</FormLabel>
-											<FormControl>
-												<Input placeholder="imap.example.com" {...field} />
-											</FormControl>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-
-								<FormField
-									control={form.control}
-									name="imapPort"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>IMAP Port</FormLabel>
-											<FormControl>
-												<Input type="number" placeholder="993" {...field} />
-											</FormControl>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-							</div>
-
-							<div className="grid grid-cols-2 gap-4">
-								<FormField
-									control={form.control}
-									name="imapUsername"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>IMAP Username</FormLabel>
-											<FormControl>
-												<Input placeholder="username" {...field} />
-											</FormControl>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-
-								<FormField
-									control={form.control}
-									name="imapPassword"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>IMAP Password</FormLabel>
-											<FormControl>
-												<Input
-													type="password"
-													placeholder="••••••••"
-													{...field}
-												/>
-											</FormControl>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-							</div>
-						</div>
-
-						<div className="flex items-start justify-start gap-4 pt-2">
+				{connectionMethod === null ? (
+					renderConnectionSelection()
+				) : connectionMethod === "smtp" ? (
+					<Form {...form}>
+						<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
 							<FormField
 								control={form.control}
-								name="secure"
+								name="name"
 								render={({ field }) => (
-									<FormItem className="flex items-center space-x-2">
+									<FormItem>
+										<FormLabel>Connection Name</FormLabel>
 										<FormControl>
-											<Switch
-												checked={field.value}
-												onCheckedChange={field.onChange}
-											/>
+											<Input placeholder="My Email Server" {...field} />
 										</FormControl>
-										<FormLabel className="!mt-0">
-											Use Secure Connection
-										</FormLabel>
+										<FormMessage />
 									</FormItem>
 								)}
 							/>
 
 							<FormField
 								control={form.control}
-								name="isDefault"
+								name="domainName"
 								render={({ field }) => (
-									<FormItem className="flex items-center space-x-2">
+									<FormItem>
+										<FormLabel>Domain Name</FormLabel>
 										<FormControl>
-											<Switch
-												checked={field.value}
-												onCheckedChange={field.onChange}
-											/>
+											<Input placeholder="example.com" {...field} />
 										</FormControl>
-										<FormLabel className="!mt-0">Set as Default</FormLabel>
+										<FormMessage />
 									</FormItem>
 								)}
 							/>
-						</div>
 
-						<div className="flex justify-end space-x-2 mt-6">
-							<Button variant="outline" onClick={onClose}>
-								Cancel
-							</Button>
-							<Button type="submit" loading={isPending}>
-								Connect
-							</Button>
-						</div>
-					</form>
-				</Form>
+							<FormField
+								control={form.control}
+								name="senderEmail"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Sender Email</FormLabel>
+										<FormControl>
+											<Input placeholder="sender@example.com" {...field} />
+										</FormControl>
+										<FormMessage />
+										<p className="text-sm text-muted-foreground">
+											This email will be used as the sender for this domain
+										</p>
+									</FormItem>
+								)}
+							/>
+
+							<div className="space-y-4">
+								<h3 className="text-lg font-medium">SMTP Configuration</h3>
+								<div className="grid grid-cols-2 gap-4">
+									<FormField
+										control={form.control}
+										name="smtpHost"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>SMTP Host</FormLabel>
+												<FormControl>
+													<Input placeholder="smtp.example.com" {...field} />
+												</FormControl>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+
+									<FormField
+										control={form.control}
+										name="smtpPort"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>SMTP Port</FormLabel>
+												<FormControl>
+													<Input type="number" placeholder="587" {...field} />
+												</FormControl>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+								</div>
+
+								<div className="grid grid-cols-2 gap-4">
+									<FormField
+										control={form.control}
+										name="smtpUsername"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>SMTP Username</FormLabel>
+												<FormControl>
+													<Input placeholder="username" {...field} />
+												</FormControl>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+
+									<FormField
+										control={form.control}
+										name="smtpPassword"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>SMTP Password</FormLabel>
+												<FormControl>
+													<Input
+														type="password"
+														placeholder="••••••••"
+														{...field}
+													/>
+												</FormControl>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+								</div>
+							</div>
+
+							<div className="space-y-4">
+								<h3 className="text-lg font-medium">IMAP Configuration</h3>
+								<div className="grid grid-cols-2 gap-4">
+									<FormField
+										control={form.control}
+										name="imapHost"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>IMAP Host</FormLabel>
+												<FormControl>
+													<Input placeholder="imap.example.com" {...field} />
+												</FormControl>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+
+									<FormField
+										control={form.control}
+										name="imapPort"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>IMAP Port</FormLabel>
+												<FormControl>
+													<Input type="number" placeholder="993" {...field} />
+												</FormControl>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+								</div>
+
+								<div className="grid grid-cols-2 gap-4">
+									<FormField
+										control={form.control}
+										name="imapUsername"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>IMAP Username</FormLabel>
+												<FormControl>
+													<Input placeholder="username" {...field} />
+												</FormControl>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+
+									<FormField
+										control={form.control}
+										name="imapPassword"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>IMAP Password</FormLabel>
+												<FormControl>
+													<Input
+														type="password"
+														placeholder="••••••••"
+														{...field}
+													/>
+												</FormControl>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+								</div>
+							</div>
+
+							<div className="flex items-start justify-start gap-4 pt-2">
+								<FormField
+									control={form.control}
+									name="secure"
+									render={({ field }) => (
+										<FormItem className="flex items-center space-x-2">
+											<FormControl>
+												<Switch
+													checked={field.value}
+													onCheckedChange={field.onChange}
+												/>
+											</FormControl>
+											<FormLabel className="!mt-0">
+												Use Secure Connection
+											</FormLabel>
+										</FormItem>
+									)}
+								/>
+
+								<FormField
+									control={form.control}
+									name="isDefault"
+									render={({ field }) => (
+										<FormItem className="flex items-center space-x-2">
+											<FormControl>
+												<Switch
+													checked={field.value}
+													onCheckedChange={field.onChange}
+												/>
+											</FormControl>
+											<FormLabel className="!mt-0">Set as Default</FormLabel>
+										</FormItem>
+									)}
+								/>
+							</div>
+
+							<div className="flex justify-end space-x-2 mt-6">
+								<Button
+									variant="outline"
+									onClick={() => setConnectionMethod(null)}
+								>
+									Back
+								</Button>
+								<Button type="submit" loading={isPending}>
+									Connect
+								</Button>
+							</div>
+						</form>
+					</Form>
+				) : (
+					<div className="p-4">
+						<GoogleInstructions />
+
+						<Form {...googleForm}>
+							<form
+								onSubmit={googleForm.handleSubmit(onGoogleSubmit)}
+								className="space-y-4"
+							>
+								<FormField
+									control={googleForm.control}
+									name="name"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>Connection Name</FormLabel>
+											<FormControl>
+												<Input placeholder="My Google Email" {...field} />
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+
+								<FormField
+									control={googleForm.control}
+									name="email"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>Gmail Address</FormLabel>
+											<FormControl>
+												<Input placeholder="your.email@gmail.com" {...field} />
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+
+								<FormField
+									control={googleForm.control}
+									name="appPassword"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>App Password</FormLabel>
+											<FormControl>
+												<Input
+													type="password"
+													placeholder="16-character app password"
+													{...field}
+												/>
+											</FormControl>
+											<FormMessage />
+											<p className="text-sm text-muted-foreground">
+												Enter the 16-character app password generated from
+												Google Account settings
+											</p>
+										</FormItem>
+									)}
+								/>
+
+								<div className="flex justify-end space-x-2 mt-6">
+									<Button
+										variant="outline"
+										onClick={() => setConnectionMethod(null)}
+									>
+										Back
+									</Button>
+									<Button type="submit" loading={isGooglePending}>
+										Connect Gmail
+									</Button>
+								</div>
+							</form>
+						</Form>
+					</div>
+				)}
 			</DialogContent>
 		</Dialog>
 	);
