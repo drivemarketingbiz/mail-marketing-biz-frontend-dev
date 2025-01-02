@@ -35,7 +35,7 @@ const links: link[] = [
 const Navbar = () => {
 	const [toggle, setToggle] = useState(false);
 	return (
-		<nav className="flex items-center justify-between w-full mx-auto px-6 py-3 relative bg-[#000000] rounded-full">
+		<nav className="flex items-center justify-between w-full mx-auto px-6 py-3 relative bg-[#000000] rounded-full z-20">
 			<div className="grid grid-cols-3 w-full gap-4">
 				<div className="flex items-center justify-start">
 					<Link href="/">
