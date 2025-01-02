@@ -1,3 +1,4 @@
+import { CheckIcon, SearchIcon, SendIcon } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 
@@ -33,30 +34,21 @@ interface FeatureCardProps {
 	feature: {
 		image: string;
 		number: string;
+		icon: React.ReactNode;
+		title: string;
 		description: string;
 	};
 }
 
 export const FeatureCard: React.FC<FeatureCardProps> = ({ feature }) => (
-	<div className="w-full bg-secondary overflow-hidden text-primary rounded-2xl border h-[400px]">
-		<div className="w-full relative border-b border-gray-200 flex items-center justify-center h-1/2">
-			<div className="flex items-center justify-center">
-				<div className="w-16 h-16 sm:w-[65px] sm:h-[65px] rounded-2xl shadow-[0px_2px_3px_-1px_rgba(0,0,0,0.1),0px_1px_0px_0px_rgba(25,28,33,0.02),0px_0px_0px_1px_rgba(25,28,33,0.08)] bg-white p-1">
-					<Image
-						src={feature.image}
-						alt={feature.number}
-						fill
-						objectFit="cover"
-						objectPosition="top"
-						className="w-full h-full"
-					/>
-				</div>
-			</div>
+	<div className="w-full bg-secondary overflow-hidden text-primary rounded-2xl border p-6">
+		<div className="flex items-center justify-center rounded-xl bg-black text-white w-14 h-14">
+			{feature.icon}
 		</div>
-		<div className="w-full flex items-start justify-center flex-col gap-4 text-left p-4 sm:p-6 h-1/2">
-			<h4 className="text-lg sm:text-4xl font-bold">{feature.number}</h4>
-			<p className="text-sm sm:text-lg">{feature.description}</p>
-		</div>
+		<h3 className="text-lg sm:text-2xl font-semibold mt-8 mb-3">
+			{feature.title}
+		</h3>
+		<p className="text-sm sm:text-lg">{feature.description}</p>
 	</div>
 );
 
@@ -64,18 +56,24 @@ const featureList = [
 	{
 		image: "/images/process/1.png",
 		number: "01",
+		icon: <SearchIcon className="w-6 h-6" />,
+		title: "Email Collector",
 		description:
 			"Collect milions of emails from any social media platform. Don't worry about the platform, we got you covered.",
 	},
 	{
 		image: "/images/process/2.png",
 		number: "02",
+		icon: <CheckIcon className="w-6 h-6" />,
+		title: "Email Verifier",
 		description:
 			"Verify emails within one-click. We will check if the email is valid and working. No more invalid emails.",
 	},
 	{
 		image: "/images/process/3.png",
 		number: "03",
+		icon: <SendIcon className="w-6 h-6" />,
+		title: "Email Sender",
 		description:
 			"Cold Outreach Leads in Seconds. We will send emails to the verified emails and collect the data you need.",
 	},

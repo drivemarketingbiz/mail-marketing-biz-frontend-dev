@@ -15,13 +15,13 @@ export default function Home() {
 			<main className="relative max-w-[1440px] mx-auto space-y-16 md:space-y-32">
 				<Header />
 				<Process />
-				<Features />
+				{/* <Features />
 				<Pricing />
 				<Testimonials />
 				<FAQ />
-				<CTA />
+				<CTA /> */}
 			</main>
-			<Footer />
+			{/* <Footer /> */}
 		</>
 	);
 }
