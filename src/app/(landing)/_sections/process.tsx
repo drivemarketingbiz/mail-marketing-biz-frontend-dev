@@ -3,11 +3,20 @@ import React from "react";
 
 const Process: React.FC = () => {
 	return (
-		<div className="w-full flex items-center justify-center p-4 sm:p-8" id="how-it-works">
+		<div
+			className="w-full flex items-center justify-center p-4 sm:p-8"
+			id="how-it-works"
+		>
 			<div className="flex flex-col items-start gap-8 md:gap-12 w-full">
-				<h1 className="text-3xl sm:text-4xl font-semibold text-primary leading-tight">
-					Reach anyone, anywhere
-				</h1>
+				<div className="w-full flex items-center justify-center flex-col gap-4">
+					<h1 className="text-3xl sm:text-4xl font-semibold text-primary leading-tight">
+						Reach anyone, anywhere
+					</h1>
+					<p className="text-sm sm:text-lg text-muted-foreground">
+						Collect millions of emails quickly and easily. Save your time and
+						effort.
+					</p>
+				</div>
 				<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10 w-full relative">
 					{featureList.map((feature) => (
 						<FeatureCard key={feature.number} feature={feature} />
@@ -29,7 +38,7 @@ interface FeatureCardProps {
 }
 
 export const FeatureCard: React.FC<FeatureCardProps> = ({ feature }) => (
-	<div className="w-full bg-[#DEF4C6] overflow-hidden text-primary rounded-lg border h-[400px]">
+	<div className="w-full bg-secondary overflow-hidden text-primary rounded-2xl border h-[400px]">
 		<div className="w-full relative border-b border-gray-200 flex items-center justify-center h-1/2">
 			<div className="flex items-center justify-center">
 				<div className="w-16 h-16 sm:w-[65px] sm:h-[65px] rounded-2xl shadow-[0px_2px_3px_-1px_rgba(0,0,0,0.1),0px_1px_0px_0px_rgba(25,28,33,0.02),0px_0px_0px_1px_rgba(25,28,33,0.08)] bg-white p-1">
