@@ -1,22 +1,17 @@
 import { Button } from "@/components/ui/button";
-import { Tangerine } from "next/font/google";
 import Link from "next/link";
 import Navbar from "./navbar";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Sparkles } from "lucide-react";
-
-const font = Tangerine({
-	subsets: ["latin"],
-	weight: ["400", "700"],
-});
+import { ArrowTopRightIcon, LightningBoltIcon } from "@radix-ui/react-icons";
 
 const Header = () => {
 	return (
 		<header className="w-full flex flex-col justify-between relative py-6">
 			<Navbar />
 			<div className="flex-grow flex items-center justify-center flex-col gap-6 md:gap-10 relative pt-24 md:pt-32">
-				<div className="flex items-center justify-center text-center flex-col gap-4 md:gap-8 max-w-4xl px-4">
+				<div className="flex items-center justify-center text-center flex-col gap-4 md:gap-8 max-w-6xl px-4">
 					<Link href="/lifetime">
 						<div className="flex items-center gap-2 bg-white/80 backdrop-blur-lg px-4 py-2 rounded-full border border-primary/15 hover:scale-105 transition-all duration-200">
 							<Sparkles className="h-3 w-3 text-yellow-500" />
@@ -29,26 +24,21 @@ const Header = () => {
 						</div>
 					</Link>
 
-					<h1 className="lg:text-7xl md:text-6xl sm:text-5xl text-4xl font-semibold text-primary">
-						Grow Your Business with Targeted{" "}
-						<span
-							className={`${font.className} text-[50px] sm:text-[70px] md:text-[80px] lg:text-[90px]`}
-						>
-							Lead Generation
-						</span>
+					<h1 className="lg:text-7xl md:text-6xl sm:text-5xl text-4xl font-semibold text-primary capitalize">
+						Get more clients by scaling your cold email outreach
 					</h1>
-					<p className="md:text-2xl sm:text-lg text-base font-medium max-w-lg px-4 md:px-0">
-						Find verified leads, send targeted emails, and track your results -
-						all in one place.
+					<p className="md:text-2xl sm:text-lg text-base font-normal max-w-3xl px-4 md:px-0">
+						Expand your client base with our verified lead generation tool. Send
+						targeted emails, track your results, and grow your business.
 					</p>
 
-					<div className="flex items-center justify-center gap-4 flex-col">
+					<div className="flex items-center justify-center gap-4">
 						<Link href="/dashboard">
-							<Button>Try MooseMail</Button>
+							<Button icon={<LightningBoltIcon />}>Get Started</Button>
 						</Link>
-						<p className="text-sm text-[#1C7C54] font-medium">
-							No credit card required
-						</p>
+						<Button variant="outline" icon={<ArrowTopRightIcon />}>
+							Learn More
+						</Button>
 					</div>
 				</div>
 
