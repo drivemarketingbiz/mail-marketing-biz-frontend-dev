@@ -35,23 +35,21 @@ const links: link[] = [
 const Navbar = () => {
 	const [toggle, setToggle] = useState(false);
 	return (
-		<nav className="flex items-center justify-between w-full mx-auto px-5 py-3 relative bg-[#DEF4C6] rounded-full">
+		<nav className="flex items-center justify-between w-full mx-auto px-6 py-3 relative bg-[#000000] rounded-full">
 			<div className="grid grid-cols-3 w-full gap-4">
-				<Link href="/">
-					<Image
-						src="/images/logo.png"
-						width={40}
-						height={40}
-						alt={siteConfig.name}
-						className="transform transition duration-300 ease-in-out"
-					/>
-				</Link>
+				<div className="flex items-center justify-start">
+					<Link href="/">
+						<h2 className="text-2xl font-bold text-white">
+							{siteConfig.name}.
+						</h2>
+					</Link>
+				</div>
 				<div className="items-center justify-center hidden lg:flex gap-10">
 					{links.map((link) => (
 						<Fragment key={link.label}>
 							<Link
 								href={link.href}
-								className="text-sm lg:text-base font-medium text-primary hover:underline"
+								className="text-sm lg:text-base font-medium text-white hover:underline"
 							>
 								{link.label}
 							</Link>
@@ -60,10 +58,12 @@ const Navbar = () => {
 				</div>
 				<div className="hidden lg:flex items-center justify-end gap-3">
 					<Link href="/sign-in">
-						<Button variant="link">Sign In</Button>
+						<Button variant="link" className="text-white">
+							Sign In
+						</Button>
 					</Link>
 					<Link href="/sign-up">
-						<Button className="flex items-center gap-2">
+						<Button className="flex items-center gap-2 bg-secondary text-secondary-foreground hover:bg-secondary/90">
 							Get Started
 							<ArrowTopRightIcon />
 						</Button>

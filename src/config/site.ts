@@ -12,7 +12,7 @@ export type SiteConfig = {
 export type SiteStatus = "coming soon" | "maintainance" | "live"
 
 export const siteConfig: SiteConfig = {
-   name: "Moosemail",
+   name: "MailBiz",
    description: "Find verified leads, send targeted emails, and track your results - all in one place.",
    url: "https://moosemail.io",
    logo: "/images/logo.png",
