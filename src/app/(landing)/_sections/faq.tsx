@@ -45,7 +45,7 @@ const FAQs = () => {
 					transition={{ duration: 0.5 }}
 					className="text-center space-y-4 mb-12"
 				>
-					<span className="text-sm font-medium px-3 py-1 rounded-full bg-orange-200 text-orange-600 inline-block">
+					<span className="text-sm font-medium px-3 py-1 rounded-full bg-orange-200 text-orange-700 inline-block">
 						FAQ
 					</span>
 					<h2 className="text-2xl md:text-4xl font-bold">

@@ -129,16 +129,13 @@ const Pricing = () => {
 			<Circle2 className="absolute bottom-0 left-0 w-[500px] h-[500px] opacity-20" />
 
 			<div className="relative">
-				<div className="text-center space-y-4 mb-16">
+				<div className="text-center space-y-8 mb-16">
 					<motion.div
 						initial={{ opacity: 0, y: 20 }}
 						whileInView={{ opacity: 1, y: 0 }}
 						viewport={{ once: true }}
 						transition={{ duration: 0.5 }}
 					>
-						<span className="text-sm font-medium px-3 py-1 rounded-full bg-orange-600 text-white inline-block mb-4">
-							Pricing Plans
-						</span>
 						<h2 className="text-2xl md:text-5xl font-bold leading-tight">
 							Choose the perfect plan for
 							<br />

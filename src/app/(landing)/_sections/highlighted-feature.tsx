@@ -84,9 +84,9 @@ const HighlightedFeature = () => {
 									stiffness: 200,
 									delay: 0.3 + index * 0.1,
 								}}
-								className="bg-orange-100 rounded-full p-1.5"
+								className="bg-orange-200 rounded-full p-1.5"
 							>
-								<CheckIcon className="w-4 h-4 text-orange-500" />
+								<CheckIcon className="w-4 h-4 text-orange-700" />
 							</motion.div>
 							<span className="text-gray-700">{feature}</span>
 						</motion.div>

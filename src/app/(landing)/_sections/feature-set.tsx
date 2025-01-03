@@ -126,13 +126,7 @@ const FeatureSet = () => {
 				transition={{ duration: 0.5, delay: 0.3 }}
 				className="flex justify-center mt-12"
 			>
-				<Button
-					variant="outline"
-					size="lg"
-					className="text-white bg-orange-600 border-none"
-				>
-					Explore All Services
-				</Button>
+				<Button size="lg">Explore All Services</Button>
 			</motion.div>
 
 			<motion.div

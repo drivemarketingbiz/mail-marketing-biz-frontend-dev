@@ -121,8 +121,8 @@ const Features = () => {
 								transition={{ duration: 0.5, delay: 0.2 + index * 0.1 }}
 								className="flex items-center gap-3"
 							>
-								<div className="bg-orange-100 rounded-full p-1">
-									<CheckIcon className="w-4 h-4 text-orange-500" />
+								<div className="bg-orange-200 rounded-full p-1">
+									<CheckIcon className="w-4 h-4 text-orange-700" />
 								</div>
 								<span className="text-lg">{feature}</span>
 							</motion.div>
