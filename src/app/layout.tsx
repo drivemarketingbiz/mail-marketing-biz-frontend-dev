@@ -9,7 +9,6 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 
 import ogImage from "./opengraph-image.png";
 import twitterOgImage from "./twitter-opengraph-image.png";
-import Script from "next/script";
 
 const font = Outfit({
 	subsets: ["latin"],
@@ -60,24 +59,6 @@ export const metadata: Metadata = {
 	manifest: `/site.webmanifest`,
 };
 
-const CrispChat = () => {
-	return (
-		<Script strategy="afterInteractive" id="crisp-widget">
-			{`
-				window.$crisp=[];
-				window.CRISP_WEBSITE_ID="405e99fa-5545-41de-a666-7839e05b5662";
-				(function(){
-					d=document;
-					s=d.createElement("script");
-					s.src="https://client.crisp.chat/l.js";
-					s.async=1;
-					d.getElementsByTagName("head")[0].appendChild(s);
-				})();
-			`}
-		</Script>
-	);
-};
-
 export default function RootLayout({
 	children,
 }: Readonly<{
@@ -98,12 +79,9 @@ export default function RootLayout({
 						>
 							{children}
 							<Toaster />
-							<CrispChat />
 						</GoogleOAuthProvider>
 					</ReactQueryProvider>
 				</ThemeProvider>
-
-				<Script src="https://scripts.simpleanalyticscdn.com/latest.js" />
 			</body>
 		</html>
 	);
