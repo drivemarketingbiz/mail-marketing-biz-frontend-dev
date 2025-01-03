@@ -1,3 +1,4 @@
+import Circle1, { Circle2 } from "@/components/gradients/circles";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import {
@@ -132,6 +133,15 @@ const FeatureSet = () => {
 				>
 					Explore All Services
 				</Button>
+			</motion.div>
+
+			<motion.div
+				initial={{ opacity: 0 }}
+				animate={{ opacity: 1 }}
+				transition={{ duration: 1, delay: 0.5 }}
+			>
+				<Circle1 className="absolute top-0 right-0 w-[200px] h-[200px] rounded-full" />
+				<Circle2 className="absolute bottom-0 left-0 w-[200px] h-[200px] rounded-full" />
 			</motion.div>
 		</section>
 	);
