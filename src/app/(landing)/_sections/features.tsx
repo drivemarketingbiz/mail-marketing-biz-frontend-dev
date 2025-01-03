@@ -5,9 +5,9 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 
 const features = [
-	"100% flat fee: predictable costs, no per-user pricing",
-	"Easy to migrate your data from anyother systems",
-	"Integrated with all your favorite services and apps",
+	"Collect unlimited emails from LinkedIn & other platforms",
+	"Advanced email verification to ensure deliverability",
+	"Powerful cold email outreach campaigns",
 ];
 
 const Features = () => {
@@ -46,8 +46,7 @@ const Features = () => {
 						transition={{ duration: 0.5 }}
 						className="text-2xl md:text-4xl font-bold leading-tight"
 					>
-						{siteConfig.name} helped to increase your sales & manage clients
-						more efficiently process
+						{siteConfig.name} helps you generate and convert leads at scale
 					</motion.h2>
 					<motion.p
 						initial={{ opacity: 0, y: 20 }}
@@ -56,9 +55,9 @@ const Features = () => {
 						transition={{ duration: 0.5, delay: 0.1 }}
 						className="text-lg text-gray-600"
 					>
-						{siteConfig.name} is an online workspace that features 35+ business
-						tools, including the world&apos;s most powerful CRM that does
-						everything - from capturing leads to creating invoices.
+						{siteConfig.name} is a powerful lead generation platform that helps
+						you collect verified emails from LinkedIn and other platforms, then
+						reach out to potential customers through automated campaigns.
 					</motion.p>
 					<motion.p
 						initial={{ opacity: 0, y: 20 }}
@@ -67,9 +66,9 @@ const Features = () => {
 						transition={{ duration: 0.5, delay: 0.2 }}
 						className="text-lg text-gray-600"
 					>
-						With {siteConfig.name} CRM, you will be able to acquire leads
-						effortlessly, manage all your contacts and transactions, automate
-						your business processes, and simply close more deals.
+						With {siteConfig.name}, you can collect thousands of targeted leads,
+						verify their email addresses for deliverability, and run successful
+						outreach campaigns to grow your business.
 					</motion.p>
 				</div>
 
@@ -98,8 +97,8 @@ const Features = () => {
 						transition={{ duration: 0.5 }}
 						className="text-2xl md:text-4xl font-bold leading-tight"
 					>
-						What makes {siteConfig.name} better than 99% of other solutions in
-						the present market?
+						What makes {siteConfig.name} the best solution for lead generation
+						and outreach?
 					</motion.h2>
 					<motion.p
 						initial={{ opacity: 0, y: 20 }}
@@ -108,8 +107,9 @@ const Features = () => {
 						transition={{ duration: 0.5, delay: 0.1 }}
 						className="text-lg text-gray-600"
 					>
-						Manage your leads and deals in a simple, intuitive drag-and-drop
-						fashion - from the moment a lead has been added to your deal.
+						Generate high-quality leads and convert them into customers with our
+						powerful suite of tools - from email collection to verification and
+						outreach campaigns.
 					</motion.p>
 					<div className="space-y-4">
 						{features.map((feature, index) => (

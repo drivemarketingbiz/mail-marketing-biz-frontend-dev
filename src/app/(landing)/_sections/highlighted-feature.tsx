@@ -5,9 +5,9 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 
 const features = [
-	"Stock adjustments, order management, and transfers",
-	"All sales data is synced with your inventory in real-time",
-	"mobile app & make inventory adjustments without a PC",
+	"Collect up to 50,000 emails per month from LinkedIn",
+	"Advanced email verification with 99% accuracy",
+	"Automated outreach campaigns with tracking",
 ];
 
 const HighlightedFeature = () => {
@@ -43,8 +43,7 @@ const HighlightedFeature = () => {
 						transition={{ duration: 0.5 }}
 						className="text-2xl md:text-4xl font-bold leading-tight"
 					>
-						A single platform to manage leads, engage with clients, and close
-						deals
+						A complete platform for lead generation and outreach
 					</motion.h2>
 					<motion.p
 						initial={{ opacity: 0, y: 20 }}
@@ -53,9 +52,9 @@ const HighlightedFeature = () => {
 						transition={{ duration: 0.5, delay: 0.1 }}
 						className="text-lg text-gray-600"
 					>
-						{siteConfig.name} is a one-stop-free CRM tool for businesses that
-						are looking for complete control over their sales process - from
-						lead acquisition to customer service.
+						{siteConfig.name} is an all-in-one solution for businesses looking
+						to generate leads and connect with potential customers - from
+						collecting verified emails to running successful outreach campaigns.
 					</motion.p>
 				</div>
 

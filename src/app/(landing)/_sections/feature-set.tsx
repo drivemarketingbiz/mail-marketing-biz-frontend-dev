@@ -19,39 +19,36 @@ interface Service {
 const services: Service[] = [
 	{
 		icon: RiCustomerService2Line,
-		title: "CRM & lead management",
+		title: "Email Collection",
 		description:
-			"Generate, manage, and convert leads into customers, automatically",
+			"Collect thousands of targeted emails from LinkedIn & other platforms",
 	},
 	{
 		icon: RiProjectorLine,
-		title: "Project management",
-		description:
-			"Automate workflows and monitor your sales team activity effectively",
+		title: "Email Verification",
+		description: "Verify emails with 99% accuracy to ensure deliverability",
 	},
 	{
 		icon: RiShieldCheckLine,
-		title: "Safe Online Services",
+		title: "Safe & Compliant",
 		description:
-			"Online services to view company level information backed to the latest",
+			"All data collection follows platform terms and privacy regulations",
 	},
 	{
 		icon: RiMegaphoneLine,
-		title: "Online marketing",
-		description:
-			"Run marketing campaigns inside email marketing, ad targeting, & more",
+		title: "Cold Outreach",
+		description: "Run targeted outreach campaigns with automated follow-ups",
 	},
 	{
 		icon: RiSettings4Line,
-		title: "Business automation",
-		description:
-			"Use our business process automation tools to streamline & save money",
+		title: "Campaign Automation",
+		description: "Automate your outreach with smart sequences and scheduling",
 	},
 	{
 		icon: RiPieChartLine,
-		title: "Sales analytics",
+		title: "Analytics & Tracking",
 		description:
-			"Track your marketing costs and calculate ROI to see the bottom line results",
+			"Track campaign performance with detailed analytics and insights",
 	},
 ];
 
@@ -69,9 +66,9 @@ const FeatureSet = () => {
 				className="text-center mb-16 space-y-4"
 			>
 				<h2 className="text-2xl md:text-4xl font-bold">
-					Amazing services to make
+					Everything you need for successful
 					<br />
-					your business easier
+					lead generation & outreach
 				</h2>
 			</motion.div>
 
