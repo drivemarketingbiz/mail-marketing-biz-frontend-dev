@@ -1,7 +1,9 @@
 "use client";
 
+import FeatureSet from "./_sections/feature-set";
 import Features from "./_sections/features";
 import Header from "./_sections/header";
+import HighlightedFeature from "./_sections/highlighted-feature";
 import Process from "./_sections/process";
 
 export default function Home() {
@@ -11,6 +13,8 @@ export default function Home() {
 				<Header />
 				<Process />
 				<Features />
+				<FeatureSet />
+				<HighlightedFeature />
 			</main>
 		</>
 	);
