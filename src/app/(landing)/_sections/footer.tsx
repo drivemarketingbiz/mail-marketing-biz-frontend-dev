@@ -5,7 +5,7 @@ import Link from "next/link";
 
 const Footer = () => {
 	return (
-		<footer className="flex flex-col md:flex-row w-full gap-6 md:gap-10 items-start py-6 md:py-10 lg:py-20 text-primary border-t border-primary/20">
+		<footer className="flex flex-col md:flex-row gap-6 md:gap-10 items-start w-full max-w-[1440px] mx-auto py-6 md:py-10 lg:py-20 text-primary border-t border-primary/20">
 			<div className="flex flex-col items-start gap-4 w-full md:w-1/2 mb-6 md:mb-0">
 				<div className="flex items-center justify-start gap-3">
 					<Link href="/">
