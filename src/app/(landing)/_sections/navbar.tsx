@@ -3,7 +3,6 @@
 import { ArrowTopRightIcon, HamburgerMenuIcon } from "@radix-ui/react-icons";
 import { Fragment, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { siteConfig } from "@/config/site";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
@@ -63,10 +62,7 @@ const Navbar = () => {
 						</Button>
 					</Link>
 					<Link href="/sign-up">
-						<Button className="flex items-center gap-2 bg-secondary text-secondary-foreground hover:bg-secondary/90">
-							Get Started
-							<ArrowTopRightIcon />
-						</Button>
+						<Button icon={<ArrowTopRightIcon />}>Get Started</Button>
 					</Link>
 				</div>
 			</div>

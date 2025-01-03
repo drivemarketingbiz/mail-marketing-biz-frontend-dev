@@ -2,6 +2,7 @@
 
 import FeatureSet from "./_sections/feature-set";
 import Features from "./_sections/features";
+import Footer from "./_sections/footer";
 import Header from "./_sections/header";
 import HighlightedFeature from "./_sections/highlighted-feature";
 import Process from "./_sections/process";
@@ -15,6 +16,7 @@ export default function Home() {
 				<Features />
 				<FeatureSet />
 				<HighlightedFeature />
+				<Footer />
 			</main>
 		</>
 	);

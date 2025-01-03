@@ -42,7 +42,7 @@ interface FeatureCardProps {
 
 export const FeatureCard: React.FC<FeatureCardProps> = ({ feature }) => (
 	<div className="w-full bg-secondary overflow-hidden text-primary rounded-2xl border p-6">
-		<div className="flex items-center justify-center rounded-xl bg-black text-white w-14 h-14">
+		<div className="flex items-center justify-center rounded-xl bg-gradient-to-b from-orange-600 to-orange-400 text-white w-14 h-14">
 			{feature.icon}
 		</div>
 		<h3 className="text-lg sm:text-2xl font-semibold mt-8 mb-3">
