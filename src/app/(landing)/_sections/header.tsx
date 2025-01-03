@@ -13,7 +13,7 @@ const Header = () => {
 				initial={{ opacity: 0, scale: 0.95 }}
 				animate={{ opacity: 1, scale: 1 }}
 				transition={{ duration: 1 }}
-				className="absolute inset-0 bg-grid-black/[0.15] pointer-events-none"
+				className="absolute inset-0 bg-grid-black/[0.1] pointer-events-none"
 			>
 				<motion.div
 					className="absolute inset-0"
