@@ -6,6 +6,36 @@ import Circle1, { Circle2 } from "@/components/gradients/circles";
 
 export type PlanPeriod = "monthly" | "yearly";
 
+export enum PlanType {
+	FREE = "free",
+	BASIC = "basic",
+	GROWTH = "growth",
+	BUSINESS = "business",
+}
+
+export interface PlanFeatures {
+	maxEmails: number;
+	maxVerifications: number;
+	maxEmailsSent: number;
+	maxContactLists: number;
+	maxDomains: number;
+	maxInboxWarming: number;
+	hasApiAccess: boolean;
+	hasPremiumSupport: boolean;
+}
+
+export interface IPricingPlan {
+	name: string;
+	type: PlanType;
+	description: string;
+	monthlyPrice: number;
+	yearlyPrice: number;
+	monthlyPriceId: string;
+	yearlyPriceId: string;
+	features: PlanFeatures;
+	popular?: boolean;
+}
+
 const plans = {
 	monthly: [
 		{
@@ -290,3 +320,31 @@ const Pricing = () => {
 };
 
 export default Pricing;
+
+export const PricingPlanSkeleton = () => {
+	return (
+		<div className="w-full flex flex-col items-start gap-6">
+			<div className="flex flex-col items-start gap-4 p-5 border rounded-lg w-full min-h-[350px] bg-card animate-pulse">
+				<div className="w-10 h-10 rounded-md bg-muted"></div>
+				<div className="h-6 w-24 bg-muted rounded"></div>
+				<div className="flex items-center gap-2">
+					<div className="h-12 w-32 bg-muted rounded"></div>
+					<div className="h-6 w-20 bg-muted rounded"></div>
+				</div>
+				<div className="h-16 w-full bg-muted rounded"></div>
+				<div className="w-full h-10 bg-muted rounded-full mt-auto"></div>
+			</div>
+			<div className="flex flex-col gap-3 w-full">
+				<div className="h-6 w-32 bg-muted rounded"></div>
+				<div className="flex flex-col gap-2 w-full">
+					{[...Array(6)].map((_, index) => (
+						<div key={index} className="flex items-center gap-2">
+							<div className="w-4 h-4 rounded-full bg-muted"></div>
+							<div className="h-4 w-full max-w-[200px] bg-muted rounded"></div>
+						</div>
+					))}
+				</div>
+			</div>
+		</div>
+	);
+};
