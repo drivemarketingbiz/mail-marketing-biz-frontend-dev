@@ -2,15 +2,14 @@ import { Metadata } from "next";
 import Footer from "../../_sections/footer";
 import Navbar from "../../_sections/navbar";
 import { Separator } from "@/components/ui/separator";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-	title: "Terms Compliance | MooseMail",
-	description:
-		"Learn how MooseMail complies with terms and conditions for data collection.",
+	title: `Terms Compliance | ${siteConfig.name}`,
+	description: `Learn how ${siteConfig.name} complies with terms and conditions for data collection.`,
 	openGraph: {
-		title: "Terms Compliance | MooseMail",
-		description:
-			"Learn how MooseMail complies with terms and conditions for data collection.",
+		title: `Terms Compliance | ${siteConfig.name}`,
+		description: `Learn how ${siteConfig.name} complies with terms and conditions for data collection.`,
 	},
 };
 
@@ -87,7 +86,7 @@ const sections = [
 	{
 		title: "Our Collection Method",
 		content: [
-			'We take a different approach by strictly scraping Google SERPs. "Since information on Google SERPs is also publicly available and non-password protected, MooseMail doesn\'t break CFAA by scraping it"',
+			`We take a different approach by strictly scraping Google SERPs. "Since information on Google SERPs is also publicly available and non-password protected, ${siteConfig.name} doesn't break CFAA by scraping it"`,
 		],
 	},
 	{

@@ -1,8 +1,9 @@
 import { Metadata } from "next";
 import WarmupDetails from "../_components/warmupDetails";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-	title: "Warmup Details | MooseMail",
+	title: `Warmup Details | ${siteConfig.name}`,
 	description: "View email warmup details and analytics",
 };
 

@@ -1,6 +1,7 @@
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import CodeBlock from "./_components/codeBlock";
+import { siteConfig } from "@/config/site";
 
 const authenticationExample = `const headers = {
   'x-api-key': 'mk_your_api_key_here',
@@ -13,16 +14,16 @@ export default function DocsPage() {
 			<div className="space-y-4">
 				<h1 className="text-4xl font-bold">Introduction</h1>
 				<p className="text-gray-600">
-					Welcome to the MooseMail API documentation. Our API enables you to
-					programmatically access our email verification and data scraping
-					services.
+					Welcome to the {siteConfig.name} API documentation. Our API enables
+					you to programmatically access our email verification and data
+					scraping services.
 				</p>
 			</div>
 
 			<div className="space-y-4">
 				<h2 className="text-2xl font-semibold">Base URL</h2>
 				<CodeBlock
-					code="https://api.moosemail.com/v1"
+					code={`https://api.${siteConfig.domain}/v1`}
 					language="bash"
 					showLineNumbers={false}
 				/>

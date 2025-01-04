@@ -1,9 +1,10 @@
 import { Metadata } from "next";
 import DocsNav from "./_components/docsNav";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-	title: "API Documentation | MooseMail",
-	description: "Comprehensive documentation for the MooseMail API",
+	title: `API Documentation | ${siteConfig.name}`,
+	description: `Comprehensive documentation for the ${siteConfig.name} API`,
 };
 
 export default function DocsLayout({

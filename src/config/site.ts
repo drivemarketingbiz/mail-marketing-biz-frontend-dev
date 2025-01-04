@@ -1,5 +1,6 @@
 export type SiteConfig = {
    name: string
+   domain: string
    description: string
    url: string
    logo: string
@@ -13,8 +14,9 @@ export type SiteStatus = "coming soon" | "maintainance" | "live"
 
 export const siteConfig: SiteConfig = {
    name: "MailBiz",
+   domain: "api.mail.marketing.biz",
    description: "Find verified leads, send targeted emails, and track your results - all in one place.",
-   url: "https://moosemail.io",
+   url: "https://mail.marketing.biz",
    logo: "/images/logo.png",
    siteStatus: "live",
    links: {

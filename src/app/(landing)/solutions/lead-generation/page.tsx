@@ -13,15 +13,14 @@ import {
 	MdAttachEmail,
 } from "react-icons/md";
 import { TbHomeFilled } from "react-icons/tb";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-	title: "Lead Generation Solutions | MooseMail",
-	description:
-		"Transform your business growth with MooseMail's powerful lead generation tools. Collect verified emails from your target audience across multiple platforms.",
+	title: `Lead Generation Solutions | ${siteConfig.name}`,
+	description: `Transform your business growth with ${siteConfig.name}'s powerful lead generation tools. Collect verified emails from your target audience across multiple platforms.`,
 	openGraph: {
-		title: "Lead Generation Solutions | MooseMail",
-		description:
-			"Transform your business growth with MooseMail's powerful lead generation tools. Collect verified emails from your target audience across multiple platforms.",
+		title: `Lead Generation Solutions | ${siteConfig.name}`,
+		description: `Transform your business growth with ${siteConfig.name}'s powerful lead generation tools. Collect verified emails from your target audience across multiple platforms.`,
 		images: ["/images/features/leadGeneration.png"],
 	},
 };
@@ -39,9 +38,9 @@ export default function LeadGeneration() {
 								Generate High-Quality Leads at Scale
 							</h1>
 							<p className="text-lg md:text-xl text-gray-600 max-w-xl">
-								Transform your business growth with MooseMail&apos;s powerful lead
-								generation tools. Collect verified emails from your target
-								audience across multiple platforms.
+								Transform your business growth with {siteConfig.name}&apos;s
+								powerful lead generation tools. Collect verified emails from
+								your target audience across multiple platforms.
 							</p>
 							<div className="flex items-center gap-4">
 								<Link href="/sign-up">
@@ -68,7 +67,7 @@ export default function LeadGeneration() {
 
 					<div className="py-20 px-6 bg-[#EFFDE0]">
 						<h2 className="text-3xl md:text-4xl font-bold text-center text-primary mb-16">
-							Why Choose MooseMail for Lead Generation?
+							Why Choose {siteConfig.name} for Lead Generation?
 						</h2>
 						<div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
 							{features.map((feature, index) => (
@@ -91,8 +90,8 @@ export default function LeadGeneration() {
 								Ready to Supercharge Your Lead Generation?
 							</h2>
 							<p className="text-lg text-gray-600 max-w-xl">
-								Join thousands of businesses already using MooseMail to generate
-								and convert leads.
+								Join thousands of businesses already using {siteConfig.name} to
+								generate and convert leads.
 							</p>
 							<Link href="/sign-up">
 								<Button size="lg">Get Started Now</Button>

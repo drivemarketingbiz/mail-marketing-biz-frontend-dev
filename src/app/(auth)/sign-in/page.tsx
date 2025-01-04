@@ -26,6 +26,7 @@ import { setCookie, deleteCookie } from "cookies-next";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { Response } from "@/interfaces/response";
 import { useSearchParams } from "next/navigation";
+import { siteConfig } from "@/config/site";
 
 const signInSchema = z.object({
 	email: z.string().email("Invalid email address"),
@@ -117,14 +118,14 @@ export default function SignIn() {
 	}, []);
 
 	return (
-		<div className="min-h-screen bg-[#EFFDE0] flex flex-col lg:flex-row">
+		<div className="min-h-screen bg-white flex flex-col lg:flex-row">
 			<div className="lg:w-1/3 p-8 lg:p-16 flex flex-col justify-center items-center">
 				<div className="w-full max-w-md">
 					<Link href="/" className="block mb-4">
 						<Image src="/images/logo.png" width={40} height={40} alt="Logo" />
 					</Link>
 					<h1 className="text-4xl font-bold mb-4 text-primary">
-						Welcome back to MooseMail
+						Welcome back to {siteConfig.name}
 					</h1>
 					<p className="text-lg text-gray-600 mb-8">
 						Sign in to your account to continue your lead generation journey.
@@ -209,7 +210,7 @@ export default function SignIn() {
 					</Link>
 				</p>
 			</div>
-			<div className="lg:w-2/3 bg-[#DEF4C6] p-8 lg:p-16 flex flex-col justify-center items-center">
+			<div className="lg:w-2/3 bg-orange-200 p-8 lg:p-16 flex flex-col justify-center items-center">
 				<div className="max-w-md">
 					<h2 className="text-3xl font-semibold mb-8 text-primary">
 						Supercharge Your Lead Generation
@@ -217,7 +218,7 @@ export default function SignIn() {
 					{features.map((feature, index) => (
 						<div key={index} className="flex items-start space-x-3 mb-6">
 							<div className="mt-1">
-								<CheckIcon className="h-5 w-5 text-green-500" />
+								<CheckIcon className="h-5 w-5 text-orange-600" />
 							</div>
 							<div>
 								<h3 className="font-semibold text-lg">{feature.title}</h3>

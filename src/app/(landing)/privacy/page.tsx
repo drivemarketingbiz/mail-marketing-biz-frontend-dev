@@ -2,15 +2,14 @@ import { Metadata } from "next";
 import Footer from "../_sections/footer";
 import Navbar from "../_sections/navbar";
 import { Separator } from "@/components/ui/separator";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-	title: "Privacy Policy | MooseMail",
-	description:
-		"Learn about MooseMail's privacy policy and how we protect your data.",
+	title: `Privacy Policy | ${siteConfig.name}`,
+	description: `Learn about ${siteConfig.name}'s privacy policy and how we protect your data.`,
 	openGraph: {
-		title: "Privacy Policy | MooseMail",
-		description:
-			"Learn about MooseMail's privacy policy and how we protect your data.",
+		title: `Privacy Policy | ${siteConfig.name}`,
+		description: `Learn about ${siteConfig.name}'s privacy policy and how we protect your data.`,
 	},
 };
 
@@ -59,8 +58,8 @@ const sections = [
 	{
 		title: "Introduction",
 		content: [
-			"At MooseMail, we take your privacy seriously. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our website and services.",
-			"By using MooseMail, you agree to the collection and use of information in accordance with this policy.",
+			`At ${siteConfig.name}, we take your privacy seriously. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our website and services.`,
+			`By using ${siteConfig.name}, you agree to the collection and use of information in accordance with this policy.`,
 		],
 	},
 	{
@@ -108,8 +107,8 @@ const sections = [
 	{
 		title: "Contact Us",
 		content: [
-			"If you have any questions about this Privacy Policy, please contact us at:",
-			"• Email: privacy@moosemail.com",
+			`If you have any questions about this Privacy Policy, please contact us at:`,
+			"• Email: privacy@marketing.biz",
 		],
 	},
 ];

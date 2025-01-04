@@ -1,5 +1,5 @@
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import CodeBlock from "../_components/codeBlock";
+import { siteConfig } from "@/config/site";
 
 export default function APIKeysPage() {
 	return (
@@ -7,14 +7,14 @@ export default function APIKeysPage() {
 			<div className="space-y-4">
 				<h1 className="text-4xl font-bold">API Keys</h1>
 				<p className="text-gray-600">
-					Learn how to manage your MooseMail API keys.
+					Learn how to manage your {siteConfig.name} API keys.
 				</p>
 			</div>
 
 			<div className="space-y-4">
 				<h2 className="text-2xl font-semibold">Getting Your API Key</h2>
 				<p className="text-gray-600">
-					You can obtain your API key from the MooseMail dashboard under
+					You can obtain your API key from the {siteConfig.name} dashboard under
 					Settings → API Keys. Each API key has full access to your account's
 					resources.
 				</p>

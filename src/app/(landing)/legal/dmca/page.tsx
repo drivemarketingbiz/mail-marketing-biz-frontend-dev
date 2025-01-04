@@ -2,15 +2,14 @@ import { Metadata } from "next";
 import Footer from "../../_sections/footer";
 import Navbar from "../../_sections/navbar";
 import { Separator } from "@/components/ui/separator";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-	title: "DMCA Policy | MooseMail",
-	description:
-		"Learn about MooseMail's DMCA compliance and web scraping regulations.",
+	title: `DMCA Policy | ${siteConfig.name}`,
+	description: `Learn about ${siteConfig.name}'s DMCA compliance and web scraping regulations.`,
 	openGraph: {
-		title: "DMCA Policy | MooseMail",
-		description:
-			"Learn about MooseMail's DMCA compliance and web scraping regulations.",
+		title: `DMCA Policy | ${siteConfig.name}`,
+		description: `Learn about ${siteConfig.name}'s DMCA compliance and web scraping regulations.`,
 	},
 };
 
@@ -68,7 +67,7 @@ const sections = [
 		title: "Google SERP Example",
 		content: [
 			"Let's take a Google results page as an example. Its design and layout may be regarded as creative work and hence can be copyrighted. At the same time, facts contained in a results page, including headlines and snippets, are not owned by Google; in fact, they are being pulled from other people's websites without transferring copyright ownership.",
-			"Given that results on Google SERPs are not protected by copyright, it's only logical that MooseMail doesn't violate DMCA by scraping them.",
+			`Given that results on Google SERPs are not protected by copyright, it's only logical that ${siteConfig.name} doesn't violate DMCA by scraping them.`,
 		],
 	},
 	{
@@ -82,7 +81,7 @@ const sections = [
 	{
 		title: "Our Compliance",
 		content: [
-			"We don't violate CFAA or DMCA when scraping publicly available information from Google SERPs. You can rest assured: using MooseMail services is legal, it's not the violation of the law. By the same token, you can't break Google ToS by simply getting data through our APIs.",
+			`${siteConfig.name} doesn't violate CFAA or DMCA when scraping publicly available information from Google SERPs. You can rest assured: using ${siteConfig.name} services is legal, it's not the violation of the law. By the same token, you can't break Google ToS by simply getting data through our APIs.`,
 		],
 	},
 	{

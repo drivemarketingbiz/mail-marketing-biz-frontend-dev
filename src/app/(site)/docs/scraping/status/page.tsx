@@ -1,6 +1,7 @@
 import CodeBlock from "../../_components/codeBlock";
+import { siteConfig } from "@/config/site";
 
-const statusExample = `const response = await fetch('https://api.moosemail.com/v1/scraping/jobs/sj_456def', {
+const statusExample = `const response = await fetch('https://api.${siteConfig.domain}/v1/scraping/jobs/sj_456def', {
   headers: {
     'x-api-key': 'mk_your_api_key_here'
   }
@@ -35,7 +36,7 @@ export default function ScrapingStatusPage() {
 			<div className="space-y-4">
 				<h2 className="text-2xl font-semibold">Endpoint</h2>
 				<CodeBlock
-					code="GET https://api.moosemail.com/v1/scraping/jobs/:jobId"
+					code={`GET https://api.${siteConfig.domain}/v1/scraping/jobs/:jobId`}
 					language="bash"
 					showLineNumbers={false}
 				/>

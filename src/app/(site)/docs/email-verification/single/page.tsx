@@ -1,6 +1,7 @@
 import CodeBlock from "../../_components/codeBlock";
+import { siteConfig } from "@/config/site";
 
-const verifyExample = `const response = await fetch('https://api.moosemail.com/v1/verify/email', {
+const verifyExample = `const response = await fetch('https://api.${siteConfig.domain}/v1/verify/email', {
   method: 'POST',
   headers: {
     'x-api-key': 'mk_your_api_key_here',
@@ -29,7 +30,8 @@ export default function SingleVerificationPage() {
 			<div className="space-y-4">
 				<h1 className="text-4xl font-bold">Single Email Verification</h1>
 				<p className="text-gray-600">
-					Learn how to verify individual email addresses using the MooseMail
+					Learn how to verify individual email addresses using the{" "}
+					{siteConfig.name}
 					API.
 				</p>
 			</div>
@@ -37,7 +39,7 @@ export default function SingleVerificationPage() {
 			<div className="space-y-4">
 				<h2 className="text-2xl font-semibold">Endpoint</h2>
 				<CodeBlock
-					code="POST https://api.moosemail.com/v1/verify/email"
+					code={`POST https://api.${siteConfig.domain}/v1/verify/email`}
 					language="bash"
 					showLineNumbers={false}
 				/>

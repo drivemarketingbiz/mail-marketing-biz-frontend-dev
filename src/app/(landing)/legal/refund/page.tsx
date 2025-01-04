@@ -2,13 +2,14 @@ import { Metadata } from "next";
 import Footer from "../../_sections/footer";
 import Navbar from "../../_sections/navbar";
 import { Separator } from "@/components/ui/separator";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-	title: "Refund Policy | MooseMail",
-	description: "Learn about MooseMail's refund policy and procedures.",
+	title: `Refund Policy | ${siteConfig.name}`,
+	description: `Learn about ${siteConfig.name}'s refund policy and procedures.`,
 	openGraph: {
-		title: "Refund Policy | MooseMail",
-		description: "Learn about MooseMail's refund policy and procedures.",
+		title: `Refund Policy | ${siteConfig.name}`,
+		description: `Learn about ${siteConfig.name}'s refund policy and procedures.`,
 	},
 };
 
@@ -16,7 +17,7 @@ const sections = [
 	{
 		title: "Overview",
 		content: [
-			"At MooseMail, we want you to be completely satisfied with our services. This refund policy outlines the circumstances under which we provide refunds for our services.",
+			`At ${siteConfig.name}, we want you to be completely satisfied with our services. This refund policy outlines the circumstances under which we provide refunds for our services.`,
 		],
 	},
 	{
@@ -37,7 +38,7 @@ const sections = [
 		title: "Refund Process",
 		content: [
 			"To request a refund within the eligible period:",
-			"• Contact our support team at support@moosemail.com",
+			"• Contact our support team at support@marketing.biz",
 			"• Include your account email and reason for the refund",
 			"• We will process eligible refund requests within 5-10 business days",
 			"• Refunds will be issued to the original payment method",
@@ -53,7 +54,7 @@ const sections = [
 	{
 		title: "Contact Us",
 		content: [
-			"If you have questions about our refund policy or need to request a refund, please contact our support team at support@moosemail.com.",
+			`If you have questions about our refund policy or need to request a refund, please contact our support team at support@${siteConfig.name}.com.`,
 		],
 	},
 ];

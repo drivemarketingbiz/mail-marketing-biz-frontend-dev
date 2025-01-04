@@ -73,7 +73,7 @@ const links = [
 			},
 			{
 				title: "Need a product like this?",
-				href: "https://www.shipcrew.co?utm_source=moosemail",
+				href: `https://www.shipcrew.co?utm_source=${siteConfig.name}`,
 				newWindow: true,
 			},
 		],

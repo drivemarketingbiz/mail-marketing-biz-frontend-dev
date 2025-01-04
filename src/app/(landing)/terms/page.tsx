@@ -2,13 +2,14 @@ import { Metadata } from "next";
 import Footer from "../_sections/footer";
 import Navbar from "../_sections/navbar";
 import { Separator } from "@/components/ui/separator";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-	title: "Terms of Service | MooseMail",
-	description: "Read MooseMail's terms of service and user agreement.",
+	title: `Terms of Service | ${siteConfig.name}`,
+	description: `Read ${siteConfig.name}'s terms of service and user agreement.`,
 	openGraph: {
-		title: "Terms of Service | MooseMail",
-		description: "Read MooseMail's terms of service and user agreement.",
+		title: `Terms of Service | ${siteConfig.name}`,
+		description: `Read ${siteConfig.name}'s terms of service and user agreement.`,
 	},
 };
 
@@ -57,24 +58,24 @@ const sections = [
 	{
 		title: "Agreement to Terms",
 		content: [
-			"By accessing or using MooseMail, you agree to be bound by these Terms of Service and all applicable laws and regulations.",
+			`By accessing or using ${siteConfig.name}, you agree to be bound by these Terms of Service and all applicable laws and regulations.`,
 			"If you do not agree with any of these terms, you are prohibited from using or accessing this site.",
 		],
 	},
 	{
 		title: "Use License",
 		content: [
-			"Permission is granted to temporarily access MooseMail for personal or business use, subject to the following restrictions:",
+			`Permission is granted to temporarily access ${siteConfig.name} for personal or business use, subject to the following restrictions:`,
 			"• You must not modify or copy the materials",
 			"• You must not use the materials for any commercial purpose without our consent",
-			"• You must not attempt to reverse engineer any software contained on MooseMail",
+			`• You must not attempt to reverse engineer any software contained on ${siteConfig.name}`,
 			"This license shall automatically terminate if you violate any of these restrictions.",
 		],
 	},
 	{
 		title: "User Responsibilities",
 		content: [
-			"When using MooseMail, you agree to:",
+			`When using ${siteConfig.name}, you agree to:`,
 			"• Provide accurate and complete information",
 			"• Maintain the security of your account",
 			"• Comply with all applicable laws and regulations",
@@ -92,14 +93,14 @@ const sections = [
 		title: "Payment Terms",
 		content: [
 			"Subscription fees are billed in advance on a monthly or annual basis.",
-			"You agree to pay all fees associated with your use of MooseMail.",
+			`You agree to pay all fees associated with your use of ${siteConfig.name}.`,
 			"All fees are non-refundable except as required by law or as explicitly stated in these terms.",
 		],
 	},
 	{
 		title: "Limitation of Liability",
 		content: [
-			"MooseMail shall not be liable for any indirect, incidental, special, consequential, or punitive damages resulting from your use of or inability to use the service.",
+			`${siteConfig.name} shall not be liable for any indirect, incidental, special, consequential, or punitive damages resulting from your use of or inability to use the service.`,
 			"In no event shall our liability exceed the amount you paid for the service during the 12 months preceding the claim.",
 		],
 	},

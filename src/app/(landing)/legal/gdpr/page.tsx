@@ -2,15 +2,14 @@ import { Metadata } from "next";
 import Footer from "../../_sections/footer";
 import Navbar from "../../_sections/navbar";
 import { Separator } from "@/components/ui/separator";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-	title: "GDPR Policy | MooseMail",
-	description:
-		"Learn about MooseMail's GDPR compliance and data protection measures.",
+	title: `GDPR Policy | ${siteConfig.name}`,
+	description: `Learn about ${siteConfig.name}'s GDPR compliance and data protection measures.`,
 	openGraph: {
-		title: "GDPR Policy | MooseMail",
-		description:
-			"Learn about MooseMail's GDPR compliance and data protection measures.",
+		title: `GDPR Policy | ${siteConfig.name}`,
+		description: `Learn about ${siteConfig.name}'s GDPR compliance and data protection measures.`,
 	},
 };
 
@@ -59,7 +58,7 @@ const sections = [
 	{
 		title: "Our Commitment",
 		content: [
-			"At MooseMail, we are committed to protecting the privacy and personal data of our clients and customers. We have implemented a number of measures to ensure that we are compliant with the General Data Protection Regulation (GDPR).",
+			`At ${siteConfig.name}, we are committed to protecting the privacy and personal data of our clients and customers. We have implemented a number of measures to ensure that we are compliant with the General Data Protection Regulation (GDPR).`,
 		],
 	},
 	{
@@ -90,7 +89,7 @@ const sections = [
 		title: "Data Subject Rights",
 		content: [
 			"Individuals have the right to access, rectify, erase, restrict, and object to the processing of their personal data. They also have the right to withdraw their consent at any time. We have procedures in place to ensure that these rights are respected and that individuals can easily exercise their rights.",
-			"Email us at support@moosemail.com if you want ANY data removed.",
+			"Email us at support@marketing.biz if you want ANY data removed.",
 		],
 	},
 	{

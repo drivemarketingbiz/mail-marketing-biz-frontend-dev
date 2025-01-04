@@ -1,7 +1,8 @@
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import CodeBlock from "../_components/codeBlock";
+import { siteConfig } from "@/config/site";
 
-const authExample = `const response = await fetch('https://api.moosemail.com/v1/verify', {
+const authExample = `const response = await fetch('https://api.${siteConfig.domain}/v1/verify', {
   method: 'POST',
   headers: {
     'x-api-key': 'mk_your_api_key_here',
@@ -18,14 +19,15 @@ export default function AuthenticationPage() {
 			<div className="space-y-4">
 				<h1 className="text-4xl font-bold">Authentication</h1>
 				<p className="text-gray-600">
-					Learn how to authenticate your requests to the MooseMail API.
+					Learn how to authenticate your requests to the {siteConfig.name} API.
 				</p>
 			</div>
 
 			<div className="space-y-4">
 				<h2 className="text-2xl font-semibold">API Key Authentication</h2>
 				<p className="text-gray-600">
-					All requests to the MooseMail API must include your API key in the
+					All requests to the {siteConfig.name} API must include your API key in
+					the
 					<code className="px-1 py-0.5 bg-gray-100 rounded">
 						x-api-key
 					</code>{" "}

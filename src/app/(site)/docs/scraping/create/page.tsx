@@ -1,6 +1,7 @@
 import CodeBlock from "../../_components/codeBlock";
+import { siteConfig } from "@/config/site";
 
-const createJobExample = `const response = await fetch('https://api.moosemail.com/v1/scraping/jobs', {
+const createJobExample = `const response = await fetch('https://api.${siteConfig.domain}/v1/scraping/jobs', {
   method: 'POST',
   headers: {
     'x-api-key': 'mk_your_api_key_here',
@@ -40,7 +41,7 @@ export default function CreateScrapingJobPage() {
 			<div className="space-y-4">
 				<h2 className="text-2xl font-semibold">Endpoint</h2>
 				<CodeBlock
-					code="POST https://api.moosemail.com/v1/scraping/jobs"
+					code={`POST https://api.${siteConfig.domain}/v1/scraping/jobs`}
 					language="bash"
 					showLineNumbers={false}
 				/>

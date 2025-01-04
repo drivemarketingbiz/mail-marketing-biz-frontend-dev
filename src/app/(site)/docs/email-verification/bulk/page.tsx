@@ -1,6 +1,7 @@
 import CodeBlock from "../../_components/codeBlock";
+import { siteConfig } from "@/config/site";
 
-const bulkVerifyExample = `const response = await fetch('https://api.moosemail.com/v1/verify/bulk', {
+const bulkVerifyExample = `const response = await fetch('https://api.${siteConfig.domain}/v1/verify/bulk', {
   method: 'POST',
   headers: {
     'x-api-key': 'mk_your_api_key_here',
@@ -38,7 +39,7 @@ export default function BulkVerificationPage() {
 			<div className="space-y-4">
 				<h2 className="text-2xl font-semibold">Endpoint</h2>
 				<CodeBlock
-					code="POST https://api.moosemail.com/v1/verify/bulk"
+					code={`POST https://api.${siteConfig.domain}/v1/verify/bulk`}
 					language="bash"
 					showLineNumbers={false}
 				/>

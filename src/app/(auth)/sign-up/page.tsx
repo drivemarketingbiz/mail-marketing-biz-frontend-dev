@@ -14,7 +14,12 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ArrowRightIcon, CheckIcon, EyeOpenIcon, EyeClosedIcon } from "@radix-ui/react-icons";
+import {
+	ArrowRightIcon,
+	CheckIcon,
+	EyeOpenIcon,
+	EyeClosedIcon,
+} from "@radix-ui/react-icons";
 import Image from "next/image";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
@@ -25,7 +30,8 @@ import axios from "axios";
 import GoogleIcon from "@/components/icons/google";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
-import { useState } from "react"; 
+import { useState } from "react";
+import { siteConfig } from "@/config/site";
 
 const signUpSchema = z.object({
 	fullName: z.string().min(2, "Full name must be at least 2 characters"),
@@ -120,14 +126,14 @@ export default function SignUp() {
 	}
 
 	return (
-		<div className="min-h-screen bg-[#EFFDE0] flex flex-col lg:flex-row">
+		<div className="min-h-screen bg-white flex flex-col lg:flex-row">
 			<div className="lg:w-1/3 p-8 lg:p-16 flex flex-col justify-center items-center">
 				<div className="w-full max-w-md">
 					<Link href="/" className="block mb-4">
 						<Image src="/images/logo.png" width={40} height={40} alt="Logo" />
 					</Link>
 					<h1 className="text-4xl font-bold mb-4 text-primary">
-						Start your journey with MooseMail
+						Start your journey with {siteConfig.name}
 					</h1>
 					<p className="text-lg text-gray-600 mb-8">
 						Join thousands of marketers and entrepreneurs to supercharge your
@@ -183,7 +189,11 @@ export default function SignUp() {
 												className="absolute inset-y-0 right-0 pr-3 flex items-center"
 												onClick={() => setShowPassword(!showPassword)}
 											>
-												{showPassword ? <EyeClosedIcon className="h-5 w-5" /> : <EyeOpenIcon className="h-5 w-5" />}
+												{showPassword ? (
+													<EyeClosedIcon className="h-5 w-5" />
+												) : (
+													<EyeOpenIcon className="h-5 w-5" />
+												)}
 											</button>
 										</div>
 									</FormControl>
@@ -240,15 +250,15 @@ export default function SignUp() {
 					</Link>
 				</p>
 			</div>
-			<div className="lg:w-2/3 bg-[#DEF4C6] p-8 lg:p-16 flex flex-col justify-center items-center">
+			<div className="lg:w-2/3 bg-orange-200 p-8 lg:p-16 flex flex-col justify-center items-center">
 				<div className="max-w-md">
 					<h2 className="text-3xl font-semibold mb-8 text-primary">
-						Why choose MooseMail?
+						Why choose {siteConfig.name}?
 					</h2>
 					{features.map((feature, index) => (
 						<div key={index} className="flex items-start space-x-3 mb-6">
 							<div className="mt-1">
-								<CheckIcon className="h-5 w-5 text-green-500" />
+								<CheckIcon className="h-5 w-5 text-orange-600" />
 							</div>
 							<div>
 								<h3 className="font-semibold text-lg">{feature.title}</h3>

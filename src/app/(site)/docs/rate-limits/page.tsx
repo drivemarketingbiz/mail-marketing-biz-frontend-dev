@@ -1,5 +1,6 @@
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { siteConfig } from "@/config/site";
 
 export default function RateLimitsPage() {
 	return (
@@ -7,8 +8,8 @@ export default function RateLimitsPage() {
 			<div className="space-y-4">
 				<h1 className="text-4xl font-bold">Rate Limits</h1>
 				<p className="text-gray-600">
-					Understanding MooseMail's API rate limits and best practices for
-					handling them.
+					Understanding {siteConfig.name}'s API rate limits and best practices
+					for handling them.
 				</p>
 			</div>
 

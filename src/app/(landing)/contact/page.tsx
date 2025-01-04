@@ -21,6 +21,7 @@ import * as z from "zod";
 import { useToast } from "@/components/ui/use-toast";
 import { useApiMutation } from "@/hooks/useApi";
 import { useErrorToast } from "@/hooks/useErrorToast";
+import { siteConfig } from "@/config/site";
 
 const contactFormSchema = z.object({
 	firstName: z.string().min(2, "First name must be at least 2 characters"),
@@ -36,7 +37,7 @@ const contactInfo = [
 	{
 		icon: <MdEmail className="w-6 h-6 text-primary" />,
 		title: "Email",
-		details: "support@moosemail.com",
+		details: "support@marketing.biz",
 		description: "Email us for general inquiries",
 	},
 ];
@@ -92,8 +93,9 @@ export default function Contact() {
 								Get in Touch
 							</h1>
 							<p className="text-lg md:text-xl text-gray-600">
-								Have questions about MooseMail? We&apos;re here to help. Send us
-								a message and we&apos;ll get back to you as soon as possible.
+								Have questions about {siteConfig.name}? We&apos;re here to help.
+								Send us a message and we&apos;ll get back to you as soon as
+								possible.
 							</p>
 						</div>
 

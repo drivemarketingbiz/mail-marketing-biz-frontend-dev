@@ -1,1 +1,1 @@
-# MooseMail
+# Mail Marketing Biz

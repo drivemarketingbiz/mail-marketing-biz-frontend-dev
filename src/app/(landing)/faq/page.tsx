@@ -9,15 +9,14 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-	title: "FAQ | MooseMail",
-	description:
-		"Frequently asked questions about MooseMail's lead generation and email marketing solutions.",
+	title: `FAQ | ${siteConfig.name}`,
+	description: `Frequently asked questions about ${siteConfig.name}'s lead generation and email marketing solutions.`,
 	openGraph: {
-		title: "FAQ | MooseMail",
-		description:
-			"Frequently asked questions about MooseMail's lead generation and email marketing solutions.",
+		title: `FAQ | ${siteConfig.name}`,
+		description: `Frequently asked questions about ${siteConfig.name}'s lead generation and email marketing solutions.`,
 	},
 };
 
@@ -26,19 +25,16 @@ const faqSections = [
 		title: "General Questions",
 		questions: [
 			{
-				question: "What is MooseMail?",
-				answer:
-					"MooseMail is a comprehensive lead generation and email marketing platform that helps businesses collect, verify, and connect with potential customers through automated email campaigns.",
+				question: `What is ${siteConfig.name}?`,
+				answer: `${siteConfig.name} is a comprehensive lead generation and email marketing platform that helps businesses collect, verify, and connect with potential customers through automated email campaigns.`,
 			},
 			{
-				question: "How does MooseMail work?",
-				answer:
-					"MooseMail works in three simple steps: First, we help you collect emails from various social media platforms. Then, we verify these emails to ensure they're valid. Finally, you can use our platform to send targeted email campaigns to your verified contacts.",
+				question: `How does ${siteConfig.name} work?`,
+				answer: `${siteConfig.name} works in three simple steps: First, we help you collect emails from various social media platforms. Then, we verify these emails to ensure they're valid. Finally, you can use our platform to send targeted email campaigns to your verified contacts.`,
 			},
 			{
-				question: "Is MooseMail suitable for my business?",
-				answer:
-					"MooseMail is designed for businesses of all sizes, from startups to enterprises. If you're looking to grow your customer base through email marketing and lead generation, MooseMail is for you.",
+				question: `Is ${siteConfig.name} suitable for my business?`,
+				answer: `${siteConfig.name} is designed for businesses of all sizes, from startups to enterprises. If you're looking to grow your customer base through email marketing and lead generation, ${siteConfig.name} is for you.`,
 			},
 		],
 	},
@@ -46,9 +42,8 @@ const faqSections = [
 		title: "Lead Generation",
 		questions: [
 			{
-				question: "Which platforms can I collect leads from?",
-				answer:
-					"MooseMail supports lead generation from major professional networks including LinkedIn, Instagram, and Twitter. We're constantly adding support for new platforms.",
+				question: `Which platforms can I collect leads from?`,
+				answer: `${siteConfig.name} supports lead generation from major professional networks including LinkedIn, Instagram, and Twitter. We're constantly adding support for new platforms.`,
 			},
 			{
 				question: "How accurate is the email collection?",
@@ -108,7 +103,7 @@ const faqSections = [
 			{
 				question: "How can I get support?",
 				answer:
-					"We offer support through email at support@moosemail.com. Enterprise customers also get access to priority support with faster response times.",
+					"We offer support through email at support@marketing.biz. Enterprise customers also get access to priority support with faster response times.",
 			},
 			{
 				question: "What support do you offer?",
@@ -141,7 +136,7 @@ export default function FAQ() {
 								Frequently Asked Questions
 							</h1>
 							<p className="text-lg md:text-xl text-gray-600">
-								Find answers to common questions about MooseMail&apos;s
+								Find answers to common questions about {siteConfig.name}&apos;s
 								features, pricing, and services.
 							</p>
 						</div>

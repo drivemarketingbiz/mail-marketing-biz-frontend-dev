@@ -9,15 +9,14 @@ import { CheckIcon } from "@radix-ui/react-icons";
 import { MdDiamond, MdRocketLaunch, MdTimer } from "react-icons/md";
 import { FaCrown } from "react-icons/fa";
 import { LifetimeButton } from "@/components/lifetimeButton";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-	title: "Lifetime Deals | MooseMail",
-	description:
-		"Get unlimited access to MooseMail's powerful lead generation tools with our exclusive lifetime deals. Perfect for businesses looking for long-term growth.",
+	title: `Lifetime Deals | ${siteConfig.name}`,
+	description: `Get unlimited access to ${siteConfig.name}'s powerful lead generation tools with our exclusive lifetime deals. Perfect for businesses looking for long-term growth.`,
 	openGraph: {
-		title: "Lifetime Deals | MooseMail",
-		description:
-			"Get unlimited access to MooseMail's powerful lead generation tools with our exclusive lifetime deals. Perfect for businesses looking for long-term growth.",
+		title: `Lifetime Deals | ${siteConfig.name}`,
+		description: `Get unlimited access to ${siteConfig.name}'s powerful lead generation tools with our exclusive lifetime deals. Perfect for businesses looking for long-term growth.`,
 		images: ["/images/features/leadGeneration.png"],
 	},
 };
@@ -47,8 +46,8 @@ export default function LifetimeDeals() {
 									</span>
 								</h1>
 								<p className="text-lg md:text-xl text-gray-600 max-w-2xl">
-									Lock in unlimited access to MooseMail's powerful LinkedIn
-									scraping tools. Pay once, benefit forever.
+									Lock in unlimited access to {siteConfig.name}'s powerful
+									LinkedIn scraping tools. Pay once, benefit forever.
 								</p>
 								<div className="flex flex-col sm:flex-row gap-4 mt-8">
 									<Link href="#pricing">
@@ -310,19 +309,6 @@ export default function LifetimeDeals() {
 						</div>
 					</div>
 
-					<div className="flex justify-center items-center pb-20">
-						<a
-							href="https://theresanaiforthat.com/ai/moosemail/?ref=featured&v=3626321"
-							target="_blank"
-							rel="nofollow"
-						>
-							<img
-								width="300"
-								src="https://media.theresanaiforthat.com/featured-on-taaft.png?width=600"
-							/>
-						</a>
-					</div>
-
 					{/* FAQ Section */}
 					<div className="py-20 px-6 bg-white">
 						<div className="max-w-4xl mx-auto space-y-12">
@@ -353,8 +339,8 @@ export default function LifetimeDeals() {
 								Don't Miss This Opportunity
 							</h2>
 							<p className="text-xl text-white/80">
-								Join thousands of businesses already using MooseMail to generate
-								and convert leads. Lock in your lifetime access today.
+								Join thousands of businesses already using {siteConfig.name} to
+								generate and convert leads. Lock in your lifetime access today.
 							</p>
 							<div className="flex flex-col items-center gap-4">
 								<Link href="mailto:contact@taimoor.xyz">
@@ -441,8 +427,7 @@ const benefits = [
 
 const testimonials = [
 	{
-		quote:
-			"The lifetime deal was a no-brainer for us. We've already generated 3x ROI in just two months using MooseMail's lead generation tools.",
+		quote: `The lifetime deal was a no-brainer for us. We've already generated 3x ROI in just two months using ${siteConfig.name}'s lead generation tools.`,
 		name: "Michael Chen",
 		title: "Growth Lead at TechStart",
 	},
@@ -457,13 +442,11 @@ const testimonials = [
 const faqs = [
 	{
 		question: "What's included in the lifetime deal?",
-		answer:
-			"You get unlimited access to all current and future features of MooseMail, including lead generation, email verification, and campaign management tools. Plus, you'll receive all future updates and improvements at no additional cost.",
+		answer: `You get unlimited access to all current and future features of ${siteConfig.name}, including lead generation, email verification, and campaign management tools. Plus, you'll receive all future updates and improvements at no additional cost.`,
 	},
 	{
 		question: "How long does the lifetime deal last?",
-		answer:
-			"Your lifetime access never expires. As long as MooseMail exists, you'll have access to our platform and all future updates.",
+		answer: `Your lifetime access never expires. As long as ${siteConfig.name} exists, you'll have access to our platform and all future updates.`,
 	},
 	{
 		question: "Can I upgrade my plan later?",

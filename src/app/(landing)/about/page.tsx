@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ArrowRightIcon } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import { siteConfig } from "@/config/site";
 
 // Simple icon components using SVG
 const InnovationIcon = ({ className }: { className?: string }) => (
@@ -74,13 +75,11 @@ const SimplicityIcon = ({ className }: { className?: string }) => (
 );
 
 export const metadata: Metadata = {
-	title: "About Us | MooseMail",
-	description:
-		"Learn about MooseMail's mission to revolutionize lead generation and email marketing through innovative solutions.",
+	title: `About Us | ${siteConfig.name}`,
+	description: `Learn about ${siteConfig.name}'s mission to revolutionize lead generation and email marketing through innovative solutions.`,
 	openGraph: {
-		title: "About Us | MooseMail",
-		description:
-			"Learn about MooseMail's mission to revolutionize lead generation and email marketing through innovative solutions.",
+		title: `About Us | ${siteConfig.name}`,
+		description: `Learn about ${siteConfig.name}'s mission to revolutionize lead generation and email marketing through innovative solutions.`,
 		images: ["/images/about/team.jpg"],
 	},
 };
@@ -125,9 +124,9 @@ export default function About() {
 								Revolutionizing Lead Generation & Email Marketing
 							</h1>
 							<p className="text-lg md:text-xl text-gray-600">
-								At MooseMail, we&apos;re on a mission to help businesses grow by
-								providing powerful, easy-to-use tools for lead generation and
-								email marketing automation.
+								At {siteConfig.name}, we&apos;re on a mission to help businesses
+								grow by providing powerful, easy-to-use tools for lead
+								generation and email marketing automation.
 							</p>
 						</div>
 
@@ -139,12 +138,12 @@ export default function About() {
 							<div className="space-y-6">
 								<h2 className="text-3xl font-bold text-primary">Our Story</h2>
 								<p className="text-gray-600">
-									Founded in 2024, MooseMail emerged from a simple observation:
-									businesses needed a better way to connect with their potential
-									customers. We saw the challenges companies faced with lead
-									generation and email marketing, and we decided to create a
-									solution that would make these processes simpler, more
-									efficient, and more effective.
+									Founded in 2024, {siteConfig.name} emerged from a simple
+									observation: businesses needed a better way to connect with
+									their potential customers. We saw the challenges companies
+									faced with lead generation and email marketing, and we decided
+									to create a solution that would make these processes simpler,
+									more efficient, and more effective.
 								</p>
 								<p className="text-gray-600">
 									Today, we&apos;re proud to help thousands of businesses
