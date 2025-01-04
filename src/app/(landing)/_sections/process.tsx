@@ -35,7 +35,6 @@ const Process: React.FC = () => {
 								duration: 0.5,
 								delay: index * 0.1,
 							}}
-							whileHover={{ y: -8 }}
 						>
 							<FeatureCard feature={feature} />
 						</motion.div>
@@ -59,11 +58,7 @@ interface FeatureCardProps {
 }
 
 export const FeatureCard: React.FC<FeatureCardProps> = ({ feature }) => (
-	<motion.div
-		className="w-full bg-secondary overflow-hidden text-primary rounded-2xl border p-6"
-		whileHover={{ boxShadow: "0 8px 30px rgba(0,0,0,0.12)" }}
-		transition={{ duration: 0.3 }}
-	>
+	<motion.div className="w-full bg-secondary overflow-hidden text-primary rounded-2xl border p-6">
 		<motion.div
 			initial={{ scale: 0.8 }}
 			animate={{ scale: 1 }}

@@ -52,8 +52,8 @@ const FAQs = () => {
 						Frequently Asked Questions
 					</h2>
 					<p className="text-gray-600 max-w-2xl mx-auto">
-						Find answers to common questions about {siteConfig.name} CRM and how
-						it can help your business grow
+						Find answers to common questions about {siteConfig.name} and how it
+						can help your business grow
 					</p>
 				</motion.div>
 
