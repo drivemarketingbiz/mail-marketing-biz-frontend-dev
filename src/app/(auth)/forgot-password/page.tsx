@@ -57,7 +57,7 @@ export default function ForgotPassword() {
 	}
 
 	return (
-		<div className="min-h-screen bg-[#EFFDE0] flex flex-col lg:flex-row">
+		<div className="min-h-screen bg-white flex flex-col lg:flex-row">
 			<div className="lg:w-1/3 p-8 lg:p-16 flex flex-col justify-center items-center">
 				<div className="w-full max-w-md">
 					<Link href="/" className="block mb-4">
@@ -94,7 +94,7 @@ export default function ForgotPassword() {
 					</form>
 				</Form>
 			</div>
-			<div className="lg:w-2/3 bg-[#DEF4C6] p-8 lg:p-16 flex flex-col justify-center items-center relative">
+			<div className="lg:w-2/3 bg-orange-200 p-8 lg:p-16 flex flex-col justify-center items-center relative">
 				<Image
 					src="/images/logo.png"
 					height={400}
