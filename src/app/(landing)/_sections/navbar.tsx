@@ -6,6 +6,7 @@ import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
 
 type link = {
 	label: string;
@@ -37,10 +38,15 @@ const Navbar = () => {
 		<nav className="flex items-center justify-between w-full mx-auto px-6 py-3 relative bg-[#000000] rounded-full z-20">
 			<div className="grid grid-cols-3 w-full gap-4">
 				<div className="flex items-center justify-start">
-					<Link href="/">
-						<h2 className="text-2xl font-bold text-white">
-							{siteConfig.name}.
-						</h2>
+					<Link href="/" className="flex items-center gap-2">
+						<Image
+							src="/images/logo.png"
+							width={24}
+							height={24}
+							alt={siteConfig.name}
+							className="transform transition duration-300 ease-in-out"
+						/>
+						<h2 className="text-2xl font-bold text-white">{siteConfig.name}</h2>
 					</Link>
 				</div>
 				<div className="items-center justify-center hidden lg:flex gap-10">

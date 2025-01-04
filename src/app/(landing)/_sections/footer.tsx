@@ -1,5 +1,6 @@
 import { siteConfig } from "@/config/site";
 import { FacebookIcon, Twitter } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 const Footer = () => {
@@ -7,7 +8,16 @@ const Footer = () => {
 		<footer className="flex flex-col md:flex-row gap-6 md:gap-10 items-start w-full max-w-[1440px] mx-auto py-6 md:py-10 lg:py-20 text-primary border-t border-primary/20">
 			<div className="flex flex-col items-start gap-4 w-full md:w-1/2 mb-6 md:mb-0">
 				<div className="flex items-center justify-start gap-3">
-					<h1 className="font-bold text-2xl md:text-3xl">{siteConfig.name}.</h1>
+					<Link href="/">
+						<Image
+							src="/images/logo.png"
+							width={32}
+							height={32}
+							alt={siteConfig.name}
+							className="transform transition duration-300 ease-in-out"
+						/>
+					</Link>
+					<h1 className="font-bold text-2xl">{siteConfig.name}</h1>
 				</div>
 				<p className="font-light text-base md:text-lg max-w-lg">
 					{siteConfig.description}
