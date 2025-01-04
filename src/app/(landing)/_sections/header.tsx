@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Sparkles } from "lucide-react";
 import { ArrowTopRightIcon, LightningBoltIcon } from "@radix-ui/react-icons";
 import { motion } from "framer-motion";
+import Image from "next/image";
 
 const Header = () => {
 	return (
@@ -184,8 +185,15 @@ const Header = () => {
 					initial={{ opacity: 0, y: 40 }}
 					animate={{ opacity: 1, y: 0 }}
 					transition={{ duration: 0.8, delay: 1.2 }}
-					className="max-w-[1440px] w-full h-[700px] bg-black rounded-3xl"
-				/>
+					className="max-w-[1440px] w-full h-[800px] bg-black rounded-3xl relative overflow-hidden border-4 border-orange-300"
+				>
+					<Image
+						src="/images/dashboard.png"
+						alt="Dashboard"
+						fill
+						className="object-cover object-top"
+					/>
+				</motion.div>
 			</div>
 
 			<motion.div
