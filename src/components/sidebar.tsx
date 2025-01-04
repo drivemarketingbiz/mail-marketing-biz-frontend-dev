@@ -105,12 +105,6 @@ const Sidebar = () => {
 				{(!isCollapsed || isMobile) && (
 					<Link href="/">
 						<div className="flex items-center gap-3">
-							<Image
-								src={siteConfig.logo}
-								alt={siteConfig.name}
-								width={28}
-								height={28}
-							/>
 							<span className="text-xl font-bold">{siteConfig.name}.</span>
 						</div>
 					</Link>
