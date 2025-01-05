@@ -41,7 +41,7 @@ export default function LifetimeDeals() {
 							<div className="flex flex-col items-center space-y-6 max-w-4xl">
 								<h1 className="text-4xl md:text-7xl font-bold text-primary">
 									Lifetime Access to{" "}
-									<span className="text-[#B1CF5F]">
+									<span className="text-orange-400">
 										Premium Lead Generation
 									</span>
 								</h1>
@@ -70,7 +70,7 @@ export default function LifetimeDeals() {
 					</div>
 
 					{/* Timer Section */}
-					<div className="bg-primary/5 py-10 px-6 text-center">
+					<div className="bg-orange-200 py-10 px-6 text-center">
 						<div className="flex items-center md:flex-row flex-col justify-center gap-4 max-w-2xl mx-auto">
 							<MdTimer className="w-8 h-8 text-primary" />
 							<p className="text-lg font-medium">
@@ -142,7 +142,7 @@ export default function LifetimeDeals() {
 					</div>
 
 					{/* Why Choose Lifetime */}
-					<div className="py-20 px-6 bg-[#EFFDE0]">
+					<div className="py-20 px-6 bg-orange-200">
 						<h2 className="text-3xl md:text-5xl font-bold text-center text-primary mb-16">
 							Why Choose a Lifetime Deal?
 						</h2>
@@ -152,7 +152,7 @@ export default function LifetimeDeals() {
 									key={index}
 									className="bg-white/40 p-8 rounded-xl transition-all duration-300 border"
 								>
-									<div className="w-14 h-14 bg-[#DEF4C6] rounded-xl flex items-center justify-center mb-6">
+									<div className="w-14 h-14 bg-orange-200 rounded-xl flex items-center justify-center mb-6">
 										{benefit.icon}
 									</div>
 									<h3 className="text-xl font-bold text-primary mb-4">
