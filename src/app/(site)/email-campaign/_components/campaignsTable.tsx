@@ -23,7 +23,6 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
 import { MdOutlineCampaign } from "react-icons/md";
-import NewCampaignSheet from "./newCampaignSheet";
 import { EmailCampaign } from "@/interfaces/email-campaign";
 import { useApiMutation } from "@/hooks/useApi";
 import { useToast } from "@/components/ui/use-toast";
@@ -39,6 +38,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useRouter } from "next/navigation";
 
 const columns: ColumnDef<EmailCampaign>[] = [
 	{
@@ -115,6 +115,7 @@ export default function CampaignsTable({
 	);
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
+	const router = useRouter();
 
 	const { mutate: deleteCampaign, isPending: isDeleting } = useApiMutation<
 		unknown,
@@ -202,7 +203,7 @@ export default function CampaignsTable({
 					<Button
 						size="sm"
 						icon={<MdOutlineCampaign />}
-						onClick={() => setIsNewCampaignOpen(true)}
+						onClick={() => router.push("/email-campaign/new")}
 					>
 						Start New Campaign
 					</Button>
@@ -277,10 +278,6 @@ export default function CampaignsTable({
 				filterComponent={filterComponent}
 				refresh={refetch}
 				loading={isLoading}
-			/>
-			<NewCampaignSheet
-				isOpen={isNewCampaignOpen}
-				onClose={() => setIsNewCampaignOpen(false)}
 			/>
 			<AlertDialog
 				open={!!campaignToDelete}
