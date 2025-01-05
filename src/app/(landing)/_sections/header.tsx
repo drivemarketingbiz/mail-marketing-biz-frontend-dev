@@ -30,7 +30,7 @@ const Header = () => {
 			</motion.div>
 
 			<Navbar />
-			<div className="flex-grow flex items-center justify-center flex-col gap-6 md:gap-10 relative pt-24 md:pt-32 z-50">
+			<div className="flex-grow flex items-center justify-center flex-col gap-6 md:gap-10 relative pt-24 md:pt-32 z-10">
 				<div className="flex items-center justify-center text-center flex-col gap-4 md:gap-8 max-w-6xl px-4">
 					<motion.div
 						initial={{ opacity: 0, y: -20 }}

@@ -73,7 +73,12 @@ const Navbar = () => {
 				</div>
 			</div>
 			<div className="lg:hidden flex items-center gap-4">
-				<Button variant="ghost" size="icon" onClick={() => setToggle(!toggle)}>
+				<Button
+					variant="ghost"
+					className="text-white"
+					size="icon"
+					onClick={() => setToggle(!toggle)}
+				>
 					<HamburgerMenuIcon className="h-6 w-6" />
 				</Button>
 			</div>
@@ -98,7 +103,7 @@ const MobileNavbar = ({
 			animate={{ opacity: 1, y: 0 }}
 			exit={{ opacity: 0, y: -20 }}
 			transition={{ duration: 0.2 }}
-			className="absolute top-full left-0 right-0 mt-2 p-4 bg-[#DEF4C6] rounded-lg shadow-lg z-50"
+			className="absolute top-full left-0 right-0 mt-2 p-4 bg-orange-200 rounded-lg shadow-lg z-[9999]"
 		>
 			<div className="flex flex-col gap-4">
 				<div className="flex flex-col gap-2">
@@ -120,7 +125,7 @@ const MobileNavbar = ({
 					))}
 				</div>
 
-				<div className="border-t pt-4 flex flex-col gap-2">
+				<div className="border-t border-black pt-4 flex flex-col gap-2">
 					<motion.div
 						initial={{ opacity: 0, x: -20 }}
 						animate={{ opacity: 1, x: 0 }}
