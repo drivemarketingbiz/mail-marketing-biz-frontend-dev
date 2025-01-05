@@ -93,6 +93,16 @@ const columns: ColumnDef<EmailCampaign>[] = [
 			</Badge>
 		),
 	},
+	{
+		accessorKey: "steps",
+		header: "Sequence",
+		cell: ({ row }) => (
+			<div className="flex items-center gap-1">
+				<span>{row.original.steps.length}</span>
+				<span className="text-muted-foreground">emails</span>
+			</div>
+		),
+	},
 ];
 
 interface CampaignsTableProps {

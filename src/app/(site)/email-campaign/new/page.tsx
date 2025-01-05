@@ -42,6 +42,8 @@ import PageHeader from "@/components/pageheader";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
+import { useState, useEffect } from "react";
 
 const campaignFormSchema = z.object({
 	name: z.string().min(2, "Campaign name must be at least 2 characters"),
@@ -52,11 +54,20 @@ const campaignFormSchema = z.object({
 		.min(1, "Please select a recipient list or enter an email"),
 	replyToEmail: z.string().email("Invalid reply-to email address"),
 	senderName: z.string().min(2, "Sender name must be at least 2 characters"),
-	subject: z.string().min(1, "Subject is required"),
-	body: z.string().min(10, "Body must be at least 10 characters"),
+	stopOnReply: z.boolean().default(true),
 	scheduleDate: z.date({
 		required_error: "Please select a date",
 	}),
+	steps: z
+		.array(
+			z.object({
+				subject: z.string().min(1, "Subject is required"),
+				body: z.string().min(10, "Body must be at least 10 characters"),
+				waitDuration: z.number().min(0, "Wait duration must be 0 or greater"),
+				order: z.number(),
+			})
+		)
+		.min(1, "At least one email step is required"),
 });
 
 export default function NewCampaignPage() {
@@ -70,8 +81,7 @@ export default function NewCampaignPage() {
 			toEmail: "",
 			replyToEmail: "",
 			senderName: "",
-			subject: "",
-			body: "",
+			stopOnReply: true,
 		},
 	});
 
@@ -104,6 +114,49 @@ export default function NewCampaignPage() {
 		"/scraping-jobs?status=completed"
 	);
 
+	const [steps, setSteps] = useState([
+		{ id: "1", subject: "", body: "", waitDuration: 0, order: 0 },
+	]);
+
+	useEffect(() => {
+		form.setValue("steps", steps);
+	}, []);
+
+	const addStep = () => {
+		const newStep = {
+			id: String(steps.length + 1),
+			subject: "",
+			body: "",
+			waitDuration: 24,
+			order: steps.length,
+		};
+
+		setSteps([...steps, newStep]);
+
+		const currentSteps = form.getValues("steps") || [];
+		form.setValue("steps", [...currentSteps, newStep]);
+	};
+
+	const removeStep = (stepId: string) => {
+		if (steps.length > 1) {
+			const newSteps = steps.filter((step) => step.id !== stepId);
+			setSteps(newSteps);
+
+			const updatedSteps = newSteps.map((step, index) => ({
+				...step,
+				order: index,
+			}));
+			form.setValue("steps", updatedSteps);
+		}
+	};
+
+	useEffect(() => {
+		const formSteps = form.getValues("steps");
+		if (!formSteps || formSteps.length !== steps.length) {
+			form.setValue("steps", steps);
+		}
+	}, [steps]);
+
 	function onSubmit(values: z.infer<typeof campaignFormSchema>) {
 		createCampaign({
 			params: {},
@@ -113,10 +166,10 @@ export default function NewCampaignPage() {
 				fromEmail: values.fromEmail,
 				replyToEmail: values.replyToEmail,
 				senderName: values.senderName,
-				subject: values.subject,
-				body: values.body,
+				stopOnReply: values.stopOnReply,
 				scheduledFor: values.scheduleDate.toISOString(),
 				scrapingJobId: values.toEmail,
+				steps: values.steps,
 			},
 		});
 	}
@@ -360,39 +413,124 @@ export default function NewCampaignPage() {
 							</Card>
 
 							<Card className="p-6">
-								<h3 className="text-lg font-semibold mb-4">Email Content</h3>
-								<div className="space-y-4">
-									<FormField
-										control={form.control}
-										name="subject"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Subject</FormLabel>
-												<FormControl>
-													<Input placeholder="Enter email subject" {...field} />
-												</FormControl>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
+								<div className="flex justify-between items-center mb-4">
+									<h3 className="text-lg font-semibold">Sequence Settings</h3>
+									<Button type="button" onClick={addStep} variant="outline">
+										Add Email
+									</Button>
+								</div>
 
-									<FormField
-										control={form.control}
-										name="body"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Email Body</FormLabel>
-												<FormControl>
-													<Editor
-														value={field.value}
-														onChange={field.onChange}
-														placeholder="Enter email content"
+								<FormField
+									control={form.control}
+									name="stopOnReply"
+									render={({ field }) => (
+										<FormItem className="flex items-center space-x-2">
+											<FormControl>
+												<Switch
+													checked={field.value}
+													onCheckedChange={field.onChange}
+												/>
+											</FormControl>
+											<FormLabel>Stop sequence if recipient replies</FormLabel>
+										</FormItem>
+									)}
+								/>
+
+								<div className="space-y-6 mt-6">
+									{steps.map((step, index) => (
+										<Card key={step.id} className="p-4">
+											<div className="flex justify-between items-center mb-4">
+												<h4 className="font-medium">Email {index + 1}</h4>
+												{steps.length > 1 && (
+													<Button
+														type="button"
+														variant="ghost"
+														size="sm"
+														onClick={() => removeStep(step.id)}
+													>
+														Remove
+													</Button>
+												)}
+											</div>
+
+											<div className="space-y-4">
+												{index > 0 && (
+													<FormField
+														control={form.control}
+														name={`steps.${index}.waitDuration`}
+														render={({ field }) => (
+															<FormItem>
+																<FormLabel>Wait Duration (hours)</FormLabel>
+																<FormControl>
+																	<Input
+																		type="number"
+																		min="0"
+																		placeholder="24"
+																		{...field}
+																		onChange={(e) => {
+																			field.onChange(Number(e.target.value));
+																			const newSteps = [...steps];
+																			newSteps[index].waitDuration = Number(
+																				e.target.value
+																			);
+																			setSteps(newSteps);
+																		}}
+																	/>
+																</FormControl>
+																<FormMessage />
+															</FormItem>
+														)}
 													/>
-												</FormControl>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
+												)}
+
+												<FormField
+													control={form.control}
+													name={`steps.${index}.subject`}
+													render={({ field }) => (
+														<FormItem>
+															<FormLabel>Subject</FormLabel>
+															<FormControl>
+																<Input
+																	placeholder="Enter email subject"
+																	{...field}
+																	onChange={(e) => {
+																		field.onChange(e);
+																		const newSteps = [...steps];
+																		newSteps[index].subject = e.target.value;
+																		setSteps(newSteps);
+																	}}
+																/>
+															</FormControl>
+															<FormMessage />
+														</FormItem>
+													)}
+												/>
+
+												<FormField
+													control={form.control}
+													name={`steps.${index}.body`}
+													render={({ field }) => (
+														<FormItem>
+															<FormLabel>Email Body</FormLabel>
+															<FormControl>
+																<Editor
+																	value={field.value}
+																	onChange={(value) => {
+																		field.onChange(value);
+																		const newSteps = [...steps];
+																		newSteps[index].body = value;
+																		setSteps(newSteps);
+																	}}
+																	placeholder="Enter email content"
+																/>
+															</FormControl>
+															<FormMessage />
+														</FormItem>
+													)}
+												/>
+											</div>
+										</Card>
+									))}
 								</div>
 							</Card>
 

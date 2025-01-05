@@ -10,7 +10,7 @@ import {
 	CommandItem,
 	CommandList,
 } from "@/components/ui/command";
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { sidebarGroups } from "./sidebar";
 import ProfileDropdown from "./profileDropdown";
@@ -20,6 +20,8 @@ import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { ClipLoader } from "react-spinners";
 import { setCookie } from "cookies-next";
+import { Badge } from "./ui/badge";
+import { SubscriptionWithPlan } from "@/interfaces/billing";
 
 const Topbar = () => {
 	const [open, setOpen] = useState(false);
@@ -28,7 +30,12 @@ const Topbar = () => {
 		Response<User>
 	>(["user"], "/users/me");
 
-	const isPro = false;
+	const { data: activeSubscription } = useApiQuery<
+		Response<SubscriptionWithPlan>
+	>(["subscription"], "/billing/subscription");
+
+	const isFreePlan =
+		!activeSubscription?.data || activeSubscription.data.plan.type === "free";
 
 	const router = useRouter();
 
@@ -60,7 +67,16 @@ const Topbar = () => {
 			</div>
 
 			<div className="flex items-center justify-end gap-2 sm:gap-4">
-				{!isPro && <Upgrade />}
+				{isFreePlan ? (
+					<Upgrade />
+				) : (
+					<Badge
+						className="text-xs sm:text-sm font-medium cursor-pointer"
+						onClick={() => router.push("/billing")}
+					>
+						{activeSubscription?.data?.plan.type} Plan
+					</Badge>
+				)}
 				{fetchingUser ? (
 					<ClipLoader size={13} />
 				) : (
@@ -68,7 +84,7 @@ const Topbar = () => {
 						Hi, {userData?.data?.firstName} 👋
 					</p>
 				)}
-				<ProfileDropdown user={userData?.data!} isPro={isPro} />
+				<ProfileDropdown user={userData?.data!} isPro={!isFreePlan} />
 			</div>
 
 			<CommandDialog open={open} onOpenChange={setOpen}>

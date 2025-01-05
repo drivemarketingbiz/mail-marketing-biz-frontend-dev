@@ -10,6 +10,14 @@ export enum EmailCampaignStatus {
    PAUSED = "paused",
 }
 
+export interface EmailSequenceStep {
+   id: string;
+   subject: string;
+   body: string;
+   waitDuration: number; // Duration in hours to wait after previous email
+   order: number;
+}
+
 export interface EmailCampaign {
    id: string;
    name: string;
@@ -17,10 +25,10 @@ export interface EmailCampaign {
    fromEmail: string;
    replyToEmail: string;
    senderName: string;
-   subject: string;
-   body: string;
+   steps: EmailSequenceStep[];
    status: EmailCampaignStatus;
    scheduledFor: Date;
+   stopOnReply: boolean; // New field to control sequence stopping on reply
    totalRecipients: number;
    emailsSent: number;
    emailsFailed: number;
