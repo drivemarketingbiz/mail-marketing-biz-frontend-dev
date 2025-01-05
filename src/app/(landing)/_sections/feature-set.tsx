@@ -55,7 +55,7 @@ const services: Service[] = [
 const FeatureSet = () => {
 	return (
 		<section
-			className="w-full mx-auto px-4 py-20 bg-primary md:rounded-3xl text-white relative"
+			className="w-full mx-auto px-4 py-20 bg-orange-200 md:rounded-3xl text-primary relative"
 			id="feature-set"
 		>
 			<motion.div
@@ -83,15 +83,14 @@ const FeatureSet = () => {
 							duration: 0.5,
 							delay: index * 0.1, // Stagger the animations
 						}}
-						whileHover={{ y: -8 }}
-						className="group p-6 rounded-2xl bg-gradient-to-br from-white/5 to-transparent backdrop-blur-sm border border-white/5 transition-all duration-300"
+						className="group p-6 rounded-2xl bg-gradient-to-br from-orange-300/50 to-transparent backdrop-blur-sm border border-white/5 transition-all duration-300"
 					>
 						<div className="flex flex-col gap-4">
 							<motion.div
 								initial={{ scale: 0.8 }}
 								animate={{ scale: 1 }}
 								transition={{ duration: 0.3 }}
-								className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors duration-300"
+								className="w-12 h-12 rounded-xl bg-black text-white flex items-center justify-center transition-colors duration-300"
 							>
 								<service.icon className="w-7 h-7" />
 							</motion.div>
@@ -107,7 +106,7 @@ const FeatureSet = () => {
 								initial={{ opacity: 0 }}
 								animate={{ opacity: 1 }}
 								transition={{ duration: 0.3, delay: 0.2 }}
-								className="text-gray-400"
+								className="text-gray-600"
 							>
 								{service.description}
 							</motion.p>
@@ -123,7 +122,9 @@ const FeatureSet = () => {
 				transition={{ duration: 0.5, delay: 0.3 }}
 				className="flex justify-center mt-12"
 			>
-				<Button size="lg">Explore All Services</Button>
+				<Button size="lg" className="bg-primary text-white hover:bg-primary/90">
+					Explore All Services
+				</Button>
 			</motion.div>
 
 			<motion.div

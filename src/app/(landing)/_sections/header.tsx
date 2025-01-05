@@ -185,7 +185,7 @@ const Header = () => {
 					initial={{ opacity: 0, y: 40 }}
 					animate={{ opacity: 1, y: 0 }}
 					transition={{ duration: 0.8, delay: 1.2 }}
-					className="max-w-[1440px] w-full h-[800px] bg-black rounded-3xl relative overflow-hidden border-4 border-primary"
+					className="max-w-[1440px] w-full h-[800px] rounded-3xl relative overflow-hidden border-4 border-orange-400"
 				>
 					<Image
 						src="/images/dashboard.png"
