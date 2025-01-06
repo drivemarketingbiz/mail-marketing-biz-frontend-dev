@@ -14,7 +14,7 @@ export interface EmailSequenceStep {
    id: string;
    subject: string;
    body: string;
-   waitDuration: number; // Duration in hours to wait after previous email
+   waitDuration: number;
    order: number;
 }
 
@@ -28,7 +28,7 @@ export interface EmailCampaign {
    steps: EmailSequenceStep[];
    status: EmailCampaignStatus;
    scheduledFor: Date;
-   stopOnReply: boolean; // New field to control sequence stopping on reply
+   stopOnReply: boolean;
    totalRecipients: number;
    emailsSent: number;
    emailsFailed: number;

@@ -57,10 +57,6 @@ const columns: ColumnDef<EmailCampaign>[] = [
 		},
 	},
 	{
-		accessorKey: "subject",
-		header: "Subject",
-	},
-	{
 		accessorKey: "scheduledFor",
 		header: "Scheduled For",
 		cell: ({ row }) => <span>{formatDate(row.original.scheduledFor)}</span>,
@@ -72,6 +68,15 @@ const columns: ColumnDef<EmailCampaign>[] = [
 	{
 		accessorKey: "emailsSent",
 		header: "Sent",
+	},
+	{
+		accessorKey: "stopOnReply",
+		header: "Stop on Reply",
+		cell: ({ row }) => (
+			<p className="text-sm font-medium">
+				{row.original.stopOnReply ? "Yes" : "No"}
+			</p>
+		),
 	},
 	{
 		accessorKey: "status",
@@ -93,16 +98,6 @@ const columns: ColumnDef<EmailCampaign>[] = [
 			</Badge>
 		),
 	},
-	// {
-	// 	accessorKey: "steps",
-	// 	header: "Sequence",
-	// 	cell: ({ row }) => (
-	// 		<div className="flex items-center gap-1">
-	// 			<span>{row.original.steps.length}</span>
-	// 			<span className="text-muted-foreground">emails</span>
-	// 		</div>
-	// 	),
-	// },
 ];
 
 interface CampaignsTableProps {
