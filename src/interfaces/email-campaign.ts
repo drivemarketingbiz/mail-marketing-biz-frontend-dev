@@ -34,5 +34,6 @@ export interface EmailCampaign {
    emailsFailed: number;
    createdAt: Date;
    updatedAt: Date;
-   scrapingJob: ScrapingJob
+   scrapingJob: ScrapingJob;
+   errorMessage?: string;
 } 
