@@ -93,16 +93,16 @@ const columns: ColumnDef<EmailCampaign>[] = [
 			</Badge>
 		),
 	},
-	{
-		accessorKey: "steps",
-		header: "Sequence",
-		cell: ({ row }) => (
-			<div className="flex items-center gap-1">
-				<span>{row.original.steps.length}</span>
-				<span className="text-muted-foreground">emails</span>
-			</div>
-		),
-	},
+	// {
+	// 	accessorKey: "steps",
+	// 	header: "Sequence",
+	// 	cell: ({ row }) => (
+	// 		<div className="flex items-center gap-1">
+	// 			<span>{row.original.steps.length}</span>
+	// 			<span className="text-muted-foreground">emails</span>
+	// 		</div>
+	// 	),
+	// },
 ];
 
 interface CampaignsTableProps {
@@ -117,7 +117,6 @@ export default function CampaignsTable({
 	refetch,
 }: CampaignsTableProps) {
 	const [status, setStatus] = useState("all");
-	const [isNewCampaignOpen, setIsNewCampaignOpen] = useState(false);
 	const [campaignToDelete, setCampaignToDelete] =
 		useState<EmailCampaign | null>(null);
 	const [campaignToPause, setCampaignToPause] = useState<EmailCampaign | null>(

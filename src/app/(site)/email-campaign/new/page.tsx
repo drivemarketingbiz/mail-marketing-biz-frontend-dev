@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/popover";
 import { CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { format } from "date-fns";
+import { format, parse } from "date-fns";
 import { useApiMutation, useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import Link from "next/link";
@@ -55,8 +55,11 @@ const campaignFormSchema = z.object({
 	replyToEmail: z.string().email("Invalid reply-to email address"),
 	senderName: z.string().min(2, "Sender name must be at least 2 characters"),
 	stopOnReply: z.boolean().default(true),
-	scheduleDate: z.date({
-		required_error: "Please select a date",
+	scheduleDate: z.object({
+		date: z.date({
+			required_error: "Please select a date",
+		}),
+		time: z.string().min(1, "Please select a time"),
 	}),
 	steps: z
 		.array(
@@ -82,6 +85,10 @@ export default function NewCampaignPage() {
 			replyToEmail: "",
 			senderName: "",
 			stopOnReply: true,
+			scheduleDate: {
+				date: undefined,
+				time: "",
+			},
 		},
 	});
 
@@ -158,6 +165,10 @@ export default function NewCampaignPage() {
 	}, [steps]);
 
 	function onSubmit(values: z.infer<typeof campaignFormSchema>) {
+		const scheduledDateTime = new Date(values.scheduleDate.date);
+		const [hours, minutes] = values.scheduleDate.time.split(":");
+		scheduledDateTime.setHours(parseInt(hours), parseInt(minutes));
+
 		createCampaign({
 			params: {},
 			body: {
@@ -167,7 +178,7 @@ export default function NewCampaignPage() {
 				replyToEmail: values.replyToEmail,
 				senderName: values.senderName,
 				stopOnReply: values.stopOnReply,
-				scheduledFor: values.scheduleDate.toISOString(),
+				scheduledFor: scheduledDateTime.toISOString(),
 				scrapingJobId: values.toEmail,
 				steps: values.steps,
 			},
@@ -536,46 +547,111 @@ export default function NewCampaignPage() {
 
 							<Card className="p-6">
 								<h3 className="text-lg font-semibold mb-4">Schedule</h3>
-								<FormField
-									control={form.control}
-									name="scheduleDate"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>Schedule Date</FormLabel>
-											<Popover>
-												<PopoverTrigger asChild>
-													<FormControl>
-														<Button
-															variant="outline"
-															className={cn(
-																"w-full pl-3 text-left font-normal",
-																!field.value && "text-muted-foreground"
-															)}
-														>
-															{field.value ? (
-																format(field.value, "PPP")
-															) : (
-																<span>Pick a date</span>
-															)}
-															<CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-														</Button>
-													</FormControl>
-												</PopoverTrigger>
-												<PopoverContent className="w-auto p-0" align="start">
-													<Calendar
-														mode="single"
-														selected={field.value}
-														onSelect={field.onChange}
-														disabled={(date) =>
-															date < new Date() || date < new Date("1900-01-01")
-														}
-													/>
-												</PopoverContent>
-											</Popover>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
+								<div className="grid grid-cols-2 gap-4">
+									<FormField
+										control={form.control}
+										name="scheduleDate.date"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>Schedule Date</FormLabel>
+												<Popover>
+													<PopoverTrigger asChild>
+														<FormControl>
+															<Button
+																variant="outline"
+																className={cn(
+																	"w-full pl-3 text-left font-normal",
+																	!field.value && "text-muted-foreground"
+																)}
+															>
+																{field.value ? (
+																	format(field.value, "PPP")
+																) : (
+																	<span>Pick a date</span>
+																)}
+																<CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+															</Button>
+														</FormControl>
+													</PopoverTrigger>
+													<PopoverContent className="w-auto p-0" align="start">
+														<Calendar
+															mode="single"
+															selected={field.value}
+															onSelect={field.onChange}
+															disabled={(date) =>
+																date < new Date() ||
+																date < new Date("1900-01-01")
+															}
+														/>
+													</PopoverContent>
+												</Popover>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+
+									<FormField
+										control={form.control}
+										name="scheduleDate.time"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>Schedule Time</FormLabel>
+												<Popover>
+													<PopoverTrigger asChild>
+														<FormControl>
+															<Button
+																variant="outline"
+																className={cn(
+																	"w-full pl-3 text-left font-normal",
+																	!field.value && "text-muted-foreground"
+																)}
+															>
+																{field.value ? (
+																	format(
+																		parse(field.value, "HH:mm", new Date()),
+																		"hh:mm a"
+																	)
+																) : (
+																	<span>Pick a time</span>
+																)}
+																<svg
+																	className="ml-auto h-4 w-4 opacity-50"
+																	width="15"
+																	height="15"
+																	viewBox="0 0 15 15"
+																	fill="none"
+																	xmlns="http://www.w3.org/2000/svg"
+																>
+																	<path
+																		d="M7.5 0.875C3.84375 0.875 0.875 3.84375 0.875 7.5C0.875 11.1562 3.84375 14.125 7.5 14.125C11.1562 14.125 14.125 11.1562 14.125 7.5C14.125 3.84375 11.1562 0.875 7.5 0.875ZM7.5 12.875C4.53125 12.875 2.125 10.4688 2.125 7.5C2.125 4.53125 4.53125 2.125 7.5 2.125C10.4688 2.125 12.875 4.53125 12.875 7.5C12.875 10.4688 10.4688 12.875 7.5 12.875ZM9.875 7.5C9.875 7.84375 9.59375 8.125 9.25 8.125H7.5C7.15625 8.125 6.875 7.84375 6.875 7.5V4.75C6.875 4.40625 7.15625 4.125 7.5 4.125C7.84375 4.125 8.125 4.40625 8.125 4.75V6.875H9.25C9.59375 6.875 9.875 7.15625 9.875 7.5Z"
+																		fill="currentColor"
+																	/>
+																</svg>
+															</Button>
+														</FormControl>
+													</PopoverTrigger>
+													<PopoverContent className="w-auto p-4" align="start">
+														<div className="space-y-2">
+															<div className="grid gap-2">
+																<div className="grid gap-1">
+																	<Input
+																		type="time"
+																		value={field.value}
+																		onChange={(e) =>
+																			field.onChange(e.target.value)
+																		}
+																		className="w-[160px]"
+																	/>
+																</div>
+															</div>
+														</div>
+													</PopoverContent>
+												</Popover>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+								</div>
 							</Card>
 
 							<div className="flex justify-end space-x-4 pb-6">
@@ -616,9 +692,16 @@ export default function NewCampaignPage() {
 							<div>
 								<p className="text-sm text-muted-foreground">Schedule</p>
 								<p className="font-medium">
-									{form.watch("scheduleDate")
-										? format(form.watch("scheduleDate"), "PPP")
-										: "Not scheduled"}
+									{form.watch("scheduleDate.date") ? (
+										<>
+											{format(form.watch("scheduleDate.date"), "PPP")}
+											{form.watch("scheduleDate.time") && (
+												<span> at {form.watch("scheduleDate.time")}</span>
+											)}
+										</>
+									) : (
+										"Not scheduled"
+									)}
 								</p>
 							</div>
 						</div>
