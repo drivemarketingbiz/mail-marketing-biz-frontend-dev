@@ -60,38 +60,44 @@ type ConnectionMethod = "google" | "smtp" | null;
 const GoogleInstructions = () => (
 	<div className="space-y-6 mb-8">
 		<div className="space-y-2">
-			<h3 className="font-medium">Step 1: Enable 2-Step Verification</h3>
-			<p className="text-sm text-muted-foreground">
-				Before generating an App Password, you need to enable 2-Step
-				Verification on your Google Account.
-			</p>
-			<a
-				href="https://myaccount.google.com/security"
-				target="_blank"
-				rel="noopener noreferrer"
-				className="text-sm text-primary hover:underline inline-flex items-center gap-1"
-			>
-				Go to Google Account Security →
-			</a>
+			<h3 className="font-medium">Step 1: Enable Google Account</h3>
+			<ol className="text-sm text-muted-foreground list-decimal list-inside space-y-1">
+				<li>Log in to the specific email account.</li>
+				<li>Click on settings on the top right corner</li>
+				<li>Then go to the Forwarding and POP/IMAP settings and Enable IMAP</li>
+			</ol>
 		</div>
 
 		<div className="space-y-2">
 			<h3 className="font-medium">Step 2: Generate App Password</h3>
 			<ol className="text-sm text-muted-foreground list-decimal list-inside space-y-1">
-				<li>Go to your Google Account settings</li>
-				<li>Navigate to Security → App Passwords</li>
-				<li>Select "Mail" and your device</li>
-				<li>Click "Generate"</li>
-				<li>Copy the 16-character password</li>
+				<li>
+					Turn on{" "}
+					<a
+						href="https://myaccount.google.com/security"
+						target="_blank"
+						rel="noopener noreferrer"
+						className="text-sm text-primary hover:underline inline-flex items-center gap-1"
+					>
+						Two-Step Verification
+					</a>
+				</li>
+				<li>
+					Generate an{" "}
+					<a
+						href="https://myaccount.google.com/apppasswords"
+						target="_blank"
+						rel="noopener noreferrer"
+						className="text-sm text-primary hover:underline inline-flex items-center gap-1"
+					>
+						App Password
+					</a>
+				</li>
+				<li>
+					Select "Other" as app and device. Then copy App Password for use in
+					next step
+				</li>
 			</ol>
-			<a
-				href="https://myaccount.google.com/apppasswords"
-				target="_blank"
-				rel="noopener noreferrer"
-				className="text-sm text-primary hover:underline inline-flex items-center gap-1"
-			>
-				Generate App Password →
-			</a>
 		</div>
 	</div>
 );
