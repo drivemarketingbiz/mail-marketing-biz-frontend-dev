@@ -42,8 +42,13 @@ import PageHeader from "@/components/pageheader";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Switch } from "@/components/ui/switch";
 import { useState, useEffect } from "react";
+import { MdOutlineCampaign } from "react-icons/md";
+import { RiContactsLine } from "react-icons/ri";
+import { CheckCircleIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
+import React from "react";
 
 const campaignFormSchema = z.object({
 	name: z.string().min(2, "Campaign name must be at least 2 characters"),
@@ -72,6 +77,23 @@ const campaignFormSchema = z.object({
 		)
 		.min(1, "At least one email step is required"),
 });
+
+// First, let's add a type for tracking progress
+type StepStatus = "pending" | "in_progress" | "completed";
+
+interface ProgressStep {
+	id: string;
+	label: string;
+	description: string;
+	status: StepStatus;
+}
+
+// Add this before the component
+const REQUIRED_FIELDS_BY_STEP = {
+	details: ["name", "domain", "fromEmail", "senderName", "replyToEmail"],
+	recipients: ["toEmail"],
+	sequence: ["steps"],
+} as const;
 
 export default function NewCampaignPage() {
 	const router = useRouter();
@@ -121,48 +143,110 @@ export default function NewCampaignPage() {
 		"/scraping-jobs?status=completed"
 	);
 
-	const [steps, setSteps] = useState([
+	const [progressSteps, setProgressSteps] = useState<ProgressStep[]>([
+		{
+			id: "details",
+			label: "Campaign Details",
+			description: "Basic information",
+			status: "in_progress",
+		},
+		{
+			id: "recipients",
+			label: "Recipients",
+			description: "Select your audience",
+			status: "pending",
+		},
+		{
+			id: "sequence",
+			label: "Sequence",
+			description: "Design your emails",
+			status: "pending",
+		},
+	]);
+
+	// For the email sequence steps
+	const [emailSteps, setEmailSteps] = useState([
 		{ id: "1", subject: "", body: "", waitDuration: 0, order: 0 },
 	]);
 
+	// Add this function to check step completion
+	const getStepStatus = (stepId: string): StepStatus => {
+		const requiredFields =
+			REQUIRED_FIELDS_BY_STEP[stepId as keyof typeof REQUIRED_FIELDS_BY_STEP];
+		const values = form.getValues();
+
+		const isComplete = requiredFields.every((field) => {
+			if (field === "steps") {
+				return (
+					values.steps?.length > 0 &&
+					values.steps.every(
+						(step) =>
+							step.subject && step.body && step.waitDuration !== undefined
+					)
+				);
+			}
+			return !!values[field];
+		});
+
+		if (isComplete) return "completed";
+		if (form.getValues(requiredFields[0])) return "in_progress";
+		return "pending";
+	};
+
+	// Update the progress tracking effect
 	useEffect(() => {
-		form.setValue("steps", steps);
+		const subscription = form.watch((value, { name }) => {
+			setProgressSteps((currentSteps) =>
+				currentSteps.map((step) => ({
+					...step,
+					status: getStepStatus(step.id),
+				}))
+			);
+		});
+
+		return () => subscription.unsubscribe();
+	}, [form.watch]);
+
+	// Update the email steps effects
+	useEffect(() => {
+		form.setValue("steps", emailSteps);
 	}, []);
 
 	const addStep = () => {
 		const newStep = {
-			id: String(steps.length + 1),
+			id: String(emailSteps.length + 1),
 			subject: "",
 			body: "",
 			waitDuration: 24,
-			order: steps.length,
+			order: emailSteps.length,
 		};
 
-		setSteps([...steps, newStep]);
+		setEmailSteps([...emailSteps, newStep]);
 
 		const currentSteps = form.getValues("steps") || [];
 		form.setValue("steps", [...currentSteps, newStep]);
 	};
 
 	const removeStep = (stepId: string) => {
-		if (steps.length > 1) {
-			const newSteps = steps.filter((step) => step.id !== stepId);
-			setSteps(newSteps);
+		if (emailSteps.length > 1) {
+			const newSteps = emailSteps.filter((step) => step.id !== stepId);
+			setEmailSteps(newSteps);
 
 			const updatedSteps = newSteps.map((step, index) => ({
 				...step,
 				order: index,
 			}));
+
 			form.setValue("steps", updatedSteps);
 		}
 	};
 
 	useEffect(() => {
 		const formSteps = form.getValues("steps");
-		if (!formSteps || formSteps.length !== steps.length) {
-			form.setValue("steps", steps);
+		if (!formSteps || formSteps.length !== emailSteps.length) {
+			form.setValue("steps", emailSteps);
 		}
-	}, [steps]);
+	}, [emailSteps]);
 
 	function onSubmit(values: z.infer<typeof campaignFormSchema>) {
 		const scheduledDateTime = new Date(values.scheduleDate.date);
@@ -189,15 +273,70 @@ export default function NewCampaignPage() {
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6">
 			<PageHeader
 				title="Create New Campaign"
-				description="Fill in the details below to create a new email campaign."
+				description="Design your email sequence in just a few steps"
 			/>
 
-			<div className="w-full grid grid-cols-1 lg:grid-cols-3 gap-6">
-				<div className="lg:col-span-2">
+			<div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
+				<div className="lg:col-span-8">
 					<Form {...form}>
 						<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+							<div className="w-full flex items-center justify-between mb-8">
+								<div className="flex-1 flex items-center">
+									{progressSteps.map((step, index) => (
+										<React.Fragment key={step.id}>
+											<div className="flex items-center">
+												<div
+													className={cn(
+														"w-8 h-8 rounded-full flex items-center justify-center transition-colors",
+														step.status === "completed" &&
+															"bg-primary text-white",
+														step.status === "in_progress" &&
+															"bg-primary/20 text-primary border-2 border-primary",
+														step.status === "pending" &&
+															"bg-muted text-muted-foreground"
+													)}
+												>
+													{step.status === "completed" ? (
+														<CheckIcon className="h-4 w-4" />
+													) : (
+														index + 1
+													)}
+												</div>
+												<div className="ml-3">
+													<p className="font-medium">{step.label}</p>
+													<p className="text-sm text-muted-foreground">
+														{step.description}
+													</p>
+												</div>
+											</div>
+											{index < progressSteps.length - 1 && (
+												<div
+													className={cn(
+														"flex-1 mx-4 h-0.5",
+														progressSteps[index + 1].status !== "pending"
+															? "bg-primary"
+															: "bg-border"
+													)}
+												/>
+											)}
+										</React.Fragment>
+									))}
+								</div>
+							</div>
+
 							<Card className="p-6">
-								<h3 className="text-lg font-semibold mb-4">Campaign Details</h3>
+								<div className="flex items-center justify-between mb-6">
+									<div>
+										<h3 className="text-lg font-semibold">Campaign Details</h3>
+										<p className="text-sm text-muted-foreground">
+											Set up your campaign basics
+										</p>
+									</div>
+									<div className="h-12 w-12 bg-primary/10 rounded-full flex items-center justify-center">
+										<MdOutlineCampaign className="h-6 w-6 text-primary" />
+									</div>
+								</div>
+
 								<div className="space-y-4">
 									<FormField
 										control={form.control}
@@ -243,6 +382,17 @@ export default function NewCampaignPage() {
 																			(connection) =>
 																				connection.isDomainVerified
 																		)
+																		.reduce((unique, connection) => {
+																			const exists = unique.find(
+																				(item) =>
+																					item.domainName ===
+																					connection.domainName
+																			);
+																			if (!exists) {
+																				unique.push(connection);
+																			}
+																			return unique;
+																		}, [] as typeof emailConnections.data)
 																		.map((connection) => (
 																			<SelectItem
 																				key={connection.id}
@@ -373,7 +523,18 @@ export default function NewCampaignPage() {
 							</Card>
 
 							<Card className="p-6">
-								<h3 className="text-lg font-semibold mb-4">Recipients</h3>
+								<div className="flex items-center justify-between mb-6">
+									<div>
+										<h3 className="text-lg font-semibold">Recipients</h3>
+										<p className="text-sm text-muted-foreground">
+											Choose who receives your emails
+										</p>
+									</div>
+									<div className="h-12 w-12 bg-primary/10 rounded-full flex items-center justify-center">
+										<RiContactsLine className="h-6 w-6 text-primary" />
+									</div>
+								</div>
+
 								<FormField
 									control={form.control}
 									name="toEmail"
@@ -424,67 +585,89 @@ export default function NewCampaignPage() {
 							</Card>
 
 							<Card className="p-6">
-								<div className="flex justify-between items-center mb-4">
-									<h3 className="text-lg font-semibold">Sequence Settings</h3>
-									<Button type="button" onClick={addStep} variant="outline">
-										Add Email
+								<div className="flex items-center justify-between mb-6">
+									<div>
+										<h3 className="text-lg font-semibold">Email Sequence</h3>
+										<p className="text-sm text-muted-foreground">
+											Design your email flow
+										</p>
+									</div>
+									<Button onClick={addStep} variant="outline" className="gap-2">
+										<PlusIcon className="h-4 w-4" /> Add Email
 									</Button>
 								</div>
 
-								<FormField
-									control={form.control}
-									name="stopOnReply"
-									render={({ field }) => (
-										<FormItem className="flex items-center space-x-2">
-											<FormControl>
-												<Switch
-													checked={field.value}
-													onCheckedChange={field.onChange}
-												/>
-											</FormControl>
-											<FormLabel>Stop sequence if recipient replies</FormLabel>
-										</FormItem>
-									)}
-								/>
+								<div className="space-y-8">
+									{emailSteps.map((step, index) => (
+										<div key={step.id} className="relative">
+											{index > 0 && (
+												<div className="absolute -left-4 top-0 bottom-0 w-0.5 bg-border" />
+											)}
+											<Card className="p-6 border-l-4 border-l-primary">
+												<div className="flex justify-between items-center mb-4">
+													<div className="flex items-center gap-3">
+														<div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center text-sm">
+															{index + 1}
+														</div>
+														<h4 className="font-medium">Email {index + 1}</h4>
+													</div>
+													{emailSteps.length > 1 && (
+														<Button
+															type="button"
+															variant="ghost"
+															size="sm"
+															onClick={() => removeStep(step.id)}
+														>
+															Remove
+														</Button>
+													)}
+												</div>
 
-								<div className="space-y-6 mt-6">
-									{steps.map((step, index) => (
-										<Card key={step.id} className="p-4">
-											<div className="flex justify-between items-center mb-4">
-												<h4 className="font-medium">Email {index + 1}</h4>
-												{steps.length > 1 && (
-													<Button
-														type="button"
-														variant="ghost"
-														size="sm"
-														onClick={() => removeStep(step.id)}
-													>
-														Remove
-													</Button>
-												)}
-											</div>
+												<div className="space-y-4">
+													{index > 0 && (
+														<FormField
+															control={form.control}
+															name={`steps.${index}.waitDuration`}
+															render={({ field }) => (
+																<FormItem>
+																	<FormLabel>Wait Duration (hours)</FormLabel>
+																	<FormControl>
+																		<Input
+																			type="number"
+																			min="0"
+																			placeholder="24"
+																			{...field}
+																			onChange={(e) => {
+																				field.onChange(Number(e.target.value));
+																				const newSteps = [...emailSteps];
+																				newSteps[index].waitDuration = Number(
+																					e.target.value
+																				);
+																				setEmailSteps(newSteps);
+																			}}
+																		/>
+																	</FormControl>
+																	<FormMessage />
+																</FormItem>
+															)}
+														/>
+													)}
 
-											<div className="space-y-4">
-												{index > 0 && (
 													<FormField
 														control={form.control}
-														name={`steps.${index}.waitDuration`}
+														name={`steps.${index}.subject`}
 														render={({ field }) => (
 															<FormItem>
-																<FormLabel>Wait Duration (hours)</FormLabel>
+																<FormLabel>Subject</FormLabel>
 																<FormControl>
 																	<Input
-																		type="number"
-																		min="0"
-																		placeholder="24"
+																		placeholder="Enter email subject"
 																		{...field}
 																		onChange={(e) => {
-																			field.onChange(Number(e.target.value));
-																			const newSteps = [...steps];
-																			newSteps[index].waitDuration = Number(
-																				e.target.value
-																			);
-																			setSteps(newSteps);
+																			field.onChange(e);
+																			const newSteps = [...emailSteps];
+																			newSteps[index].subject = e.target.value;
+																			setEmailSteps(newSteps);
 																		}}
 																	/>
 																</FormControl>
@@ -492,61 +675,49 @@ export default function NewCampaignPage() {
 															</FormItem>
 														)}
 													/>
-												)}
 
-												<FormField
-													control={form.control}
-													name={`steps.${index}.subject`}
-													render={({ field }) => (
-														<FormItem>
-															<FormLabel>Subject</FormLabel>
-															<FormControl>
-																<Input
-																	placeholder="Enter email subject"
-																	{...field}
-																	onChange={(e) => {
-																		field.onChange(e);
-																		const newSteps = [...steps];
-																		newSteps[index].subject = e.target.value;
-																		setSteps(newSteps);
-																	}}
-																/>
-															</FormControl>
-															<FormMessage />
-														</FormItem>
-													)}
-												/>
-
-												<FormField
-													control={form.control}
-													name={`steps.${index}.body`}
-													render={({ field }) => (
-														<FormItem>
-															<FormLabel>Email Body</FormLabel>
-															<FormControl>
-																<Editor
-																	value={field.value}
-																	onChange={(value) => {
-																		field.onChange(value);
-																		const newSteps = [...steps];
-																		newSteps[index].body = value;
-																		setSteps(newSteps);
-																	}}
-																	placeholder="Enter email content"
-																/>
-															</FormControl>
-															<FormMessage />
-														</FormItem>
-													)}
-												/>
-											</div>
-										</Card>
+													<FormField
+														control={form.control}
+														name={`steps.${index}.body`}
+														render={({ field }) => (
+															<FormItem>
+																<FormLabel>Email Body</FormLabel>
+																<FormControl>
+																	<Editor
+																		value={field.value}
+																		onChange={(value) => {
+																			field.onChange(value);
+																			const newSteps = [...emailSteps];
+																			newSteps[index].body = value;
+																			setEmailSteps(newSteps);
+																		}}
+																		placeholder="Enter email content"
+																	/>
+																</FormControl>
+																<FormMessage />
+															</FormItem>
+														)}
+													/>
+												</div>
+											</Card>
+										</div>
 									))}
 								</div>
 							</Card>
 
 							<Card className="p-6">
-								<h3 className="text-lg font-semibold mb-4">Schedule</h3>
+								<div className="flex items-center justify-between mb-6">
+									<div>
+										<h3 className="text-lg font-semibold">Schedule</h3>
+										<p className="text-sm text-muted-foreground">
+											Set when to start the campaign
+										</p>
+									</div>
+									<div className="h-12 w-12 bg-primary/10 rounded-full flex items-center justify-center">
+										<CalendarIcon className="h-6 w-6 text-primary" />
+									</div>
+								</div>
+
 								<div className="grid grid-cols-2 gap-4">
 									<FormField
 										control={form.control}
@@ -669,43 +840,73 @@ export default function NewCampaignPage() {
 					</Form>
 				</div>
 
-				<div className="lg:col-span-1">
-					<Card className="p-6 sticky top-6">
-						<h3 className="text-lg font-semibold mb-4">Campaign Summary</h3>
-						<div className="space-y-4">
-							<div>
-								<p className="text-sm text-muted-foreground">Campaign Name</p>
-								<p className="font-medium">
-									{form.watch("name") || "Untitled"}
-								</p>
+				<div className="lg:col-span-4">
+					<div className="space-y-6 sticky top-6">
+						<Card className="p-6">
+							<h3 className="text-lg font-semibold mb-4">Campaign Summary</h3>
+							<div className="space-y-4">
+								<div>
+									<p className="text-sm text-muted-foreground">Campaign Name</p>
+									<p className="font-medium">
+										{form.watch("name") || "Untitled Campaign"}
+									</p>
+								</div>
+								<Separator />
+								<div>
+									<p className="text-sm text-muted-foreground">From</p>
+									<p className="font-medium">
+										{form.watch("senderName")}{" "}
+										{form.watch("fromEmail") && `<${form.watch("fromEmail")}>`}
+									</p>
+								</div>
+								<Separator />
+								<div>
+									<p className="text-sm text-muted-foreground">Schedule</p>
+									<p className="font-medium">
+										{form.watch("scheduleDate.date") ? (
+											<>
+												{format(form.watch("scheduleDate.date"), "PPP")}
+												{form.watch("scheduleDate.time") && (
+													<span> at {form.watch("scheduleDate.time")}</span>
+												)}
+											</>
+										) : (
+											"Not scheduled"
+										)}
+									</p>
+								</div>
+								<Separator />
+								<div>
+									<p className="text-sm text-muted-foreground">Sequence</p>
+									<p className="font-medium">{emailSteps.length} emails</p>
+								</div>
 							</div>
-							<Separator />
-							<div>
-								<p className="text-sm text-muted-foreground">From</p>
-								<p className="font-medium">
-									{form.watch("senderName")} {" <"}
-									{form.watch("fromEmail")}
-									{">"}
-								</p>
+						</Card>
+
+						<Card className="p-6 bg-primary/5">
+							<h3 className="text-lg font-semibold mb-4">Tips for Success</h3>
+							<div className="space-y-3">
+								<div className="flex items-start gap-3">
+									<CheckCircleIcon className="h-5 w-5 text-primary mt-0.5" />
+									<p className="text-sm">
+										Personalize your subject lines for better open rates
+									</p>
+								</div>
+								<div className="flex items-start gap-3">
+									<CheckCircleIcon className="h-5 w-5 text-primary mt-0.5" />
+									<p className="text-sm">
+										Keep your emails concise and focused on one main goal
+									</p>
+								</div>
+								<div className="flex items-start gap-3">
+									<CheckCircleIcon className="h-5 w-5 text-primary mt-0.5" />
+									<p className="text-sm">
+										Test your campaign with different wait durations
+									</p>
+								</div>
 							</div>
-							<Separator />
-							<div>
-								<p className="text-sm text-muted-foreground">Schedule</p>
-								<p className="font-medium">
-									{form.watch("scheduleDate.date") ? (
-										<>
-											{format(form.watch("scheduleDate.date"), "PPP")}
-											{form.watch("scheduleDate.time") && (
-												<span> at {form.watch("scheduleDate.time")}</span>
-											)}
-										</>
-									) : (
-										"Not scheduled"
-									)}
-								</p>
-							</div>
-						</div>
-					</Card>
+						</Card>
+					</div>
 				</div>
 			</div>
 		</div>
