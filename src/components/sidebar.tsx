@@ -99,6 +99,12 @@ const Sidebar = () => {
 		return group;
 	});
 
+	const isActiveRoute = (href: string) => {
+		if (href === "/") return pathname === href;
+
+		return pathname.startsWith(href);
+	};
+
 	const SidebarContent = ({ isMobile = false }) => (
 		<>
 			<div className="p-4 flex items-center justify-between">
@@ -147,7 +153,7 @@ const Sidebar = () => {
 											variant="ghost"
 											className={cn(
 												"w-full justify-start px-2",
-												pathname === item.href
+												isActiveRoute(item.href)
 													? `font-medium hover:bg-secondary/70 bg-secondary/70`
 													: "hover:bg-secondary/70"
 											)}
@@ -169,11 +175,11 @@ const Sidebar = () => {
 												</span>
 											)}
 
-											{pathname === item.href && !isCollapsed && (
+											{isActiveRoute(item.href) && !isCollapsed && (
 												<FaAngleRight className="h-3 w-3 ml-auto" />
 											)}
 
-											{pathname === item.href && !isCollapsed && (
+											{isActiveRoute(item.href) && !isCollapsed && (
 												<div className="absolute left-0 top-0 h-full w-2 bg-primary rounded-tr-2xl rounded-br-2xl" />
 											)}
 										</Button>
