@@ -23,82 +23,6 @@ import { MdOutlineVerifiedUser, MdOutlineEmail } from "react-icons/md";
 import { RiContactsLine } from "react-icons/ri";
 import Link from "next/link";
 
-const columns: ColumnDef<Contact>[] = [
-	{
-		accessorKey: "name",
-		header: ({ column }) => {
-			return (
-				<Button
-					variant="ghost"
-					onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-					className="py-4 px-0 hover:bg-transparent"
-				>
-					Username
-					<ArrowUpDown className="ml-2 h-4 w-4" />
-				</Button>
-			);
-		},
-	},
-	{
-		accessorKey: "email",
-		header: "Email",
-	},
-	{
-		accessorKey: "linkedinMetadata.position",
-		header: "Position",
-		cell: ({ row }) => row.original.linkedinMetadata?.position || "-",
-	},
-	{
-		accessorKey: "linkedinMetadata.company",
-		header: "Company",
-		cell: ({ row }) => row.original.linkedinMetadata?.company || "-",
-	},
-	{
-		accessorKey: "linkedinMetadata.country",
-		header: "Country",
-		cell: ({ row }) => row.original.linkedinMetadata?.country || "-",
-	},
-	{
-		accessorKey: "linkedinMetadata.linkedin",
-		header: "LinkedIn URL",
-		cell: ({ row }) => {
-			const linkedin = row.original.linkedinMetadata?.linkedin;
-			return linkedin ? (
-				<a
-					href={linkedin}
-					target="_blank"
-					rel="noopener noreferrer"
-					className="text-primary hover:underline"
-				>
-					View Profile
-				</a>
-			) : (
-				"-"
-			);
-		},
-	},
-	{
-		accessorKey: "isVerified",
-		header: ({ column }) => {
-			return (
-				<Button
-					variant="ghost"
-					onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-					className="py-4 px-0 hover:bg-transparent"
-				>
-					Verified
-					<ArrowUpDown className="ml-2 h-4 w-4" />
-				</Button>
-			);
-		},
-		cell: ({ row }) => (
-			<Badge variant={row.original.isVerified ? "default" : "secondary"}>
-				{row.original.isVerified ? "Yes" : "No"}
-			</Badge>
-		),
-	},
-];
-
 export default function ScrapingJobDetails() {
 	const params = useParams();
 	const jobId = params.id as string;
@@ -219,43 +143,9 @@ export default function ScrapingJobDetails() {
 		},
 	];
 
-	// Action column
-	const actionColumn: ColumnDef<Contact> = {
-		id: "actions",
-		cell: ({ row }) => {
-			const contact = row.original;
-			return (
-				<DropdownMenu>
-					<DropdownMenuTrigger asChild>
-						<Button variant="ghost" className="h-8 w-8 p-0">
-							<span className="sr-only">Open menu</span>
-							<MoreHorizontal className="h-4 w-4" />
-						</Button>
-					</DropdownMenuTrigger>
-					<DropdownMenuContent align="end">
-						<DropdownMenuLabel>Actions</DropdownMenuLabel>
-						<DropdownMenuItem
-							onClick={() => navigator.clipboard.writeText(contact.email)}
-						>
-							Copy Email
-						</DropdownMenuItem>
-						<DropdownMenuSeparator />
-						<DropdownMenuItem>
-							<Link href={`/contacts/${contact.id}`} className="w-full">
-								View Details
-							</Link>
-						</DropdownMenuItem>
-					</DropdownMenuContent>
-				</DropdownMenu>
-			);
-		},
-	};
-
-	// Combine columns based on whether LinkedIn data exists
 	const finalColumns = [
 		...baseColumns,
 		...(hasLinkedInData ? linkedInColumns : []),
-		actionColumn,
 	];
 
 	return (

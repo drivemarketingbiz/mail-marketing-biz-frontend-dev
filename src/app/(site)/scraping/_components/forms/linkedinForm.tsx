@@ -1,0 +1,128 @@
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form } from "@/components/ui/form";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FileUpload } from "./fileUpload";
+import { SearchForm } from "./searchForm";
+import { BulkLinksForm } from "./bulkLinksForm";
+
+export const linkedinFormSchema = z
+	.object({
+		activeTab: z.enum(["search", "bulk-links", "csv-upload"]),
+		jobTitles: z.string().optional(),
+		companies: z.string().optional(),
+		industries: z.string().optional(),
+		locations: z.string().optional(),
+		education: z.string().optional(),
+		scrapLimit: z.string().optional(),
+		linkedinUrls: z.string().optional(),
+		csvFile: z.any().optional(),
+	})
+	.superRefine((data, ctx) => {
+		switch (data.activeTab) {
+			case "search":
+				if (!data.scrapLimit) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: "Scrap limit is required",
+						path: ["scrapLimit"],
+					});
+				}
+
+				const hasSearchField = !!(
+					data.jobTitles ||
+					data.companies ||
+					data.industries ||
+					data.locations ||
+					data.education
+				);
+
+				if (!hasSearchField) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: "At least one search field is required",
+						path: ["jobTitles"],
+					});
+				}
+				break;
+
+			case "bulk-links":
+				if (!data.linkedinUrls?.trim()) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: "LinkedIn URLs are required",
+						path: ["linkedinUrls"],
+					});
+				}
+				break;
+
+			case "csv-upload":
+				if (!data.csvFile) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: "CSV file is required",
+						path: ["csvFile"],
+					});
+				}
+				break;
+		}
+	});
+
+interface LinkedInFormProps {
+	onSubmit: (values: z.infer<typeof linkedinFormSchema>) => void;
+	isLoading: boolean;
+}
+
+export function LinkedInForm({ onSubmit, isLoading }: LinkedInFormProps) {
+	const form = useForm<z.infer<typeof linkedinFormSchema>>({
+		resolver: zodResolver(linkedinFormSchema),
+		defaultValues: {
+			activeTab: "search",
+			jobTitles: "",
+			companies: "",
+			industries: "",
+			locations: "",
+			education: "",
+			scrapLimit: "",
+			linkedinUrls: "",
+			csvFile: null,
+		},
+	});
+
+	return (
+		<Form {...form}>
+			<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+				<Tabs
+					defaultValue="search"
+					onValueChange={(value) => form.setValue("activeTab", value as any)}
+				>
+					<TabsList className="grid w-full grid-cols-3 mb-4">
+						<TabsTrigger value="search">Search</TabsTrigger>
+						<TabsTrigger value="bulk-links">Bulk Links</TabsTrigger>
+						<TabsTrigger value="csv-upload">CSV Upload</TabsTrigger>
+					</TabsList>
+
+					<TabsContent value="search">
+						<SearchForm form={form} />
+					</TabsContent>
+
+					<TabsContent value="bulk-links">
+						<BulkLinksForm form={form} />
+					</TabsContent>
+
+					<TabsContent value="csv-upload">
+						<FileUpload form={form} />
+					</TabsContent>
+				</Tabs>
+
+				<div className="flex justify-end">
+					<Button type="submit" loading={isLoading}>
+						Start Collecting
+					</Button>
+				</div>
+			</form>
+		</Form>
+	);
+}
