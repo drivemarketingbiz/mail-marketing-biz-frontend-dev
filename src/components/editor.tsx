@@ -41,7 +41,7 @@ export function Editor({ value, onChange, placeholder }: EditorProps) {
 		editorProps: {
 			attributes: {
 				class:
-					"min-h-[200px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 prose prose-sm max-w-none",
+					"min-h-[200px] w-full rounded-md border border-primary/20 bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 prose prose-sm max-w-none",
 			},
 		},
 		onUpdate: ({ editor }) => {
