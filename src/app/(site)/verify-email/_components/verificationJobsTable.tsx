@@ -23,7 +23,11 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { IoCloudUploadOutline } from "react-icons/io5";
 import CSVUploadDialog from "@/app/(site)/verify-email/_components/CSVUploadDialog";
-import { VerificationJob, VerificationStatus } from "@/interfaces/job";
+import {
+	ScrapingMethod,
+	VerificationJob,
+	VerificationStatus,
+} from "@/interfaces/job";
 import Link from "next/link";
 import {
 	AlertDialog,
@@ -57,7 +61,19 @@ const columns: ColumnDef<VerificationJob>[] = [
 			);
 		},
 		cell: ({ row }) => (
-			<span className="capitalize">{row.original.scrapingJob.username}</span>
+			<span className="capitalize">
+				{row.original.scrapingJob.username}{" "}
+				{row.original.scrapingJob.method === ScrapingMethod.BULK_URLS
+					? ""
+					: row.original.scrapingJob.method === ScrapingMethod.CSV_UPLOAD
+					? ""
+					: row.original.scrapingJob.searchQuery
+					? "-"
+					: ""}{" "}
+				{row.original.scrapingJob.method !== ScrapingMethod.BULK_URLS &&
+					row.original.scrapingJob.method !== ScrapingMethod.CSV_UPLOAD &&
+					row.original.scrapingJob.searchQuery}
+			</span>
 		),
 	},
 	{
