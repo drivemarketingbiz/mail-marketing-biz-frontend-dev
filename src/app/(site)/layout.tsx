@@ -12,7 +12,7 @@ export default function SiteLayout({
 			<Sidebar />
 			<div className="w-full h-full flex flex-col">
 				<Topbar />
-				<div className="w-full h-full overflow-y-auto overflow-x-hidden bg-gray-100 flex flex-col px-2 sm:px-4 py-3 items-start">
+				<div className="w-full h-full overflow-y-auto overflow-x-hidden bg-gray-100 flex flex-col p-6 items-start">
 					{children}
 				</div>
 			</div>
