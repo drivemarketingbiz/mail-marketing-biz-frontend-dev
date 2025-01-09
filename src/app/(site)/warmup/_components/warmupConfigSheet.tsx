@@ -165,7 +165,7 @@ export default function WarmupConfigSheet({
 														.map((connection) => (
 															<SelectItem
 																key={connection.id}
-																value={connection.domainName}
+																value={connection.id}
 															>
 																{connection.domainName}
 															</SelectItem>
@@ -225,7 +225,7 @@ export default function WarmupConfigSheet({
 															.filter(
 																(connection) =>
 																	connection.isDomainVerified &&
-																	connection.domainName === selectedConnectionId
+																	connection.id === selectedConnectionId
 															)
 															.map((connection) => (
 																<SelectItem
