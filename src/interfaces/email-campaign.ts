@@ -42,14 +42,18 @@ export interface EmailCampaign {
    senderName: string;
    steps: EmailSequenceStep[];
    status: EmailCampaignStatus;
-   scheduledFor: Date;
+   scheduledFor: string | null;
    stopOnReply: boolean;
    totalRecipients: number;
    emailsSent: number;
    emailsFailed: number;
-   createdAt: Date;
-   updatedAt: Date;
+   createdAt: string;
+   updatedAt: string;
    scrapingJob: ScrapingJob;
    errorMessage?: string;
    deliveries: EmailDelivery[];
+   startImmediately: boolean;
+   dailyLimit: number | null;
+   dailyEmailsSent: number;
+   lastDailyReset: string | null;
 } 

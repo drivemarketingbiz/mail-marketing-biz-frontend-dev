@@ -453,7 +453,7 @@ export default function CampaignDetails() {
 					<Card className="p-6 sticky top-6">
 						<h3 className="text-lg font-semibold mb-4">Campaign Status</h3>
 						<div className="space-y-4">
-							<div>
+							<div className="flex items-center justify-between w-full">
 								<p className="text-sm text-muted-foreground">Status</p>
 								<Badge
 									variant={
@@ -482,12 +482,16 @@ export default function CampaignDetails() {
 								</div>
 							)}
 
-							<div>
-								<p className="text-sm text-muted-foreground">Scheduled For</p>
-								<p className="font-medium">
-									{format(new Date(campaign.data.scheduledFor), "PPP p")}
-								</p>
-							</div>
+							{campaign.data.scheduledFor && (
+								<div>
+									<p className="text-sm text-muted-foreground">Scheduled For</p>
+									<p className="font-medium">
+										{campaign.data.scheduledFor
+											? format(new Date(campaign.data.scheduledFor), "PPP p")
+											: "-"}
+									</p>
+								</div>
+							)}
 
 							<div>
 								<p className="text-sm text-muted-foreground">Progress</p>
