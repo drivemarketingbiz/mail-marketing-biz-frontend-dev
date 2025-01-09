@@ -3,7 +3,7 @@ import { ScrapingJob } from "./job";
 export enum EmailCampaignStatus {
    DRAFT = "draft",
    SCHEDULED = "scheduled",
-   IN_PROGRESS = "in_progress",
+   ACTIVE = "active",
    COMPLETED = "completed",
    FAILED = "failed",
    CANCELLED = "cancelled",

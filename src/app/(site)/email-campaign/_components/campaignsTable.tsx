@@ -86,7 +86,7 @@ const columns: ColumnDef<EmailCampaign>[] = [
 				variant={
 					row.original.status === "completed"
 						? "default"
-						: row.original.status === "in_progress"
+						: row.original.status === "active"
 						? "secondary"
 						: row.original.status === "failed"
 						? "destructive"
@@ -267,7 +267,7 @@ export default function CampaignsTable({
 											)}
 											<DropdownMenuItem
 												onClick={() => setCampaignToDelete(campaign)}
-												disabled={campaign.status === "in_progress"}
+												disabled={campaign.status === "active"}
 											>
 												Delete Campaign
 											</DropdownMenuItem>

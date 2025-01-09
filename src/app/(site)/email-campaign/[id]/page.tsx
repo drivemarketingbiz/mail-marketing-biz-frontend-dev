@@ -405,7 +405,7 @@ export default function CampaignDetails() {
 									variant={
 										campaign.data.status === "completed"
 											? "default"
-											: campaign.data.status === "in_progress"
+											: campaign.data.status === "active"
 											? "secondary"
 											: campaign.data.status === "failed"
 											? "destructive"
