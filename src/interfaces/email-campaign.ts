@@ -18,6 +18,21 @@ export interface EmailSequenceStep {
    order: number;
 }
 
+export interface EmailDelivery {
+   id: string;
+   recipientEmail: string;
+   status: string;
+   sentAt: string | null;
+   hasReplied: boolean;
+   nextStepScheduledFor: string | null;
+   sequenceStopped: boolean;
+   currentStep: number;
+   errorMessage: string | null;
+   messageId: string | null;
+   repliedAt: string | null;
+   replyMessageId: string | null;
+}
+
 export interface EmailCampaign {
    id: string;
    name: string;
@@ -36,4 +51,5 @@ export interface EmailCampaign {
    updatedAt: Date;
    scrapingJob: ScrapingJob;
    errorMessage?: string;
+   deliveries: EmailDelivery[];
 } 

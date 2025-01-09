@@ -37,6 +37,11 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Progress } from "@/components/ui/progress";
+import { Separator } from "@/components/ui/separator";
+import { DataTable } from "@/components/dataTable";
+import { ColumnDef } from "@tanstack/react-table";
+import { EmailDelivery } from "@/interfaces/email-campaign";
 
 const campaignFormSchema = z.object({
 	name: z.string().min(2, "Campaign name must be at least 2 characters"),
@@ -134,6 +139,55 @@ export default function CampaignDetails() {
 			body: values,
 		});
 	};
+
+	const deliveryColumns: ColumnDef<EmailDelivery>[] = [
+		{
+			accessorKey: "recipientEmail",
+			header: "Recipient",
+		},
+		{
+			accessorKey: "status",
+			header: "Status",
+			cell: ({ row }) => (
+				<Badge
+					variant={
+						row.original.status === "sent"
+							? "secondary"
+							: row.original.status === "failed"
+							? "destructive"
+							: "outline"
+					}
+				>
+					{row.original.status}
+				</Badge>
+			),
+		},
+		{
+			accessorKey: "sentAt",
+			header: "Sent At",
+			cell: ({ row }) =>
+				row.original.sentAt
+					? format(new Date(row.original.sentAt), "PPP p")
+					: "-",
+		},
+		{
+			accessorKey: "hasReplied",
+			header: "Reply Status",
+			cell: ({ row }) => (
+				<Badge variant={row.original.hasReplied ? "default" : "outline"}>
+					{row.original.hasReplied ? "Replied" : "No Reply"}
+				</Badge>
+			),
+		},
+		{
+			accessorKey: "nextStepScheduledFor",
+			header: "Next Step",
+			cell: ({ row }) =>
+				row.original.nextStepScheduledFor && !row.original.sequenceStopped
+					? format(new Date(row.original.nextStepScheduledFor), "PPP p")
+					: "-",
+		},
+	];
 
 	if (isLoading) {
 		return (
@@ -437,10 +491,22 @@ export default function CampaignDetails() {
 
 							<div>
 								<p className="text-sm text-muted-foreground">Progress</p>
-								<p className="font-medium">
-									{campaign.data.emailsSent} / {campaign.data.totalRecipients}{" "}
-									emails sent
-								</p>
+								<div className="space-y-2">
+									<div className="flex justify-between items-center">
+										<span className="text-sm">Sent</span>
+										<span className="font-medium">
+											{campaign.data.emailsSent} /{" "}
+											{campaign.data.totalRecipients}
+										</span>
+									</div>
+									<Progress
+										value={
+											(campaign.data.emailsSent /
+												campaign.data.totalRecipients) *
+											100
+										}
+									/>
+								</div>
 							</div>
 
 							<div>
@@ -448,28 +514,58 @@ export default function CampaignDetails() {
 								<p className="font-medium">{campaign.data.emailsFailed}</p>
 							</div>
 
+							<Separator />
+
+							<div>
+								<p className="text-sm text-muted-foreground">
+									Scraping Job Details
+								</p>
+								<div className="mt-2 space-y-2">
+									<div className="flex justify-between">
+										<span className="text-sm">Source</span>
+										<span className="font-medium capitalize">
+											{campaign.data.scrapingJob.type}
+										</span>
+									</div>
+									<div className="flex justify-between">
+										<span className="text-sm">Total Contacts</span>
+										<span className="font-medium">
+											{campaign.data.scrapingJob.contactsScraped}
+										</span>
+									</div>
+									<div className="flex justify-between">
+										<span className="text-sm">Verified Emails</span>
+										<span className="font-medium">
+											{campaign.data.scrapingJob.verifiedEmails} /{" "}
+											{campaign.data.scrapingJob.emailsCollected}
+										</span>
+									</div>
+								</div>
+							</div>
+
+							<Separator />
+
 							<div>
 								<p className="text-sm text-muted-foreground">Created At</p>
 								<p className="font-medium">
 									{format(new Date(campaign.data.createdAt), "PPP")}
 								</p>
 							</div>
-
-							<div>
-								<p className="text-sm text-muted-foreground">Scraping Job</p>
-								<p className="font-medium">
-									{campaign.data.scrapingJob.username} (
-									{campaign.data.scrapingJob.type})
-								</p>
-								<p className="text-sm text-muted-foreground mt-1">
-									{campaign.data.scrapingJob.verifiedEmails} verified emails out
-									of {campaign.data.scrapingJob.emailsCollected} collected
-								</p>
-							</div>
 						</div>
 					</Card>
 				</div>
 			</div>
+
+			<Card className="p-6 mt-6">
+				<h3 className="text-lg font-semibold mb-4">Delivery Statistics</h3>
+				<div className="space-y-4">
+					<DataTable
+						title="Delivery Statistics"
+						columns={deliveryColumns}
+						data={campaign.data.deliveries || []}
+					/>
+				</div>
+			</Card>
 
 			<AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
 				<AlertDialogContent>
