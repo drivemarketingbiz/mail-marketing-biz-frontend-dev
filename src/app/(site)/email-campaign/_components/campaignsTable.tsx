@@ -62,8 +62,8 @@ const columns: ColumnDef<EmailCampaign>[] = [
 		cell: ({ row }) => (
 			<span>
 				{row.original.scheduledFor
-					? formatDate(row.original.scheduledFor)
-					: "Start Immediately"}
+					? formatDate(new Date(row.original.scheduledFor))
+					: "Started Immediately"}
 			</span>
 		),
 	},
