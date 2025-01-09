@@ -138,6 +138,11 @@ export default function WarmupConfigSheet({
 											<Select
 												onValueChange={field.onChange}
 												defaultValue={field.value}
+												disabled={
+													!emailConnections.data.some(
+														(connection) => connection.isDomainVerified
+													)
+												}
 											>
 												<FormControl>
 													<SelectTrigger>
@@ -145,14 +150,26 @@ export default function WarmupConfigSheet({
 													</SelectTrigger>
 												</FormControl>
 												<SelectContent>
-													{emailConnections?.data.map((connection) => (
-														<SelectItem
-															key={connection.id}
-															value={connection.id}
-														>
-															{connection.domainName}
-														</SelectItem>
-													))}
+													{emailConnections.data
+														.filter((connection) => connection.isDomainVerified)
+														.reduce((unique, connection) => {
+															const exists = unique.find(
+																(item) =>
+																	item.domainName === connection.domainName
+															);
+															if (!exists) {
+																unique.push(connection);
+															}
+															return unique;
+														}, [] as typeof emailConnections.data)
+														.map((connection) => (
+															<SelectItem
+																key={connection.id}
+																value={connection.domainName}
+															>
+																{connection.domainName}
+															</SelectItem>
+														))}
 												</SelectContent>
 											</Select>
 										) : (
@@ -184,47 +201,59 @@ export default function WarmupConfigSheet({
 								render={({ field }) => (
 									<FormItem>
 										<FormLabel>From Email</FormLabel>
-										<Select
-											onValueChange={field.onChange}
-											defaultValue={field.value}
-											disabled={!selectedConnectionId}
-										>
-											<FormControl>
-												<SelectTrigger>
-													<SelectValue
-														placeholder={
-															selectedConnectionId
-																? "Select email"
-																: "Select connection first"
-														}
+										<FormControl>
+											{emailConnections?.data &&
+											emailConnections.data.length > 0 ? (
+												<Select
+													onValueChange={field.onChange}
+													defaultValue={field.value}
+													disabled={!selectedConnectionId}
+												>
+													<FormControl>
+														<SelectTrigger>
+															<SelectValue
+																placeholder={
+																	selectedConnectionId
+																		? "Select sender email"
+																		: "Select a domain first"
+																}
+															/>
+														</SelectTrigger>
+													</FormControl>
+													<SelectContent>
+														{emailConnections.data
+															.filter(
+																(connection) =>
+																	connection.isDomainVerified &&
+																	connection.domainName === selectedConnectionId
+															)
+															.map((connection) => (
+																<SelectItem
+																	key={connection.senderEmail}
+																	value={connection.senderEmail}
+																>
+																	{connection.senderEmail}
+																</SelectItem>
+															))}
+													</SelectContent>
+												</Select>
+											) : (
+												<div className="space-y-2">
+													<Input
+														placeholder="from@example.com"
+														{...field}
+														disabled
 													/>
-												</SelectTrigger>
-											</FormControl>
-											<SelectContent>
-												{emailConnections?.data.find(
-													(conn) => conn.id === selectedConnectionId
-												)?.senderEmail && (
-													<SelectItem
-														key={
-															emailConnections.data.find(
-																(conn) => conn.id === selectedConnectionId
-															)?.senderEmail
-														}
-														value={
-															emailConnections.data.find(
-																(conn) => conn.id === selectedConnectionId
-															)?.senderEmail!
-														}
+													<Link
+														href="/connect-email"
+														className="text-sm text-primary hover:underline flex items-center gap-2"
 													>
-														{
-															emailConnections.data.find(
-																(conn) => conn.id === selectedConnectionId
-															)?.senderEmail
-														}
-													</SelectItem>
-												)}
-											</SelectContent>
-										</Select>
+														Connect an email server first
+														<ArrowRightIcon className="h-4 w-4" />
+													</Link>
+												</div>
+											)}
+										</FormControl>
 										<FormMessage />
 									</FormItem>
 								)}
