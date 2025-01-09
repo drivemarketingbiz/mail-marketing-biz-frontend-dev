@@ -59,7 +59,13 @@ const columns: ColumnDef<EmailCampaign>[] = [
 	{
 		accessorKey: "scheduledFor",
 		header: "Scheduled For",
-		cell: ({ row }) => <span>{formatDate(row.original.scheduledFor)}</span>,
+		cell: ({ row }) => (
+			<span>
+				{row.original.scheduledFor
+					? formatDate(row.original.scheduledFor)
+					: "Start Immediately"}
+			</span>
+		),
 	},
 	{
 		accessorKey: "totalRecipients",
