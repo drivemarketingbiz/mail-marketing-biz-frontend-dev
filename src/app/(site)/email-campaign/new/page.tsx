@@ -10,6 +10,7 @@ import {
 	FormItem,
 	FormLabel,
 	FormMessage,
+	FormDescription,
 } from "@/components/ui/form";
 import {
 	Select,
@@ -26,7 +27,7 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, ClockIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format, parse } from "date-fns";
 import { useApiMutation, useApiQuery } from "@/hooks/useApi";
@@ -51,35 +52,63 @@ import { CheckIcon } from "lucide-react";
 import React from "react";
 import { Switch } from "@/components/ui/switch";
 
-const campaignFormSchema = z.object({
-	name: z.string().min(2, "Campaign name must be at least 2 characters"),
-	domain: z.string().min(1, "Please select a domain"),
-	fromEmail: z.string().email("Invalid from email address"),
-	toEmail: z
-		.string()
-		.min(1, "Please select a recipient list or enter an email"),
-	replyToEmail: z.string().email("Invalid reply-to email address"),
-	senderName: z.string().min(2, "Sender name must be at least 2 characters"),
-	stopOnReply: z.boolean().default(true),
-	scheduleDate: z.object({
-		date: z.date({
-			required_error: "Please select a date",
-		}),
-		time: z.string().min(1, "Please select a time"),
-	}),
-	steps: z
-		.array(
-			z.object({
-				subject: z.string().min(1, "Subject is required"),
-				body: z.string().min(10, "Body must be at least 10 characters"),
-				waitDuration: z.number().min(0, "Wait duration must be 0 or greater"),
-				order: z.number(),
+const campaignFormSchema = z
+	.object({
+		name: z.string().min(2, "Campaign name must be at least 2 characters"),
+		domain: z.string().min(1, "Please select a domain"),
+		fromEmail: z.string().email("Invalid from email address"),
+		toEmail: z
+			.string()
+			.min(1, "Please select a recipient list or enter an email"),
+		replyToEmail: z.string().email("Invalid reply-to email address"),
+		senderName: z.string().min(2, "Sender name must be at least 2 characters"),
+		stopOnReply: z.boolean().default(true),
+		scheduleType: z.enum(["scheduled", "immediate"]),
+		scheduleDate: z
+			.object({
+				date: z.date({
+					required_error: "Please select a date",
+				}),
+				time: z.string().min(1, "Please select a time"),
 			})
-		)
-		.min(1, "At least one email step is required"),
-});
+			.optional(),
+		dailyLimit: z.number().min(1, "Daily limit must be at least 1").optional(),
+		steps: z
+			.array(
+				z.object({
+					subject: z.string().min(1, "Subject is required"),
+					body: z.string().min(10, "Body must be at least 10 characters"),
+					waitDuration: z.number().min(0, "Wait duration must be 0 or greater"),
+					order: z.number(),
+				})
+			)
+			.min(1, "At least one email step is required"),
+	})
+	.refine(
+		(data) => {
+			if (data.scheduleType === "scheduled" && !data.scheduleDate) {
+				return false;
+			}
+			return true;
+		},
+		{
+			message: "Schedule date and time are required for scheduled campaigns",
+			path: ["scheduleDate"],
+		}
+	)
+	.refine(
+		(data) => {
+			if (data.scheduleType === "immediate" && !data.dailyLimit) {
+				return false;
+			}
+			return true;
+		},
+		{
+			message: "Daily limit is required for immediate campaigns",
+			path: ["dailyLimit"],
+		}
+	);
 
-// First, let's add a type for tracking progress
 type StepStatus = "pending" | "in_progress" | "completed";
 
 interface ProgressStep {
@@ -89,7 +118,6 @@ interface ProgressStep {
 	status: StepStatus;
 }
 
-// Add this before the component
 const REQUIRED_FIELDS_BY_STEP = {
 	details: ["name", "domain", "fromEmail", "senderName", "replyToEmail"],
 	recipients: ["toEmail"],
@@ -108,10 +136,8 @@ export default function NewCampaignPage() {
 			replyToEmail: "",
 			senderName: "",
 			stopOnReply: true,
-			scheduleDate: {
-				date: undefined,
-				time: "",
-			},
+			scheduleType: "scheduled",
+			dailyLimit: 10,
 		},
 	});
 
@@ -250,23 +276,30 @@ export default function NewCampaignPage() {
 	}, [emailSteps]);
 
 	function onSubmit(values: z.infer<typeof campaignFormSchema>) {
-		const scheduledDateTime = new Date(values.scheduleDate.date);
-		const [hours, minutes] = values.scheduleDate.time.split(":");
-		scheduledDateTime.setHours(parseInt(hours), parseInt(minutes));
+		const payload: any = {
+			name: values.name,
+			domain: values.domain,
+			fromEmail: values.fromEmail,
+			replyToEmail: values.replyToEmail,
+			senderName: values.senderName,
+			stopOnReply: values.stopOnReply,
+			scrapingJobId: values.toEmail,
+			steps: values.steps,
+		};
+
+		if (values.scheduleType === "scheduled" && values.scheduleDate) {
+			const scheduledDateTime = new Date(values.scheduleDate.date);
+			const [hours, minutes] = values.scheduleDate.time.split(":");
+			scheduledDateTime.setHours(parseInt(hours), parseInt(minutes));
+			payload.scheduledFor = scheduledDateTime.toISOString();
+		} else {
+			payload.dailyLimit = values.dailyLimit;
+			payload.startImmediately = true;
+		}
 
 		createCampaign({
 			params: {},
-			body: {
-				name: values.name,
-				domain: values.domain,
-				fromEmail: values.fromEmail,
-				replyToEmail: values.replyToEmail,
-				senderName: values.senderName,
-				stopOnReply: values.stopOnReply,
-				scheduledFor: scheduledDateTime.toISOString(),
-				scrapingJobId: values.toEmail,
-				steps: values.steps,
-			},
+			body: payload,
 		});
 	}
 
@@ -737,111 +770,160 @@ export default function NewCampaignPage() {
 									</div>
 								</div>
 
-								<div className="grid grid-cols-2 gap-4">
-									<FormField
-										control={form.control}
-										name="scheduleDate.date"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Schedule Date</FormLabel>
-												<Popover>
-													<PopoverTrigger asChild>
-														<FormControl>
-															<Button
-																variant="outline"
-																className={cn(
-																	"w-full pl-3 text-left font-normal",
-																	!field.value && "text-muted-foreground"
-																)}
-															>
-																{field.value ? (
-																	format(field.value, "PPP")
-																) : (
-																	<span>Pick a date</span>
-																)}
-																<CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-															</Button>
-														</FormControl>
-													</PopoverTrigger>
-													<PopoverContent className="w-auto p-0" align="start">
-														<Calendar
-															mode="single"
-															selected={field.value}
-															onSelect={field.onChange}
-															disabled={(date) =>
-																date < new Date() ||
-																date < new Date("1900-01-01")
-															}
-														/>
-													</PopoverContent>
-												</Popover>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
+								<FormField
+									control={form.control}
+									name="scheduleType"
+									render={({ field }) => (
+										<FormItem className="mb-4">
+											<FormLabel>Schedule Type</FormLabel>
+											<Select
+												onValueChange={(value) => {
+													field.onChange(value);
+													if (value === "immediate") {
+														form.setValue("scheduleDate", undefined);
+													} else {
+														form.setValue("dailyLimit", undefined);
+													}
+												}}
+												defaultValue={field.value}
+											>
+												<FormControl>
+													<SelectTrigger>
+														<SelectValue placeholder="Select schedule type" />
+													</SelectTrigger>
+												</FormControl>
+												<SelectContent>
+													<SelectItem value="scheduled">
+														Scheduled Date & Time
+													</SelectItem>
+													<SelectItem value="immediate">
+														Start Immediately
+													</SelectItem>
+												</SelectContent>
+											</Select>
+										</FormItem>
+									)}
+								/>
 
-									<FormField
-										control={form.control}
-										name="scheduleDate.time"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Schedule Time</FormLabel>
-												<Popover>
-													<PopoverTrigger asChild>
-														<FormControl>
-															<Button
-																variant="outline"
-																className={cn(
-																	"w-full pl-3 text-left font-normal",
-																	!field.value && "text-muted-foreground"
-																)}
-															>
-																{field.value ? (
-																	format(
-																		parse(field.value, "HH:mm", new Date()),
-																		"hh:mm a"
-																	)
-																) : (
-																	<span>Pick a time</span>
-																)}
-																<svg
-																	className="ml-auto h-4 w-4 opacity-50"
-																	width="15"
-																	height="15"
-																	viewBox="0 0 15 15"
-																	fill="none"
-																	xmlns="http://www.w3.org/2000/svg"
+								{form.watch("scheduleType") === "scheduled" ? (
+									<div className="grid grid-cols-2 gap-4">
+										<FormField
+											control={form.control}
+											name="scheduleDate.date"
+											render={({ field }) => (
+												<FormItem>
+													<FormLabel>Schedule Date</FormLabel>
+													<Popover>
+														<PopoverTrigger asChild>
+															<FormControl>
+																<Button
+																	variant="outline"
+																	className={cn(
+																		"w-full pl-3 text-left font-normal",
+																		!field.value && "text-muted-foreground"
+																	)}
 																>
-																	<path
-																		d="M7.5 0.875C3.84375 0.875 0.875 3.84375 0.875 7.5C0.875 11.1562 3.84375 14.125 7.5 14.125C11.1562 14.125 14.125 11.1562 14.125 7.5C14.125 3.84375 11.1562 0.875 7.5 0.875ZM7.5 12.875C4.53125 12.875 2.125 10.4688 2.125 7.5C2.125 4.53125 4.53125 2.125 7.5 2.125C10.4688 2.125 12.875 4.53125 12.875 7.5C12.875 10.4688 10.4688 12.875 7.5 12.875ZM9.875 7.5C9.875 7.84375 9.59375 8.125 9.25 8.125H7.5C7.15625 8.125 6.875 7.84375 6.875 7.5V4.75C6.875 4.40625 7.15625 4.125 7.5 4.125C7.84375 4.125 8.125 4.40625 8.125 4.75V6.875H9.25C9.59375 6.875 9.875 7.15625 9.875 7.5Z"
-																		fill="currentColor"
-																	/>
-																</svg>
-															</Button>
-														</FormControl>
-													</PopoverTrigger>
-													<PopoverContent className="w-auto p-4" align="start">
-														<div className="space-y-2">
-															<div className="grid gap-2">
-																<div className="grid gap-1">
-																	<Input
-																		type="time"
-																		value={field.value}
-																		onChange={(e) =>
-																			field.onChange(e.target.value)
-																		}
-																		className="w-[160px]"
-																	/>
+																	{field.value ? (
+																		format(field.value, "PPP")
+																	) : (
+																		<span>Pick a date</span>
+																	)}
+																	<CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+																</Button>
+															</FormControl>
+														</PopoverTrigger>
+														<PopoverContent
+															className="w-auto p-0"
+															align="start"
+														>
+															<Calendar
+																mode="single"
+																selected={field.value}
+																onSelect={field.onChange}
+																disabled={(date) =>
+																	date < new Date() ||
+																	date < new Date("1900-01-01")
+																}
+															/>
+														</PopoverContent>
+													</Popover>
+													<FormMessage />
+												</FormItem>
+											)}
+										/>
+
+										<FormField
+											control={form.control}
+											name="scheduleDate.time"
+											render={({ field }) => (
+												<FormItem>
+													<FormLabel>Schedule Time</FormLabel>
+													<Popover>
+														<PopoverTrigger asChild>
+															<FormControl>
+																<Button
+																	variant="outline"
+																	className={cn(
+																		"w-full pl-3 text-left font-normal",
+																		!field.value && "text-muted-foreground"
+																	)}
+																>
+																	{field.value || <span>Pick a time</span>}
+																	<ClockIcon className="ml-auto h-4 w-4 opacity-50" />
+																</Button>
+															</FormControl>
+														</PopoverTrigger>
+														<PopoverContent
+															className="w-auto p-4"
+															align="start"
+														>
+															<div className="space-y-2">
+																<div className="grid gap-2">
+																	<div className="grid gap-1">
+																		<Input
+																			type="time"
+																			value={field.value}
+																			onChange={(e) =>
+																				field.onChange(e.target.value)
+																			}
+																			className="w-[160px]"
+																		/>
+																	</div>
 																</div>
 															</div>
-														</div>
-													</PopoverContent>
-												</Popover>
+														</PopoverContent>
+													</Popover>
+													<FormMessage />
+												</FormItem>
+											)}
+										/>
+									</div>
+								) : (
+									<FormField
+										control={form.control}
+										name="dailyLimit"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>Daily Email Limit</FormLabel>
+												<FormControl>
+													<Input
+														type="number"
+														min={1}
+														placeholder="Enter daily email limit"
+														{...field}
+														onChange={(e) =>
+															field.onChange(Number(e.target.value))
+														}
+													/>
+												</FormControl>
+												<FormDescription>
+													Maximum number of emails to send per day
+												</FormDescription>
 												<FormMessage />
 											</FormItem>
 										)}
 									/>
-								</div>
+								)}
 							</Card>
 
 							<div className="flex justify-end space-x-4 pb-6">
@@ -882,15 +964,26 @@ export default function NewCampaignPage() {
 								<div>
 									<p className="text-sm text-muted-foreground">Schedule</p>
 									<p className="font-medium">
-										{form.watch("scheduleDate.date") ? (
+										{form.watch("scheduleType") === "scheduled" ? (
+											form.watch("scheduleDate.date") ? (
+												<>
+													{format(form.watch("scheduleDate.date"), "PPP")}
+													{form.watch("scheduleDate.time") && (
+														<span> at {form.watch("scheduleDate.time")}</span>
+													)}
+												</>
+											) : (
+												"Date not set"
+											)
+										) : (
 											<>
-												{format(form.watch("scheduleDate.date"), "PPP")}
-												{form.watch("scheduleDate.time") && (
-													<span> at {form.watch("scheduleDate.time")}</span>
+												Immediate start
+												{form.watch("dailyLimit") && (
+													<span className="block text-sm text-muted-foreground mt-1">
+														{form.watch("dailyLimit")} emails per day
+													</span>
 												)}
 											</>
-										) : (
-											"Not scheduled"
 										)}
 									</p>
 								</div>
