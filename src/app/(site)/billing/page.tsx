@@ -266,8 +266,9 @@ const BillingPage: React.FC = () => {
 								<span className="text-muted-foreground">Email Collection</span>
 								<span className="font-medium">
 									{usage?.data?.emailsCollected?.toLocaleString() ?? 0} /{" "}
-									{activeSubscription?.data.plan.features.maxEmails.toLocaleString() ??
-										0}
+									{activeSubscription?.data.plan.features.maxEmails === -1
+										? "Unlimited"
+										: activeSubscription.data.plan.features.maxEmails.toLocaleString()}
 								</span>
 							</div>
 							<Progress
