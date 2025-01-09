@@ -49,6 +49,7 @@ import { CheckCircleIcon } from "lucide-react";
 import { PlusIcon } from "lucide-react";
 import { CheckIcon } from "lucide-react";
 import React from "react";
+import { Switch } from "@/components/ui/switch";
 
 const campaignFormSchema = z.object({
 	name: z.string().min(2, "Campaign name must be at least 2 characters"),
@@ -596,6 +597,24 @@ export default function NewCampaignPage() {
 										<PlusIcon className="h-4 w-4" /> Add Email
 									</Button>
 								</div>
+
+								<FormField
+									control={form.control}
+									name="stopOnReply"
+									render={({ field }) => (
+										<FormItem className="flex items-center gap-3 my-6">
+											<FormControl>
+												<Switch
+													checked={field.value}
+													onCheckedChange={field.onChange}
+												/>
+											</FormControl>
+											<FormLabel className="!m-0">
+												Stop sequence if recipient replies
+											</FormLabel>
+										</FormItem>
+									)}
+								/>
 
 								<div className="space-y-8">
 									{emailSteps.map((step, index) => (
