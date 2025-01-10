@@ -38,7 +38,6 @@ import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import Link from "next/link";
 import VerifyEmailsDialog from "./verifyEmailsDialog";
-import { MdOutlineVerifiedUser } from "react-icons/md";
 
 const columns: ColumnDef<ScrapingJob>[] = [
 	{
@@ -113,6 +112,8 @@ export default function ScrapingJobsTable() {
 	const [jobToDelete, setJobToDelete] = useState<ScrapingJob | null>(null);
 	const [verifyDialogOpen, setVerifyDialogOpen] = useState(false);
 	const [selectedJob, setSelectedJob] = useState<ScrapingJob | null>(null);
+	const [jobToPause, setJobToPause] = useState<ScrapingJob | null>(null);
+	const [jobToResume, setJobToResume] = useState<ScrapingJob | null>(null);
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
@@ -177,8 +178,8 @@ export default function ScrapingJobsTable() {
 		}
 	};
 
-	const { mutate: verifyEmails } = useApiMutation(
-		`/scraping-jobs/${selectedJob?.id}/verify-emails`,
+	const { mutate: verifyEmails } = useApiMutation<unknown, {}, { id: string }>(
+		(params) => `/scraping-jobs/${params.id}/verify-emails`,
 		"POST",
 		{
 			onSuccess: () => {
@@ -195,9 +196,57 @@ export default function ScrapingJobsTable() {
 		}
 	);
 
-	const handleVerifyEmails = () => {
-		if (selectedJob) {
-			verifyEmails({ params: {}, body: {} });
+	const handleVerifyEmails = ({ id }: { id: string }) => {
+		verifyEmails({ params: { id }, body: {} });
+	};
+
+	const { mutate: pauseScraping, isPending: isPausing } = useApiMutation<
+		unknown,
+		{},
+		{ id: string }
+	>((params) => `/scraping-jobs/${params.id}/pause`, "POST", {
+		onSuccess: () => {
+			toast({
+				title: "Scraping paused",
+				description: "The scraping process has been paused.",
+			});
+			refetchScrapingJobs();
+			refetchScrapingStats(["scraping-jobs-stats"]);
+			setJobToPause(null);
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
+
+	const { mutate: resumeScraping, isPending: isResuming } = useApiMutation<
+		unknown,
+		{},
+		{ id: string }
+	>((params) => `/scraping-jobs/${params.id}/resume`, "POST", {
+		onSuccess: () => {
+			toast({
+				title: "Scraping resumed",
+				description: "The scraping process has been resumed.",
+			});
+			refetchScrapingJobs();
+			refetchScrapingStats(["scraping-jobs-stats"]);
+			setJobToResume(null);
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
+
+	const handlePauseConfirm = () => {
+		if (jobToPause) {
+			pauseScraping({ params: { id: jobToPause.id }, body: {} });
+		}
+	};
+
+	const handleResumeConfirm = () => {
+		if (jobToResume) {
+			resumeScraping({ params: { id: jobToResume.id }, body: {} });
 		}
 	};
 
@@ -211,20 +260,28 @@ export default function ScrapingJobsTable() {
 						id: "actions",
 						cell: ({ row }) => {
 							const scrapingJob = row.original;
+							const canPause =
+								scrapingJob.status === ScrapingStatus.IN_PROGRESS;
+							const canResume = scrapingJob.status === ScrapingStatus.PAUSED;
+
 							return (
 								<div className="flex items-center justify-end">
-									{scrapingJob.status === ScrapingStatus.COMPLETED && (
+									{canPause && (
 										<Button
 											variant="link"
 											size="sm"
-											className="flex items-center justify-center gap-2"
-											icon={<MdOutlineVerifiedUser />}
-											onClick={() => {
-												setSelectedJob(scrapingJob);
-												setVerifyDialogOpen(true);
-											}}
+											onClick={() => setJobToPause(scrapingJob)}
 										>
-											Verify Emails
+											Pause
+										</Button>
+									)}
+									{canResume && (
+										<Button
+											variant="link"
+											size="sm"
+											onClick={() => setJobToResume(scrapingJob)}
+										>
+											Resume
 										</Button>
 									)}
 									<DropdownMenu>
@@ -252,6 +309,20 @@ export default function ScrapingJobsTable() {
 											>
 												Delete Job
 											</DropdownMenuItem>
+											{canPause && (
+												<DropdownMenuItem
+													onClick={() => setJobToPause(scrapingJob)}
+												>
+													Pause Job
+												</DropdownMenuItem>
+											)}
+											{canResume && (
+												<DropdownMenuItem
+													onClick={() => setJobToResume(scrapingJob)}
+												>
+													Resume Job
+												</DropdownMenuItem>
+											)}
 										</DropdownMenuContent>
 									</DropdownMenu>
 								</div>
@@ -292,10 +363,64 @@ export default function ScrapingJobsTable() {
 				</AlertDialogContent>
 			</AlertDialog>
 
+			<AlertDialog open={!!jobToPause} onOpenChange={() => setJobToPause(null)}>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>
+							Are you sure you want to pause the scraping job for{" "}
+							{jobToPause?.username}?
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							This action will pause the scraping process. You can resume it
+							later.
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={handlePauseConfirm}
+							disabled={isPausing}
+						>
+							{isPausing ? "Pausing..." : "Pause"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+
+			<AlertDialog
+				open={!!jobToResume}
+				onOpenChange={() => setJobToResume(null)}
+			>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>
+							Are you sure you want to resume the scraping job for{" "}
+							{jobToResume?.username}?
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							This action will resume the scraping process.
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={handleResumeConfirm}
+							disabled={isResuming}
+						>
+							{isResuming ? "Resuming..." : "Resume"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+
 			<VerifyEmailsDialog
 				isOpen={verifyDialogOpen}
 				onClose={() => setVerifyDialogOpen(false)}
-				onVerify={handleVerifyEmails}
+				onVerify={() => {
+					if (selectedJob) {
+						handleVerifyEmails({ id: selectedJob.id });
+					}
+				}}
 				emailCount={selectedJob?.emailsCollected || 0}
 			/>
 		</>

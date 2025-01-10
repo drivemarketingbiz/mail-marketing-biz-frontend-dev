@@ -2,7 +2,8 @@ export enum ScrapingStatus {
    COMPLETED = "completed",
    PENDING = "pending",
    FAILED = "failed",
-   IN_PROGRESS = "in-progress"
+   IN_PROGRESS = "in-progress",
+   PAUSED = "paused"
 }
 
 export enum ScrapingMethod {
