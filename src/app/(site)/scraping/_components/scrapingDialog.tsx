@@ -88,6 +88,8 @@ export default function ScrapingDialog({
 					type: "linkedin",
 					scrapLimit: values.scrapLimit,
 					searchQuery: searchParts.join(" AND "),
+					isContinuous: values.isContinuous,
+					contactListId: values.contactListId,
 				},
 			});
 		} else {
@@ -121,6 +123,8 @@ export default function ScrapingDialog({
 				scrapeComments: values.scrapeComments,
 				scrapeLikes: values.scrapeLikes,
 				method: values.scrapingType,
+				isContinuous: values.isContinuous,
+				contactListId: values.contactListId,
 			},
 		});
 	};

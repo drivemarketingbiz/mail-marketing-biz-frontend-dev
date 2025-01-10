@@ -1,210 +1,299 @@
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
+import {
+	Form,
+	FormField,
+	FormItem,
+	FormLabel,
+	FormControl,
+	FormMessage,
+	FormDescription,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Switch } from "@/components/ui/switch";
+import { useApiQuery } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
+import { Contact } from "@/interfaces/job";
+import {
+	Select,
+	SelectTrigger,
+	SelectValue,
+	SelectContent,
+	SelectItem,
+} from "@/components/ui/select";
 
-export const instagramFormSchema = z.object({
-  scrapingType: z.enum(["username", "post"]),
-  username: z.string().optional(),
-  postLink: z.string().optional(),
-  scrapLimit: z.string().min(1, "Scrap limit is required"),
-  scrapeFollowers: z.boolean().default(false),
-  scrapeFollowing: z.boolean().default(false),
-  scrapeComments: z.boolean().default(false),
-  scrapeLikes: z.boolean().default(false),
-}).superRefine((data, ctx) => {
-  if (data.scrapingType === "username" && !data.username) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: "Username is required",
-      path: ["username"],
-    });
-  }
+export const instagramFormSchema = z
+	.object({
+		scrapingType: z.enum(["username", "post"]),
+		username: z.string().optional(),
+		postLink: z.string().optional(),
+		scrapLimit: z.string(),
+		scrapeFollowers: z.boolean().default(false),
+		scrapeFollowing: z.boolean().default(false),
+		scrapeComments: z.boolean().default(false),
+		scrapeLikes: z.boolean().default(false),
+		contactListId: z.string().optional(),
+		isContinuous: z.boolean().default(false),
+	})
+	.superRefine((data, ctx) => {
+		if (data.scrapingType === "username" && !data.username) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				message: "Username is required",
+				path: ["username"],
+			});
+		}
 
-  if (data.scrapingType === "post" && !data.postLink) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: "Post link is required",
-      path: ["postLink"],
-    });
-  }
-});
+		if (data.scrapingType === "post" && !data.postLink) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				message: "Post link is required",
+				path: ["postLink"],
+			});
+		}
+
+		if (data.isContinuous) {
+			const limit = parseInt(data.scrapLimit || "0");
+			if (isNaN(limit) || limit < 5 || limit > 1000) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: "Daily lead limit must be between 5 and 1000",
+					path: ["scrapLimit"],
+				});
+			}
+		}
+	});
 
 interface InstagramFormProps {
-  onSubmit: (values: z.infer<typeof instagramFormSchema>) => void;
-  isLoading: boolean;
+	onSubmit: (values: z.infer<typeof instagramFormSchema>) => void;
+	isLoading: boolean;
 }
 
 export function InstagramForm({ onSubmit, isLoading }: InstagramFormProps) {
-  const form = useForm<z.infer<typeof instagramFormSchema>>({
-    resolver: zodResolver(instagramFormSchema),
-    defaultValues: {
-      scrapingType: "username",
-      username: "",
-      postLink: "",
-      scrapLimit: "",
-      scrapeFollowers: false,
-      scrapeFollowing: false,
-      scrapeComments: false,
-      scrapeLikes: false,
-    },
-  });
+	const form = useForm<z.infer<typeof instagramFormSchema>>({
+		resolver: zodResolver(instagramFormSchema),
+		defaultValues: {
+			scrapingType: "username",
+			username: "",
+			postLink: "",
+			scrapLimit: "",
+			scrapeFollowers: false,
+			scrapeFollowing: false,
+			scrapeComments: false,
+			scrapeLikes: false,
+			contactListId: "",
+			isContinuous: false,
+		},
+	});
 
-  return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <Tabs
-          defaultValue={form.watch("scrapingType")}
-          onValueChange={(value) =>
-            form.setValue("scrapingType", value as "username" | "post")
-          }
-        >
-          <TabsList className="grid w-full grid-cols-2 mb-4">
-            <TabsTrigger value="username">Username</TabsTrigger>
-            <TabsTrigger value="post">Post Link</TabsTrigger>
-          </TabsList>
+	const isContinuous = form.watch("isContinuous");
+	const contactLists = useApiQuery<Response<Contact[]>>(
+		["contact-lists"],
+		"/contact"
+	);
 
-          <TabsContent value="username" className="space-y-4">
-            <FormField
-              control={form.control}
-              name="username"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Username</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter Instagram username" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="scrapLimit"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Scrap Limit</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      placeholder="Enter number of emails you want to collect"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <div className="flex space-x-4">
-              <FormField
-                control={form.control}
-                name="scrapeFollowers"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-center gap-2">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                    <FormLabel className="!m-0">Scrape Followers</FormLabel>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="scrapeFollowing"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-center gap-2">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                    <FormLabel className="!m-0">Scrape Following</FormLabel>
-                  </FormItem>
-                )}
-              />
-            </div>
-          </TabsContent>
+	return (
+		<Form {...form}>
+			<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+				<Tabs
+					defaultValue={form.watch("scrapingType")}
+					onValueChange={(value) =>
+						form.setValue("scrapingType", value as "username" | "post")
+					}
+				>
+					<TabsList className="grid w-full grid-cols-2 mb-4">
+						<TabsTrigger value="username">Username</TabsTrigger>
+						<TabsTrigger value="post">Post Link</TabsTrigger>
+					</TabsList>
 
-          <TabsContent value="post" className="space-y-4">
-            <FormField
-              control={form.control}
-              name="postLink"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Post Link</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter Instagram post link" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="scrapLimit"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Scrap Limit</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      placeholder="Enter number of emails you want to collect"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <div className="flex space-x-4">
-              <FormField
-                control={form.control}
-                name="scrapeComments"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-center gap-2">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                    <FormLabel className="!m-0">Scrape Comments</FormLabel>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="scrapeLikes"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-center gap-2">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                    <FormLabel className="!m-0">Scrape Likes</FormLabel>
-                  </FormItem>
-                )}
-              />
-            </div>
-          </TabsContent>
-        </Tabs>
+					<TabsContent value="username" className="space-y-4">
+						<FormField
+							control={form.control}
+							name="username"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel>Username</FormLabel>
+									<FormControl>
+										<Input placeholder="Enter Instagram username" {...field} />
+									</FormControl>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
+						<div className="flex space-x-4">
+							<FormField
+								control={form.control}
+								name="scrapeFollowers"
+								render={({ field }) => (
+									<FormItem className="flex flex-row items-center gap-2">
+										<FormControl>
+											<Checkbox
+												checked={field.value}
+												onCheckedChange={field.onChange}
+											/>
+										</FormControl>
+										<FormLabel className="!m-0">Scrape Followers</FormLabel>
+									</FormItem>
+								)}
+							/>
+							<FormField
+								control={form.control}
+								name="scrapeFollowing"
+								render={({ field }) => (
+									<FormItem className="flex flex-row items-center gap-2">
+										<FormControl>
+											<Checkbox
+												checked={field.value}
+												onCheckedChange={field.onChange}
+											/>
+										</FormControl>
+										<FormLabel className="!m-0">Scrape Following</FormLabel>
+									</FormItem>
+								)}
+							/>
+						</div>
+					</TabsContent>
 
-        <div className="flex justify-end">
-          <Button type="submit" loading={isLoading}>
-            Start Collecting
-          </Button>
-        </div>
-      </form>
-    </Form>
-  );
-} 
+					<TabsContent value="post" className="space-y-4">
+						<FormField
+							control={form.control}
+							name="postLink"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel>Post Link</FormLabel>
+									<FormControl>
+										<Input placeholder="Enter Instagram post link" {...field} />
+									</FormControl>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
+						<div className="flex space-x-4">
+							<FormField
+								control={form.control}
+								name="scrapeComments"
+								render={({ field }) => (
+									<FormItem className="flex flex-row items-center gap-2">
+										<FormControl>
+											<Checkbox
+												checked={field.value}
+												onCheckedChange={field.onChange}
+											/>
+										</FormControl>
+										<FormLabel className="!m-0">Scrape Comments</FormLabel>
+									</FormItem>
+								)}
+							/>
+							<FormField
+								control={form.control}
+								name="scrapeLikes"
+								render={({ field }) => (
+									<FormItem className="flex flex-row items-center gap-2">
+										<FormControl>
+											<Checkbox
+												checked={field.value}
+												onCheckedChange={field.onChange}
+											/>
+										</FormControl>
+										<FormLabel className="!m-0">Scrape Likes</FormLabel>
+									</FormItem>
+								)}
+							/>
+						</div>
+					</TabsContent>
+				</Tabs>
+
+				<FormField
+					control={form.control}
+					name="isContinuous"
+					render={({ field }) => (
+						<FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+							<div className="space-y-0.5">
+								<FormLabel className="text-base">Continuous Scraping</FormLabel>
+								<FormDescription>
+									Automatically scrape new profiles periodically
+								</FormDescription>
+							</div>
+							<FormControl>
+								<Switch
+									checked={field.value}
+									onCheckedChange={field.onChange}
+								/>
+							</FormControl>
+						</FormItem>
+					)}
+				/>
+
+				{isContinuous && Number(contactLists.data?.data?.length) > 0 && (
+					<FormField
+						control={form.control}
+						name="contactListId"
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel>Contact List (Optional)</FormLabel>
+								<Select
+									onValueChange={field.onChange}
+									defaultValue={field.value}
+								>
+									<FormControl>
+										<SelectTrigger>
+											<SelectValue placeholder="Select a contact list" />
+										</SelectTrigger>
+									</FormControl>
+									<SelectContent>
+										{contactLists.data?.data?.map((list) => (
+											<SelectItem key={list.id} value={list.id}>
+												{list.name}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
+								<FormDescription>
+									Choose a list to save the scraped contacts
+								</FormDescription>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+				)}
+
+				<FormField
+					control={form.control}
+					name="scrapLimit"
+					render={({ field }) => (
+						<FormItem>
+							<FormLabel>
+								{isContinuous ? "Daily Lead Limit" : "Scrap Limit"}
+							</FormLabel>
+							<FormControl>
+								<Input
+									type="number"
+									placeholder={
+										isContinuous
+											? "Enter number of leads to collect per day (5-1000)"
+											: "Enter number of emails you want to collect"
+									}
+									{...field}
+								/>
+							</FormControl>
+							<FormDescription>
+								{isContinuous && "Recommended range: 5-1000 leads per day"}
+							</FormDescription>
+							<FormMessage />
+						</FormItem>
+					)}
+				/>
+
+				<div className="flex justify-end">
+					<Button type="submit" loading={isLoading}>
+						Start Collecting
+					</Button>
+				</div>
+			</form>
+		</Form>
+	);
+}

@@ -19,6 +19,8 @@ export const linkedinFormSchema = z
 		scrapLimit: z.string().optional(),
 		linkedinUrls: z.string().optional(),
 		csvFile: z.any().optional(),
+		contactListId: z.string().optional(),
+		isContinuous: z.boolean().default(false),
 	})
 	.superRefine((data, ctx) => {
 		switch (data.activeTab) {
@@ -29,6 +31,17 @@ export const linkedinFormSchema = z
 						message: "Scrap limit is required",
 						path: ["scrapLimit"],
 					});
+				}
+
+				if (data.isContinuous) {
+					const limit = parseInt(data.scrapLimit || "0");
+					if (isNaN(limit) || limit < 5 || limit > 1000) {
+						ctx.addIssue({
+							code: z.ZodIssueCode.custom,
+							message: "Daily lead limit must be between 5 and 1000",
+							path: ["scrapLimit"],
+						});
+					}
 				}
 
 				const hasSearchField = !!(

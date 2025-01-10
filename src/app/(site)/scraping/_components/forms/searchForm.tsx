@@ -5,16 +5,34 @@ import {
 	FormLabel,
 	FormControl,
 	FormMessage,
+	FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { linkedinFormSchema } from "./linkedinForm";
 import { z } from "zod";
+import { Switch } from "@/components/ui/switch";
+import {
+	Select,
+	SelectTrigger,
+	SelectValue,
+	SelectContent,
+	SelectItem,
+} from "@/components/ui/select";
+import { useApiQuery } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
+import { Contact } from "@/interfaces/job";
 
 interface SearchFormProps {
 	form: UseFormReturn<z.infer<typeof linkedinFormSchema>>;
 }
 
 export function SearchForm({ form }: SearchFormProps) {
+	const isContinuous = form.watch("isContinuous");
+	const contactLists = useApiQuery<Response<Contact[]>>(
+		["contact-lists"],
+		"/contacts"
+	);
+
 	return (
 		<div className="space-y-4">
 			<div className="grid grid-cols-2 gap-4">
@@ -93,17 +111,75 @@ export function SearchForm({ form }: SearchFormProps) {
 
 			<FormField
 				control={form.control}
+				name="isContinuous"
+				render={({ field }) => (
+					<FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+						<div className="space-y-0.5">
+							<FormLabel className="text-base">Continuous Scraping</FormLabel>
+							<FormDescription>
+								Automatically scrape new profiles that match your search
+								criteria
+							</FormDescription>
+						</div>
+						<FormControl>
+							<Switch checked={field.value} onCheckedChange={field.onChange} />
+						</FormControl>
+					</FormItem>
+				)}
+			/>
+
+			{isContinuous && Number(contactLists.data?.data?.length) > 0 && (
+				<FormField
+					control={form.control}
+					name="contactListId"
+					render={({ field }) => (
+						<FormItem>
+							<FormLabel>Contact List (Optional)</FormLabel>
+							<Select onValueChange={field.onChange} defaultValue={field.value}>
+								<FormControl>
+									<SelectTrigger>
+										<SelectValue placeholder="Select a contact list" />
+									</SelectTrigger>
+								</FormControl>
+								<SelectContent>
+									{contactLists.data?.data?.map((list) => (
+										<SelectItem key={list.id} value={list.id}>
+											{list.name}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+							<FormDescription>
+								Choose a list to save the scraped contacts
+							</FormDescription>
+							<FormMessage />
+						</FormItem>
+					)}
+				/>
+			)}
+
+			<FormField
+				control={form.control}
 				name="scrapLimit"
 				render={({ field }) => (
 					<FormItem>
-						<FormLabel>Scrap Limit</FormLabel>
+						<FormLabel>
+							{isContinuous ? "Daily Lead Limit" : "Scrap Limit"}
+						</FormLabel>
 						<FormControl>
 							<Input
 								type="number"
-								placeholder="Enter number of emails you want to collect"
+								placeholder={
+									isContinuous
+										? "Enter number of leads to collect per day (5-1000)"
+										: "Enter number of emails you want to collect"
+								}
 								{...field}
 							/>
 						</FormControl>
+						<FormDescription>
+							{isContinuous && "Recommended range: 5-1000 leads per day"}
+						</FormDescription>
 						<FormMessage />
 					</FormItem>
 				)}
