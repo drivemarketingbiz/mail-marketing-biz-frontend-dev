@@ -2,7 +2,7 @@ export enum ScrapingStatus {
    COMPLETED = "completed",
    PENDING = "pending",
    FAILED = "failed",
-   IN_PROGRESS = "in-progress",
+   ACTIVE = "active",
    PAUSED = "paused"
 }
 
@@ -64,6 +64,12 @@ export interface ScrapingJob {
 
    createdAt: string;
    updatedAt: string;
+
+   isContinuous: boolean;
+   dailyEmailsScraped: number;
+   dailyScrapLimit: string;
+   lastDailyReset: string;
+   scrapeRate?: number;
 }
 
 export enum VerificationStatus {

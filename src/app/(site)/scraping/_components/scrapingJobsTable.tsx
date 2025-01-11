@@ -38,6 +38,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import Link from "next/link";
 import VerifyEmailsDialog from "./verifyEmailsDialog";
+import { MdPause, MdPlayArrow } from "react-icons/md";
 
 const columns: ColumnDef<ScrapingJob>[] = [
 	{
@@ -88,22 +89,78 @@ const columns: ColumnDef<ScrapingJob>[] = [
 		),
 	},
 	{
+		accessorKey: "isContinuous",
+		header: "Type",
+		cell: ({ row }) => {
+			const job = row.original;
+			return job.isContinuous ? (
+				<div className="flex items-center gap-1 text-primary">
+					<div className="flex flex-col">
+						<span>Continuous</span>
+						<span className="text-xs text-muted-foreground">
+							{job.searchQuery ? `Query: ${job.searchQuery}` : ""}
+						</span>
+					</div>
+				</div>
+			) : (
+				<div className="flex items-center gap-1">
+					<span>One-time</span>
+				</div>
+			);
+		},
+	},
+	{
+		accessorKey: "progress",
+		header: "Progress",
+		cell: ({ row }) => {
+			const job = row.original;
+			if (job.isContinuous) {
+				return (
+					<div className="flex flex-col gap-1">
+						<div className="flex items-center gap-2">
+							<span>Daily {job.dailyScrapLimit}</span>
+						</div>
+						<div className="flex flex-col text-xs text-muted-foreground">
+							<span>Total collected: {job.emailsCollected}</span>
+						</div>
+					</div>
+				);
+			}
+			return (
+				<div className="flex items-center gap-2">
+					<span>{job.emailsCollected}</span>
+					<span className="text-muted-foreground">/</span>
+					<span>{job.scrapLimit}</span>
+				</div>
+			);
+		},
+	},
+	{
 		accessorKey: "status",
 		header: "Status",
-		cell: ({ row }) => (
-			<Badge
-				variant={
-					row.original.status === ScrapingStatus.COMPLETED
-						? "default"
-						: row.original.status === ScrapingStatus.IN_PROGRESS
-						? "secondary"
-						: "destructive"
-				}
-				className="capitalize"
-			>
-				{row.original.status}
-			</Badge>
-		),
+		cell: ({ row }) => {
+			const status = row.original.status;
+			const job = row.original;
+
+			return (
+				<div className="flex flex-col gap-1">
+					<Badge
+						variant={
+							status === ScrapingStatus.COMPLETED
+								? "default"
+								: status === ScrapingStatus.ACTIVE
+								? "secondary"
+								: status === ScrapingStatus.PAUSED
+								? "outline"
+								: "destructive"
+						}
+						className="capitalize w-fit"
+					>
+						{status}
+					</Badge>
+				</div>
+			);
+		},
 	},
 ];
 
@@ -111,7 +168,7 @@ export default function ScrapingJobsTable() {
 	const [status, setStatus] = useState("all");
 	const [jobToDelete, setJobToDelete] = useState<ScrapingJob | null>(null);
 	const [verifyDialogOpen, setVerifyDialogOpen] = useState(false);
-	const [selectedJob, setSelectedJob] = useState<ScrapingJob | null>(null);
+	const [jobToVerify, setJobToVerify] = useState<ScrapingJob | null>(null);
 	const [jobToPause, setJobToPause] = useState<ScrapingJob | null>(null);
 	const [jobToResume, setJobToResume] = useState<ScrapingJob | null>(null);
 	const { toast } = useToast();
@@ -204,7 +261,7 @@ export default function ScrapingJobsTable() {
 		unknown,
 		{},
 		{ id: string }
-	>((params) => `/scraping-jobs/${params.id}/pause`, "POST", {
+	>((params) => `/scraping-jobs/${params.id}/stop`, "POST", {
 		onSuccess: () => {
 			toast({
 				title: "Scraping paused",
@@ -260,27 +317,30 @@ export default function ScrapingJobsTable() {
 						id: "actions",
 						cell: ({ row }) => {
 							const scrapingJob = row.original;
-							const canPause =
-								scrapingJob.status === ScrapingStatus.IN_PROGRESS;
+							const canPause = scrapingJob.status === ScrapingStatus.ACTIVE;
 							const canResume = scrapingJob.status === ScrapingStatus.PAUSED;
 
 							return (
 								<div className="flex items-center justify-end">
 									{canPause && (
 										<Button
-											variant="link"
+											variant="ghost"
 											size="sm"
 											onClick={() => setJobToPause(scrapingJob)}
+											className="flex items-center gap-1 text-yellow-600 hover:text-yellow-700"
 										>
+											<MdPause className="h-4 w-4" />
 											Pause
 										</Button>
 									)}
 									{canResume && (
 										<Button
-											variant="link"
+											variant="ghost"
 											size="sm"
 											onClick={() => setJobToResume(scrapingJob)}
+											className="flex items-center gap-1 text-green-600 hover:text-green-700"
 										>
+											<MdPlayArrow className="h-4 w-4" />
 											Resume
 										</Button>
 									)}
@@ -417,11 +477,11 @@ export default function ScrapingJobsTable() {
 				isOpen={verifyDialogOpen}
 				onClose={() => setVerifyDialogOpen(false)}
 				onVerify={() => {
-					if (selectedJob) {
-						handleVerifyEmails({ id: selectedJob.id });
+					if (jobToVerify) {
+						handleVerifyEmails({ id: jobToVerify.id });
 					}
 				}}
-				emailCount={selectedJob?.emailsCollected || 0}
+				emailCount={jobToVerify?.emailsCollected || 0}
 			/>
 		</>
 	);
