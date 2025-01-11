@@ -93,7 +93,7 @@ export function InstagramForm({ onSubmit, isLoading }: InstagramFormProps) {
 	const isContinuous = form.watch("isContinuous");
 	const contactLists = useApiQuery<Response<Contact[]>>(
 		["contact-lists"],
-		"/contact"
+		"/contacts"
 	);
 
 	return (
