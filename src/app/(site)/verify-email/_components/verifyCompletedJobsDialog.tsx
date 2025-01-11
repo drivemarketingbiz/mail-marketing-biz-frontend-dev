@@ -36,7 +36,7 @@ const VerifyCompletedJobsDialog: React.FC<VerifyCompletedJobsDialogProps> = ({
 		refetch,
 	} = useApiQuery<Response<ScrapingJob[]>>(
 		["completed-scraping-jobs"],
-		"/scraping-jobs?status=completed"
+		"/scraping-jobs"
 	);
 
 	const handleVerify = () => {
