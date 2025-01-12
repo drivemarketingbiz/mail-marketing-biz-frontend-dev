@@ -90,6 +90,7 @@ export default function ScrapingDialog({
 					searchQuery: searchParts.join(" AND "),
 					isContinuous: values.isContinuous,
 					contactListId: values.contactListId,
+					autoVerify: values.autoVerify,
 				},
 			});
 		} else {
@@ -103,6 +104,7 @@ export default function ScrapingDialog({
 				params: {},
 				body: {
 					urls,
+					autoVerify: values.autoVerify,
 				},
 			});
 		}
@@ -125,6 +127,7 @@ export default function ScrapingDialog({
 				method: values.scrapingType,
 				isContinuous: values.isContinuous,
 				contactListId: values.contactListId,
+				autoVerify: values.autoVerify,
 			},
 		});
 	};

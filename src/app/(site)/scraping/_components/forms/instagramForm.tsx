@@ -25,6 +25,13 @@ import {
 	SelectContent,
 	SelectItem,
 } from "@/components/ui/select";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { HelpCircle } from "lucide-react";
 
 export const instagramFormSchema = z
 	.object({
@@ -38,6 +45,7 @@ export const instagramFormSchema = z
 		scrapeLikes: z.boolean().default(false),
 		contactListId: z.string().optional(),
 		isContinuous: z.boolean().default(false),
+		autoVerify: z.boolean().default(false),
 	})
 	.superRefine((data, ctx) => {
 		if (data.scrapingType === "username" && !data.username) {
@@ -87,6 +95,7 @@ export function InstagramForm({ onSubmit, isLoading }: InstagramFormProps) {
 			scrapeLikes: false,
 			contactListId: "",
 			isContinuous: false,
+			autoVerify: false,
 		},
 	});
 
@@ -284,6 +293,44 @@ export function InstagramForm({ onSubmit, isLoading }: InstagramFormProps) {
 								{isContinuous && "Recommended range: 5-1000 leads per day"}
 							</FormDescription>
 							<FormMessage />
+						</FormItem>
+					)}
+				/>
+
+				<FormField
+					control={form.control}
+					name="autoVerify"
+					render={({ field }) => (
+						<FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+							<div className="space-y-0.5">
+								<FormLabel className="text-base">
+									Auto Verify Emails
+									<TooltipProvider>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<HelpCircle className="w-4 h-4 inline-block ml-2" />
+											</TooltipTrigger>
+											<TooltipContent className="max-w-[300px]">
+												<p>
+													When enabled, emails will be automatically verified as
+													they are collected. This helps ensure email validity
+													but will consume verification credits. Verification
+													can also be done later manually.
+												</p>
+											</TooltipContent>
+										</Tooltip>
+									</TooltipProvider>
+								</FormLabel>
+								<FormDescription>
+									Automatically verify emails as they are collected
+								</FormDescription>
+							</div>
+							<FormControl>
+								<Switch
+									checked={field.value}
+									onCheckedChange={field.onChange}
+								/>
+							</FormControl>
 						</FormItem>
 					)}
 				/>

@@ -1,12 +1,27 @@
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Form } from "@/components/ui/form";
+import {
+	Form,
+	FormControl,
+	FormDescription,
+	FormField,
+	FormItem,
+	FormLabel,
+} from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileUpload } from "./fileUpload";
 import { SearchForm } from "./searchForm";
 import { BulkLinksForm } from "./bulkLinksForm";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { HelpCircle } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 
 export const linkedinFormSchema = z
 	.object({
@@ -21,6 +36,7 @@ export const linkedinFormSchema = z
 		csvFile: z.any().optional(),
 		contactListId: z.string().optional(),
 		isContinuous: z.boolean().default(false),
+		autoVerify: z.boolean().default(false),
 	})
 	.superRefine((data, ctx) => {
 		switch (data.activeTab) {
@@ -129,6 +145,44 @@ export function LinkedInForm({ onSubmit, isLoading }: LinkedInFormProps) {
 						<FileUpload form={form} />
 					</TabsContent>
 				</Tabs>
+
+				<FormField
+					control={form.control}
+					name="autoVerify"
+					render={({ field }) => (
+						<FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+							<div className="space-y-0.5">
+								<FormLabel className="text-base">
+									Auto Verify Emails
+									<TooltipProvider>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<HelpCircle className="w-4 h-4 inline-block ml-2" />
+											</TooltipTrigger>
+											<TooltipContent className="max-w-[300px]">
+												<p>
+													When enabled, emails will be automatically verified as
+													they are collected. This helps ensure email validity
+													but will consume verification credits. Verification
+													can also be done later manually.
+												</p>
+											</TooltipContent>
+										</Tooltip>
+									</TooltipProvider>
+								</FormLabel>
+								<FormDescription>
+									Automatically verify emails as they are collected
+								</FormDescription>
+							</div>
+							<FormControl>
+								<Switch
+									checked={field.value}
+									onCheckedChange={field.onChange}
+								/>
+							</FormControl>
+						</FormItem>
+					)}
+				/>
 
 				<div className="flex justify-end">
 					<Button type="submit" loading={isLoading}>
