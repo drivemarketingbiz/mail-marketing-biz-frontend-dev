@@ -194,6 +194,14 @@ export default function ContactDetails() {
 			cell: ({ row }) => row.original.linkedinMetadata?.country || "-",
 		},
 		{
+			accessorKey: "source",
+			header: "Source",
+			cell: ({ row }) => {
+				const source = row.original.source.replace(/_/g, " ");
+				return <p className="capitalize">{source}</p>;
+			},
+		},
+		{
 			accessorKey: "isVerified",
 			header: "Status",
 			cell: ({ row }) => (

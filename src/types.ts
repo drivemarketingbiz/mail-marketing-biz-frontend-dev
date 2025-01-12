@@ -3,3 +3,10 @@ export interface UserProfile {
    name: string;
    email: string;
 }
+
+export enum ContactSource {
+   MANUAL = 'manual',
+   CSV_IMPORT = 'csv_import',
+   LINKEDIN = 'linkedin',
+   INSTAGRAM = 'instagram',
+}

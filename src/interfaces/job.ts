@@ -1,3 +1,5 @@
+import { ContactSource } from "@/types";
+
 export enum ScrapingStatus {
    COMPLETED = "completed",
    PENDING = "pending",
@@ -31,6 +33,7 @@ export interface Contact {
    name: string;
    email: string;
    isVerified: boolean;
+   source: ContactSource;
    linkedinMetadata?: {
       position?: string;
       company?: string;
