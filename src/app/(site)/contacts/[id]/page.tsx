@@ -93,6 +93,7 @@ export default function ContactDetails() {
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 	const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
+	const [contactToDelete, setContactToDelete] = useState<Contact | null>(null);
 
 	const {
 		data: contact,
@@ -121,8 +122,33 @@ export default function ContactDetails() {
 		},
 	});
 
+	const { mutate: deleteSingleContact, isPending: isDeletingContact } =
+		useApiMutation<unknown, {}, { id: string }>(
+			(params) => `/contacts/contact/${params.id}`,
+			"DELETE",
+			{
+				onSuccess: () => {
+					toast({
+						title: "Contact deleted",
+						description: "The contact has been deleted successfully.",
+					});
+					refetch();
+				},
+				onError: (error) => {
+					showErrorToast(error);
+				},
+			}
+		);
+
 	const handleDelete = () => {
 		deleteContact({ params: { id: contactId }, body: {} });
+	};
+
+	const handleDeleteContact = () => {
+		if (contactToDelete) {
+			deleteSingleContact({ params: { id: contactToDelete.id }, body: {} });
+			setContactToDelete(null);
+		}
 	};
 
 	const handleDownloadCSV = () => {
@@ -210,6 +236,13 @@ export default function ContactDetails() {
 									</DropdownMenuItem>
 								</>
 							)}
+							<DropdownMenuSeparator />
+							<DropdownMenuItem
+								onClick={() => setContactToDelete(contact)}
+								className="text-destructive"
+							>
+								Delete Contact
+							</DropdownMenuItem>
 						</DropdownMenuContent>
 					</DropdownMenu>
 				);
@@ -351,6 +384,33 @@ export default function ContactDetails() {
 						<AlertDialogCancel>Cancel</AlertDialogCancel>
 						<AlertDialogAction onClick={handleDelete} disabled={isDeleting}>
 							{isDeleting ? "Deleting..." : "Delete"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+
+			<AlertDialog
+				open={!!contactToDelete}
+				onOpenChange={() => setContactToDelete(null)}
+			>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>
+							Are you sure you want to delete this contact?
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							This action will permanently delete the contact{" "}
+							{contactToDelete?.name} ({contactToDelete?.email}). This action
+							cannot be undone.
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={handleDeleteContact}
+							disabled={isDeletingContact}
+						>
+							{isDeletingContact ? "Deleting..." : "Delete"}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>
