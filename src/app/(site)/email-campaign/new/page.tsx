@@ -42,7 +42,7 @@ import PageHeader from "@/components/pageheader";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { MdOutlineCampaign } from "react-icons/md";
 import { RiContactsLine } from "react-icons/ri";
 import { CheckCircleIcon } from "lucide-react";
@@ -51,6 +51,7 @@ import { CheckIcon } from "lucide-react";
 import React from "react";
 import { Switch } from "@/components/ui/switch";
 import { ContactList } from "@/interfaces/job";
+import { Progress } from "@/components/ui/progress";
 
 const campaignFormSchema = z
 	.object({
@@ -124,6 +125,83 @@ const REQUIRED_FIELDS_BY_STEP = {
 	sequence: ["steps"],
 } as const;
 
+type SortOption = "newest" | "oldest" | "contacts" | "verified";
+
+const ContactListCard = ({
+	list,
+	selected,
+	onSelect,
+}: {
+	list: ContactList;
+	selected: boolean;
+	onSelect: () => void;
+}) => {
+	return (
+		<div
+			onClick={onSelect}
+			className={cn(
+				"relative p-6 rounded-2xl border-2 cursor-pointer transition-all duration-200",
+				"hover:shadow-md hover:border-primary/50",
+				"group flex flex-col gap-4",
+				selected ? "border-primary bg-primary/5" : "border-gray-200"
+			)}
+		>
+			{/* Selection indicator */}
+			<div
+				className={cn(
+					"absolute top-4 right-4 h-5 w-5 rounded-full border-2",
+					"flex items-center justify-center transition-colors duration-200",
+					selected ? "border-primary bg-primary" : "border-muted-foreground"
+				)}
+			>
+				{selected && <CheckIcon className="h-3 w-3 text-white" />}
+			</div>
+
+			{/* List icon and name */}
+			<div className="flex items-center gap-3">
+				<div className="p-2 rounded-md bg-primary/10 text-primary">
+					<RiContactsLine className="h-6 w-6" />
+				</div>
+				<div>
+					<h3 className="font-medium">{list.name}</h3>
+					<p className="text-sm text-muted-foreground">
+						Created {format(new Date(list.createdAt), "MMM d, yyyy")}
+					</p>
+				</div>
+			</div>
+
+			{/* Stats */}
+			<div className="grid grid-cols-2 gap-4 mt-2">
+				<div className="space-y-1">
+					<p className="text-sm text-muted-foreground">Total Contacts</p>
+					<p className="font-medium">{list.contactsCount}</p>
+				</div>
+				<div className="space-y-1">
+					<p className="text-sm text-muted-foreground">Verified</p>
+					<p className="font-medium">{list.verifiedContactsCount}</p>
+				</div>
+			</div>
+
+			{/* Verification rate progress */}
+			<div className="space-y-2">
+				<div className="flex justify-between text-sm">
+					<span className="text-muted-foreground">Verification Rate</span>
+					<span className="font-medium">
+						{Math.round(
+							(list.verifiedContactsCount / list.contactsCount) * 100
+						)}
+						%
+					</span>
+				</div>
+				<Progress
+					value={(list.verifiedContactsCount / list.contactsCount) * 100}
+					className="h-2"
+				/>
+			</div>
+		</div>
+	);
+};
+
 export default function NewCampaignPage() {
 	const router = useRouter();
 	const form = useForm<z.infer<typeof campaignFormSchema>>({
@@ -160,15 +238,12 @@ export default function NewCampaignPage() {
 			},
 		});
 
-	const { data: emailConnections } = useApiQuery<Response<Email[]>>(
-		["email-connections"],
-		"/email-connections"
-	);
+	const { data: emailConnections, isFetching: isLoadingEmailConnections } =
+		useApiQuery<Response<Email[]>>(["email-connections"], "/email-connections");
 
-	const { data: contactLists } = useApiQuery<Response<ContactList[]>>(
-		["contact-lists"],
-		"/contacts"
-	);
+	const { data: contactLists, isFetching: isLoadingContactLists } = useApiQuery<
+		Response<ContactList[]>
+	>(["contact-lists"], "/contacts");
 
 	const [progressSteps, setProgressSteps] = useState<ProgressStep[]>([
 		{
@@ -303,6 +378,39 @@ export default function NewCampaignPage() {
 		});
 	}
 
+	const [searchQuery, setSearchQuery] = useState("");
+	const [sortBy, setSortBy] = useState<SortOption>("newest");
+
+	const filteredContactLists = useMemo(() => {
+		if (!contactLists?.data) return [];
+
+		let filtered = contactLists.data.filter((list) =>
+			list.name.toLowerCase().includes(searchQuery.toLowerCase())
+		);
+
+		return filtered.sort((a, b) => {
+			switch (sortBy) {
+				case "newest":
+					return (
+						new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+					);
+				case "oldest":
+					return (
+						new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+					);
+				case "contacts":
+					return b.contactsCount - a.contactsCount;
+				case "verified":
+					return (
+						b.verifiedContactsCount / b.contactsCount -
+						a.verifiedContactsCount / a.contactsCount
+					);
+				default:
+					return 0;
+			}
+		});
+	}, [contactLists?.data, searchQuery, sortBy]);
+
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6">
 			<PageHeader
@@ -394,8 +502,12 @@ export default function NewCampaignPage() {
 												<FormItem>
 													<FormLabel>Domain</FormLabel>
 													<FormControl>
-														{emailConnections?.data &&
-														emailConnections.data.length > 0 ? (
+														{isLoadingEmailConnections ? (
+															<div className="space-y-2">
+																<div className="w-full h-10 bg-gray-200 animate-pulse rounded-md" />
+															</div>
+														) : emailConnections?.data &&
+														  emailConnections.data.length > 0 ? (
 															<Select
 																onValueChange={field.onChange}
 																defaultValue={field.value}
@@ -466,8 +578,12 @@ export default function NewCampaignPage() {
 												<FormItem>
 													<FormLabel>From Email</FormLabel>
 													<FormControl>
-														{emailConnections?.data &&
-														emailConnections.data.length > 0 ? (
+														{isLoadingEmailConnections ? (
+															<div className="space-y-2">
+																<div className="w-full h-10 bg-gray-200 animate-pulse rounded-md" />
+															</div>
+														) : emailConnections?.data &&
+														  emailConnections.data.length > 0 ? (
 															<Select
 																onValueChange={field.onChange}
 																defaultValue={field.value}
@@ -573,50 +689,127 @@ export default function NewCampaignPage() {
 									control={form.control}
 									name="toEmail"
 									render={({ field }) => (
-										<FormItem>
-											<FormLabel>Recipient List</FormLabel>
+										<FormItem className="space-y-4">
+											<FormLabel>Select Recipients</FormLabel>
 											<FormControl>
-												{contactLists?.data && contactLists.data.length > 0 ? (
-													<Select
-														onValueChange={field.onChange}
-														defaultValue={field.value}
-														disabled={!selectedDomain}
-													>
-														<FormControl>
-															<SelectTrigger>
-																<SelectValue
-																	placeholder={
-																		selectedDomain
-																			? "Select recipient list"
-																			: "Select a domain first"
-																	}
-																/>
-															</SelectTrigger>
-														</FormControl>
-														<SelectContent>
-															{contactLists.data.map((list) => (
-																<SelectItem key={list.id} value={list.id}>
-																	{list.name}
-																</SelectItem>
-															))}
-														</SelectContent>
-													</Select>
-												) : (
-													<div className="space-y-2">
+												<div className="space-y-6">
+													{/* Search and filter */}
+													<div className="flex items-center gap-4">
 														<Input
-															placeholder="to@example.com"
-															{...field}
-															disabled
+															placeholder="Search contact lists..."
+															className="max-w-sm"
+															value={searchQuery}
+															onChange={(e) => setSearchQuery(e.target.value)}
 														/>
-														<Link
-															href="/contacts/lists/new"
-															className="text-sm text-primary hover:underline flex items-center gap-2"
+														<Select
+															value={sortBy}
+															onValueChange={(value: SortOption) =>
+																setSortBy(value)
+															}
 														>
-															Create a contact list first
-															<ArrowRightIcon className="h-4 w-4" />
-														</Link>
+															<SelectTrigger className="w-[180px]">
+																<SelectValue placeholder="Sort by" />
+															</SelectTrigger>
+															<SelectContent>
+																<SelectItem value="newest">
+																	Newest First
+																</SelectItem>
+																<SelectItem value="oldest">
+																	Oldest First
+																</SelectItem>
+																<SelectItem value="contacts">
+																	Most Contacts
+																</SelectItem>
+																<SelectItem value="verified">
+																	Highest Verified
+																</SelectItem>
+															</SelectContent>
+														</Select>
 													</div>
-												)}
+
+													{/* Contact list grid */}
+													{isLoadingContactLists ? (
+														<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+															{[1, 2, 3].map((i) => (
+																<div
+																	key={i}
+																	className="relative p-6 rounded-2xl border-2 border-gray-200 animate-pulse"
+																>
+																	<div className="flex items-center gap-3">
+																		<div className="p-2 rounded-md bg-gray-200 w-10 h-10" />
+																		<div className="space-y-2">
+																			<div className="h-4 w-32 bg-gray-200 rounded" />
+																			<div className="h-3 w-24 bg-gray-200 rounded" />
+																		</div>
+																	</div>
+																	<div className="grid grid-cols-2 gap-4 mt-6">
+																		<div className="space-y-2">
+																			<div className="h-3 w-20 bg-gray-200 rounded" />
+																			<div className="h-4 w-12 bg-gray-200 rounded" />
+																		</div>
+																		<div className="space-y-2">
+																			<div className="h-3 w-16 bg-gray-200 rounded" />
+																			<div className="h-4 w-12 bg-gray-200 rounded" />
+																		</div>
+																	</div>
+																	<div className="mt-6 space-y-2">
+																		<div className="flex justify-between">
+																			<div className="h-3 w-24 bg-gray-200 rounded" />
+																			<div className="h-3 w-8 bg-gray-200 rounded" />
+																		</div>
+																		<div className="h-2 bg-gray-200 rounded" />
+																	</div>
+																</div>
+															))}
+														</div>
+													) : contactLists?.data ? (
+														<>
+															<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+																{filteredContactLists.map((list) => (
+																	<ContactListCard
+																		key={list.id}
+																		list={list}
+																		selected={field.value === list.id}
+																		onSelect={() => field.onChange(list.id)}
+																	/>
+																))}
+															</div>
+															{filteredContactLists.length === 0 && (
+																<div className="text-center py-8">
+																	<div className="flex flex-col items-center gap-2">
+																		<RiContactsLine className="h-8 w-8 text-muted-foreground" />
+																		<h3 className="font-medium">
+																			No Results Found
+																		</h3>
+																		<p className="text-sm text-muted-foreground">
+																			Try adjusting your search or filters
+																		</p>
+																	</div>
+																</div>
+															)}
+														</>
+													) : (
+														<div className="text-center py-8">
+															<div className="flex flex-col items-center gap-2">
+																<RiContactsLine className="h-8 w-8 text-muted-foreground" />
+																<h3 className="font-medium">
+																	No Contact Lists Found
+																</h3>
+																<p className="text-sm text-muted-foreground">
+																	Create a contact list to start sending
+																	campaigns
+																</p>
+																<Button
+																	variant="outline"
+																	className="mt-2"
+																	onClick={() => router.push("/contacts/new")}
+																>
+																	Create Contact List
+																</Button>
+															</div>
+														</div>
+													)}
+												</div>
 											</FormControl>
 											<FormMessage />
 										</FormItem>
