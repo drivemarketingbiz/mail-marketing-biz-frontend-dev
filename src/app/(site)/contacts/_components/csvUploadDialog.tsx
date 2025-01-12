@@ -30,6 +30,8 @@ interface CSVUploadDialogProps {
 	isOpen: boolean;
 	onClose: () => void;
 	onSuccess: () => void;
+	mode?: "create" | "import";
+	existingListId?: string;
 }
 
 const formSchema = z.object({
@@ -40,6 +42,8 @@ const CSVUploadDialog: React.FC<CSVUploadDialogProps> = ({
 	isOpen,
 	onClose,
 	onSuccess,
+	mode = "create",
+	existingListId,
 }) => {
 	const [file, setFile] = useState<File | null>(null);
 	const { toast } = useToast();
@@ -47,7 +51,7 @@ const CSVUploadDialog: React.FC<CSVUploadDialogProps> = ({
 	const form = useForm<z.infer<typeof formSchema>>({
 		resolver: zodResolver(formSchema),
 		defaultValues: {
-			name: "",
+			name: `The List ${Math.floor(Math.random() * 1000000)}`,
 		},
 	});
 
@@ -55,21 +59,31 @@ const CSVUploadDialog: React.FC<CSVUploadDialogProps> = ({
 		unknown,
 		FormData,
 		{}
-	>(() => `/contacts/import`, "POST", {
-		onSuccess: () => {
-			toast({
-				title: "Success",
-				description: "Contact list created successfully.",
-			});
-			onSuccess();
-			onClose();
-			form.reset();
-			setFile(null);
-		},
-		onError: (error) => {
-			showErrorToast(error);
-		},
-	});
+	>(
+		() =>
+			mode === "create"
+				? `/contacts/import`
+				: `/contacts/${existingListId}/import`,
+		"POST",
+		{
+			onSuccess: () => {
+				toast({
+					title: "Success",
+					description:
+						mode === "create"
+							? "Contact list created successfully."
+							: "Contacts imported successfully.",
+				});
+				onSuccess();
+				onClose();
+				form.reset();
+				setFile(null);
+			},
+			onError: (error) => {
+				showErrorToast(error);
+			},
+		}
+	);
 
 	const onDrop = useCallback((acceptedFiles: File[]) => {
 		if (acceptedFiles.length > 0) {
@@ -107,10 +121,13 @@ const CSVUploadDialog: React.FC<CSVUploadDialogProps> = ({
 		<Dialog open={isOpen} onOpenChange={onClose}>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Upload Contact List</DialogTitle>
+					<DialogTitle>
+						{mode === "create" ? "Upload Contact List" : "Import Contacts"}
+					</DialogTitle>
 					<DialogDescription>
-						Upload a CSV file containing contact information. The file must
-						include an email column.
+						{mode === "create"
+							? "Upload a CSV file containing contact information. The file must include an email column."
+							: "Import additional contacts from a CSV file. The file must include an email column."}
 					</DialogDescription>
 				</DialogHeader>
 				<Form {...form}>
@@ -118,19 +135,21 @@ const CSVUploadDialog: React.FC<CSVUploadDialogProps> = ({
 						onSubmit={form.handleSubmit(handleUpload)}
 						className="space-y-4"
 					>
-						<FormField
-							control={form.control}
-							name="name"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>List Name</FormLabel>
-									<FormControl>
-										<Input placeholder="Enter list name" {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
+						{mode === "create" && (
+							<FormField
+								control={form.control}
+								name="name"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>List Name</FormLabel>
+										<FormControl>
+											<Input placeholder="Enter list name" {...field} />
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+						)}
 
 						<div
 							{...getRootProps()}

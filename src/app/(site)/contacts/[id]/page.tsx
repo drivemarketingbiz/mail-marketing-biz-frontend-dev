@@ -39,6 +39,8 @@ import {
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useState } from "react";
+import CSVUploadDialog from "../_components/csvUploadDialog";
+import { IoCloudUploadOutline } from "react-icons/io5";
 
 // Add new interface for contact list details
 interface ContactList {
@@ -90,8 +92,13 @@ export default function ContactDetails() {
 	const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
+	const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
 
-	const { data: contact, isFetching } = useApiQuery<Response<ContactList>>(
+	const {
+		data: contact,
+		isFetching,
+		refetch,
+	} = useApiQuery<Response<ContactList>>(
 		["contact", contactId],
 		`/contacts/${contactId}`
 	);
@@ -106,6 +113,7 @@ export default function ContactDetails() {
 				title: "Contact list deleted",
 				description: "The contact list has been deleted successfully.",
 			});
+			refetch();
 			router.push("/contacts");
 		},
 		onError: (error) => {
@@ -231,6 +239,14 @@ export default function ContactDetails() {
 					<Button
 						variant="outline"
 						className="gap-2"
+						onClick={() => setIsUploadDialogOpen(true)}
+					>
+						<IoCloudUploadOutline className="h-4 w-4" />
+						Import CSV
+					</Button>
+					<Button
+						variant="outline"
+						className="gap-2"
 						onClick={handleDownloadCSV}
 						disabled={!contact?.data.contacts.length}
 					>
@@ -317,6 +333,7 @@ export default function ContactDetails() {
 				columns={columns}
 				data={contact?.data.contacts ?? []}
 				loading={isFetching}
+				refresh={refetch}
 			/>
 
 			<AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
@@ -338,6 +355,20 @@ export default function ContactDetails() {
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
+
+			<CSVUploadDialog
+				isOpen={isUploadDialogOpen}
+				onClose={() => setIsUploadDialogOpen(false)}
+				onSuccess={() => {
+					toast({
+						title: "Success",
+						description: "Contacts imported successfully.",
+					});
+					refetch();
+				}}
+				mode="import"
+				existingListId={contactId}
+			/>
 		</div>
 	);
 }
