@@ -107,11 +107,7 @@ export function ContactsTable() {
 			accessorKey: "type",
 			header: "Type",
 			cell: ({ row }) => {
-				return (
-					<p className="capitalize">
-						{row.original.type === "scraped" ? "Scraped" : "Manual"}
-					</p>
-				);
+				return <p className="capitalize">{row.original.type}</p>;
 			},
 		},
 		{
