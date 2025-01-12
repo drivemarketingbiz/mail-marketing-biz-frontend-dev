@@ -169,6 +169,7 @@ export function SearchForm({ form }: SearchFormProps) {
 						<FormControl>
 							<Input
 								type="number"
+								min="1"
 								placeholder={
 									isContinuous
 										? "Enter number of leads to collect per day (5-1000)"

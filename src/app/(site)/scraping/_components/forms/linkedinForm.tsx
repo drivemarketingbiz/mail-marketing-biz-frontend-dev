@@ -49,9 +49,17 @@ export const linkedinFormSchema = z
 					});
 				}
 
+				const limit = parseInt(data.scrapLimit || "0");
+				if (isNaN(limit) || limit <= 0) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: "Scrap limit must be greater than 0",
+						path: ["scrapLimit"],
+					});
+				}
+
 				if (data.isContinuous) {
-					const limit = parseInt(data.scrapLimit || "0");
-					if (isNaN(limit) || limit < 5 || limit > 1000) {
+					if (limit < 5 || limit > 1000) {
 						ctx.addIssue({
 							code: z.ZodIssueCode.custom,
 							message: "Daily lead limit must be between 5 and 1000",

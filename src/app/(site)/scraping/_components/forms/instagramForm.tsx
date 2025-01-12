@@ -64,15 +64,21 @@ export const instagramFormSchema = z
 			});
 		}
 
-		if (data.isContinuous) {
-			const limit = parseInt(data.scrapLimit || "0");
-			if (isNaN(limit) || limit < 5 || limit > 1000) {
-				ctx.addIssue({
-					code: z.ZodIssueCode.custom,
-					message: "Daily lead limit must be between 5 and 1000",
-					path: ["scrapLimit"],
-				});
-			}
+		const limit = parseInt(data.scrapLimit || "0");
+		if (isNaN(limit) || limit <= 0) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				message: "Scrap limit must be greater than 0",
+				path: ["scrapLimit"],
+			});
+		}
+
+		if (data.isContinuous && (limit < 5 || limit > 1000)) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				message: "Daily lead limit must be between 5 and 1000",
+				path: ["scrapLimit"],
+			});
 		}
 	});
 
@@ -281,6 +287,7 @@ export function InstagramForm({ onSubmit, isLoading }: InstagramFormProps) {
 							<FormControl>
 								<Input
 									type="number"
+									min="1"
 									placeholder={
 										isContinuous
 											? "Enter number of leads to collect per day (5-1000)"
