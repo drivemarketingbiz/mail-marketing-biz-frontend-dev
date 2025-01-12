@@ -20,11 +20,13 @@ import {
 	FormLabel,
 	FormControl,
 	FormMessage,
+	FormDescription,
 } from "@/components/ui/form";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form } from "@/components/ui/form";
+import { Switch } from "@/components/ui/switch";
 
 interface CSVUploadDialogProps {
 	isOpen: boolean;
@@ -36,6 +38,7 @@ interface CSVUploadDialogProps {
 
 const formSchema = z.object({
 	name: z.string().min(2, "List name must be at least 2 characters"),
+	autoVerify: z.boolean().default(false),
 });
 
 const CSVUploadDialog: React.FC<CSVUploadDialogProps> = ({
@@ -52,6 +55,7 @@ const CSVUploadDialog: React.FC<CSVUploadDialogProps> = ({
 		resolver: zodResolver(formSchema),
 		defaultValues: {
 			name: `The List ${Math.floor(Math.random() * 1000000)}`,
+			autoVerify: false,
 		},
 	});
 
@@ -113,6 +117,7 @@ const CSVUploadDialog: React.FC<CSVUploadDialogProps> = ({
 		const formData = new FormData();
 		formData.append("file", file);
 		formData.append("listName", values.name);
+		formData.append("autoVerify", values.autoVerify.toString());
 
 		uploadCSV({ params: {}, body: formData });
 	};
@@ -184,6 +189,29 @@ const CSVUploadDialog: React.FC<CSVUploadDialogProps> = ({
 								</div>
 							</div>
 						)}
+
+						<FormField
+							control={form.control}
+							name="autoVerify"
+							render={({ field }) => (
+								<FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+									<div className="space-y-0.5">
+										<FormLabel className="text-base">
+											Auto Verify Emails
+										</FormLabel>
+										<FormDescription>
+											Automatically verify emails as they are imported
+										</FormDescription>
+									</div>
+									<FormControl>
+										<Switch
+											checked={field.value}
+											onCheckedChange={field.onChange}
+										/>
+									</FormControl>
+								</FormItem>
+							)}
+						/>
 
 						<div className="flex justify-end gap-2">
 							<Button variant="outline" onClick={onClose} type="button">
