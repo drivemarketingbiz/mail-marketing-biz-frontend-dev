@@ -42,6 +42,7 @@ interface Contact {
 	name: string;
 	totalCount: number;
 	status: "active" | "inactive" | "pending";
+	type: "scraped" | "manual";
 }
 
 export function ContactsTable() {
@@ -101,6 +102,17 @@ export function ContactsTable() {
 		{
 			accessorKey: "totalCount",
 			header: "Total Count",
+		},
+		{
+			accessorKey: "type",
+			header: "Type",
+			cell: ({ row }) => {
+				return (
+					<p className="capitalize">
+						{row.original.type === "scraped" ? "Scraped" : "Manual"}
+					</p>
+				);
+			},
 		},
 		{
 			accessorKey: "status",
