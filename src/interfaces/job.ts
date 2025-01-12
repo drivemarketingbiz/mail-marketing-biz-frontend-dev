@@ -102,6 +102,7 @@ export interface ContactList {
    type: "manual" | "scraped";
    contactsCount: number;
    verifiedContactsCount: number;
+   contacts: Contact[];
    createdAt: string;
    updatedAt: string;
 }

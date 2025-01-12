@@ -80,7 +80,7 @@ export default function VerificationJobDetails() {
 	const KPIs = [
 		{
 			label: "Total Contacts",
-			value: verificationJob?.data.scrapingJob.contactsScraped || 0,
+			value: verificationJob?.data.contactList.contactsCount || 0,
 			change: null,
 			icon: RiContactsLine,
 		},
@@ -102,7 +102,7 @@ export default function VerificationJobDetails() {
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
 			<PageHeader
 				title={`Verification Job: ${
-					verificationJob?.data.scrapingJob.username || ""
+					verificationJob?.data.contactList.name || ""
 				}`}
 			/>
 
@@ -146,7 +146,7 @@ export default function VerificationJobDetails() {
 						},
 					},
 				]}
-				data={verificationJob?.data.scrapingJob.contacts ?? []}
+				data={verificationJob?.data.contactList.contacts ?? []}
 				refresh={refetchVerificationJob}
 				loading={isFetchingVerificationJob}
 			/>

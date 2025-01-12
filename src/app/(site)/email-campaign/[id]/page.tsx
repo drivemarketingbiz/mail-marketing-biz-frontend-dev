@@ -522,26 +522,25 @@ export default function CampaignDetails() {
 
 							<div>
 								<p className="text-sm text-muted-foreground">
-									Scraping Job Details
+									Contact List Details
 								</p>
 								<div className="mt-2 space-y-2">
 									<div className="flex justify-between">
 										<span className="text-sm">Source</span>
 										<span className="font-medium capitalize">
-											{campaign.data.scrapingJob.type}
+											{campaign.data.contactList.name}
 										</span>
 									</div>
 									<div className="flex justify-between">
 										<span className="text-sm">Total Contacts</span>
 										<span className="font-medium">
-											{campaign.data.scrapingJob.contactsScraped}
+											{campaign.data.contactList.contactsCount}
 										</span>
 									</div>
 									<div className="flex justify-between">
 										<span className="text-sm">Verified Emails</span>
 										<span className="font-medium">
-											{campaign.data.scrapingJob.verifiedEmails} /{" "}
-											{campaign.data.scrapingJob.emailsCollected}
+											{campaign.data.contactList.verifiedContactsCount}
 										</span>
 									</div>
 								</div>

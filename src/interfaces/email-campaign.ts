@@ -1,4 +1,4 @@
-import { ScrapingJob } from "./job";
+import { ContactList, ScrapingJob } from "./job";
 
 export enum EmailCampaignStatus {
    DRAFT = "draft",
@@ -49,7 +49,7 @@ export interface EmailCampaign {
    emailsFailed: number;
    createdAt: string;
    updatedAt: string;
-   scrapingJob: ScrapingJob;
+   contactList: ContactList;
    errorMessage?: string;
    deliveries: EmailDelivery[];
    startImmediately: boolean;

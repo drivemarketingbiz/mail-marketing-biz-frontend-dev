@@ -35,7 +35,6 @@ import { Response } from "@/interfaces/response";
 import Link from "next/link";
 import { Email } from "@/interfaces/email";
 import { ArrowRightIcon } from "lucide-react";
-import { ScrapingJob } from "@/interfaces/job";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { useToast } from "@/components/ui/use-toast";
 import { Editor } from "@/components/editor";
@@ -51,6 +50,7 @@ import { PlusIcon } from "lucide-react";
 import { CheckIcon } from "lucide-react";
 import React from "react";
 import { Switch } from "@/components/ui/switch";
+import { ContactList } from "@/interfaces/job";
 
 const campaignFormSchema = z
 	.object({
@@ -165,9 +165,9 @@ export default function NewCampaignPage() {
 		"/email-connections"
 	);
 
-	const { data: scrapingJobs } = useApiQuery<Response<ScrapingJob[]>>(
-		["completed-scraping-jobs"],
-		"/scraping-jobs?status=completed"
+	const { data: contactLists } = useApiQuery<Response<ContactList[]>>(
+		["contact-lists"],
+		"/contacts"
 	);
 
 	const [progressSteps, setProgressSteps] = useState<ProgressStep[]>([
@@ -283,7 +283,7 @@ export default function NewCampaignPage() {
 			replyToEmail: values.replyToEmail,
 			senderName: values.senderName,
 			stopOnReply: values.stopOnReply,
-			scrapingJobId: values.toEmail,
+			contactListId: values.toEmail,
 			steps: values.steps,
 		};
 
@@ -576,21 +576,27 @@ export default function NewCampaignPage() {
 										<FormItem>
 											<FormLabel>Recipient List</FormLabel>
 											<FormControl>
-												{scrapingJobs?.data && scrapingJobs.data.length > 0 ? (
+												{contactLists?.data && contactLists.data.length > 0 ? (
 													<Select
 														onValueChange={field.onChange}
 														defaultValue={field.value}
+														disabled={!selectedDomain}
 													>
 														<FormControl>
 															<SelectTrigger>
-																<SelectValue placeholder="Select recipient list" />
+																<SelectValue
+																	placeholder={
+																		selectedDomain
+																			? "Select recipient list"
+																			: "Select a domain first"
+																	}
+																/>
 															</SelectTrigger>
 														</FormControl>
 														<SelectContent>
-															{scrapingJobs.data.map((job) => (
-																<SelectItem key={job.id} value={job.id}>
-																	{job.type}: {job.searchQuery || job.username}{" "}
-																	({job.emailsCollected} emails)
+															{contactLists.data.map((list) => (
+																<SelectItem key={list.id} value={list.id}>
+																	{list.name}
 																</SelectItem>
 															))}
 														</SelectContent>
@@ -603,10 +609,10 @@ export default function NewCampaignPage() {
 															disabled
 														/>
 														<Link
-															href="/scraping"
+															href="/contacts/lists/new"
 															className="text-sm text-primary hover:underline flex items-center gap-2"
 														>
-															Create a scraping job first
+															Create a contact list first
 															<ArrowRightIcon className="h-4 w-4" />
 														</Link>
 													</div>
