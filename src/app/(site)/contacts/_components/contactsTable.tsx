@@ -37,6 +37,8 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { IoCloudUploadOutline } from "react-icons/io5";
+import CSVUploadDialog from "./csvUploadDialog";
 
 interface Contact {
 	id: string;
@@ -51,6 +53,7 @@ export function ContactsTable() {
 	const [contactToDelete, setContactToDelete] = useState<Contact | null>(null);
 	const [editingContact, setEditingContact] = useState<Contact | null>(null);
 	const [newName, setNewName] = useState("");
+	const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
@@ -268,6 +271,20 @@ export function ContactsTable() {
 				filterComponent={filterComponent}
 				refresh={refetch}
 				loading={isFetching}
+				action={
+					<Button
+						size="sm"
+						icon={<IoCloudUploadOutline />}
+						onClick={() => setIsUploadDialogOpen(true)}
+					>
+						Import CSV
+					</Button>
+				}
+			/>
+			<CSVUploadDialog
+				isOpen={isUploadDialogOpen}
+				onClose={() => setIsUploadDialogOpen(false)}
+				onSuccess={refetch}
 			/>
 			<AlertDialog
 				open={!!contactToDelete}
