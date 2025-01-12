@@ -36,6 +36,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 
 interface Contact {
 	id: string;
@@ -48,6 +49,8 @@ interface Contact {
 export function ContactsTable() {
 	const [status, setStatus] = useState("active");
 	const [contactToDelete, setContactToDelete] = useState<Contact | null>(null);
+	const [editingContact, setEditingContact] = useState<Contact | null>(null);
+	const [newName, setNewName] = useState("");
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
@@ -77,11 +80,45 @@ export function ContactsTable() {
 		},
 	});
 
+	const { mutate: updateContact, isPending: isUpdating } = useApiMutation<
+		unknown,
+		{ name: string },
+		{ id: string }
+	>((params) => `/contacts/${params.id}`, "PATCH", {
+		onSuccess: () => {
+			toast({
+				title: "Contact list updated",
+				description: "The contact list has been updated successfully.",
+			});
+			setEditingContact(null);
+			refetch();
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
+
 	const handleDeleteConfirm = () => {
 		if (contactToDelete) {
 			deleteContact({ params: { id: contactToDelete.id }, body: {} });
 			setContactToDelete(null);
 		}
+	};
+
+	const handleUpdateName = (contact: Contact) => {
+		if (!newName.trim()) {
+			toast({
+				title: "Invalid name",
+				description: "Please enter a valid name for the contact list.",
+				variant: "destructive",
+			});
+			return;
+		}
+
+		updateContact({
+			params: { id: contact.id },
+			body: { name: newName.trim() },
+		});
 	};
 
 	const truncateText = (text: string, maxLength: number) => {
@@ -93,11 +130,43 @@ export function ContactsTable() {
 		{
 			accessorKey: "name",
 			header: "Name",
-			cell: ({ row }) => (
-				<span className="capitalize">
-					{truncateText(row.original.name, 50)}
-				</span>
-			),
+			cell: ({ row }) => {
+				const contact = row.original;
+				if (editingContact?.id === contact.id) {
+					return (
+						<div className="flex items-center gap-2">
+							<Input
+								key={contact.id}
+								autoFocus
+								value={newName}
+								onChange={(e) => setNewName(e.target.value)}
+								className="h-8"
+								placeholder="Enter new name"
+							/>
+							<Button
+								variant="ghost"
+								size="sm"
+								onClick={() => handleUpdateName(contact)}
+								disabled={isUpdating}
+							>
+								Save
+							</Button>
+							<Button
+								variant="ghost"
+								size="sm"
+								onClick={() => setEditingContact(null)}
+							>
+								Cancel
+							</Button>
+						</div>
+					);
+				}
+				return (
+					<span className="capitalize">
+						{truncateText(row.original.name, 50)}
+					</span>
+				);
+			},
 		},
 		{
 			accessorKey: "totalCount",
@@ -146,6 +215,14 @@ export function ContactsTable() {
 									Copy ID
 								</DropdownMenuItem>
 								<DropdownMenuSeparator />
+								<DropdownMenuItem
+									onClick={() => {
+										setEditingContact(row.original);
+										setNewName(row.original.name);
+									}}
+								>
+									Edit Name
+								</DropdownMenuItem>
 								<Link href={`/contacts/${row.original.id}`}>
 									<DropdownMenuItem>View Details</DropdownMenuItem>
 								</Link>
