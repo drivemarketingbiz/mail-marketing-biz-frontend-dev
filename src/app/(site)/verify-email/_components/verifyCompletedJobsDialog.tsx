@@ -10,15 +10,23 @@ import {
 import { Button } from "@/components/ui/button";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
-import { ScrapingJob } from "@/interfaces/job";
 import { DataTable } from "@/components/dataTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 
+interface ContactList {
+	id: string;
+	name: string;
+	status: string;
+	contactsCount: number;
+	verifiedContactsCount: number;
+	createdAt: string;
+}
+
 interface VerifyCompletedJobsDialogProps {
 	isOpen: boolean;
 	onClose: () => void;
-	onVerify: (jobId: string) => void;
+	onVerify: (listId: string) => void;
 	isVerifying: boolean;
 }
 
@@ -28,35 +36,32 @@ const VerifyCompletedJobsDialog: React.FC<VerifyCompletedJobsDialogProps> = ({
 	onVerify,
 	isVerifying,
 }) => {
-	const [selectedJob, setSelectedJob] = useState<string | null>(null);
+	const [selectedList, setSelectedList] = useState<string | null>(null);
 
 	const {
-		data: completedJobs,
+		data: contactLists,
 		isLoading,
 		refetch,
-	} = useApiQuery<Response<ScrapingJob[]>>(
-		["completed-scraping-jobs"],
-		"/scraping-jobs"
-	);
+	} = useApiQuery<Response<ContactList[]>>(["contact-lists"], "/contacts");
 
 	const handleVerify = () => {
-		if (selectedJob) {
-			onVerify(selectedJob);
+		if (selectedList) {
+			onVerify(selectedList);
 		}
 	};
 
-	const columns: ColumnDef<ScrapingJob>[] = [
+	const columns: ColumnDef<ContactList>[] = [
 		{
-			accessorKey: "username",
-			header: "Username",
+			accessorKey: "name",
+			header: "Name",
 		},
 		{
-			accessorKey: "type",
-			header: "Platform",
+			accessorKey: "contactsCount",
+			header: "Total Contacts",
 		},
 		{
-			accessorKey: "emailsCollected",
-			header: "Emails Collected",
+			accessorKey: "verifiedContactsCount",
+			header: "Verified Contacts",
 		},
 		{
 			accessorKey: "status",
@@ -71,15 +76,15 @@ const VerifyCompletedJobsDialog: React.FC<VerifyCompletedJobsDialogProps> = ({
 			id: "actions",
 			cell: ({ row }) => (
 				<Button
-					variant={selectedJob === row.original.id ? "default" : "outline"}
+					variant={selectedList === row.original.id ? "default" : "outline"}
 					size="sm"
 					onClick={() =>
-						setSelectedJob(
-							row.original.id === selectedJob ? null : row.original.id
+						setSelectedList(
+							row.original.id === selectedList ? null : row.original.id
 						)
 					}
 				>
-					{selectedJob === row.original.id ? <>Unselect</> : <>Select</>}
+					{selectedList === row.original.id ? <>Unselect</> : <>Select</>}
 				</Button>
 			),
 		},
@@ -89,12 +94,12 @@ const VerifyCompletedJobsDialog: React.FC<VerifyCompletedJobsDialogProps> = ({
 		<Dialog open={isOpen} onOpenChange={onClose}>
 			<DialogContent className="max-w-3xl">
 				<DialogHeader>
-					<DialogTitle>Verify Completed Scraping Jobs</DialogTitle>
+					<DialogTitle>Verify Contact Lists</DialogTitle>
 				</DialogHeader>
 				<DataTable
-					title="Completed Scraping Jobs"
+					title="Contact Lists"
 					columns={columns}
-					data={completedJobs?.data ?? []}
+					data={contactLists?.data ?? []}
 					loading={isLoading}
 					refresh={() => refetch()}
 				/>
@@ -102,8 +107,11 @@ const VerifyCompletedJobsDialog: React.FC<VerifyCompletedJobsDialogProps> = ({
 					<Button onClick={onClose} variant="outline" className="mr-2">
 						Cancel
 					</Button>
-					<Button onClick={handleVerify} disabled={!selectedJob || isVerifying}>
-						{isVerifying ? "Verifying..." : "Verify Selected Job"}
+					<Button
+						onClick={handleVerify}
+						disabled={!selectedList || isVerifying}
+					>
+						{isVerifying ? "Verifying..." : "Verify Selected List"}
 					</Button>
 				</div>
 			</DialogContent>

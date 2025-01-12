@@ -22,7 +22,7 @@ export default function VerifyEmail() {
 
 	const KPIs = [
 		{
-			label: "Total Verification Jobs",
+			label: "Total Contact Lists",
 			value: verificationJobs?.data?.length || 0,
 			change: null,
 			icon: RiProgress8Fill,
@@ -55,7 +55,7 @@ export default function VerifyEmail() {
 
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
-			<PageHeader title="Verify Email" />
+			<PageHeader title="Verify Contact Lists" />
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
 				{KPIs.map((kpi, index) => (

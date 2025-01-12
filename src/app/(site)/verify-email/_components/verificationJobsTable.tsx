@@ -24,7 +24,6 @@ import { Badge } from "@/components/ui/badge";
 import { IoCloudUploadOutline } from "react-icons/io5";
 import CSVUploadDialog from "@/app/(site)/verify-email/_components/CSVUploadDialog";
 import {
-	ScrapingMethod,
 	VerificationJob,
 	VerificationStatus,
 } from "@/interfaces/job";
@@ -47,34 +46,8 @@ import VerifyCompletedJobsDialog from "./verifyCompletedJobsDialog";
 
 const columns: ColumnDef<VerificationJob>[] = [
 	{
-		accessorKey: "scrapingJob.username",
-		header: ({ column }) => {
-			return (
-				<Button
-					variant="ghost"
-					onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-					className="py-4 px-0 hover:bg-transparent"
-				>
-					Username
-					<ArrowUpDown className="ml-2 h-4 w-4" />
-				</Button>
-			);
-		},
-		cell: ({ row }) => (
-			<span className="capitalize">
-				{row.original.scrapingJob.username}{" "}
-				{row.original.scrapingJob.method === ScrapingMethod.BULK_URLS
-					? ""
-					: row.original.scrapingJob.method === ScrapingMethod.CSV_UPLOAD
-					? ""
-					: row.original.scrapingJob.searchQuery
-					? "-"
-					: ""}{" "}
-				{row.original.scrapingJob.method !== ScrapingMethod.BULK_URLS &&
-					row.original.scrapingJob.method !== ScrapingMethod.CSV_UPLOAD &&
-					row.original.scrapingJob.searchQuery}
-			</span>
-		),
+		accessorKey: "contactList.name",
+		header: "Contact List",
 	},
 	{
 		accessorKey: "totalEmails",
@@ -83,6 +56,13 @@ const columns: ColumnDef<VerificationJob>[] = [
 	{
 		accessorKey: "verifiedEmails",
 		header: "Verified Emails",
+	},
+	{
+		accessorKey: "contactList.type",
+		header: "Type",
+		cell: ({ row }) => (
+			<p className="capitalize">{row.original.contactList.type}</p>
+		),
 	},
 	{
 		accessorKey: "status",
@@ -230,28 +210,24 @@ export default function VerificationJobsTable({
 	const { mutate: startVerification, isPending: isVerifying } = useApiMutation<
 		unknown,
 		{},
-		{ scrapingJobId: string }
-	>(
-		(params) => `/scraping-jobs/${params.scrapingJobId}/verify-emails`,
-		"POST",
-		{
-			onSuccess: () => {
-				toast({
-					title: "Verification started",
-					description: "The verification process has been initiated.",
-				});
-				refetch();
-				refetchVerificationStats(["verification-jobs"]);
-				setIsVerifyDialogOpen(false);
-			},
-			onError: (error) => {
-				showErrorToast(error);
-			},
-		}
-	);
+		{ id: string }
+	>((params) => `/verify-email/contact-list/${params.id}`, "POST", {
+		onSuccess: () => {
+			toast({
+				title: "Verification started",
+				description: "The verification process has been initiated.",
+			});
+			refetch();
+			refetchVerificationStats(["verification-jobs"]);
+			setIsVerifyDialogOpen(false);
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
 
-	const handleVerifyJob = (jobId: string) => {
-		startVerification({ params: { scrapingJobId: jobId }, body: {} });
+	const handleVerifyList = (listId: string) => {
+		startVerification({ params: { id: listId }, body: {} });
 	};
 
 	const { mutate: pauseVerification, isPending: isPausing } = useApiMutation<
@@ -316,7 +292,7 @@ export default function VerificationJobsTable({
 							onClick={() => setIsVerifyDialogOpen(true)}
 							variant="outline"
 						>
-							Verify Completed Jobs
+							Verify Contacts
 						</Button>
 						<Button
 							size="sm"
@@ -387,7 +363,7 @@ export default function VerificationJobsTable({
 			<VerifyCompletedJobsDialog
 				isOpen={isVerifyDialogOpen}
 				onClose={() => setIsVerifyDialogOpen(false)}
-				onVerify={handleVerifyJob}
+				onVerify={handleVerifyList}
 				isVerifying={isVerifying}
 			/>
 
@@ -399,7 +375,7 @@ export default function VerificationJobsTable({
 					<AlertDialogHeader>
 						<AlertDialogTitle>
 							Are you sure you want to delete the verification job for{" "}
-							{jobToDelete?.scrapingJob.username}?
+							{jobToDelete?.contactList.name}?
 						</AlertDialogTitle>
 						<AlertDialogDescription>
 							This action will delete the verification job and all related data.
@@ -423,7 +399,7 @@ export default function VerificationJobsTable({
 					<AlertDialogHeader>
 						<AlertDialogTitle>
 							Are you sure you want to pause the verification job for{" "}
-							{jobToPause?.scrapingJob.username}?
+							{jobToPause?.contactList.name}?
 						</AlertDialogTitle>
 						<AlertDialogDescription>
 							This action will pause the verification process. You can resume it
@@ -450,7 +426,7 @@ export default function VerificationJobsTable({
 					<AlertDialogHeader>
 						<AlertDialogTitle>
 							Are you sure you want to resume the verification job for{" "}
-							{jobToResume?.scrapingJob.username}?
+							{jobToResume?.contactList.name}?
 						</AlertDialogTitle>
 						<AlertDialogDescription>
 							This action will resume the verification process.

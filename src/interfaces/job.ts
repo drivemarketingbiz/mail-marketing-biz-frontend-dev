@@ -83,13 +83,27 @@ export enum VerificationStatus {
 
 export interface VerificationJob {
    id: string;
+   bulkVerificationTaskId: string;
+   contactList: ContactList;
    status: VerificationStatus;
-   errorMessage: string | null;
-   createdAt: string;
-   updatedAt: string;
    totalEmails: number;
    verifiedEmails: number;
-   scrapingJob: ScrapingJob;
+   pendingEmailAddresses: null;
+   verifiedEmailAddresses: null;
+   errorMessage: null;
+   createdAt: string;
+   updatedAt: string;
+}
+
+export interface ContactList {
+   id: string;
+   name: string;
+   status: "active" | "archived";
+   type: "manual" | "scraped";
+   contactsCount: number;
+   verifiedContactsCount: number;
+   createdAt: string;
+   updatedAt: string;
 }
 
 export function isScrapingStatus(status: string): status is ScrapingStatus {
