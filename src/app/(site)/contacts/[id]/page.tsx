@@ -278,6 +278,12 @@ export default function ContactDetails() {
 					Back to Contacts
 				</Button>
 				<div className="flex gap-2">
+					<Link href={`/contacts/${params.id}/webhooks`}>
+						<Button variant="outline" className="gap-2">
+							<WebhookIcon className="h-4 w-4" />
+							Webhooks
+						</Button>
+					</Link>
 					<Button
 						variant="outline"
 						className="gap-2"
@@ -438,29 +444,6 @@ export default function ContactDetails() {
 				mode="import"
 				existingListId={contactId}
 			/>
-
-			<Card>
-				<CardHeader>
-					<CardTitle className="flex items-center gap-2">
-						<WebhookIcon className="h-5 w-5" />
-						Webhooks
-					</CardTitle>
-					<CardDescription>
-						Receive real-time updates when contacts change
-					</CardDescription>
-				</CardHeader>
-				<CardContent>
-					<p className="text-sm text-muted-foreground mb-4">
-						Set up webhook endpoints to get notified about contact changes in
-						real-time.
-					</p>
-					<Button asChild className="w-full">
-						<Link href={`/contacts/${params.id}/webhooks`}>
-							Manage Webhooks
-						</Link>
-					</Button>
-				</CardContent>
-			</Card>
 		</div>
 	);
 }

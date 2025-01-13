@@ -44,7 +44,7 @@ interface Contact {
 	id: string;
 	name: string;
 	totalCount: number;
-	status: "active" | "inactive" | "pending";
+	status: "active" | "processing";
 	type: "scraped" | "manual";
 }
 
@@ -246,8 +246,10 @@ export function ContactsTable() {
 		},
 	];
 
-	const filteredData = contactsSummary?.data.filter(
-		(contact: Contact) => contact.status.toLowerCase() === status.toLowerCase()
+	const filteredData = contactsSummary?.data.filter((contact: Contact) =>
+		status.toLowerCase() === "all"
+			? true
+			: contact.status.toLowerCase() === status.toLowerCase()
 	);
 
 	const filterComponent = (
@@ -257,9 +259,9 @@ export function ContactsTable() {
 					<SelectValue placeholder="Status" />
 				</SelectTrigger>
 				<SelectContent>
+					<SelectItem value="all">All</SelectItem>
 					<SelectItem value="active">Active</SelectItem>
-					<SelectItem value="inactive">Inactive</SelectItem>
-					<SelectItem value="pending">Pending</SelectItem>
+					<SelectItem value="processing">Processing</SelectItem>
 				</SelectContent>
 			</Select>
 		</div>
