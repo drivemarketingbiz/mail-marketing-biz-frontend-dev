@@ -37,7 +37,6 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import Link from "next/link";
-import VerifyEmailsDialog from "./verifyEmailsDialog";
 import { MdPause, MdPlayArrow } from "react-icons/md";
 
 const columns: ColumnDef<ScrapingJob>[] = [
@@ -140,7 +139,6 @@ const columns: ColumnDef<ScrapingJob>[] = [
 		header: "Status",
 		cell: ({ row }) => {
 			const status = row.original.status;
-			const job = row.original;
 
 			return (
 				<div className="flex flex-col gap-1">
@@ -167,8 +165,6 @@ const columns: ColumnDef<ScrapingJob>[] = [
 export default function ScrapingJobsTable() {
 	const [status, setStatus] = useState("all");
 	const [jobToDelete, setJobToDelete] = useState<ScrapingJob | null>(null);
-	const [verifyDialogOpen, setVerifyDialogOpen] = useState(false);
-	const [jobToVerify, setJobToVerify] = useState<ScrapingJob | null>(null);
 	const [jobToPause, setJobToPause] = useState<ScrapingJob | null>(null);
 	const [jobToResume, setJobToResume] = useState<ScrapingJob | null>(null);
 	const { toast } = useToast();
@@ -235,28 +231,6 @@ export default function ScrapingJobsTable() {
 		}
 	};
 
-	const { mutate: verifyEmails } = useApiMutation<unknown, {}, { id: string }>(
-		(params) => `/scraping-jobs/${params.id}/verify-emails`,
-		"POST",
-		{
-			onSuccess: () => {
-				toast({
-					title: "Verification Started",
-					description: "The email verification process has been initiated.",
-				});
-				setVerifyDialogOpen(false);
-				refetchScrapingJobs();
-			},
-			onError: (error) => {
-				showErrorToast(error);
-			},
-		}
-	);
-
-	const handleVerifyEmails = ({ id }: { id: string }) => {
-		verifyEmails({ params: { id }, body: {} });
-	};
-
 	const { mutate: pauseScraping, isPending: isPausing } = useApiMutation<
 		unknown,
 		{},
@@ -317,8 +291,12 @@ export default function ScrapingJobsTable() {
 						id: "actions",
 						cell: ({ row }) => {
 							const scrapingJob = row.original;
-							const canPause = scrapingJob.status === ScrapingStatus.ACTIVE;
-							const canResume = scrapingJob.status === ScrapingStatus.PAUSED;
+							const canPause =
+								scrapingJob.status === ScrapingStatus.ACTIVE &&
+								scrapingJob.isContinuous;
+							const canResume =
+								scrapingJob.status === ScrapingStatus.PAUSED &&
+								scrapingJob.isContinuous;
 
 							return (
 								<div className="flex items-center justify-end">
@@ -472,17 +450,6 @@ export default function ScrapingJobsTable() {
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
-
-			<VerifyEmailsDialog
-				isOpen={verifyDialogOpen}
-				onClose={() => setVerifyDialogOpen(false)}
-				onVerify={() => {
-					if (jobToVerify) {
-						handleVerifyEmails({ id: jobToVerify.id });
-					}
-				}}
-				emailCount={jobToVerify?.emailsCollected || 0}
-			/>
 		</>
 	);
 }
