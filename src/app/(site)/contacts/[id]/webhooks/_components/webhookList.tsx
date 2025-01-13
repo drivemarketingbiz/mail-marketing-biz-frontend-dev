@@ -18,6 +18,19 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/components/ui/use-toast";
+import { useApiMutation } from "@/hooks/useApi";
+import { useErrorToast } from "@/hooks/useErrorToast";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useState } from "react";
 
 interface WebhookListProps {
 	webhooks: Webhook[];
@@ -31,6 +44,38 @@ export function WebhookList({
 	onRefresh,
 }: WebhookListProps) {
 	const { toast } = useToast();
+	const showErrorToast = useErrorToast();
+	const [webhookToToggle, setWebhookToToggle] = useState<Webhook | null>(null);
+
+	const { mutate: toggleWebhook, isPending: isToggling } = useApiMutation<
+		Webhook,
+		{ isActive: boolean },
+		{ id: string }
+	>((params) => `/contacts/webhook/${params.id}/toggle`, "PATCH", {
+		onSuccess: (data) => {
+			toast({
+				title: `Webhook ${data.isActive ? "enabled" : "disabled"}`,
+				description: `The webhook has been ${
+					data.isActive ? "enabled" : "disabled"
+				} successfully.`,
+			});
+			onRefresh();
+			setWebhookToToggle(null);
+		},
+		onError: (error) => {
+			showErrorToast(error);
+			setWebhookToToggle(null);
+		},
+	});
+
+	const handleToggleConfirm = () => {
+		if (webhookToToggle) {
+			toggleWebhook({
+				params: { id: webhookToToggle.id },
+				body: { isActive: !webhookToToggle.isActive },
+			});
+		}
+	};
 
 	const copyToClipboard = (text: string, label: string) => {
 		navigator.clipboard.writeText(text);
@@ -83,92 +128,128 @@ export function WebhookList({
 	}
 
 	return (
-		<div className="space-y-4">
-			{webhooks.map((webhook) => (
-				<Card key={webhook.id}>
-					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-						<div className="space-y-1">
-							<CardTitle className="text-sm font-medium">
-								Webhook Endpoint
-							</CardTitle>
-							<CardDescription>{webhook.description}</CardDescription>
-						</div>
-						<div className="flex items-center gap-2">
-							<Badge variant={webhook.isActive ? "default" : "secondary"}>
-								{webhook.isActive ? "Active" : "Inactive"}
-							</Badge>
-							<DropdownMenu>
-								<DropdownMenuTrigger asChild>
-									<Button variant="ghost" className="h-8 w-8 p-0">
-										<MoreVertical className="h-4 w-4" />
-									</Button>
-								</DropdownMenuTrigger>
-								<DropdownMenuContent align="end">
-									<DropdownMenuLabel>Actions</DropdownMenuLabel>
-									<DropdownMenuItem
-										onClick={() =>
-											copyToClipboard(webhook.webhookUrl, "Webhook URL")
-										}
-									>
-										Copy Webhook URL
-									</DropdownMenuItem>
-									<DropdownMenuItem
-										onClick={() =>
-											copyToClipboard(webhook.secretKey, "Secret Key")
-										}
-									>
-										Copy Secret Key
-									</DropdownMenuItem>
-									<DropdownMenuSeparator />
-									<DropdownMenuItem className="text-destructive">
-										Disable Webhook
-									</DropdownMenuItem>
-								</DropdownMenuContent>
-							</DropdownMenu>
-						</div>
-					</CardHeader>
-					<CardContent>
-						<div className="space-y-4">
-							<div className="space-y-2">
-								<div className="flex items-center justify-between">
-									<span className="text-sm font-medium">Webhook URL</span>
-									<Button
-										variant="ghost"
-										size="sm"
-										className="h-8 px-2"
-										onClick={() =>
-											copyToClipboard(webhook.webhookUrl, "Webhook URL")
-										}
-									>
-										<Copy className="h-4 w-4" />
-									</Button>
-								</div>
-								<code className="relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm">
-									{webhook.webhookUrl}
-								</code>
+		<>
+			<div className="space-y-4">
+				{webhooks.map((webhook) => (
+					<Card key={webhook.id}>
+						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+							<div className="space-y-1">
+								<CardTitle className="text-sm font-medium">
+									Webhook Endpoint
+								</CardTitle>
+								<CardDescription>{webhook.description}</CardDescription>
 							</div>
-							<div className="space-y-2">
-								<div className="flex items-center justify-between">
-									<span className="text-sm font-medium">Secret Key</span>
-									<Button
-										variant="ghost"
-										size="sm"
-										className="h-8 px-2"
-										onClick={() =>
-											copyToClipboard(webhook.secretKey, "Secret Key")
-										}
-									>
-										<Copy className="h-4 w-4" />
-									</Button>
-								</div>
-								<code className="relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm">
-									{webhook.secretKey}
-								</code>
+							<div className="flex items-center gap-2">
+								<Badge variant={webhook.isActive ? "default" : "secondary"}>
+									{webhook.isActive ? "Active" : "Inactive"}
+								</Badge>
+								<DropdownMenu>
+									<DropdownMenuTrigger asChild>
+										<Button variant="ghost" className="h-8 w-8 p-0">
+											<MoreVertical className="h-4 w-4" />
+										</Button>
+									</DropdownMenuTrigger>
+									<DropdownMenuContent align="end">
+										<DropdownMenuLabel>Actions</DropdownMenuLabel>
+										<DropdownMenuItem
+											onClick={() =>
+												copyToClipboard(webhook.webhookUrl, "Webhook URL")
+											}
+										>
+											Copy Webhook URL
+										</DropdownMenuItem>
+										<DropdownMenuItem
+											onClick={() =>
+												copyToClipboard(webhook.secretKey, "Secret Key")
+											}
+										>
+											Copy Secret Key
+										</DropdownMenuItem>
+										<DropdownMenuSeparator />
+										<DropdownMenuItem
+											onClick={() => setWebhookToToggle(webhook)}
+											className={webhook.isActive ? "text-destructive" : ""}
+										>
+											{webhook.isActive ? "Disable" : "Enable"} Webhook
+										</DropdownMenuItem>
+									</DropdownMenuContent>
+								</DropdownMenu>
 							</div>
-						</div>
-					</CardContent>
-				</Card>
-			))}
-		</div>
+						</CardHeader>
+						<CardContent>
+							<div className="space-y-4">
+								<div className="space-y-2">
+									<div className="flex items-center justify-between">
+										<span className="text-sm font-medium">Webhook URL</span>
+										<Button
+											variant="ghost"
+											size="sm"
+											className="h-8 px-2"
+											onClick={() =>
+												copyToClipboard(webhook.webhookUrl, "Webhook URL")
+											}
+										>
+											<Copy className="h-4 w-4" />
+										</Button>
+									</div>
+									<code className="relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm">
+										{webhook.webhookUrl}
+									</code>
+								</div>
+								<div className="space-y-2">
+									<div className="flex items-center justify-between">
+										<span className="text-sm font-medium">Secret Key</span>
+										<Button
+											variant="ghost"
+											size="sm"
+											className="h-8 px-2"
+											onClick={() =>
+												copyToClipboard(webhook.secretKey, "Secret Key")
+											}
+										>
+											<Copy className="h-4 w-4" />
+										</Button>
+									</div>
+									<code className="relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm">
+										{webhook.secretKey}
+									</code>
+								</div>
+							</div>
+						</CardContent>
+					</Card>
+				))}
+			</div>
+
+			<AlertDialog
+				open={!!webhookToToggle}
+				onOpenChange={() => setWebhookToToggle(null)}
+			>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>
+							{webhookToToggle?.isActive ? "Disable" : "Enable"} Webhook
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							{webhookToToggle?.isActive
+								? "This will stop sending updates to this webhook endpoint. You can re-enable it later."
+								: "This will resume sending updates to this webhook endpoint."}
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={handleToggleConfirm}
+							disabled={isToggling}
+						>
+							{isToggling
+								? "Processing..."
+								: webhookToToggle?.isActive
+								? "Disable"
+								: "Enable"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+		</>
 	);
 }
