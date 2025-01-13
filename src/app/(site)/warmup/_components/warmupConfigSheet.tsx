@@ -17,13 +17,6 @@ import {
 	FormLabel,
 	FormMessage,
 } from "@/components/ui/form";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,6 +27,9 @@ import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import Link from "next/link";
 import { ArrowRightIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { CheckIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 const warmupFormSchema = z.object({
 	name: z.string().min(2, "Name must be at least 2 characters"),
@@ -100,9 +96,6 @@ export default function WarmupConfigSheet({
 		createWarmup({ params: {}, body: values });
 	}
 
-	// Watch emailConnectionId to filter available emails
-	const selectedConnectionId = form.watch("emailConnectionId");
-
 	return (
 		<Sheet open={isOpen} onOpenChange={onClose}>
 			<SheetContent className="sm:max-w-[600px] overflow-y-auto">
@@ -129,121 +122,74 @@ export default function WarmupConfigSheet({
 						<div className="grid grid-cols-2 gap-4">
 							<FormField
 								control={form.control}
-								name="emailConnectionId"
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel>Email Connection</FormLabel>
-										{emailConnections?.data &&
-										emailConnections.data.length > 0 ? (
-											<Select
-												onValueChange={field.onChange}
-												defaultValue={field.value}
-												disabled={
-													!emailConnections.data.some(
-														(connection) => connection.isDomainVerified
-													)
-												}
-											>
-												<FormControl>
-													<SelectTrigger>
-														<SelectValue placeholder="Select connection" />
-													</SelectTrigger>
-												</FormControl>
-												<SelectContent>
-													{emailConnections.data
-														.filter((connection) => connection.isDomainVerified)
-														.reduce((unique, connection) => {
-															const exists = unique.find(
-																(item) =>
-																	item.domainName === connection.domainName
-															);
-															if (!exists) {
-																unique.push(connection);
-															}
-															return unique;
-														}, [] as typeof emailConnections.data)
-														.map((connection) => (
-															<SelectItem
-																key={connection.id}
-																value={connection.id}
-															>
-																{connection.domainName}
-															</SelectItem>
-														))}
-												</SelectContent>
-											</Select>
-										) : (
-											<div className="space-y-2">
-												<Select disabled>
-													<FormControl>
-														<SelectTrigger>
-															<SelectValue placeholder="No email connections available" />
-														</SelectTrigger>
-													</FormControl>
-												</Select>
-												<Link
-													href="/connect-email"
-													className="text-sm text-primary hover:underline flex items-center gap-2"
-												>
-													Connect an email server first
-													<ArrowRightIcon className="h-4 w-4" />
-												</Link>
-											</div>
-										)}
-										<FormMessage />
-									</FormItem>
-								)}
-							/>
-
-							<FormField
-								control={form.control}
 								name="fromEmail"
 								render={({ field }) => (
-									<FormItem>
-										<FormLabel>From Email</FormLabel>
+									<FormItem className="col-span-2">
+										<FormLabel>Select Sender Email</FormLabel>
 										<FormControl>
 											{emailConnections?.data &&
 											emailConnections.data.length > 0 ? (
-												<Select
-													onValueChange={field.onChange}
-													defaultValue={field.value}
-													disabled={!selectedConnectionId}
-												>
-													<FormControl>
-														<SelectTrigger>
-															<SelectValue
-																placeholder={
-																	selectedConnectionId
-																		? "Select sender email"
-																		: "Select a domain first"
-																}
-															/>
-														</SelectTrigger>
-													</FormControl>
-													<SelectContent>
-														{emailConnections.data
-															.filter(
-																(connection) =>
-																	connection.isDomainVerified &&
-																	connection.id === selectedConnectionId
-															)
-															.map((connection) => (
-																<SelectItem
-																	key={connection.senderEmail}
-																	value={connection.senderEmail}
+												<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+													{emailConnections.data
+														.filter((connection) => connection.isDomainVerified)
+														.map((connection) => (
+															<div
+																key={connection.id}
+																onClick={() => {
+																	field.onChange(connection.senderEmail);
+																	// Set the emailConnectionId when email is selected
+																	form.setValue(
+																		"emailConnectionId",
+																		connection.id
+																	);
+																}}
+																className={cn(
+																	"relative p-4 rounded-lg border-2 cursor-pointer transition-all duration-200",
+																	"hover:shadow-md hover:border-primary/50",
+																	"group flex flex-col gap-2",
+																	field.value === connection.senderEmail
+																		? "border-primary bg-primary/5"
+																		: "border-gray-200"
+																)}
+															>
+																<div
+																	className={cn(
+																		"absolute top-4 right-4 h-5 w-5 rounded-full border-2",
+																		"flex items-center justify-center transition-colors duration-200",
+																		field.value === connection.senderEmail
+																			? "border-primary bg-primary"
+																			: "border-muted-foreground"
+																	)}
 																>
-																	{connection.senderEmail}
-																</SelectItem>
-															))}
-													</SelectContent>
-												</Select>
+																	{field.value === connection.senderEmail && (
+																		<CheckIcon className="h-3 w-3 text-white" />
+																	)}
+																</div>
+
+																<div className="space-y-1">
+																	<p className="font-medium">
+																		{connection.senderEmail}
+																	</p>
+																	<p className="text-sm text-muted-foreground">
+																		{connection.domainName}
+																	</p>
+																</div>
+
+																{connection.isDefault && (
+																	<Badge variant="secondary" className="w-fit">
+																		Default
+																	</Badge>
+																)}
+															</div>
+														))}
+												</div>
 											) : (
 												<div className="space-y-2">
-													<Input
-														placeholder="from@example.com"
-														{...field}
-														disabled
-													/>
+													<div className="p-4 rounded-lg border-2 border-dashed border-gray-200 text-center">
+														<p className="text-sm text-muted-foreground">
+															No verified email connections available
+														</p>
+													</div>
 													<Link
 														href="/connect-email"
 														className="text-sm text-primary hover:underline flex items-center gap-2"
