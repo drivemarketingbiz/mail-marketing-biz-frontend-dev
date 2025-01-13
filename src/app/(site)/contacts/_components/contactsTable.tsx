@@ -49,7 +49,7 @@ interface Contact {
 }
 
 export function ContactsTable() {
-	const [status, setStatus] = useState("active");
+	const [status, setStatus] = useState("all");
 	const [contactToDelete, setContactToDelete] = useState<Contact | null>(null);
 	const [editingContact, setEditingContact] = useState<Contact | null>(null);
 	const [newName, setNewName] = useState("");
