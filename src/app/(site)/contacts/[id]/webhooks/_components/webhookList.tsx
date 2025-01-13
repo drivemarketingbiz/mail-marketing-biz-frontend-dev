@@ -214,6 +214,10 @@ export function WebhookList({
 										{webhook.secretKey}
 									</code>
 								</div>
+
+								<p className="text-sm pt-2 font-medium w-full text-right">
+									Created at {new Date(webhook.createdAt).toLocaleDateString()}
+								</p>
 							</div>
 						</CardContent>
 					</Card>
