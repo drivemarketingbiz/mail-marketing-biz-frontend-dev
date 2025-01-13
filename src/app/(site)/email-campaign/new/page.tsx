@@ -146,7 +146,6 @@ const ContactListCard = ({
 				selected ? "border-primary bg-primary/5" : "border-gray-200"
 			)}
 		>
-			{/* Selection indicator */}
 			<div
 				className={cn(
 					"absolute top-4 right-4 h-5 w-5 rounded-full border-2",
@@ -157,46 +156,26 @@ const ContactListCard = ({
 				{selected && <CheckIcon className="h-3 w-3 text-white" />}
 			</div>
 
-			{/* List icon and name */}
-			<div className="flex items-center gap-3">
-				<div className="p-2 rounded-md bg-primary/10 text-primary">
-					<RiContactsLine className="h-6 w-6" />
-				</div>
-				<div>
-					<h3 className="font-medium">{list.name}</h3>
-					<p className="text-sm text-muted-foreground">
-						Created {format(new Date(list.createdAt), "MMM d, yyyy")}
-					</p>
-				</div>
+			<div className="flex items-start gap-3 flex-col">
+				<h3 className="font-medium max-w-[90%]">{list.name}</h3>
+				<p className="text-sm text-muted-foreground">
+					Created {format(new Date(list.createdAt), "MMM d, yyyy")}
+				</p>
 			</div>
 
-			{/* Stats */}
-			<div className="grid grid-cols-2 gap-4 mt-2">
-				<div className="space-y-1">
-					<p className="text-sm text-muted-foreground">Total Contacts</p>
-					<p className="font-medium">{list.contactsCount}</p>
-				</div>
-				<div className="space-y-1">
-					<p className="text-sm text-muted-foreground">Verified</p>
-					<p className="font-medium">{list.verifiedContactsCount}</p>
-				</div>
-			</div>
+			<div className="flex flex-col gap-3 mt-auto">
+				<Separator className="w-full" />
 
-			{/* Verification rate progress */}
-			<div className="space-y-2">
-				<div className="flex justify-between text-sm">
-					<span className="text-muted-foreground">Verification Rate</span>
-					<span className="font-medium">
-						{Math.round(
-							(list.verifiedContactsCount / list.contactsCount) * 100
-						)}
-						%
-					</span>
+				<div className="grid grid-cols-2 gap-4">
+					<div className="space-y-1">
+						<p className="text-sm text-muted-foreground">Total Contacts</p>
+						<p className="font-medium">{list.contactsCount}</p>
+					</div>
+					<div className="space-y-1">
+						<p className="text-sm text-muted-foreground">Verified</p>
+						<p className="font-medium">{list.verifiedContactsCount}</p>
+					</div>
 				</div>
-				<Progress
-					value={(list.verifiedContactsCount / list.contactsCount) * 100}
-					className="h-2"
-				/>
 			</div>
 		</div>
 	);
