@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Download } from "lucide-react";
+import { ArrowLeft, Download, WebhookIcon } from "lucide-react";
 import { DataTable } from "@/components/dataTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal } from "lucide-react";
@@ -41,6 +41,7 @@ import {
 import { useState } from "react";
 import CSVUploadDialog from "../_components/csvUploadDialog";
 import { IoCloudUploadOutline } from "react-icons/io5";
+import Link from "next/link";
 
 // Add new interface for contact list details
 interface ContactList {
@@ -437,6 +438,29 @@ export default function ContactDetails() {
 				mode="import"
 				existingListId={contactId}
 			/>
+
+			<Card>
+				<CardHeader>
+					<CardTitle className="flex items-center gap-2">
+						<WebhookIcon className="h-5 w-5" />
+						Webhooks
+					</CardTitle>
+					<CardDescription>
+						Receive real-time updates when contacts change
+					</CardDescription>
+				</CardHeader>
+				<CardContent>
+					<p className="text-sm text-muted-foreground mb-4">
+						Set up webhook endpoints to get notified about contact changes in
+						real-time.
+					</p>
+					<Button asChild className="w-full">
+						<Link href={`/contacts/${params.id}/webhooks`}>
+							Manage Webhooks
+						</Link>
+					</Button>
+				</CardContent>
+			</Card>
 		</div>
 	);
 }

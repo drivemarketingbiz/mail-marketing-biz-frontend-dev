@@ -229,6 +229,9 @@ export function ContactsTable() {
 								<Link href={`/contacts/${row.original.id}`}>
 									<DropdownMenuItem>View Details</DropdownMenuItem>
 								</Link>
+								<Link href={`/contacts/${row.original.id}/webhooks`}>
+									<DropdownMenuItem>Webhooks</DropdownMenuItem>
+								</Link>
 								<DropdownMenuItem
 									onClick={() => setContactToDelete(row.original)}
 									className="text-destructive"
