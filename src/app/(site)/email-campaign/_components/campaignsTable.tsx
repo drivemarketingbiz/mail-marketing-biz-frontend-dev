@@ -4,6 +4,7 @@ import { DataTable } from "@/components/dataTable";
 import { Button } from "@/components/ui/button";
 import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
+import { MdPause, MdPlayArrow } from "react-icons/md";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -57,15 +58,9 @@ const columns: ColumnDef<EmailCampaign>[] = [
 		},
 	},
 	{
-		accessorKey: "scheduledFor",
-		header: "Scheduled For",
-		cell: ({ row }) => (
-			<span>
-				{row.original.scheduledFor
-					? formatDate(new Date(row.original.scheduledFor))
-					: "Started Immediately"}
-			</span>
-		),
+		accessorKey: "fromEmail",
+		header: "From Email",
+		cell: ({ row }) => <span>{row.original.fromEmail}</span>,
 	},
 	{
 		accessorKey: "totalRecipients",
@@ -123,6 +118,8 @@ export default function CampaignsTable({
 	const [campaignToPause, setCampaignToPause] = useState<EmailCampaign | null>(
 		null
 	);
+	const [campaignToResume, setCampaignToResume] =
+		useState<EmailCampaign | null>(null);
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 	const router = useRouter();
@@ -195,7 +192,7 @@ export default function CampaignsTable({
 					<SelectItem value="all">All</SelectItem>
 					<SelectItem value="draft">Draft</SelectItem>
 					<SelectItem value="scheduled">Scheduled</SelectItem>
-					<SelectItem value="in_progress">In Progress</SelectItem>
+					<SelectItem value="active">Active</SelectItem>
 					<SelectItem value="completed">Completed</SelectItem>
 					<SelectItem value="failed">Failed</SelectItem>
 					<SelectItem value="cancelled">Cancelled</SelectItem>
@@ -224,13 +221,36 @@ export default function CampaignsTable({
 						id: "actions",
 						cell: ({ row }) => {
 							const campaign = row.original;
-							const canPause = ["scheduled", "in_progress"].includes(
+							const canPause = ["scheduled", "active"].includes(
 								campaign.status
 							);
 							const canResume = campaign.status === "paused";
 
 							return (
 								<div className="flex items-center justify-end">
+									{canPause && (
+										<Button
+											variant="ghost"
+											size="sm"
+											onClick={() => setCampaignToPause(campaign)}
+											className="flex items-center gap-1 text-yellow-600 hover:text-yellow-700"
+										>
+											<MdPause className="h-4 w-4" />
+											Pause
+										</Button>
+									)}
+									{canResume && (
+										<Button
+											variant="ghost"
+											size="sm"
+											onClick={() => setCampaignToResume(campaign)}
+											disabled={isResuming}
+											className="flex items-center gap-1 text-green-600 hover:text-green-700"
+										>
+											<MdPlayArrow className="h-4 w-4" />
+											{isResuming ? "Resuming..." : "Resume"}
+										</Button>
+									)}
 									<DropdownMenu>
 										<DropdownMenuTrigger asChild>
 											<Button variant="ghost" className="h-8 w-8 p-0">
@@ -251,26 +271,6 @@ export default function CampaignsTable({
 											<Link href={`/email-campaign/${campaign.id}`}>
 												<DropdownMenuItem>View Campaign</DropdownMenuItem>
 											</Link>
-											{canPause && (
-												<DropdownMenuItem
-													onClick={() => setCampaignToPause(campaign)}
-												>
-													Pause Campaign
-												</DropdownMenuItem>
-											)}
-											{canResume && (
-												<DropdownMenuItem
-													onClick={() => {
-														resumeCampaign({
-															params: { id: campaign.id },
-															body: {},
-														});
-													}}
-													disabled={isResuming}
-												>
-													{isResuming ? "Resuming..." : "Resume Campaign"}
-												</DropdownMenuItem>
-											)}
 											<DropdownMenuItem
 												onClick={() => setCampaignToDelete(campaign)}
 												disabled={campaign.status === "active"}
@@ -352,6 +352,38 @@ export default function CampaignsTable({
 							disabled={isPausing}
 						>
 							{isPausing ? "Pausing..." : "Pause Campaign"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+			<AlertDialog
+				open={!!campaignToResume}
+				onOpenChange={() => setCampaignToResume(null)}
+			>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>
+							Are you sure you want to resume the campaign{" "}
+							{campaignToResume?.name}?
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							This will resume sending any remaining emails in the campaign.
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={() => {
+								if (campaignToResume) {
+									resumeCampaign({
+										params: { id: campaignToResume.id },
+										body: {},
+									});
+								}
+							}}
+							disabled={isResuming}
+						>
+							{isResuming ? "Resuming..." : "Resume Campaign"}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>
