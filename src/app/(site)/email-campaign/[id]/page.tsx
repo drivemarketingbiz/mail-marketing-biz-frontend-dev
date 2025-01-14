@@ -566,6 +566,8 @@ export default function CampaignDetails() {
 						title="Delivery Statistics"
 						columns={deliveryColumns}
 						data={campaign.data.deliveries || []}
+						loading={isLoading}
+						refresh={refetch}
 					/>
 				</div>
 			</Card>

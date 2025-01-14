@@ -52,6 +52,7 @@ import React from "react";
 import { Switch } from "@/components/ui/switch";
 import { ContactList } from "@/interfaces/job";
 import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
 
 const campaignFormSchema = z
 	.object({
@@ -476,10 +477,10 @@ export default function NewCampaignPage() {
 									<div className="grid grid-cols-2 gap-4">
 										<FormField
 											control={form.control}
-											name="domain"
+											name="fromEmail"
 											render={({ field }) => (
-												<FormItem>
-													<FormLabel>Domain</FormLabel>
+												<FormItem className="col-span-2">
+													<FormLabel>Select Sender Email</FormLabel>
 													<FormControl>
 														{isLoadingEmailConnections ? (
 															<div className="space-y-2">
@@ -487,59 +488,78 @@ export default function NewCampaignPage() {
 															</div>
 														) : emailConnections?.data &&
 														  emailConnections.data.length > 0 ? (
-															<Select
-																onValueChange={field.onChange}
-																defaultValue={field.value}
-																disabled={
-																	!emailConnections.data.some(
+															<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+																{emailConnections.data
+																	.filter(
 																		(connection) => connection.isDomainVerified
 																	)
-																}
-															>
-																<FormControl>
-																	<SelectTrigger>
-																		<SelectValue placeholder="Select a domain" />
-																	</SelectTrigger>
-																</FormControl>
-																<SelectContent>
-																	{emailConnections.data
-																		.filter(
-																			(connection) =>
-																				connection.isDomainVerified
-																		)
-																		.reduce((unique, connection) => {
-																			const exists = unique.find(
-																				(item) =>
-																					item.domainName ===
+																	.map((connection) => (
+																		<div
+																			key={connection.id}
+																			onClick={() => {
+																				field.onChange(connection.senderEmail);
+																				// Set the domain when email is selected
+																				form.setValue(
+																					"domain",
 																					connection.domainName
-																			);
-																			if (!exists) {
-																				unique.push(connection);
-																			}
-																			return unique;
-																		}, [] as typeof emailConnections.data)
-																		.map((connection) => (
-																			<SelectItem
-																				key={connection.id}
-																				value={connection.domainName}
+																				);
+																			}}
+																			className={cn(
+																				"relative p-4 rounded-lg border-2 cursor-pointer transition-all duration-200",
+																				"hover:shadow-md hover:border-primary/50",
+																				"group flex flex-col gap-2",
+																				field.value === connection.senderEmail
+																					? "border-primary bg-primary/5"
+																					: "border-gray-200"
+																			)}
+																		>
+																			<div
+																				className={cn(
+																					"absolute top-4 right-4 h-5 w-5 rounded-full border-2",
+																					"flex items-center justify-center transition-colors duration-200",
+																					field.value === connection.senderEmail
+																						? "border-primary bg-primary"
+																						: "border-muted-foreground"
+																				)}
 																			>
-																				{connection.domainName}
-																			</SelectItem>
-																		))}
-																</SelectContent>
-															</Select>
+																				{field.value ===
+																					connection.senderEmail && (
+																					<CheckIcon className="h-3 w-3 text-white" />
+																				)}
+																			</div>
+
+																			<div className="space-y-1">
+																				<p className="font-medium">
+																					{connection.senderEmail}
+																				</p>
+																				<p className="text-sm text-muted-foreground">
+																					{connection.domainName}
+																				</p>
+																			</div>
+
+																			{connection.isDefault && (
+																				<Badge
+																					variant="secondary"
+																					className="w-fit"
+																				>
+																					Default
+																				</Badge>
+																			)}
+																		</div>
+																	))}
+															</div>
 														) : (
 															<div className="space-y-2">
-																<Input
-																	placeholder="example.com"
-																	{...field}
-																	disabled
-																/>
+																<div className="p-4 rounded-lg border-2 border-dashed border-gray-200 text-center">
+																	<p className="text-sm text-muted-foreground">
+																		No verified email connections available
+																	</p>
+																</div>
 																<Link
 																	href="/connect-email"
 																	className="text-sm text-primary hover:underline flex items-center gap-2"
 																>
-																	Connect an email server to use domains
+																	Connect an email server first
 																	<ArrowRightIcon className="h-4 w-4" />
 																</Link>
 															</div>
@@ -552,68 +572,12 @@ export default function NewCampaignPage() {
 
 										<FormField
 											control={form.control}
-											name="fromEmail"
+											name="domain"
 											render={({ field }) => (
-												<FormItem>
-													<FormLabel>From Email</FormLabel>
+												<FormItem className="hidden">
 													<FormControl>
-														{isLoadingEmailConnections ? (
-															<div className="space-y-2">
-																<div className="w-full h-10 bg-gray-200 animate-pulse rounded-md" />
-															</div>
-														) : emailConnections?.data &&
-														  emailConnections.data.length > 0 ? (
-															<Select
-																onValueChange={field.onChange}
-																defaultValue={field.value}
-																disabled={!selectedDomain}
-															>
-																<FormControl>
-																	<SelectTrigger>
-																		<SelectValue
-																			placeholder={
-																				selectedDomain
-																					? "Select sender email"
-																					: "Select a domain first"
-																			}
-																		/>
-																	</SelectTrigger>
-																</FormControl>
-																<SelectContent>
-																	{emailConnections.data
-																		.filter(
-																			(connection) =>
-																				connection.isDomainVerified &&
-																				connection.domainName === selectedDomain
-																		)
-																		.map((connection) => (
-																			<SelectItem
-																				key={connection.senderEmail}
-																				value={connection.senderEmail}
-																			>
-																				{connection.senderEmail}
-																			</SelectItem>
-																		))}
-																</SelectContent>
-															</Select>
-														) : (
-															<div className="space-y-2">
-																<Input
-																	placeholder="from@example.com"
-																	{...field}
-																	disabled
-																/>
-																<Link
-																	href="/connect-email"
-																	className="text-sm text-primary hover:underline flex items-center gap-2"
-																>
-																	Connect an email server first
-																	<ArrowRightIcon className="h-4 w-4" />
-																</Link>
-															</div>
-														)}
+														<Input {...field} />
 													</FormControl>
-													<FormMessage />
 												</FormItem>
 											)}
 										/>
