@@ -291,12 +291,8 @@ export default function ScrapingJobsTable() {
 						id: "actions",
 						cell: ({ row }) => {
 							const scrapingJob = row.original;
-							const canPause =
-								scrapingJob.status === ScrapingStatus.ACTIVE &&
-								scrapingJob.isContinuous;
-							const canResume =
-								scrapingJob.status === ScrapingStatus.PAUSED &&
-								scrapingJob.isContinuous;
+							const canPause = scrapingJob.status === ScrapingStatus.ACTIVE;
+							const canResume = scrapingJob.status === ScrapingStatus.PAUSED;
 
 							return (
 								<div className="flex items-center justify-end">
@@ -344,6 +340,7 @@ export default function ScrapingJobsTable() {
 											</Link>
 											<DropdownMenuItem
 												onClick={() => setJobToDelete(scrapingJob)}
+												disabled={scrapingJob.status === ScrapingStatus.ACTIVE}
 											>
 												Delete Job
 											</DropdownMenuItem>
