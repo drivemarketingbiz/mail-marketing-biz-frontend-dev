@@ -4,29 +4,40 @@ import { useParams, useRouter } from "next/navigation";
 import PageHeader from "@/components/pageheader";
 import { useApiQuery, useApiMutation } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
-import { EmailCampaign } from "@/interfaces/email-campaign";
+import {
+	EmailCampaign,
+	EmailCampaignStatus,
+} from "@/interfaces/email-campaign";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import {
+	ArrowLeft,
+	Mail,
+	Users,
+	CheckCircle2,
+	XCircle,
+	Clock,
+	RefreshCcw,
+} from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
+import { format } from "date-fns";
+import { Progress } from "@/components/ui/progress";
+import { Separator } from "@/components/ui/separator";
+import {
+	BarChart,
+	Bar,
+	XAxis,
+	YAxis,
+	CartesianGrid,
+	Tooltip,
+	ResponsiveContainer,
+} from "recharts";
+import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import * as z from "zod";
-import {
-	Form,
-	FormControl,
-	FormField,
-	FormItem,
-	FormLabel,
-	FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Editor } from "@/components/editor";
-import { Switch } from "@/components/ui/switch";
-import { useState, useEffect } from "react";
-import { format } from "date-fns";
+import { useEffect, useState } from "react";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -37,30 +48,210 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Progress } from "@/components/ui/progress";
-import { Separator } from "@/components/ui/separator";
-import { DataTable } from "@/components/dataTable";
-import { ColumnDef } from "@tanstack/react-table";
-import { EmailDelivery } from "@/interfaces/email-campaign";
+import { campaignFormSchema } from "../new/page";
 
-const campaignFormSchema = z.object({
-	name: z.string().min(2, "Campaign name must be at least 2 characters"),
-	domain: z.string().min(2, "Domain is required"),
-	fromEmail: z.string().email("Invalid from email address"),
-	replyToEmail: z.string().email("Invalid reply-to email address"),
-	senderName: z.string().min(2, "Sender name must be at least 2 characters"),
-	stopOnReply: z.boolean(),
-	steps: z
-		.array(
-			z.object({
-				subject: z.string().min(1, "Subject is required"),
-				body: z.string().min(10, "Body must be at least 10 characters"),
-				waitDuration: z.number().min(0, "Wait duration must be 0 or greater"),
-				order: z.number(),
-			})
-		)
-		.optional(),
-});
+interface CampaignStats {
+	totalRecipients: number;
+	emailsSent: number;
+	emailsFailed: number;
+	openRate: number;
+	clickRate: number;
+	replyRate: number;
+	bounceRate: number;
+	totalOpens: number;
+	uniqueOpens: number;
+	totalClicks: number;
+	uniqueClicks: number;
+	totalReplies: number;
+}
+
+interface DeliveryStatusCardProps {
+	title: string;
+	value: number;
+	total: number;
+	icon: React.ElementType;
+	variant?: "default" | "success" | "warning" | "error";
+}
+
+interface DeliveryStatisticsProps {
+	campaign: Response<EmailCampaign>;
+	stats: Response<CampaignStats> | undefined;
+}
+
+const DeliveryStatusCard = ({
+	title,
+	value,
+	total,
+	icon: Icon,
+	variant = "default",
+}: DeliveryStatusCardProps) => {
+	const percentage = total ? Math.round((value / total) * 100) : 0;
+	const variants = {
+		default: "text-sky-500",
+		success: "text-green-500",
+		warning: "text-yellow-500",
+		error: "text-red-500",
+	};
+
+	return (
+		<div className="flex items-center gap-4 rounded-lg border p-4">
+			<Icon className={`h-8 w-8 ${variants[variant]}`} />
+			<div className="space-y-1">
+				<p className="text-sm text-muted-foreground">{title}</p>
+				<div className="flex items-baseline gap-2">
+					<p className="text-2xl font-bold">{value}</p>
+					<span className="text-sm text-muted-foreground">({percentage}%)</span>
+				</div>
+			</div>
+		</div>
+	);
+};
+
+const DeliveryStatistics = ({ campaign, stats }: DeliveryStatisticsProps) => {
+	const totalRecipients = stats?.data?.totalRecipients || 0;
+	const deliveryStats = {
+		sent: stats?.data?.emailsSent || 0,
+		failed: stats?.data?.emailsFailed || 0,
+		opened: stats?.data?.uniqueOpens || 0,
+		replied: stats?.data?.totalReplies || 0,
+		pending: totalRecipients - (stats?.data?.emailsSent || 0),
+	};
+
+	return (
+		<Card className="p-6 w-full">
+			<div className="flex items-center justify-between mb-6">
+				<div>
+					<h3 className="text-lg font-semibold">Delivery Statistics</h3>
+					<p className="text-sm text-muted-foreground">
+						Detailed breakdown of email delivery status
+					</p>
+				</div>
+			</div>
+
+			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+				<DeliveryStatusCard
+					title="Successfully Sent"
+					value={deliveryStats.sent}
+					total={totalRecipients}
+					icon={CheckCircle2}
+					variant="success"
+				/>
+				<DeliveryStatusCard
+					title="Failed Deliveries"
+					value={deliveryStats.failed}
+					total={totalRecipients}
+					icon={XCircle}
+					variant="error"
+				/>
+				<DeliveryStatusCard
+					title="Pending Delivery"
+					value={deliveryStats.pending}
+					total={totalRecipients}
+					icon={Clock}
+					variant="warning"
+				/>
+			</div>
+
+			<div className="space-y-6">
+				<div className="border rounded-lg p-4">
+					<h4 className="text-sm font-medium mb-4">Delivery Progress</h4>
+					<div className="space-y-2">
+						<div className="flex justify-between text-sm">
+							<span className="text-muted-foreground">Overall Progress</span>
+							<span className="font-medium">
+								{deliveryStats.sent} / {totalRecipients}
+							</span>
+						</div>
+						<div className="w-full h-2 bg-secondary rounded-full overflow-hidden">
+							<div
+								className="h-full bg-primary transition-all duration-300 ease-in-out"
+								style={{
+									width: `${(deliveryStats.sent / totalRecipients) * 100}%`,
+								}}
+							/>
+						</div>
+					</div>
+				</div>
+
+				<div className="border rounded-lg p-4">
+					<h4 className="text-sm font-medium mb-4">Recipient Engagement</h4>
+					<div className="space-y-4">
+						<div className="grid grid-cols-2 gap-4">
+							<div className="space-y-1">
+								<p className="text-sm text-muted-foreground">Opened</p>
+								<p className="text-2xl font-bold">
+									{((deliveryStats.opened / deliveryStats.sent) * 100).toFixed(
+										1
+									)}
+									%
+								</p>
+								<p className="text-sm text-muted-foreground">
+									{deliveryStats.opened} recipients
+								</p>
+							</div>
+							<div className="space-y-1">
+								<p className="text-sm text-muted-foreground">Replied</p>
+								<p className="text-2xl font-bold">
+									{((deliveryStats.replied / deliveryStats.sent) * 100).toFixed(
+										1
+									)}
+									%
+								</p>
+								<p className="text-sm text-muted-foreground">
+									{deliveryStats.replied} recipients
+								</p>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div className="rounded-lg border">
+					<div className="p-4 border-b">
+						<h4 className="font-medium">Recent Deliveries</h4>
+					</div>
+					<div className="divide-y">
+						{campaign.data.deliveries?.slice(0, 5).map((delivery) => (
+							<div
+								key={delivery.id}
+								className="p-4 flex items-center justify-between"
+							>
+								<div className="space-y-1">
+									<p className="font-medium">{delivery.recipientEmail}</p>
+									<p className="text-sm text-muted-foreground">
+										{delivery.sentAt
+											? format(
+													new Date(delivery.sentAt),
+													"MMM d, yyyy 'at' h:mm a"
+											  )
+											: "Not sent yet"}
+									</p>
+								</div>
+								<div className="flex items-center gap-2">
+									<Badge
+										variant={
+											delivery.status === "sent"
+												? "default"
+												: delivery.status === "failed"
+												? "destructive"
+												: "secondary"
+										}
+									>
+										{delivery.status}
+									</Badge>
+									<Badge
+										variant={delivery.hasReplied ? "default" : "secondary"}
+									>
+										{delivery.hasReplied ? "Replied" : "Not Replied"}
+									</Badge>
+								</div>
+							</div>
+						))}
+					</div>
+				</div>
+			</div>
+		</Card>
+	);
+};
 
 export default function CampaignDetails() {
 	const params = useParams();
@@ -78,6 +269,11 @@ export default function CampaignDetails() {
 	} = useApiQuery<Response<EmailCampaign>>(
 		["campaign", campaignId],
 		`/email-campaigns/${campaignId}`
+	);
+
+	const { data: stats } = useApiQuery<Response<CampaignStats>>(
+		["campaign-stats", campaignId],
+		`/email-campaigns/${campaignId}/stats`
 	);
 
 	const form = useForm<z.infer<typeof campaignFormSchema>>({
@@ -98,7 +294,7 @@ export default function CampaignDetails() {
 		}
 	}, [campaign?.data, form]);
 
-	const { mutate: updateCampaign, isPending: isUpdating } = useApiMutation<
+	const { mutate: updateCampaign } = useApiMutation<
 		unknown,
 		z.infer<typeof campaignFormSchema>,
 		{ id: string }
@@ -140,54 +336,30 @@ export default function CampaignDetails() {
 		});
 	};
 
-	const deliveryColumns: ColumnDef<EmailDelivery>[] = [
-		{
-			accessorKey: "recipientEmail",
-			header: "Recipient",
-		},
-		{
-			accessorKey: "status",
-			header: "Status",
-			cell: ({ row }) => (
-				<Badge
-					variant={
-						row.original.status === "sent"
-							? "secondary"
-							: row.original.status === "failed"
-							? "destructive"
-							: "outline"
-					}
-				>
-					{row.original.status}
-				</Badge>
-			),
-		},
-		{
-			accessorKey: "sentAt",
-			header: "Sent At",
-			cell: ({ row }) =>
-				row.original.sentAt
-					? format(new Date(row.original.sentAt), "PPP p")
-					: "-",
-		},
-		{
-			accessorKey: "hasReplied",
-			header: "Reply Status",
-			cell: ({ row }) => (
-				<Badge variant={row.original.hasReplied ? "default" : "outline"}>
-					{row.original.hasReplied ? "Replied" : "No Reply"}
-				</Badge>
-			),
-		},
-		{
-			accessorKey: "nextStepScheduledFor",
-			header: "Next Step",
-			cell: ({ row }) =>
-				row.original.nextStepScheduledFor && !row.original.sequenceStopped
-					? format(new Date(row.original.nextStepScheduledFor), "PPP p")
-					: "-",
-		},
-	];
+	const StatCard = ({
+		title,
+		value,
+		icon: Icon,
+		description = "",
+	}: {
+		title: string;
+		value: number;
+		icon: React.ElementType;
+		description?: string;
+	}) => (
+		<Card className="p-6">
+			<div className="flex items-start justify-between">
+				<div>
+					<p className="text-sm font-medium text-muted-foreground">{title}</p>
+					<h3 className="text-2xl font-bold mt-2">{value}</h3>
+					{description && (
+						<p className="text-sm text-muted-foreground mt-1">{description}</p>
+					)}
+				</div>
+				<Icon className="h-5 w-5 text-muted-foreground" />
+			</div>
+		</Card>
+	);
 
 	if (isLoading) {
 		return (
@@ -215,21 +387,11 @@ export default function CampaignDetails() {
 	}
 
 	return (
-		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6">
+		<div className="w-full h-full flex flex-col items-start gap-6">
 			<PageHeader
 				title={`Campaign: ${campaign.data.name}`}
 				description={`Status: ${campaign.data.status.replace(/_/g, " ")}`}
-			/>
-
-			<div className="w-full flex items-center justify-between">
-				<Button variant="ghost" className="gap-2" onClick={() => router.back()}>
-					<ArrowLeft className="h-4 w-4" />
-					Back to Campaigns
-				</Button>
-				<div className="flex gap-2">
-					{!isEditing && campaign.data.status === "draft" && (
-						<Button onClick={() => setIsEditing(true)}>Edit Campaign</Button>
-					)}
+				children={
 					<Button
 						variant="destructive"
 						onClick={() => setShowDeleteDialog(true)}
@@ -239,338 +401,112 @@ export default function CampaignDetails() {
 					>
 						Delete Campaign
 					</Button>
-				</div>
+				}
+			/>
+
+			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+				<StatCard
+					title="Total Recipients"
+					value={stats?.data?.totalRecipients || 0}
+					icon={Users}
+					description="Target audience size"
+				/>
+				<StatCard
+					title="Emails Sent"
+					value={stats?.data?.emailsSent || 0}
+					icon={Mail}
+					description={
+						campaign.data.status === EmailCampaignStatus.ACTIVE
+							? "Emails are being sent"
+							: "Emails have been sent"
+					}
+				/>
+				<StatCard
+					title="Open Rate"
+					value={Number((stats?.data?.openRate || 0 * 100).toFixed(1))}
+					icon={Mail}
+					description={`${stats?.data?.uniqueOpens || 0} unique opens`}
+				/>
+				<StatCard
+					title="Reply Rate"
+					value={Number((stats?.data?.replyRate || 0 * 100).toFixed(1))}
+					icon={Mail}
+					description={`${stats?.data?.totalReplies || 0} total replies`}
+				/>
 			</div>
 
-			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
-				<div className="lg:col-span-2">
-					<Form {...form}>
-						<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-							<Card className="p-6">
-								<h3 className="text-lg font-semibold mb-4">Campaign Details</h3>
-								<div className="space-y-4">
-									<FormField
-										control={form.control}
-										name="name"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Campaign Name</FormLabel>
-												<FormControl>
-													<Input
-														placeholder="Enter campaign name"
-														{...field}
-														disabled={!isEditing}
-													/>
-												</FormControl>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
-
-									<div className="grid grid-cols-2 gap-4">
-										<FormField
-											control={form.control}
-											name="senderName"
-											render={({ field }) => (
-												<FormItem>
-													<FormLabel>Sender Name</FormLabel>
-													<FormControl>
-														<Input
-															placeholder="John Doe"
-															{...field}
-															disabled={!isEditing}
-														/>
-													</FormControl>
-													<FormMessage />
-												</FormItem>
-											)}
-										/>
-
-										<FormField
-											control={form.control}
-											name="fromEmail"
-											render={({ field }) => (
-												<FormItem>
-													<FormLabel>From Email</FormLabel>
-													<FormControl>
-														<Input
-															placeholder="from@example.com"
-															{...field}
-															disabled={!isEditing}
-														/>
-													</FormControl>
-													<FormMessage />
-												</FormItem>
-											)}
-										/>
-									</div>
-
-									<FormField
-										control={form.control}
-										name="replyToEmail"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Reply-to Email</FormLabel>
-												<FormControl>
-													<Input
-														placeholder="reply@example.com"
-														{...field}
-														disabled={!isEditing}
-													/>
-												</FormControl>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
-
-									<FormField
-										control={form.control}
-										name="stopOnReply"
-										render={({ field }) => (
-											<FormItem className="flex items-center space-x-2">
-												<FormControl>
-													<Switch
-														checked={field.value}
-														onCheckedChange={field.onChange}
-														disabled={!isEditing}
-													/>
-												</FormControl>
-												<FormLabel>
-													Stop sequence if recipient replies
-												</FormLabel>
-											</FormItem>
-										)}
-									/>
-
-									<div className="grid grid-cols-2 gap-4">
-										<FormField
-											control={form.control}
-											name="domain"
-											render={({ field }) => (
-												<FormItem>
-													<FormLabel>Domain</FormLabel>
-													<FormControl>
-														<Input
-															placeholder="example.com"
-															{...field}
-															disabled={!isEditing}
-														/>
-													</FormControl>
-													<FormMessage />
-												</FormItem>
-											)}
-										/>
-									</div>
-								</div>
-							</Card>
-
-							{campaign.data.steps && campaign.data.steps.length > 0 && (
-								<Card className="p-6">
-									<h3 className="text-lg font-semibold mb-4">Email Sequence</h3>
-									<div className="space-y-6">
-										{campaign.data.steps.map((step, index) => (
-											<Card key={index} className="p-4">
-												<h4 className="font-medium mb-4">Email {index + 1}</h4>
-												<div className="space-y-4">
-													{index > 0 && (
-														<FormField
-															control={form.control}
-															name={`steps.${index}.waitDuration`}
-															render={({ field }) => (
-																<FormItem>
-																	<FormLabel>Wait Duration (hours)</FormLabel>
-																	<FormControl>
-																		<Input
-																			type="number"
-																			min="0"
-																			{...field}
-																			disabled={!isEditing}
-																		/>
-																	</FormControl>
-																	<FormMessage />
-																</FormItem>
-															)}
-														/>
-													)}
-
-													<FormField
-														control={form.control}
-														name={`steps.${index}.subject`}
-														render={({ field }) => (
-															<FormItem>
-																<FormLabel>Subject</FormLabel>
-																<FormControl>
-																	<Input {...field} disabled={!isEditing} />
-																</FormControl>
-																<FormMessage />
-															</FormItem>
-														)}
-													/>
-
-													<FormField
-														control={form.control}
-														name={`steps.${index}.body`}
-														render={({ field }) => (
-															<FormItem>
-																<FormLabel>Email Body</FormLabel>
-																<FormControl>
-																	<Editor
-																		value={field.value}
-																		onChange={field.onChange}
-																		placeholder="Enter email content"
-																	/>
-																</FormControl>
-																<FormMessage />
-															</FormItem>
-														)}
-													/>
-												</div>
-											</Card>
-										))}
-									</div>
-								</Card>
-							)}
-
-							{isEditing && (
-								<div className="flex justify-end space-x-4">
-									<Button
-										variant="outline"
-										onClick={() => setIsEditing(false)}
-										type="button"
-									>
-										Cancel
-									</Button>
-									<Button type="submit" loading={isUpdating}>
-										Save Changes
-									</Button>
-								</div>
-							)}
-						</form>
-					</Form>
-				</div>
-
-				<div className="lg:col-span-1">
-					<Card className="p-6 sticky top-6">
-						<h3 className="text-lg font-semibold mb-4">Campaign Status</h3>
+			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+				<div className="space-y-4">
+					<Card className=" p-6">
+						<h3 className="text-lg font-semibold mb-4">Campaign Details</h3>
 						<div className="space-y-4">
-							<div className="flex items-center justify-between w-full">
-								<p className="text-sm text-muted-foreground">Status</p>
-								<Badge
-									variant={
-										campaign.data.status === "completed"
-											? "default"
-											: campaign.data.status === "active"
-											? "secondary"
-											: campaign.data.status === "failed"
-											? "destructive"
-											: campaign.data.status === "scheduled"
-											? "secondary"
-											: "outline"
-									}
-									className="mt-1"
-								>
-									{campaign.data.status.replace(/_/g, " ")}
-								</Badge>
-							</div>
-
-							{campaign.data.errorMessage && (
+							<div className="grid grid-cols-2 gap-4">
 								<div>
-									<p className="text-sm text-muted-foreground">Error Message</p>
-									<p className="font-medium text-destructive">
-										{campaign.data.errorMessage}
-									</p>
+									<p className="text-sm text-muted-foreground">From Name</p>
+									<p className="font-medium">{campaign.data.senderName}</p>
 								</div>
-							)}
-
-							{campaign.data.scheduledFor && (
 								<div>
-									<p className="text-sm text-muted-foreground">Scheduled For</p>
-									<p className="font-medium">
-										{campaign.data.scheduledFor
-											? format(new Date(campaign.data.scheduledFor), "PPP p")
-											: "-"}
-									</p>
-								</div>
-							)}
-
-							<div>
-								<p className="text-sm text-muted-foreground">Progress</p>
-								<div className="space-y-2">
-									<div className="flex justify-between items-center">
-										<span className="text-sm">Sent</span>
-										<span className="font-medium">
-											{campaign.data.emailsSent} /{" "}
-											{campaign.data.totalRecipients}
-										</span>
-									</div>
-									<Progress
-										value={
-											(campaign.data.emailsSent /
-												campaign.data.totalRecipients) *
-											100
-										}
-									/>
+									<p className="text-sm text-muted-foreground">From Email</p>
+									<p className="font-medium">{campaign.data.fromEmail}</p>
 								</div>
 							</div>
-
-							<div>
-								<p className="text-sm text-muted-foreground">Failed Emails</p>
-								<p className="font-medium">{campaign.data.emailsFailed}</p>
-							</div>
-
 							<Separator />
-
 							<div>
-								<p className="text-sm text-muted-foreground">
-									Contact List Details
-								</p>
-								<div className="mt-2 space-y-2">
-									<div className="flex justify-between">
-										<span className="text-sm">Source</span>
-										<span className="font-medium capitalize">
-											{campaign.data.contactList.name}
-										</span>
-									</div>
-									<div className="flex justify-between">
-										<span className="text-sm">Total Contacts</span>
-										<span className="font-medium">
-											{campaign.data.contactList.contactsCount}
-										</span>
-									</div>
-									<div className="flex justify-between">
-										<span className="text-sm">Verified Emails</span>
-										<span className="font-medium">
-											{campaign.data.contactList.verifiedContactsCount}
-										</span>
-									</div>
-								</div>
+								<p className="text-sm text-muted-foreground">Reply-to Email</p>
+								<p className="font-medium">{campaign.data.replyToEmail}</p>
 							</div>
-
 							<Separator />
-
 							<div>
-								<p className="text-sm text-muted-foreground">Created At</p>
-								<p className="font-medium">
-									{format(new Date(campaign.data.createdAt), "PPP")}
-								</p>
+								<p className="text-sm text-muted-foreground">Domain</p>
+								<p className="font-medium">{campaign.data.domain}</p>
 							</div>
 						</div>
 					</Card>
+					<Card className="p-6 w-full">
+						<h3 className="text-lg font-semibold mb-4">Engagement Overview</h3>
+						<div className="h-[300px]">
+							<ResponsiveContainer width="100%" height="100%">
+								<BarChart
+									data={[
+										{
+											name: "Opens",
+											total: stats?.data?.totalOpens,
+											unique: stats?.data?.uniqueOpens,
+										},
+										{
+											name: "Clicks",
+											total: stats?.data?.totalClicks,
+											unique: stats?.data?.uniqueClicks,
+										},
+										{
+											name: "Replies",
+											total: stats?.data?.totalReplies,
+											unique: stats?.data?.totalReplies,
+										},
+									]}
+								>
+									<CartesianGrid strokeDasharray="3 3" />
+									<XAxis dataKey="name" />
+									<YAxis />
+									<Tooltip />
+									<Bar
+										dataKey="total"
+										fill="hsl(var(--primary))"
+										name="Total"
+									/>
+									<Bar
+										dataKey="unique"
+										fill="hsl(var(--primary) / 0.5)"
+										name="Unique"
+									/>
+								</BarChart>
+							</ResponsiveContainer>
+						</div>
+					</Card>
 				</div>
-			</div>
 
-			<Card className="p-6 mt-6">
-				<h3 className="text-lg font-semibold mb-4">Delivery Statistics</h3>
-				<div className="space-y-4">
-					<DataTable
-						title="Delivery Statistics"
-						columns={deliveryColumns}
-						data={campaign.data.deliveries || []}
-						loading={isLoading}
-						refresh={refetch}
-					/>
-				</div>
-			</Card>
+				<DeliveryStatistics campaign={campaign} stats={stats} />
+			</div>
 
 			<AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
 				<AlertDialogContent>

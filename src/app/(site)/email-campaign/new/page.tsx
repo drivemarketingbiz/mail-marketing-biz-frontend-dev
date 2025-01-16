@@ -51,10 +51,9 @@ import { CheckIcon } from "lucide-react";
 import React from "react";
 import { Switch } from "@/components/ui/switch";
 import { ContactList } from "@/interfaces/job";
-import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 
-const campaignFormSchema = z
+export const campaignFormSchema = z
 	.object({
 		name: z.string().min(2, "Campaign name must be at least 2 characters"),
 		domain: z.string().min(1, "Please select a domain"),
