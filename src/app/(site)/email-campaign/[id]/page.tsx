@@ -547,6 +547,46 @@ export default function CampaignDetails() {
 							</ResponsiveContainer>
 						</div>
 					</Card>
+					<Card className="p-6">
+						<h3 className="text-lg font-semibold mb-4">Sequence Steps</h3>
+						<div className="space-y-6">
+							{campaign.data.steps.map((step, index) => (
+								<div key={step.id} className="border rounded-lg p-4">
+									<div className="flex items-center justify-between mb-4">
+										<h4 className="font-medium">Step {index + 1}</h4>
+										{step.smsEnabled && (
+											<Badge variant="secondary">SMS Enabled</Badge>
+										)}
+									</div>
+
+									<div className="space-y-4">
+										<div>
+											<p className="text-sm text-muted-foreground">
+												Email Subject
+											</p>
+											<p className="font-medium">{step.subject}</p>
+										</div>
+
+										{step.smsEnabled && step.smsBody && (
+											<div>
+												<p className="text-sm text-muted-foreground">
+													SMS Message
+												</p>
+												<p className="font-medium">{step.smsBody}</p>
+											</div>
+										)}
+
+										<div>
+											<p className="text-sm text-muted-foreground">
+												Wait Duration
+											</p>
+											<p className="font-medium">{step.waitDuration} hours</p>
+										</div>
+									</div>
+								</div>
+							))}
+						</div>
+					</Card>
 				</div>
 
 				<DeliveryStatistics campaign={campaign} stats={stats} />

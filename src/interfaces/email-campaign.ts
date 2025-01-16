@@ -16,6 +16,8 @@ export interface EmailSequenceStep {
    body: string;
    waitDuration: number;
    order: number;
+   smsEnabled: boolean;
+   smsBody?: string;
 }
 
 export interface EmailDelivery {

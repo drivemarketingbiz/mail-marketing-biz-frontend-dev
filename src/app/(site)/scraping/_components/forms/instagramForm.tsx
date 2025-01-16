@@ -33,10 +33,18 @@ import {
 } from "@/components/ui/tooltip";
 import { HelpCircle } from "lucide-react";
 
+const INSTAGRAM_USERNAME_PATTERN = /^[a-zA-Z0-9._]{1,30}$/;
+
 export const instagramFormSchema = z
 	.object({
 		scrapingType: z.enum(["username", "post"]),
-		username: z.string().optional(),
+		username: z
+			.string()
+			.optional()
+			.refine(
+				(val) => !val || INSTAGRAM_USERNAME_PATTERN.test(val),
+				"Please enter a valid Instagram username (letters, numbers, periods, and underscores only)"
+			),
 		postLink: z.string().optional(),
 		scrapLimit: z.string(),
 		scrapeFollowers: z.boolean().default(false),
@@ -61,6 +69,30 @@ export const instagramFormSchema = z
 				code: z.ZodIssueCode.custom,
 				message: "Post link is required",
 				path: ["postLink"],
+			});
+		}
+
+		if (
+			data.scrapingType === "username" &&
+			!data.scrapeFollowers &&
+			!data.scrapeFollowing
+		) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				message: "You must select at least one option (Followers or Following)",
+				path: ["scrapeFollowers"],
+			});
+		}
+
+		if (
+			data.scrapingType === "post" &&
+			!data.scrapeComments &&
+			!data.scrapeLikes
+		) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				message: "You must select at least one option (Comments or Likes)",
+				path: ["scrapeComments"],
 			});
 		}
 

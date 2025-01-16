@@ -34,6 +34,7 @@ export interface Contact {
    email: string;
    isVerified: boolean;
    source: ContactSource;
+   phoneNumber: string | null;
    linkedinMetadata?: {
       position?: string;
       company?: string;

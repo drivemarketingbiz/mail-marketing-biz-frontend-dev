@@ -185,6 +185,11 @@ export default function ContactDetails() {
 			header: "Email",
 		},
 		{
+			accessorKey: "phoneNumber",
+			header: "Phone Number",
+			cell: ({ row }) => row.original.phoneNumber || "-",
+		},
+		{
 			accessorKey: "linkedinMetadata.company",
 			header: "Company",
 			cell: ({ row }) => row.original.linkedinMetadata?.company || "-",

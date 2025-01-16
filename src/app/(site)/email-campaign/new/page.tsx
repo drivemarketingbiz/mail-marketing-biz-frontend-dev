@@ -52,6 +52,7 @@ import React from "react";
 import { Switch } from "@/components/ui/switch";
 import { ContactList } from "@/interfaces/job";
 import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
 
 const campaignFormSchema = z
 	.object({
@@ -81,6 +82,8 @@ const campaignFormSchema = z
 					body: z.string().min(10, "Body must be at least 10 characters"),
 					waitDuration: z.number().min(0, "Wait duration must be 0 or greater"),
 					order: z.number(),
+					smsEnabled: z.boolean().default(false),
+					smsBody: z.string().optional(),
 				})
 			)
 			.min(1, "At least one email step is required"),
@@ -247,7 +250,15 @@ export default function NewCampaignPage() {
 
 	// For the email sequence steps
 	const [emailSteps, setEmailSteps] = useState([
-		{ id: "1", subject: "", body: "", waitDuration: 0, order: 0 },
+		{
+			id: "1",
+			subject: "",
+			body: "",
+			waitDuration: 0,
+			order: 0,
+			smsEnabled: false,
+			smsBody: "",
+		},
 	]);
 
 	// Add this function to check step completion
@@ -300,6 +311,8 @@ export default function NewCampaignPage() {
 			body: "",
 			waitDuration: 24,
 			order: emailSteps.length,
+			smsEnabled: false,
+			smsBody: "",
 		};
 
 		setEmailSteps([...emailSteps, newStep]);
@@ -891,6 +904,55 @@ export default function NewCampaignPage() {
 															</FormItem>
 														)}
 													/>
+
+													<FormField
+														control={form.control}
+														name={`steps.${index}.smsEnabled`}
+														render={({ field }) => (
+															<FormItem className="flex items-center gap-3 my-4">
+																<FormControl>
+																	<Switch
+																		checked={field.value}
+																		onCheckedChange={field.onChange}
+																	/>
+																</FormControl>
+																<FormLabel className="!m-0">
+																	Enable SMS for this step
+																</FormLabel>
+															</FormItem>
+														)}
+													/>
+
+													{form.watch(`steps.${index}.smsEnabled`) && (
+														<FormField
+															control={form.control}
+															name={`steps.${index}.smsBody`}
+															render={({ field }) => (
+																<FormItem>
+																	<FormLabel>SMS Message</FormLabel>
+																	<FormControl>
+																		<Textarea
+																			placeholder="Enter SMS message"
+																			className="h-24"
+																			maxLength={160}
+																			{...field}
+																			onChange={(e) => {
+																				field.onChange(e);
+																				const newSteps = [...emailSteps];
+																				newSteps[index].smsBody =
+																					e.target.value;
+																				setEmailSteps(newSteps);
+																			}}
+																		/>
+																	</FormControl>
+																	<FormDescription>
+																		{field.value?.length || 0}/160 characters
+																	</FormDescription>
+																	<FormMessage />
+																</FormItem>
+															)}
+														/>
+													)}
 												</div>
 											</Card>
 										</div>

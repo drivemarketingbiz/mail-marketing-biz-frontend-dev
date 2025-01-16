@@ -6,22 +6,13 @@ import { KPICard } from "@/components/KPICard";
 import { DataTable } from "@/components/dataTable";
 import { Button } from "@/components/ui/button";
 import { ColumnDef } from "@tanstack/react-table";
-import { ArrowUpDown, MoreHorizontal } from "lucide-react";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuLabel,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { ArrowUpDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { Contact, ScrapingJob } from "@/interfaces/job";
 import { MdOutlineVerifiedUser, MdOutlineEmail } from "react-icons/md";
 import { RiContactsLine } from "react-icons/ri";
-import Link from "next/link";
 
 export default function ScrapingJobDetails() {
 	const params = useParams();
@@ -82,6 +73,11 @@ export default function ScrapingJobDetails() {
 		{
 			accessorKey: "email",
 			header: "Email",
+		},
+		{
+			accessorKey: "phoneNumber",
+			header: "Phone Number",
+			cell: ({ row }) => row.original.phoneNumber || "-",
 		},
 		{
 			accessorKey: "isVerified",
