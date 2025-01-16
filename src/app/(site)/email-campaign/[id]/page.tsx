@@ -9,21 +9,12 @@ import {
 	EmailCampaignStatus,
 } from "@/interfaces/email-campaign";
 import { Button } from "@/components/ui/button";
-import {
-	ArrowLeft,
-	Mail,
-	Users,
-	CheckCircle2,
-	XCircle,
-	Clock,
-	RefreshCcw,
-} from "lucide-react";
+import { Mail, Users, CheckCircle2, XCircle, Clock } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { format } from "date-fns";
-import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import {
 	BarChart,
@@ -48,7 +39,6 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { campaignFormSchema } from "../new/page";
 
 interface CampaignStats {
 	totalRecipients: number;
@@ -77,6 +67,63 @@ interface DeliveryStatisticsProps {
 	campaign: Response<EmailCampaign>;
 	stats: Response<CampaignStats> | undefined;
 }
+
+const campaignFormSchema = z
+	.object({
+		name: z.string().min(2, "Campaign name must be at least 2 characters"),
+		domain: z.string().min(1, "Please select a domain"),
+		fromEmail: z.string().email("Invalid from email address"),
+		toEmail: z
+			.string()
+			.min(1, "Please select a recipient list or enter an email"),
+		replyToEmail: z.string().email("Invalid reply-to email address"),
+		senderName: z.string().min(2, "Sender name must be at least 2 characters"),
+		stopOnReply: z.boolean().default(true),
+		scheduleType: z.enum(["scheduled", "immediate"]),
+		scheduleDate: z
+			.object({
+				date: z.date({
+					required_error: "Please select a date",
+				}),
+				time: z.string().min(1, "Please select a time"),
+			})
+			.optional(),
+		dailyLimit: z.number().min(1, "Daily limit must be at least 1").optional(),
+		steps: z
+			.array(
+				z.object({
+					subject: z.string().min(1, "Subject is required"),
+					body: z.string().min(10, "Body must be at least 10 characters"),
+					waitDuration: z.number().min(0, "Wait duration must be 0 or greater"),
+					order: z.number(),
+				})
+			)
+			.min(1, "At least one email step is required"),
+	})
+	.refine(
+		(data) => {
+			if (data.scheduleType === "scheduled" && !data.scheduleDate) {
+				return false;
+			}
+			return true;
+		},
+		{
+			message: "Schedule date and time are required for scheduled campaigns",
+			path: ["scheduleDate"],
+		}
+	)
+	.refine(
+		(data) => {
+			if (data.scheduleType === "immediate" && !data.dailyLimit) {
+				return false;
+			}
+			return true;
+		},
+		{
+			message: "Daily limit is required for immediate campaigns",
+			path: ["dailyLimit"],
+		}
+	);
 
 const DeliveryStatusCard = ({
 	title,
