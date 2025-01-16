@@ -292,11 +292,9 @@ export default function ScrapingJobsTable() {
 						cell: ({ row }) => {
 							const scrapingJob = row.original;
 							const canPause =
-								scrapingJob.status === ScrapingStatus.ACTIVE &&
-								scrapingJob.isContinuous;
+								scrapingJob.status === ScrapingStatus.ACTIVE
 							const canResume =
-								scrapingJob.status === ScrapingStatus.PAUSED &&
-								scrapingJob.isContinuous;
+								scrapingJob.status === ScrapingStatus.PAUSED
 
 							return (
 								<div className="flex items-center justify-end">
