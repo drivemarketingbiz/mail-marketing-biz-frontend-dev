@@ -391,18 +391,15 @@ export default function CampaignDetails() {
 			<PageHeader
 				title={`Campaign: ${campaign.data.name}`}
 				description={`Status: ${campaign.data.status.replace(/_/g, " ")}`}
-				children={
-					<Button
-						variant="destructive"
-						onClick={() => setShowDeleteDialog(true)}
-						disabled={["in_progress", "scheduled"].includes(
-							campaign.data.status
-						)}
-					>
-						Delete Campaign
-					</Button>
-				}
-			/>
+			>
+				<Button
+					variant="destructive"
+					onClick={() => setShowDeleteDialog(true)}
+					disabled={["in_progress", "scheduled"].includes(campaign.data.status)}
+				>
+					Delete Campaign
+				</Button>
+			</PageHeader>
 
 			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
 				<StatCard
