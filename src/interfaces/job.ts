@@ -74,6 +74,9 @@ export interface ScrapingJob {
    dailyScrapLimit: string;
    lastDailyReset: string;
    scrapeRate?: number;
+
+   autoVerify: boolean;
+   retryCount: number;
 }
 
 export enum VerificationStatus {

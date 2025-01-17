@@ -37,7 +37,7 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import Link from "next/link";
-import { MdPause, MdPlayArrow } from "react-icons/md";
+import { MdPause, MdPlayArrow, MdRefresh } from "react-icons/md";
 
 const columns: ColumnDef<ScrapingJob>[] = [
 	{
@@ -85,6 +85,15 @@ const columns: ColumnDef<ScrapingJob>[] = [
 		header: "Emails Collected",
 		cell: ({ row }) => (
 			<span className="capitalize">{row.original.emailsCollected}</span>
+		),
+	},
+	{
+		accessorKey: "autoVerify",
+		header: "Auto Verify",
+		cell: ({ row }) => (
+			<span className="capitalize">
+				{row.original.autoVerify ? "Yes" : "No"}
+			</span>
 		),
 	},
 	{
@@ -167,6 +176,7 @@ export default function ScrapingJobsTable() {
 	const [jobToDelete, setJobToDelete] = useState<ScrapingJob | null>(null);
 	const [jobToPause, setJobToPause] = useState<ScrapingJob | null>(null);
 	const [jobToResume, setJobToResume] = useState<ScrapingJob | null>(null);
+	const [jobToRetry, setJobToRetry] = useState<ScrapingJob | null>(null);
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
@@ -269,6 +279,16 @@ export default function ScrapingJobsTable() {
 		},
 	});
 
+	const { mutate: retryScraping, isPending: isRetrying } = useApiMutation<
+		unknown,
+		{},
+		{ id: string }
+	>((params) => `/scraping-jobs/${params.id}/retry`, "POST", {
+		onSuccess: () => {
+			refetchScrapingJobs();
+		},
+	});
+
 	const handlePauseConfirm = () => {
 		if (jobToPause) {
 			pauseScraping({ params: { id: jobToPause.id }, body: {} });
@@ -278,6 +298,12 @@ export default function ScrapingJobsTable() {
 	const handleResumeConfirm = () => {
 		if (jobToResume) {
 			resumeScraping({ params: { id: jobToResume.id }, body: {} });
+		}
+	};
+
+	const handleRetryConfirm = () => {
+		if (jobToRetry) {
+			retryScraping({ params: { id: jobToRetry.id }, body: {} });
 		}
 	};
 
@@ -291,10 +317,11 @@ export default function ScrapingJobsTable() {
 						id: "actions",
 						cell: ({ row }) => {
 							const scrapingJob = row.original;
-							const canPause =
-								scrapingJob.status === ScrapingStatus.ACTIVE
-							const canResume =
-								scrapingJob.status === ScrapingStatus.PAUSED
+							const canPause = scrapingJob.status === ScrapingStatus.ACTIVE;
+							const canResume = scrapingJob.status === ScrapingStatus.PAUSED;
+							const canRetry =
+								scrapingJob.retryCount > 0 &&
+								scrapingJob.status === ScrapingStatus.FAILED;
 
 							return (
 								<div className="flex items-center justify-end">
@@ -318,6 +345,17 @@ export default function ScrapingJobsTable() {
 										>
 											<MdPlayArrow className="h-4 w-4" />
 											Resume
+										</Button>
+									)}
+									{canRetry && (
+										<Button
+											variant="ghost"
+											size="sm"
+											onClick={() => setJobToRetry(scrapingJob)}
+											className="flex items-center gap-1 text-yellow-600 hover:text-yellow-700"
+										>
+											<MdRefresh className="h-4 w-4" />
+											Retry
 										</Button>
 									)}
 									<DropdownMenu>
@@ -445,6 +483,26 @@ export default function ScrapingJobsTable() {
 							disabled={isResuming}
 						>
 							{isResuming ? "Resuming..." : "Resume"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+
+			<AlertDialog open={!!jobToRetry} onOpenChange={() => setJobToRetry(null)}>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>
+							Are you sure you want to retry the scraping job for{" "}
+							{jobToRetry?.username}?
+						</AlertDialogTitle>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={handleRetryConfirm}
+							disabled={isRetrying}
+						>
+							{isRetrying ? "Retrying..." : "Retry"}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>
