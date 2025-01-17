@@ -23,20 +23,7 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 		Response<WarmupConfig>
 	>(["warmup-config", id], `/warmup/${id}`);
 
-	const { data: warmupAnalytics, isFetching: isLoadingAnalytics } = useApiQuery<
-		Response<{
-			data: any[];
-			summary: {
-				sentToday: number;
-				receivedToday: number;
-				repliesReceived: number;
-				repliesSent: number;
-				pullFromSpam: number;
-			};
-		}>
-	>(["warmup-analytics", id], `/warmup/${id}/analytics`);
-
-	if (isLoadingConfig || isLoadingAnalytics) {
+	if (isLoadingConfig) {
 		return (
 			<div className="h-[calc(100vh-10rem)] w-full flex items-center justify-center">
 				<ClipLoader size={40} />
@@ -49,23 +36,24 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 	}
 
 	const warmupData = config.data.ditLeadData?.data?.warmingData;
+	const ditleadData = config.data.ditLeadData?.data;
 
 	const KPIs = [
 		{
 			label: "Emails Sent Today",
-			value: warmupAnalytics?.data?.summary?.sentToday || 0,
+			value: ditleadData?.warmingData.sentToday || 0,
 			change: null,
 			icon: MdOutlineEmail,
 		},
 		{
-			label: "Replies Sent Today",
-			value: warmupAnalytics?.data?.summary?.repliesSent || 0,
+			label: "Emails Scheduled Today",
+			value: ditleadData?.warmingData.scheduledToday || 0,
 			change: null,
 			icon: MdOpenInNew,
 		},
 		{
-			label: "Replies Received Today",
-			value: warmupAnalytics?.data?.summary?.repliesReceived || 0,
+			label: "Replies Received",
+			value: ditleadData?.warmingData.repliesReceived || 0,
 			change: null,
 			icon: MdReply,
 		},
@@ -118,23 +106,27 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 							<div>
 								<p className="text-sm text-muted-foreground">Starting Volume</p>
 								<p className="font-medium">
-									{config.data.startingVolume} emails/day
+									{ditleadData?.warmingData.dailyLimit} emails/day
 								</p>
 							</div>
 							<div>
 								<p className="text-sm text-muted-foreground">Target Volume</p>
 								<p className="font-medium">
-									{config.data.targetVolume} emails/day
+									{ditleadData?.warmingData.maximumSendPerDay} emails/day
 								</p>
 							</div>
 							<div>
-								<p className="text-sm text-muted-foreground">Increase Rate</p>
-								<p className="font-medium">{config.data.increasePercentage}%</p>
+								<p className="text-sm text-muted-foreground">
+									Increase per day
+								</p>
+								<p className="font-medium">
+									{ditleadData?.warmingData.increasePerDay}
+								</p>
 							</div>
 							<div>
 								<p className="text-sm text-muted-foreground">Current Volume</p>
 								<p className="font-medium">
-									{config.data.currentDailyVolume} emails/day
+									{ditleadData?.warmingData.dailyLimit} emails/day
 								</p>
 							</div>
 						</div>
@@ -150,17 +142,21 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 									Maximum Send Per Day
 								</p>
 								<p className="font-medium">
-									{warmupData?.maximumSendPerDay || 0}
+									{ditleadData?.warmingData.maximumSendPerDay || 0}
 								</p>
 							</div>
 							<div>
 								<p className="text-sm text-muted-foreground">Reply Rate</p>
-								<p className="font-medium">{warmupData?.replyRate || 0}%</p>
+								<p className="font-medium">
+									{ditleadData?.warmingData.replyRate || 0}%
+								</p>
 							</div>
 							<div>
 								<p className="text-sm text-muted-foreground">Created At</p>
 								<p className="font-medium">
-									{formatDate(config.data.createdAt)}
+									{formatDate(
+										new Date(ditleadData?.warmingData.dateStarted ?? "")
+									)}
 								</p>
 							</div>
 							<div>
@@ -188,14 +184,13 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 								<div className="flex items-center justify-between text-sm">
 									<span>Emails Sent</span>
 									<span className="font-medium">
-										{warmupAnalytics?.data?.summary?.sentToday || 0}
+										{ditleadData?.warmingData.sentToday || 0}
 									</span>
 								</div>
 								<Progress
 									value={
-										warmupAnalytics?.data?.summary?.sentToday &&
-										warmupData?.dailyLimit
-											? (warmupAnalytics.data.summary.sentToday /
+										ditleadData?.warmingData.sentToday && warmupData?.dailyLimit
+											? (ditleadData.warmingData.sentToday /
 													warmupData.dailyLimit) *
 											  100
 											: 0
@@ -205,16 +200,16 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 
 							<div className="space-y-1">
 								<div className="flex items-center justify-between text-sm">
-									<span>Emails Received</span>
+									<span>Emails Received Today</span>
 									<span className="font-medium">
-										{warmupAnalytics?.data?.summary?.receivedToday || 0}
+										{ditleadData?.warmingData.repliesReceived || 0}
 									</span>
 								</div>
 								<Progress
 									value={
-										warmupAnalytics?.data?.summary?.receivedToday &&
+										ditleadData?.warmingData.repliesReceived &&
 										warmupData?.dailyLimit
-											? (warmupAnalytics.data.summary.receivedToday /
+											? (ditleadData.warmingData.repliesReceived /
 													warmupData.dailyLimit) *
 											  100
 											: 0
@@ -235,14 +230,14 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 								<div className="flex items-center justify-between text-sm">
 									<span>Replies Sent</span>
 									<span className="font-medium">
-										{warmupAnalytics?.data?.summary?.repliesSent || 0}
+										{ditleadData?.warmingData.repliesNeeded || 0}
 									</span>
 								</div>
 								<Progress
 									value={
-										warmupAnalytics?.data?.summary?.repliesSent &&
+										ditleadData?.warmingData.repliesNeeded &&
 										warmupData?.dailyLimit
-											? (warmupAnalytics.data.summary.repliesSent /
+											? (ditleadData.warmingData.repliesNeeded /
 													warmupData.dailyLimit) *
 											  100
 											: 0
@@ -254,14 +249,14 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 								<div className="flex items-center justify-between text-sm">
 									<span>Replies Received</span>
 									<span className="font-medium">
-										{warmupAnalytics?.data?.summary?.repliesReceived || 0}
+										{ditleadData?.warmingData.repliesReceived || 0}
 									</span>
 								</div>
 								<Progress
 									value={
-										warmupAnalytics?.data?.summary?.repliesReceived &&
+										ditleadData?.warmingData.repliesReceived &&
 										warmupData?.dailyLimit
-											? (warmupAnalytics.data.summary.repliesReceived /
+											? (ditleadData.warmingData.repliesReceived /
 													warmupData.dailyLimit) *
 											  100
 											: 0
@@ -282,7 +277,7 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 								<div className="flex items-center justify-between">
 									<span className="text-sm">Pulled from Spam</span>
 									<span className="text-2xl font-bold">
-										{warmupAnalytics?.data?.summary?.pullFromSpam || 0}
+										{ditleadData?.warmingData.pullFromSpam || 0}
 									</span>
 								</div>
 								<p className="text-xs text-muted-foreground">
