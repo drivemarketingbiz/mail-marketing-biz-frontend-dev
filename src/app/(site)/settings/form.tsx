@@ -18,6 +18,7 @@ import { ClipLoader } from "react-spinners";
 import { useToast } from "@/components/ui/use-toast";
 import { User } from "@/lib/getCurrentUser";
 import { Response } from "@/interfaces/response";
+import { useEffect } from "react";
 
 const settingsFormSchema = z.object({
 	firstName: z.string().min(2, {
@@ -67,6 +68,13 @@ export default function SettingsForm() {
 	function onSettingsSubmit(values: z.infer<typeof settingsFormSchema>) {
 		updateUser({ params: {}, body: values });
 	}
+
+	useEffect(() => {
+		settingsForm.reset({
+			firstName: userData?.data?.firstName || "",
+			lastName: userData?.data?.lastName || "",
+		});
+	}, [userData]);
 
 	return (
 		<div className="space-y-8 w-full mt-4">

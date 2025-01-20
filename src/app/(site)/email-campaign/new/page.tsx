@@ -53,6 +53,8 @@ import { Switch } from "@/components/ui/switch";
 import { ContactList } from "@/interfaces/job";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
+import { TwilioCredentials } from "@/interfaces/twilio";
+import { Settings2 } from "lucide-react";
 
 const campaignFormSchema = z
 	.object({
@@ -226,6 +228,12 @@ export default function NewCampaignPage() {
 	const { data: contactLists, isFetching: isLoadingContactLists } = useApiQuery<
 		Response<ContactList[]>
 	>(["contact-lists"], "/contacts");
+
+	const { data: twilioSettings, isFetching: isLoadingTwilioSettings } =
+		useApiQuery<Response<TwilioCredentials>>(
+			["twilio-settings"],
+			"/twilio-settings"
+		);
 
 	const [progressSteps, setProgressSteps] = useState<ProgressStep[]>([
 		{
@@ -913,12 +921,47 @@ export default function NewCampaignPage() {
 																<FormControl>
 																	<Switch
 																		checked={field.value}
-																		onCheckedChange={field.onChange}
+																		onCheckedChange={(checked) => {
+																			if (
+																				checked &&
+																				!twilioSettings?.data?.isActive
+																			) {
+																				toast({
+																					variant: "destructive",
+																					title: "SMS not available",
+																					description:
+																						"Please configure your Twilio settings first",
+																				});
+																				return;
+																			}
+																			field.onChange(checked);
+																		}}
+																		disabled={!twilioSettings?.data?.isActive}
 																	/>
 																</FormControl>
-																<FormLabel className="!m-0">
-																	Enable SMS for this step
-																</FormLabel>
+																<div className="flex-1 space-y-0.5">
+																	<div className="flex items-center justify-between">
+																		<FormLabel className="!m-0">
+																			Enable SMS for this step
+																		</FormLabel>
+																		{!twilioSettings?.data?.isActive && (
+																			<Link
+																				href="/settings"
+																				className="flex items-center gap-2 text-sm text-primary hover:text-primary/80 transition-colors"
+																			>
+																				<Settings2 className="h-4 w-4" />
+																				Configure SMS
+																			</Link>
+																		)}
+																	</div>
+																	{!twilioSettings?.data?.isActive && (
+																		<FormDescription className="flex items-center gap-2 text-amber-600 dark:text-amber-500">
+																			<div className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+																			SMS capabilities require Twilio
+																			configuration
+																		</FormDescription>
+																	)}
+																</div>
 															</FormItem>
 														)}
 													/>
