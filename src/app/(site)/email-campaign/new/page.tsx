@@ -55,6 +55,7 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { TwilioCredentials } from "@/interfaces/twilio";
 import { Settings2 } from "lucide-react";
+import { VariableSelector } from "@/components/variable-selector";
 
 const campaignFormSchema = z
 	.object({
@@ -895,20 +896,68 @@ export default function NewCampaignPage() {
 														name={`steps.${index}.body`}
 														render={({ field }) => (
 															<FormItem>
-																<FormLabel>Email Body</FormLabel>
-																<FormControl>
-																	<Editor
-																		value={field.value}
-																		onChange={(value) => {
-																			field.onChange(value);
-																			const newSteps = [...emailSteps];
-																			newSteps[index].body = value;
-																			setEmailSteps(newSteps);
-																		}}
-																		placeholder="Enter email content"
-																	/>
-																</FormControl>
-																<FormMessage />
+																<div className="flex items-center justify-between w-full">
+																	<FormLabel>Email Body</FormLabel>
+																	<div className="flex items-center gap-2">
+																		<VariableSelector
+																			onSelectVariable={(variable) => {
+																				const editor = document.querySelector(
+																					`[data-editor-id="step-${index}"]`
+																				) as HTMLDivElement;
+
+																				if (editor) {
+																					// Focus the editor first
+																					editor.focus();
+
+																					const selection =
+																						window.getSelection();
+																					const range =
+																						selection?.getRangeAt(0);
+
+																					if (range) {
+																						const span =
+																							document.createElement("span");
+																						span.className = "variable-tag";
+																						span.contentEditable = "false";
+																						span.innerText = variable;
+
+																						// Insert the variable
+																						range.deleteContents();
+																						range.insertNode(span);
+
+																						// Move cursor after the inserted variable
+																						range.setStartAfter(span);
+																						range.setEndAfter(span);
+																						selection?.removeAllRanges();
+																						selection?.addRange(range);
+
+																						// Trigger the onChange event
+																						const event = new Event("input", {
+																							bubbles: true,
+																						});
+																						editor.dispatchEvent(event);
+																					}
+																				}
+																			}}
+																		/>
+																	</div>
+																</div>
+																<div className="space-y-2">
+																	<FormControl>
+																		<Editor
+																			data-editor-id={`step-${index}`}
+																			value={field.value}
+																			onChange={(value) => {
+																				field.onChange(value);
+																				const newSteps = [...emailSteps];
+																				newSteps[index].body = value;
+																				setEmailSteps(newSteps);
+																			}}
+																			placeholder="Enter email content"
+																		/>
+																	</FormControl>
+																	<FormMessage />
+																</div>
 															</FormItem>
 														)}
 													/>
