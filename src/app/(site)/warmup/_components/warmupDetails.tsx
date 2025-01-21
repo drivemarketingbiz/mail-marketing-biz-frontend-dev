@@ -46,8 +46,8 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 			icon: MdOutlineEmail,
 		},
 		{
-			label: "Emails Scheduled Today",
-			value: ditleadData?.warmingData.scheduledToday || 0,
+			label: "Emails Received Today",
+			value: ditleadData?.warmingData.receivedToday || 0,
 			change: null,
 			icon: MdOpenInNew,
 		},
@@ -124,9 +124,9 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 								</p>
 							</div>
 							<div>
-								<p className="text-sm text-muted-foreground">Current Volume</p>
+								<p className="text-sm text-muted-foreground">Scheduled Today</p>
 								<p className="font-medium">
-									{ditleadData?.warmingData.dailyLimit} emails/day
+									{ditleadData?.warmingData.scheduledToday} emails
 								</p>
 							</div>
 						</div>
@@ -202,14 +202,14 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 								<div className="flex items-center justify-between text-sm">
 									<span>Emails Received Today</span>
 									<span className="font-medium">
-										{ditleadData?.warmingData.repliesReceived || 0}
+										{ditleadData?.warmingData.receivedToday || 0}
 									</span>
 								</div>
 								<Progress
 									value={
-										ditleadData?.warmingData.repliesReceived &&
+										ditleadData?.warmingData.receivedToday &&
 										warmupData?.dailyLimit
-											? (ditleadData.warmingData.repliesReceived /
+											? (ditleadData.warmingData.receivedToday /
 													warmupData.dailyLimit) *
 											  100
 											: 0
@@ -230,14 +230,14 @@ export default function WarmupDetails({ id }: WarmupDetailsProps) {
 								<div className="flex items-center justify-between text-sm">
 									<span>Replies Sent</span>
 									<span className="font-medium">
-										{ditleadData?.warmingData.repliesNeeded || 0}
+										{ditleadData?.warmingData.repliesSent || 0}
 									</span>
 								</div>
 								<Progress
 									value={
-										ditleadData?.warmingData.repliesNeeded &&
+										ditleadData?.warmingData.repliesSent &&
 										warmupData?.dailyLimit
-											? (ditleadData.warmingData.repliesNeeded /
+											? (ditleadData.warmingData.repliesSent /
 													warmupData.dailyLimit) *
 											  100
 											: 0

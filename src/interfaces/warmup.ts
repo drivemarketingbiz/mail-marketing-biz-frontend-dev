@@ -37,6 +37,8 @@ export interface WarmupConfig {
             isActive: boolean;
             dateStarted: string;
             pullFromSpam: number;
+            receivedToday: number;
+            repliesSent: number;
          };
       };
    };

@@ -849,8 +849,8 @@ export default function NewCampaignPage() {
 															variant="outline"
 															size="sm"
 															onClick={() => setPreviewStep(index)}
+															icon={<EyeIcon className="h-4 w-4" />}
 														>
-															<EyeIcon className="h-4 w-4 mr-2" />
 															Preview
 														</Button>
 														{emailSteps.length > 1 && (
