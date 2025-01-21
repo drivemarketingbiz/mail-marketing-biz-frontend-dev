@@ -206,8 +206,6 @@ export default function NewCampaignPage() {
 		},
 	});
 
-	const selectedDomain = form.watch("domain");
-
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
@@ -354,6 +352,21 @@ export default function NewCampaignPage() {
 	}, [emailSteps]);
 
 	function onSubmit(values: z.infer<typeof campaignFormSchema>) {
+		// Clean up the steps body content
+		const cleanedSteps = values.steps.map((step) => ({
+			...step,
+			body: step.body
+				// Replace variable spans with just the variable placeholder
+				.replace(
+					/<span class="variable-tag"[^>]*>.*?⚡.*?{{(\w+)}}.*?<\/span>/g,
+					"{{$1}}"
+				)
+				// Replace &nbsp; with regular spaces
+				.replace(/&nbsp;/g, " ")
+				// Remove any extra spaces
+				.trim(),
+		}));
+
 		const payload: any = {
 			name: values.name,
 			domain: values.domain,
@@ -362,7 +375,7 @@ export default function NewCampaignPage() {
 			senderName: values.senderName,
 			stopOnReply: values.stopOnReply,
 			contactListId: values.toEmail,
-			steps: values.steps,
+			steps: cleanedSteps,
 		};
 
 		if (values.scheduleType === "scheduled" && values.scheduleDate) {
