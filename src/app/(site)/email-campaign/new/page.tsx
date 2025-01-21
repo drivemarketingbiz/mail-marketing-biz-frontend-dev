@@ -56,6 +56,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { TwilioCredentials } from "@/interfaces/twilio";
 import { Settings2 } from "lucide-react";
 import { VariableSelector } from "@/components/variable-selector";
+import { EmailPreviewDialog } from "@/components/email-preview-dialog";
+import { EyeIcon } from "lucide-react";
 
 const campaignFormSchema = z
 	.object({
@@ -411,6 +413,8 @@ export default function NewCampaignPage() {
 			}
 		});
 	}, [contactLists?.data, searchQuery, sortBy]);
+
+	const [previewStep, setPreviewStep] = useState<number | null>(null);
 
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6">
@@ -826,16 +830,27 @@ export default function NewCampaignPage() {
 														</div>
 														<h4 className="font-medium">Email {index + 1}</h4>
 													</div>
-													{emailSteps.length > 1 && (
+													<div className="flex items-center gap-2">
 														<Button
 															type="button"
-															variant="ghost"
+															variant="outline"
 															size="sm"
-															onClick={() => removeStep(step.id)}
+															onClick={() => setPreviewStep(index)}
 														>
-															Remove
+															<EyeIcon className="h-4 w-4 mr-2" />
+															Preview
 														</Button>
-													)}
+														{emailSteps.length > 1 && (
+															<Button
+																type="button"
+																variant="ghost"
+																size="sm"
+																onClick={() => removeStep(step.id)}
+															>
+																Remove
+															</Button>
+														)}
+													</div>
 												</div>
 
 												<div className="space-y-4">
@@ -919,7 +934,22 @@ export default function NewCampaignPage() {
 																							document.createElement("span");
 																						span.className = "variable-tag";
 																						span.contentEditable = "false";
-																						span.innerText = variable;
+																						span.style.display = "inline-flex";
+																						span.style.alignItems = "center";
+																						span.style.gap = "0.25rem";
+
+																						// Add a visual indicator that this is a variable
+																						const varIcon =
+																							document.createElement("span");
+																						varIcon.innerHTML = "⚡";
+																						varIcon.style.fontSize = "0.75rem";
+
+																						span.appendChild(varIcon);
+
+																						const varText =
+																							document.createElement("span");
+																						varText.innerText = variable;
+																						span.appendChild(varText);
 
 																						// Insert the variable
 																						range.deleteContents();
@@ -1316,6 +1346,26 @@ export default function NewCampaignPage() {
 					</div>
 				</div>
 			</div>
+
+			<EmailPreviewDialog
+				isOpen={previewStep !== null}
+				onClose={() => setPreviewStep(null)}
+				previewData={
+					previewStep !== null
+						? {
+								subject: emailSteps[previewStep]?.subject || "",
+								body: emailSteps[previewStep]?.body || "",
+								senderName: form.getValues("senderName"),
+								fromEmail: form.getValues("fromEmail"),
+						  }
+						: {
+								subject: "",
+								body: "",
+								senderName: "",
+								fromEmail: "",
+						  }
+				}
+			/>
 		</div>
 	);
 }

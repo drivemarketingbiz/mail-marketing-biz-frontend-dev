@@ -1,20 +1,5 @@
 "use client";
 
-import { useEditor, EditorContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import Link from "@tiptap/extension-link";
-import Placeholder from "@tiptap/extension-placeholder";
-import { Button } from "./ui/button";
-import {
-	Bold,
-	Italic,
-	Strikethrough,
-	List,
-	ListOrdered,
-	Link as LinkIcon,
-	Undo,
-	Redo,
-} from "lucide-react";
 import { useEffect, useRef } from "react";
 import { ClipboardEvent } from "react";
 
@@ -62,18 +47,36 @@ export function Editor({
 	useEffect(() => {
 		if (editorRef.current && value !== editorRef.current.innerHTML) {
 			const selection = window.getSelection();
-			const range = selection?.getRangeAt(0);
-			const start = range?.startOffset;
-			const end = range?.endOffset;
+			let cursorPosition = 0;
+
+			// Only try to get range if there is a selection
+			if (selection && selection.rangeCount > 0) {
+				const range = selection.getRangeAt(0);
+				if (
+					range.startContainer === editorRef.current ||
+					editorRef.current.contains(range.startContainer)
+				) {
+					cursorPosition = range.startOffset;
+				}
+			}
 
 			editorRef.current.innerHTML = value;
 
-			// Restore cursor position
-			if (range && selection && start !== undefined && end !== undefined) {
-				range.setStart(editorRef.current, start);
-				range.setEnd(editorRef.current, end);
-				selection.removeAllRanges();
-				selection.addRange(range);
+			// Restore cursor position if we had one
+			if (selection && cursorPosition !== undefined) {
+				try {
+					const range = document.createRange();
+					const textNode = editorRef.current.firstChild || editorRef.current;
+					range.setStart(
+						textNode,
+						Math.min(cursorPosition, textNode.textContent?.length || 0)
+					);
+					range.collapse(true);
+					selection.removeAllRanges();
+					selection.addRange(range);
+				} catch (e) {
+					console.warn("Failed to restore cursor position:", e);
+				}
 			}
 		}
 	}, [value]);
@@ -81,15 +84,16 @@ export function Editor({
 	const focusEditor = () => {
 		if (editorRef.current) {
 			editorRef.current.focus();
-			if (!window.getSelection()?.rangeCount) {
+			const selection = window.getSelection();
+
+			// Only create a new range if there isn't one
+			if (!selection?.rangeCount) {
 				const range = document.createRange();
-				range.selectNodeContents(editorRef.current);
+				const textNode = editorRef.current.firstChild || editorRef.current;
+				range.selectNodeContents(textNode);
 				range.collapse(false);
-				const selection = window.getSelection();
-				if (selection) {
-					selection.removeAllRanges();
-					selection.addRange(range);
-				}
+				selection?.removeAllRanges();
+				selection?.addRange(range);
 			}
 		}
 	};
