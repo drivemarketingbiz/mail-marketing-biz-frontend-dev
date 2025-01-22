@@ -233,7 +233,7 @@ export default function NewCampaignPage() {
 	const { data: twilioSettings, isFetching: isLoadingTwilioSettings } =
 		useApiQuery<Response<TwilioCredentials>>(
 			["twilio-settings"],
-			"/twilio-settings"
+			"/settings/twilio"
 		);
 
 	const [progressSteps, setProgressSteps] = useState<ProgressStep[]>([
