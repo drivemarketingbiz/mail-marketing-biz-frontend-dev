@@ -29,7 +29,7 @@ import {
 } from "@/components/ui/popover";
 import { CalendarIcon, ClockIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { format, parse } from "date-fns";
+import { format } from "date-fns";
 import { useApiMutation, useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import Link from "next/link";
@@ -1064,12 +1064,60 @@ export default function NewCampaignPage() {
 															name={`steps.${index}.smsBody`}
 															render={({ field }) => (
 																<FormItem>
-																	<FormLabel>SMS Message</FormLabel>
+																	<div className="flex items-center justify-between w-full">
+																		<FormLabel>SMS Message</FormLabel>
+																		<div className="flex items-center gap-2">
+																			<VariableSelector
+																				onSelectVariable={(variable) => {
+																					const textarea =
+																						document.querySelector(
+																							`[data-sms-id="step-${index}"]`
+																						) as HTMLTextAreaElement;
+
+																					if (textarea) {
+																						// Get cursor position
+																						const start =
+																							textarea.selectionStart;
+																						const end = textarea.selectionEnd;
+
+																						// Insert variable at cursor position
+																						const newValue =
+																							textarea.value.substring(
+																								0,
+																								start
+																							) +
+																							variable +
+																							textarea.value.substring(end);
+
+																						// Update the field value
+																						field.onChange(newValue);
+
+																						// Update the steps state
+																						const newSteps = [...emailSteps];
+																						newSteps[index].smsBody = newValue;
+																						setEmailSteps(newSteps);
+
+																						// Reset cursor position after variable
+																						setTimeout(() => {
+																							textarea.focus();
+																							const newPosition =
+																								start + variable.length;
+																							textarea.setSelectionRange(
+																								newPosition,
+																								newPosition
+																							);
+																						}, 0);
+																					}
+																				}}
+																			/>
+																		</div>
+																	</div>
 																	<FormControl>
 																		<Textarea
+																			data-sms-id={`step-${index}`}
 																			placeholder="Enter SMS message"
-																			className="h-24"
-																			maxLength={160}
+																			className="h-40"
+																			maxLength={300}
 																			{...field}
 																			onChange={(e) => {
 																				field.onChange(e);
