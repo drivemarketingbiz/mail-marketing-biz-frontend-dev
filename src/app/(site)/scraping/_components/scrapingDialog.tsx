@@ -128,6 +128,7 @@ export default function ScrapingDialog({
 				isContinuous: values.isContinuous,
 				contactListId: values.contactListId,
 				autoVerify: values.autoVerify,
+				createUsernameList: values.createUsernameList,
 			},
 		});
 	};

@@ -54,6 +54,7 @@ export const instagramFormSchema = z
 		contactListId: z.string().optional(),
 		isContinuous: z.boolean().default(false),
 		autoVerify: z.boolean().default(false),
+		createUsernameList: z.boolean().default(false),
 	})
 	.superRefine((data, ctx) => {
 		if (data.scrapingType === "username" && !data.username) {
@@ -134,6 +135,7 @@ export function InstagramForm({ onSubmit, isLoading }: InstagramFormProps) {
 			contactListId: "",
 			isContinuous: false,
 			autoVerify: false,
+			createUsernameList: false,
 		},
 	});
 
@@ -332,6 +334,45 @@ export function InstagramForm({ onSubmit, isLoading }: InstagramFormProps) {
 								{isContinuous && "Recommended range: 5-1000 leads per day"}
 							</FormDescription>
 							<FormMessage />
+						</FormItem>
+					)}
+				/>
+
+				<FormField
+					control={form.control}
+					name="createUsernameList"
+					render={({ field }) => (
+						<FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+							<div className="space-y-0.5">
+								<FormLabel className="text-base">
+									Create Username List
+									<TooltipProvider>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<HelpCircle className="w-4 h-4 inline-block ml-2" />
+											</TooltipTrigger>
+											<TooltipContent className="max-w-[300px]">
+												<p>
+													When enabled, we'll create a separate list of all
+													Instagram usernames found, regardless of whether we
+													find their email addresses. This can be useful for
+													future marketing campaigns or follow-up scraping
+													attempts.
+												</p>
+											</TooltipContent>
+										</Tooltip>
+									</TooltipProvider>
+								</FormLabel>
+								<FormDescription>
+									Create a list of all usernames found during scraping
+								</FormDescription>
+							</div>
+							<FormControl>
+								<Switch
+									checked={field.value}
+									onCheckedChange={field.onChange}
+								/>
+							</FormControl>
 						</FormItem>
 					)}
 				/>
