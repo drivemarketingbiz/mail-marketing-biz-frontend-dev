@@ -40,9 +40,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useState } from "react";
 import CSVUploadDialog from "../_components/csvUploadDialog";
-import { IoCloudUploadOutline } from "react-icons/io5";
+import { IoCloudUploadOutline, IoCloudDownloadOutline } from "react-icons/io5";
 import Link from "next/link";
-import { formatDate } from "@/lib/utils";
+import { formatDate, convertUsernamesToCsv } from "@/lib/utils";
 
 // Add new interface for contact list details
 interface ContactList {
@@ -175,6 +175,28 @@ export default function ContactDetails() {
 		document.body.appendChild(link);
 		link.click();
 		document.body.removeChild(link);
+	};
+
+	const handleDownloadUsernames = () => {
+		if (!contact?.data.usernames?.length) {
+			toast({
+				title: "No usernames to download",
+				description: "This contact list has no usernames to export.",
+				variant: "destructive",
+			});
+			return;
+		}
+
+		const csvContent = convertUsernamesToCsv(contact.data.usernames);
+		const blob = new Blob([csvContent], { type: "text/csv" });
+		const url = window.URL.createObjectURL(blob);
+		const a = document.createElement("a");
+		a.href = url;
+		a.download = `${contact.data.name}-usernames.csv`;
+		document.body.appendChild(a);
+		a.click();
+		document.body.removeChild(a);
+		window.URL.revokeObjectURL(url);
 	};
 
 	const columns: ColumnDef<Contact>[] = [
@@ -415,6 +437,16 @@ export default function ContactDetails() {
 					data={contact?.data.usernames ?? []}
 					loading={isFetching}
 					refresh={refetch}
+					action={
+						<Button
+							size="sm"
+							variant="outline"
+							onClick={handleDownloadUsernames}
+							icon={<IoCloudDownloadOutline />}
+						>
+							Download CSV
+						</Button>
+					}
 				/>
 			)}
 

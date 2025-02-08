@@ -41,3 +41,15 @@ export const getFeaturesList = (features: PlanFeatures): string[] => {
     ...(features.hasApiAccess ? ["API Access"] : []),
   ];
 };
+
+export function convertUsernamesToCsv(usernames: { username: string; name: string }[]) {
+  const headers = ["Username", "Name"];
+  const rows = usernames.map(user => [user.username, user.name]);
+
+  const csvContent = [
+    headers.join(","),
+    ...rows.map(row => row.map(cell => `"${cell || ""}"`).join(","))
+  ].join("\n");
+
+  return csvContent;
+}
