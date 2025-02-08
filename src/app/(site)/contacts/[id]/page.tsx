@@ -4,7 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import PageHeader from "@/components/pageheader";
 import { useApiQuery, useApiMutation } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
-import { Contact } from "@/interfaces/job";
+import { Contact, Username } from "@/interfaces/job";
 import {
 	Card,
 	CardContent,
@@ -42,6 +42,7 @@ import { useState } from "react";
 import CSVUploadDialog from "../_components/csvUploadDialog";
 import { IoCloudUploadOutline } from "react-icons/io5";
 import Link from "next/link";
+import { formatDate } from "@/lib/utils";
 
 // Add new interface for contact list details
 interface ContactList {
@@ -53,6 +54,7 @@ interface ContactList {
 	contactsCount: number;
 	verifiedContactsCount: number;
 	contacts: Contact[];
+	usernames?: Username[];
 }
 
 // Helper function to convert contacts to CSV
@@ -264,6 +266,24 @@ export default function ContactDetails() {
 		},
 	];
 
+	const usernamesColumns: ColumnDef<Username>[] = [
+		{
+			accessorKey: "name",
+			header: "Name",
+		},
+		{
+			accessorKey: "username",
+			header: "Username",
+		},
+		{
+			accessorKey: "createdAt",
+			header: "Created At",
+			cell: ({ row }) => {
+				return formatDate(new Date(row.original.createdAt));
+			},
+		},
+	];
+
 	if (isFetching) {
 		return (
 			<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
@@ -380,7 +400,6 @@ export default function ContactDetails() {
 				</Card>
 			</div>
 
-			{/* Contacts Table */}
 			<DataTable
 				title="Contacts"
 				columns={columns}
@@ -388,6 +407,16 @@ export default function ContactDetails() {
 				loading={isFetching}
 				refresh={refetch}
 			/>
+
+			{contact?.data.usernames && contact?.data.usernames.length > 0 && (
+				<DataTable
+					title="Usernames"
+					columns={usernamesColumns}
+					data={contact?.data.usernames ?? []}
+					loading={isFetching}
+					refresh={refetch}
+				/>
+			)}
 
 			<AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
 				<AlertDialogContent>

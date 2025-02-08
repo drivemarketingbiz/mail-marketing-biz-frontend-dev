@@ -102,7 +102,16 @@ export interface VerificationJob {
    updatedAt: string;
 }
 
+export interface Username {
+   id: string;
+   name: string;
+   username: string;
+   createdAt: string;
+   updatedAt: string;
+}
+
 export interface ContactList {
+
    id: string;
    name: string;
    status: "active" | "archived";
@@ -110,6 +119,7 @@ export interface ContactList {
    contactsCount: number;
    verifiedContactsCount: number;
    contacts: Contact[];
+   usernames?: Username[];
    createdAt: string;
    updatedAt: string;
 }
