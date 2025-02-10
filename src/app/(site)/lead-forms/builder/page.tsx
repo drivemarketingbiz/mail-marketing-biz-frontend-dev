@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import { Card } from "@/components/ui/card";
 import PageHeader from "@/components/pageheader";
@@ -76,10 +76,87 @@ const ELEMENT_TYPES = [
 	},
 ];
 
+const FORM_TEMPLATES = [
+	{
+		id: "basic",
+		name: "Basic Contact",
+		icon: HiOutlineTemplate,
+		description: "Name, email, phone, and message fields",
+		elements: [
+			{
+				id: crypto.randomUUID(),
+				type: "text" as const,
+				label: "Full Name",
+				required: true,
+			},
+			{
+				id: crypto.randomUUID(),
+				type: "text" as const,
+				label: "Email Address",
+				required: true,
+			},
+			{
+				id: crypto.randomUUID(),
+				type: "phone" as const,
+				label: "Phone Number",
+				required: true,
+			},
+		],
+	},
+	{
+		id: "minimal",
+		name: "Quick Lead",
+		icon: HiOutlineTemplate,
+		description: "Just name and phone number",
+		elements: [
+			{
+				id: crypto.randomUUID(),
+				type: "text" as const,
+				label: "Name",
+				required: true,
+			},
+			{
+				id: crypto.randomUUID(),
+				type: "phone" as const,
+				label: "Phone Number",
+				required: true,
+			},
+		],
+	},
+];
+
+const COLOR_THEMES = [
+	{
+		id: "blue",
+		name: "Ocean Blue",
+		colors: {
+			primary: "#3B82F6",
+			secondary: "#60A5FA",
+		},
+	},
+	{
+		id: "green",
+		name: "Forest Green",
+		colors: {
+			primary: "#10B981",
+			secondary: "#34D399",
+		},
+	},
+	{
+		id: "purple",
+		name: "Royal Purple",
+		colors: {
+			primary: "#8B5CF6",
+			secondary: "#A78BFA",
+		},
+	},
+];
+
 export default function FormBuilder() {
 	const [selectedElement, setSelectedElement] = useState<string | null>(null);
 	const { toast } = useToast();
 	const [previewOpen, setPreviewOpen] = useState(false);
+	const [selectedTheme, setSelectedTheme] = useState(COLOR_THEMES[0]);
 
 	const form = useForm<z.infer<typeof formSchema>>({
 		resolver: zodResolver(formSchema),
@@ -143,6 +220,33 @@ export default function FormBuilder() {
 		setSelectedElement(null);
 	};
 
+	// Add this function to handle clicks outside elements
+	const handleBackgroundClick = (e: React.MouseEvent) => {
+		// Check if the click was directly on the droppable area
+		if (
+			(e.target as HTMLElement).getAttribute("data-droppable-area") === "true"
+		) {
+			setSelectedElement(null);
+		}
+	};
+
+	const applyTemplate = (template: (typeof FORM_TEMPLATES)[0]) => {
+		// Clear selected element before applying template
+		setSelectedElement(null);
+		form.setValue("elements", template.elements);
+		toast({
+			title: "Template Applied",
+			description: `Applied the ${template.name} template to your form.`,
+		});
+	};
+
+	// Add this useEffect to update CSS variables when theme changes
+	useEffect(() => {
+		const root = document.documentElement;
+		root.style.setProperty("--theme-primary", selectedTheme.colors.primary);
+		root.style.setProperty("--theme-secondary", selectedTheme.colors.secondary);
+	}, [selectedTheme]);
+
 	return (
 		<div className="w-full">
 			<div className="flex items-center justify-between mb-8">
@@ -178,35 +282,108 @@ export default function FormBuilder() {
 									<h3 className="font-semibold">Form Elements</h3>
 								</div>
 							</div>
-							<div className="p-4 space-y-3">
-								{ELEMENT_TYPES.map((element) => (
-									<div
-										key={element.type}
-										className="group relative p-3 border rounded-lg cursor-pointer hover:border-primary/50 hover:shadow-sm hover:bg-background transition-all duration-200"
-										draggable
-										onDragStart={(e) => {
-											e.dataTransfer.setData("element_type", element.type);
-										}}
-									>
-										<div className="flex items-start gap-3">
-											<div className="p-2 rounded-md bg-primary/10 text-primary">
-												<element.icon className="w-4 h-4" />
+							<div className="divide-y">
+								<div className="p-4 space-y-3">
+									{ELEMENT_TYPES.map((element) => (
+										<div
+											key={element.type}
+											className="group relative p-3 border rounded-lg cursor-pointer hover:border-primary/50 hover:shadow-sm hover:bg-background transition-all duration-200"
+											draggable
+											onDragStart={(e) => {
+												e.dataTransfer.setData("element_type", element.type);
+											}}
+										>
+											<div className="flex items-start gap-3">
+												<div className="p-2 rounded-md bg-primary/10 text-primary">
+													<element.icon className="w-4 h-4" />
+												</div>
+												<div className="flex-1">
+													<p className="font-medium text-sm">{element.label}</p>
+													<p className="text-xs text-muted-foreground">
+														{element.description}
+													</p>
+												</div>
+												<RiDragMove2Line className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
 											</div>
-											<div className="flex-1">
-												<p className="font-medium text-sm">{element.label}</p>
-												<p className="text-xs text-muted-foreground">
-													{element.description}
-												</p>
-											</div>
-											<RiDragMove2Line className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
 										</div>
+									))}
+								</div>
+
+								<div className="p-4 space-y-3">
+									<h4 className="font-medium text-sm text-muted-foreground mb-2">
+										Templates
+									</h4>
+									{FORM_TEMPLATES.map((template) => (
+										<div
+											key={template.id}
+											className="group relative p-3 border rounded-lg cursor-pointer hover:border-primary/50 hover:shadow-sm hover:bg-background transition-all duration-200"
+											onClick={() => applyTemplate(template)}
+										>
+											<div className="flex items-start gap-3">
+												<div className="p-2 rounded-md bg-primary/10 text-primary">
+													<template.icon className="w-4 h-4" />
+												</div>
+												<div className="flex-1">
+													<p className="font-medium text-sm">{template.name}</p>
+													<p className="text-xs text-muted-foreground">
+														{template.description}
+													</p>
+												</div>
+											</div>
+										</div>
+									))}
+								</div>
+
+								<div className="p-4 space-y-3">
+									<h4 className="font-medium text-sm text-muted-foreground mb-2">
+										Color Theme
+									</h4>
+									<div className="grid grid-cols-2 gap-2">
+										{COLOR_THEMES.map((theme) => (
+											<div
+												key={theme.id}
+												className={`p-3 border rounded-lg cursor-pointer hover:border-primary/50 transition-all duration-200 ${
+													selectedTheme.id === theme.id
+														? "border-primary bg-primary/5"
+														: ""
+												}`}
+												onClick={() => setSelectedTheme(theme)}
+											>
+												<div className="flex items-center gap-2 mb-2">
+													<div
+														className="w-4 h-4 rounded-full"
+														style={{ backgroundColor: theme.colors.primary }}
+													/>
+													<span className="text-sm font-medium">
+														{theme.name}
+													</span>
+												</div>
+												<div className="flex gap-1">
+													{Object.entries(theme.colors).map(([key, color]) => (
+														<div
+															key={key}
+															className="h-1 flex-1 rounded-full"
+															style={{ backgroundColor: color }}
+														/>
+													))}
+												</div>
+											</div>
+										))}
 									</div>
-								))}
+								</div>
 							</div>
 						</Card>
 
 						{/* Center - Form Preview */}
-						<Card className="col-span-6 overflow-hidden bg-background/60 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+						<Card
+							className="col-span-6 overflow-hidden bg-background/60 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+							style={
+								{
+									"--form-accent-color": "var(--theme-primary)",
+									"--form-accent-color-light": "var(--theme-secondary)",
+								} as React.CSSProperties
+							}
+						>
 							<div className="p-4 border-b bg-background">
 								<FormField
 									control={form.control}
@@ -235,9 +412,14 @@ export default function FormBuilder() {
 												className="space-y-4 min-h-[200px]"
 												onDragOver={(e) => e.preventDefault()}
 												onDrop={onDrop}
+												onClick={handleBackgroundClick}
+												data-droppable-area="true"
 											>
 												{form.watch("elements").length === 0 ? (
-													<div className="h-[400px] flex flex-col items-center justify-center text-center border-2 border-dashed rounded-lg bg-background/40">
+													<div
+														className="h-[400px] flex flex-col items-center justify-center text-center border-2 border-dashed rounded-lg bg-background/40"
+														data-droppable-area="true"
+													>
 														<div className="p-4 rounded-full bg-primary/10 text-primary mb-4">
 															<LuLayoutTemplate className="w-8 h-8" />
 														</div>
@@ -261,7 +443,10 @@ export default function FormBuilder() {
 																	ref={provided.innerRef}
 																	{...provided.draggableProps}
 																	{...provided.dragHandleProps}
-																	onClick={() => setSelectedElement(element.id)}
+																	onClick={(e) => {
+																		e.stopPropagation();
+																		setSelectedElement(element.id);
+																	}}
 																	className={`p-4 border rounded-lg hover:border-primary/50 hover:shadow-sm transition-all duration-200 bg-background ${
 																		selectedElement === element.id
 																			? "border-primary bg-primary/5 shadow-sm"
@@ -298,6 +483,7 @@ export default function FormBuilder() {
 											.find((el) => el.id === selectedElement)}
 										onUpdate={updateElement}
 										onDelete={deleteElement}
+										onBack={() => setSelectedElement(null)}
 									/>
 								) : (
 									<div className="space-y-6">

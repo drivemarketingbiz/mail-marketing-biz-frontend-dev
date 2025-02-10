@@ -23,7 +23,15 @@ export function PreviewDialog({
 }: PreviewDialogProps) {
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="sm:max-w-[600px]">
+			<DialogContent
+				className="sm:max-w-[600px]"
+				style={
+					{
+						"--preview-accent": "var(--theme-primary)",
+						"--preview-accent-light": "var(--theme-secondary)",
+					} as React.CSSProperties
+				}
+			>
 				<DialogHeader>
 					<DialogTitle>Form Preview</DialogTitle>
 					{formName && (
@@ -34,7 +42,10 @@ export function PreviewDialog({
 					{elements.map((element) => (
 						<ElementPreview key={element.id} element={element} />
 					))}
-					<Button className="w-full" disabled>
+					<Button
+						className="w-full bg-[var(--preview-accent)] hover:bg-[var(--preview-accent-light)]"
+						disabled
+					>
 						Submit Form
 					</Button>
 				</div>
