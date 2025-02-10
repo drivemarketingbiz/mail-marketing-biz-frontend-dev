@@ -7,6 +7,9 @@ import { TbMessageCircle, TbMessageDots } from "react-icons/tb";
 import { FormSubmissionsChart } from "./_components/formSubmissionsChart";
 import { ActiveConversationsList } from "./_components/activeConversationsList";
 import { FormPerformanceMetrics } from "./_components/formPerformanceMetrics";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { PlusIcon } from "lucide-react";
 
 export default function LeadFormsDashboard() {
 	const stats = {
@@ -46,10 +49,18 @@ export default function LeadFormsDashboard() {
 
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
-			<PageHeader
-				title="Lead Forms"
-				description="Manage and track your lead capture forms"
-			/>
+			<div className="w-full flex items-center justify-between">
+				<PageHeader
+					title="Lead Forms"
+					description="Manage and track your lead capture forms"
+				/>
+				<Link href="/lead-forms/builder">
+					<Button className="flex items-center gap-2">
+						<PlusIcon className="h-4 w-4" />
+						Create Form
+					</Button>
+				</Link>
+			</div>
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
 				{KPIs.map((kpi, index) => (
