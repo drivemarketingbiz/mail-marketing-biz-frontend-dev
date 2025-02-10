@@ -144,7 +144,7 @@ export default function FormBuilder() {
 	};
 
 	return (
-		<div className="container py-8">
+		<div className="w-full">
 			<div className="flex items-center justify-between mb-8">
 				<div>
 					<h1 className="text-3xl font-bold">Form Builder</h1>
