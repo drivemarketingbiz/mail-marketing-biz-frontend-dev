@@ -23,7 +23,7 @@ import { MdAttachEmail, MdOutlineAutoMode } from "react-icons/md";
 import { MdEmail } from "react-icons/md";
 import { MdMarkEmailRead } from "react-icons/md";
 import { MdOutlineImportContacts } from "react-icons/md";
-import { SiScrapbox } from "react-icons/si";
+import { SiFormstack, SiScrapbox } from "react-icons/si";
 import { IoSettings } from "react-icons/io5";
 import { FaAngleRight } from "react-icons/fa6";
 import Image from "next/image";
@@ -45,6 +45,11 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 		items: [
 			{ icon: SiScrapbox, label: "Scraping", href: "/scraping" },
 			{ icon: MdOutlineImportContacts, label: "Contacts", href: "/contacts" },
+			{
+				icon: SiFormstack,
+				label: "Lead Forms",
+				href: "/lead-forms",
+			},
 		],
 	},
 	{
