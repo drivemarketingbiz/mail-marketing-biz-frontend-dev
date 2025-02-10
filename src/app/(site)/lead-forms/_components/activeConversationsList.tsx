@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { format, subHours } from "date-fns";
 import { Badge } from "@/components/ui/badge";
@@ -10,9 +10,6 @@ import { Input } from "@/components/ui/input";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
-	DropdownMenuLabel,
-	DropdownMenuSeparator,
-	DropdownMenuCheckboxItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useState } from "react";
@@ -131,132 +128,155 @@ export function ActiveConversationsList() {
 
 	return (
 		<div className="space-y-6">
-			{/* Search and Filters Header */}
-			<div className="flex flex-col sm:flex-row gap-4">
-				<div className="relative flex-1">
-					<Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-					<Input
-						placeholder="Search by name, email or message..."
-						className="pl-9 h-11"
-						value={searchQuery}
-						onChange={(e) => setSearchQuery(e.target.value)}
-					/>
+			{/* Header Section */}
+			<div className="flex items-center justify-between">
+				<div>
+					<h2 className="text-2xl font-semibold tracking-tight">
+						Active Conversations
+					</h2>
+					<p className="text-sm text-muted-foreground">
+						Manage and track your lead conversations
+					</p>
 				</div>
-				<div className="flex gap-2">
+				<div className="flex items-center gap-3">
+					<div className="relative w-[300px]">
+						<Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+						<Input
+							placeholder="Search conversations..."
+							className="pl-9 h-10"
+							value={searchQuery}
+							onChange={(e) => setSearchQuery(e.target.value)}
+						/>
+					</div>
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
 							<Button
 								variant={hasActiveFilters ? "default" : "outline"}
-								className="h-11 px-4 gap-2"
+								className="h-10 gap-2"
 							>
 								<Filter className="h-4 w-4" />
-								Filters
-								{hasActiveFilters && (
-									<Badge variant="secondary" className="ml-1">
+								{hasActiveFilters ? (
+									<Badge
+										variant="secondary"
+										className="rounded-sm px-1 font-normal"
+									>
 										{filters.status.length +
 											filters.source.length +
 											(filters.unreadOnly ? 1 : 0)}
 									</Badge>
+								) : (
+									"Filters"
 								)}
 							</Button>
 						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end" className="w-[200px]">
-							<DropdownMenuLabel>Filter Conversations</DropdownMenuLabel>
-							<DropdownMenuSeparator />
-
-							<div className="p-2">
-								<div className="space-y-2">
-									<h4 className="text-sm font-medium">Status</h4>
-									{allStatuses.map((status) => (
-										<DropdownMenuCheckboxItem
-											key={status}
-											checked={filters.status.includes(status)}
-											onCheckedChange={(checked) => {
-												setFilters((prev) => ({
-													...prev,
-													status: checked
-														? [...prev.status, status]
-														: prev.status.filter((s) => s !== status),
-												}));
-											}}
-										>
-											<Badge
-												variant={getBadgeVariant(status)}
-												className="capitalize"
+						<DropdownMenuContent
+							align="end"
+							className="w-[240px] p-3"
+							sideOffset={8}
+						>
+							<div className="space-y-4">
+								{/* Status Filters */}
+								<div>
+									<h4 className="text-sm font-medium mb-2 px-2">Status</h4>
+									<div className="space-y-1">
+										{allStatuses.map((status) => (
+											<button
+												key={status}
+												onClick={() => {
+													setFilters((prev) => ({
+														...prev,
+														status: prev.status.includes(status)
+															? prev.status.filter((s) => s !== status)
+															: [...prev.status, status],
+													}));
+												}}
+												className={cn(
+													"w-full flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors hover:bg-muted",
+													filters.status.includes(status) && "bg-muted"
+												)}
 											>
-												{status}
-											</Badge>
-										</DropdownMenuCheckboxItem>
-									))}
+												<Badge
+													variant={getBadgeVariant(status)}
+													className="capitalize"
+												>
+													{status}
+												</Badge>
+											</button>
+										))}
+									</div>
 								</div>
 
-								<DropdownMenuSeparator className="my-2" />
+								<div className="h-px bg-border" />
 
-								<div className="space-y-2">
-									<h4 className="text-sm font-medium">Source</h4>
-									{allSources.map((source) => (
-										<DropdownMenuCheckboxItem
-											key={source}
-											checked={filters.source.includes(source)}
-											onCheckedChange={(checked) => {
-												setFilters((prev) => ({
-													...prev,
-													source: checked
-														? [...prev.source, source]
-														: prev.source.filter((s) => s !== source),
-												}));
-											}}
-										>
-											{source}
-										</DropdownMenuCheckboxItem>
-									))}
+								{/* Source Filters */}
+								<div>
+									<h4 className="text-sm font-medium mb-2 px-2">Source</h4>
+									<div className="space-y-1">
+										{allSources.map((source) => (
+											<button
+												key={source}
+												onClick={() => {
+													setFilters((prev) => ({
+														...prev,
+														source: prev.source.includes(source)
+															? prev.source.filter((s) => s !== source)
+															: [...prev.source, source],
+													}));
+												}}
+												className={cn(
+													"w-full flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors hover:bg-muted",
+													filters.source.includes(source) && "bg-muted"
+												)}
+											>
+												{source}
+											</button>
+										))}
+									</div>
 								</div>
 
-								<DropdownMenuSeparator className="my-2" />
+								<div className="h-px bg-border" />
 
-								<DropdownMenuCheckboxItem
-									checked={filters.unreadOnly}
-									onCheckedChange={(checked) => {
+								{/* Unread Filter */}
+								<button
+									onClick={() => {
 										setFilters((prev) => ({
 											...prev,
-											unreadOnly: checked,
+											unreadOnly: !prev.unreadOnly,
 										}));
 									}}
+									className={cn(
+										"w-full flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors hover:bg-muted",
+										filters.unreadOnly && "bg-muted"
+									)}
 								>
 									Unread Only
-								</DropdownMenuCheckboxItem>
-							</div>
+								</button>
 
-							{hasActiveFilters && (
-								<>
-									<DropdownMenuSeparator />
-									<div className="p-2">
+								{hasActiveFilters && (
+									<>
+										<div className="h-px bg-border" />
 										<Button
-											variant="outline"
+											variant="ghost"
 											size="sm"
-											className="w-full text-xs"
+											className="w-full text-xs justify-start"
 											onClick={clearFilters}
 										>
 											<X className="h-3 w-3 mr-2" />
 											Clear Filters
 										</Button>
-									</div>
-								</>
-							)}
+									</>
+								)}
+							</div>
 						</DropdownMenuContent>
 					</DropdownMenu>
-					<Button className="h-11 px-4 gap-2" variant="default">
-						<MessageSquare className="h-4 w-4" />
-						New Message
-					</Button>
 				</div>
 			</div>
 
 			{/* Active Filters */}
 			{hasActiveFilters && (
-				<div className="flex items-center gap-2 p-4 bg-muted/50 rounded-lg">
+				<div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg">
 					<span className="text-sm font-medium">Active Filters:</span>
-					<div className="flex flex-wrap gap-2">
+					<div className="flex flex-wrap gap-1.5">
 						{filters.status.map((status) => (
 							<Badge
 								key={status}
@@ -308,7 +328,7 @@ export function ActiveConversationsList() {
 					<Button
 						variant="ghost"
 						size="sm"
-						className="ml-auto text-xs"
+						className="ml-auto text-xs h-8"
 						onClick={clearFilters}
 					>
 						Clear All
