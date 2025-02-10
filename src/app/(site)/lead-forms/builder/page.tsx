@@ -1,0 +1,367 @@
+"use client";
+
+import { useState } from "react";
+import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
+import { Card } from "@/components/ui/card";
+import PageHeader from "@/components/pageheader";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+	Form,
+	FormControl,
+	FormDescription,
+	FormField,
+	FormItem,
+	FormLabel,
+	FormMessage,
+} from "@/components/ui/form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
+import { Editor } from "@/components/editor";
+import { useToast } from "@/components/ui/use-toast";
+import { LuLayoutTemplate, LuSettings2 } from "react-icons/lu";
+import { RiDragMove2Line } from "react-icons/ri";
+import { HiOutlineTemplate } from "react-icons/hi";
+import { IoTextOutline } from "react-icons/io5";
+import { BsListCheck } from "react-icons/bs";
+import { FiPhone, FiCalendar } from "react-icons/fi";
+import { ElementPreview } from "./_components/elementPreviews";
+import { ElementProperties } from "./_components/elementProperties";
+
+const formSchema = z.object({
+	name: z.string().min(2, "Form name must be at least 2 characters"),
+	description: z.string().optional(),
+	webhookUrl: z.string().url().optional(),
+	initialSmsTemplate: z.string().optional(),
+	complianceMessage: z.string().min(1, "Compliance message is required"),
+	elements: z.array(
+		z.object({
+			id: z.string(),
+			type: z.enum(["text", "multipleChoice", "phone", "calendar"]),
+			label: z.string(),
+			required: z.boolean(),
+			options: z.array(z.string()).optional(),
+		})
+	),
+});
+
+const ELEMENT_TYPES = [
+	{
+		type: "text",
+		label: "Text Input",
+		icon: IoTextOutline,
+		description: "Single line text input field",
+	},
+	{
+		type: "multipleChoice",
+		label: "Multiple Choice",
+		icon: BsListCheck,
+		description: "Multiple choice selection field",
+	},
+	{
+		type: "phone",
+		label: "Phone Number",
+		icon: FiPhone,
+		description: "Phone number input with validation",
+	},
+	{
+		type: "calendar",
+		label: "Calendar Booking",
+		icon: FiCalendar,
+		description: "Meeting scheduler component",
+	},
+];
+
+export default function FormBuilder() {
+	const [selectedElement, setSelectedElement] = useState<string | null>(null);
+	const { toast } = useToast();
+
+	const form = useForm<z.infer<typeof formSchema>>({
+		resolver: zodResolver(formSchema),
+		defaultValues: {
+			name: "",
+			description: "",
+			complianceMessage: "I agree to receive communications via email and SMS",
+			elements: [],
+		},
+	});
+
+	const onSubmit = (data: z.infer<typeof formSchema>) => {
+		console.log(data);
+	};
+
+	const onDragEnd = (result: any) => {
+		if (!result.destination) return;
+
+		const elements = Array.from(form.getValues("elements"));
+		const [reorderedItem] = elements.splice(result.source.index, 1);
+		elements.splice(result.destination.index, 0, reorderedItem);
+
+		form.setValue("elements", elements);
+	};
+
+	const onDrop = (e: React.DragEvent) => {
+		e.preventDefault();
+		const elementType = e.dataTransfer.getData("element_type");
+
+		const newElement = {
+			id: crypto.randomUUID(),
+			type: elementType as "text" | "multipleChoice" | "phone" | "calendar",
+			label: `New ${elementType} field`,
+			required: false,
+			options:
+				elementType === "multipleChoice" ? ["Option 1", "Option 2"] : undefined,
+		};
+
+		const currentElements = form.getValues("elements");
+		form.setValue("elements", [...currentElements, newElement]);
+	};
+
+	const updateElement = (id: string, updates: Partial<any>) => {
+		const elements = form.getValues("elements");
+		const elementIndex = elements.findIndex((el) => el.id === id);
+
+		if (elementIndex !== -1) {
+			const updatedElements = [...elements];
+			updatedElements[elementIndex] = {
+				...updatedElements[elementIndex],
+				...updates,
+			};
+			form.setValue("elements", updatedElements);
+		}
+	};
+
+	const deleteElement = (id: string) => {
+		const elements = form.getValues("elements");
+		const filteredElements = elements.filter((el) => el.id !== id);
+		form.setValue("elements", filteredElements);
+		setSelectedElement(null);
+	};
+
+	return (
+		<div className="w-full h-full flex flex-col gap-6">
+			<div className="flex items-center justify-between">
+				<PageHeader
+					title="Form Builder"
+					description="Create and customize your lead capture form"
+				/>
+				<div className="flex items-center gap-3">
+					<Button variant="outline" className="gap-2">
+						<HiOutlineTemplate className="w-4 h-4" />
+						Preview
+					</Button>
+					<Button className="gap-2">
+						<LuSettings2 className="w-4 h-4" />
+						Publish Form
+					</Button>
+				</div>
+			</div>
+
+			<Form {...form}>
+				<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+					<div className="grid grid-cols-12 gap-6 h-[calc(100vh-12rem)] bg-gradient-to-b from-muted/50 to-muted/30 rounded-lg">
+						{/* Left Sidebar - Elements */}
+						<Card className="col-span-3 overflow-hidden bg-background/60 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+							<div className="p-4 border-b bg-background">
+								<div className="flex items-center gap-2 text-primary">
+									<LuLayoutTemplate className="w-5 h-5" />
+									<h3 className="font-semibold">Form Elements</h3>
+								</div>
+							</div>
+							<div className="p-4 space-y-3">
+								{ELEMENT_TYPES.map((element) => (
+									<div
+										key={element.type}
+										className="group relative p-3 border rounded-lg cursor-pointer hover:border-primary/50 hover:shadow-sm hover:bg-background transition-all duration-200"
+										draggable
+										onDragStart={(e) => {
+											e.dataTransfer.setData("element_type", element.type);
+										}}
+									>
+										<div className="flex items-start gap-3">
+											<div className="p-2 rounded-md bg-primary/10 text-primary">
+												<element.icon className="w-4 h-4" />
+											</div>
+											<div className="flex-1">
+												<p className="font-medium text-sm">{element.label}</p>
+												<p className="text-xs text-muted-foreground">
+													{element.description}
+												</p>
+											</div>
+											<RiDragMove2Line className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+										</div>
+									</div>
+								))}
+							</div>
+						</Card>
+
+						{/* Center - Form Preview */}
+						<Card className="col-span-6 overflow-hidden bg-background/60 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+							<div className="p-4 border-b bg-background">
+								<FormField
+									control={form.control}
+									name="name"
+									render={({ field }) => (
+										<FormItem>
+											<FormControl>
+												<Input
+													placeholder="Untitled Form"
+													{...field}
+													className="text-lg font-medium border-none bg-transparent focus-visible:ring-0 px-0 h-auto"
+												/>
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+							</div>
+							<div className="p-6">
+								<DragDropContext onDragEnd={onDragEnd}>
+									<Droppable droppableId="form-elements">
+										{(provided) => (
+											<div
+												{...provided.droppableProps}
+												ref={provided.innerRef}
+												className="space-y-4 min-h-[200px]"
+												onDragOver={(e) => e.preventDefault()}
+												onDrop={onDrop}
+											>
+												{form.watch("elements").length === 0 ? (
+													<div className="h-[400px] flex flex-col items-center justify-center text-center border-2 border-dashed rounded-lg bg-background/40">
+														<div className="p-4 rounded-full bg-primary/10 text-primary mb-4">
+															<LuLayoutTemplate className="w-8 h-8" />
+														</div>
+														<h3 className="text-lg font-medium mb-2">
+															Start Building Your Form
+														</h3>
+														<p className="text-sm text-muted-foreground max-w-[280px]">
+															Drag and drop elements from the left sidebar to
+															create your form
+														</p>
+													</div>
+												) : (
+													form.watch("elements").map((element, index) => (
+														<Draggable
+															key={element.id}
+															draggableId={element.id}
+															index={index}
+														>
+															{(provided) => (
+																<div
+																	ref={provided.innerRef}
+																	{...provided.draggableProps}
+																	{...provided.dragHandleProps}
+																	onClick={() => setSelectedElement(element.id)}
+																	className={`p-4 border rounded-lg hover:border-primary/50 hover:shadow-sm transition-all duration-200 bg-background ${
+																		selectedElement === element.id
+																			? "border-primary bg-primary/5 shadow-sm"
+																			: ""
+																	}`}
+																>
+																	<ElementPreview element={element} />
+																</div>
+															)}
+														</Draggable>
+													))
+												)}
+												{provided.placeholder}
+											</div>
+										)}
+									</Droppable>
+								</DragDropContext>
+							</div>
+						</Card>
+
+						{/* Right Sidebar - Properties */}
+						<Card className="col-span-3 overflow-hidden bg-background/60 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+							<div className="p-4 border-b bg-background">
+								<div className="flex items-center gap-2 text-primary">
+									<LuSettings2 className="w-5 h-5" />
+									<h3 className="font-semibold">Properties</h3>
+								</div>
+							</div>
+							<div className="p-4">
+								{selectedElement ? (
+									<ElementProperties
+										element={form
+											.getValues("elements")
+											.find((el) => el.id === selectedElement)}
+										onUpdate={updateElement}
+										onDelete={deleteElement}
+									/>
+								) : (
+									<div className="space-y-6">
+										<FormField
+											control={form.control}
+											name="webhookUrl"
+											render={({ field }) => (
+												<FormItem>
+													<FormLabel className="text-sm font-medium">
+														Webhook URL
+													</FormLabel>
+													<FormControl>
+														<Input
+															placeholder="https://your-webhook.com/endpoint"
+															className="text-sm bg-background"
+															{...field}
+														/>
+													</FormControl>
+													<FormDescription className="text-xs">
+														Receive form submissions in real-time
+													</FormDescription>
+													<FormMessage />
+												</FormItem>
+											)}
+										/>
+
+										<FormField
+											control={form.control}
+											name="initialSmsTemplate"
+											render={({ field }) => (
+												<FormItem>
+													<FormLabel className="text-sm font-medium">
+														Initial SMS Template
+													</FormLabel>
+													<FormControl>
+														<Editor
+															value={field.value || ""}
+															onChange={field.onChange}
+															placeholder="Enter SMS template..."
+														/>
+													</FormControl>
+													<FormMessage />
+												</FormItem>
+											)}
+										/>
+
+										<FormField
+											control={form.control}
+											name="complianceMessage"
+											render={({ field }) => (
+												<FormItem>
+													<FormLabel className="text-sm font-medium">
+														Compliance Message
+													</FormLabel>
+													<FormControl>
+														<Textarea
+															placeholder="Enter compliance message..."
+															className="text-sm min-h-[100px] bg-background"
+															{...field}
+														/>
+													</FormControl>
+													<FormMessage />
+												</FormItem>
+											)}
+										/>
+									</div>
+								)}
+							</div>
+						</Card>
+					</div>
+				</form>
+			</Form>
+		</div>
+	);
+}
