@@ -29,8 +29,8 @@ import { BsListCheck } from "react-icons/bs";
 import { FiPhone, FiCalendar } from "react-icons/fi";
 import { ElementPreview } from "./_components/elementPreviews";
 import { ElementProperties } from "./_components/elementProperties";
-import { PreviewDialog } from "./_components/previewDialog";
 import { Eye } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 const formSchema = z.object({
 	name: z.string().min(2, "Form name must be at least 2 characters"),
@@ -153,9 +153,9 @@ const COLOR_THEMES = [
 ];
 
 export default function FormBuilder() {
+	const router = useRouter();
 	const [selectedElement, setSelectedElement] = useState<string | null>(null);
 	const { toast } = useToast();
-	const [previewOpen, setPreviewOpen] = useState(false);
 	const [selectedTheme, setSelectedTheme] = useState(COLOR_THEMES[0]);
 
 	const form = useForm<z.infer<typeof formSchema>>({
@@ -247,6 +247,33 @@ export default function FormBuilder() {
 		root.style.setProperty("--theme-secondary", selectedTheme.colors.secondary);
 	}, [selectedTheme]);
 
+	const handlePreviewClick = () => {
+		const elements = form.getValues("elements");
+
+		if (elements.length === 0) {
+			toast({
+				title: "Cannot Preview Empty Form",
+				description: "Please add at least one element to preview the form.",
+				variant: "destructive",
+			});
+			return;
+		}
+
+		// Create preview data
+		const previewData = {
+			name: form.getValues("name"),
+			elements: elements,
+			theme: selectedTheme,
+			complianceMessage: form.getValues("complianceMessage"),
+		};
+
+		// Store preview data in localStorage
+		localStorage.setItem("formPreview", JSON.stringify(previewData));
+
+		// Open preview in new tab - update the URL to the new location
+		window.open("/preview", "_blank");
+	};
+
 	return (
 		<div className="w-full">
 			<div className="flex items-center justify-between mb-8">
@@ -259,7 +286,7 @@ export default function FormBuilder() {
 				<div className="flex items-center gap-3">
 					<Button
 						variant="outline"
-						onClick={() => setPreviewOpen(true)}
+						onClick={handlePreviewClick}
 						className="flex items-center gap-2"
 					>
 						<Eye className="w-4 h-4" />
@@ -390,13 +417,30 @@ export default function FormBuilder() {
 									name="name"
 									render={({ field }) => (
 										<FormItem>
+											<div className="flex items-center gap-2 mb-1">
+												<FormLabel className="text-sm text-muted-foreground">
+													Form Name
+												</FormLabel>
+												{field.value ? (
+													<div className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+														{field.value}
+													</div>
+												) : (
+													<div className="text-xs px-2 py-0.5 rounded-full bg-yellow-500/10 text-yellow-600">
+														Untitled Form
+													</div>
+												)}
+											</div>
 											<FormControl>
 												<Input
-													placeholder="Untitled Form"
+													placeholder="Enter form name..."
 													{...field}
-													className="text-lg font-medium border-none bg-transparent focus-visible:ring-0 px-0 h-auto"
+													className="text-lg font-medium border bg-transparent focus-visible:ring-1 px-3 h-auto"
 												/>
 											</FormControl>
+											<FormDescription className="text-xs">
+												This name will be displayed at the top of your form
+											</FormDescription>
 											<FormMessage />
 										</FormItem>
 									)}
@@ -556,13 +600,6 @@ export default function FormBuilder() {
 					</div>
 				</form>
 			</Form>
-
-			<PreviewDialog
-				open={previewOpen}
-				onOpenChange={setPreviewOpen}
-				elements={form.getValues("elements")}
-				formName={form.getValues("name")}
-			/>
 		</div>
 	);
 }
