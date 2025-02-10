@@ -21,6 +21,7 @@ interface PreviewData {
 		label: string;
 		required: boolean;
 		options?: string[];
+		placeholder?: string;
 	}>;
 	theme: {
 		colors: {
@@ -117,9 +118,19 @@ export default function PreviewPage() {
 				title: "Form Submitted",
 				description: "Your form has been submitted successfully!",
 			});
-			form.reset({
-				agreedToCompliance: false,
-			});
+
+			// Create an object with all fields set to empty string or false
+			const resetValues = previewData?.elements.reduce(
+				(acc, element) => ({
+					...acc,
+					[element.id]: "",
+				}),
+				{
+					agreedToCompliance: false,
+				}
+			);
+
+			form.reset(resetValues);
 		} catch (error) {
 			toast({
 				title: "Error",
@@ -149,7 +160,9 @@ export default function PreviewPage() {
 						<Input
 							{...register(element.id)}
 							className="bg-white"
-							placeholder={`Enter ${element.label.toLowerCase()}`}
+							placeholder={
+								element.placeholder || `Enter ${element.label.toLowerCase()}`
+							}
 						/>
 						{errors[element.id] && (
 							<p className="text-sm text-destructive">
@@ -171,7 +184,7 @@ export default function PreviewPage() {
 						<Input
 							{...register(element.id)}
 							className="bg-white"
-							placeholder="(555) 000-0000"
+							placeholder={element.placeholder || "(555) 000-0000"}
 							type="tel"
 							onChange={(e) => {
 								const formatted = formatPhoneNumber(e.target.value);

@@ -4,9 +4,18 @@ import { Button } from "@/components/ui/button";
 import { Trash2, ChevronLeft } from "lucide-react";
 import { Label } from "@/components/ui/label";
 
+export type ElementType = {
+	id: string;
+	type: "text" | "multipleChoice" | "phone" | "calendar";
+	label: string;
+	required: boolean;
+	placeholder?: string;
+	options?: string[];
+};
+
 interface ElementPropertiesProps {
-	element: any;
-	onUpdate: (id: string, updates: Partial<any>) => void;
+	element: ElementType;
+	onUpdate: (id: string, updates: Partial<ElementType>) => void;
 	onDelete: (id: string) => void;
 	onBack: () => void;
 }
@@ -55,6 +64,18 @@ export function ElementProperties({
 					/>
 				</div>
 
+				<div className="space-y-2">
+					<Label className="text-sm font-medium">Placeholder Text</Label>
+					<Input
+						value={element.placeholder || ""}
+						onChange={(e) =>
+							onUpdate(element.id, { placeholder: e.target.value })
+						}
+						className="bg-background transition-colors"
+						placeholder="Enter placeholder text"
+					/>
+				</div>
+
 				<div className="flex items-center justify-between p-4 rounded-lg border bg-muted/40">
 					<div className="space-y-0.5">
 						<Label className="text-sm font-medium cursor-pointer">
@@ -81,7 +102,7 @@ export function ElementProperties({
 									<Input
 										value={option}
 										onChange={(e) => {
-											const newOptions = [...element.options];
+											const newOptions = [...(element.options || [])];
 											newOptions[index] = e.target.value;
 											onUpdate(element.id, { options: newOptions });
 										}}
@@ -92,7 +113,7 @@ export function ElementProperties({
 										variant="ghost"
 										size="icon"
 										onClick={() => {
-											const newOptions = element.options.filter(
+											const newOptions = (element.options || []).filter(
 												(_: string, i: number) => i !== index
 											);
 											onUpdate(element.id, { options: newOptions });
@@ -110,7 +131,7 @@ export function ElementProperties({
 							onClick={() => {
 								const newOptions = [
 									...(element.options || []),
-									`Option ${element.options.length + 1}`,
+									`Option ${(element.options || []).length + 1}`,
 								];
 								onUpdate(element.id, { options: newOptions });
 							}}

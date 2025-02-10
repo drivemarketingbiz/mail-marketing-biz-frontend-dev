@@ -28,7 +28,10 @@ import { IoTextOutline } from "react-icons/io5";
 import { BsListCheck } from "react-icons/bs";
 import { FiPhone, FiCalendar } from "react-icons/fi";
 import { ElementPreview } from "./_components/elementPreviews";
-import { ElementProperties } from "./_components/elementProperties";
+import {
+	ElementProperties,
+	ElementType,
+} from "./_components/elementProperties";
 import { Eye } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -44,10 +47,13 @@ const formSchema = z.object({
 			type: z.enum(["text", "multipleChoice", "phone", "calendar"]),
 			label: z.string(),
 			required: z.boolean(),
+			placeholder: z.string().optional(),
 			options: z.array(z.string()).optional(),
 		})
 	),
 });
+
+type FormElement = z.infer<typeof formSchema>["elements"][0];
 
 const ELEMENT_TYPES = [
 	{
@@ -191,6 +197,7 @@ export default function FormBuilder() {
 			type: elementType as "text" | "multipleChoice" | "phone" | "calendar",
 			label: `New ${elementType} field`,
 			required: false,
+			placeholder: `Enter ${elementType}`,
 			options:
 				elementType === "multipleChoice" ? ["Option 1", "Option 2"] : undefined,
 		};
@@ -199,7 +206,7 @@ export default function FormBuilder() {
 		form.setValue("elements", [...currentElements, newElement]);
 	};
 
-	const updateElement = (id: string, updates: Partial<any>) => {
+	const updateElement = (id: string, updates: Partial<FormElement>) => {
 		const elements = form.getValues("elements");
 		const elementIndex = elements.findIndex((el) => el.id === id);
 
@@ -522,10 +529,17 @@ export default function FormBuilder() {
 							<div className="p-4">
 								{selectedElement ? (
 									<ElementProperties
-										element={form
-											.getValues("elements")
-											.find((el) => el.id === selectedElement)}
-										onUpdate={updateElement}
+										element={
+											form
+												.getValues("elements")
+												.find((el) => el.id === selectedElement) as ElementType
+										}
+										onUpdate={
+											updateElement as (
+												id: string,
+												updates: Partial<ElementType>
+											) => void
+										}
 										onDelete={deleteElement}
 										onBack={() => setSelectedElement(null)}
 									/>
