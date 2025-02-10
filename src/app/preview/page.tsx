@@ -243,7 +243,7 @@ export default function PreviewPage() {
 	return (
 		<div className="min-h-screen bg-zinc-50">
 			<div className="fixed top-0 left-0 right-0 bg-primary/10 border-b p-2 backdrop-blur-sm">
-				<div className="max-w-screen-lg mx-auto flex items-center gap-2 text-sm text-primary">
+				<div className="max-w-screen-lg mx-auto flex items-center justify-center gap-2 text-sm text-primary">
 					<AlertCircle className="h-4 w-4" />
 					<p>
 						This is a preview of how your form will appear when embedded on your
