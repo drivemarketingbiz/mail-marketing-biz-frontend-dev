@@ -53,3 +53,20 @@ export function convertUsernamesToCsv(usernames: { username: string; name: strin
 
   return csvContent;
 }
+
+export function formatPhoneNumber(value: string): string {
+  // Remove all non-digits
+  const numbers = value.replace(/\D/g, "");
+
+  // Don't format if empty
+  if (!numbers) return "";
+
+  // Format according to length
+  if (numbers.length <= 3) {
+    return `(${numbers}`;
+  }
+  if (numbers.length <= 6) {
+    return `(${numbers.slice(0, 3)}) ${numbers.slice(3)}`;
+  }
+  return `(${numbers.slice(0, 3)}) ${numbers.slice(3, 6)}-${numbers.slice(6, 10)}`;
+}
