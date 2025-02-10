@@ -29,6 +29,8 @@ import { BsListCheck } from "react-icons/bs";
 import { FiPhone, FiCalendar } from "react-icons/fi";
 import { ElementPreview } from "./_components/elementPreviews";
 import { ElementProperties } from "./_components/elementProperties";
+import { PreviewDialog } from "./_components/previewDialog";
+import { Eye } from "lucide-react";
 
 const formSchema = z.object({
 	name: z.string().min(2, "Form name must be at least 2 characters"),
@@ -77,6 +79,7 @@ const ELEMENT_TYPES = [
 export default function FormBuilder() {
 	const [selectedElement, setSelectedElement] = useState<string | null>(null);
 	const { toast } = useToast();
+	const [previewOpen, setPreviewOpen] = useState(false);
 
 	const form = useForm<z.infer<typeof formSchema>>({
 		resolver: zodResolver(formSchema),
@@ -141,20 +144,25 @@ export default function FormBuilder() {
 	};
 
 	return (
-		<div className="w-full h-full flex flex-col gap-6">
-			<div className="flex items-center justify-between">
-				<PageHeader
-					title="Form Builder"
-					description="Create and customize your lead capture form"
-				/>
+		<div className="container py-8">
+			<div className="flex items-center justify-between mb-8">
+				<div>
+					<h1 className="text-3xl font-bold">Form Builder</h1>
+					<p className="text-muted-foreground">
+						Create and customize your lead capture form
+					</p>
+				</div>
 				<div className="flex items-center gap-3">
-					<Button variant="outline" className="gap-2">
-						<HiOutlineTemplate className="w-4 h-4" />
-						Preview
+					<Button
+						variant="outline"
+						onClick={() => setPreviewOpen(true)}
+						className="flex items-center gap-2"
+					>
+						<Eye className="w-4 h-4" />
+						Preview Form
 					</Button>
-					<Button className="gap-2">
-						<LuSettings2 className="w-4 h-4" />
-						Publish Form
+					<Button type="submit" form="lead-form">
+						Save Form
 					</Button>
 				</div>
 			</div>
@@ -362,6 +370,13 @@ export default function FormBuilder() {
 					</div>
 				</form>
 			</Form>
+
+			<PreviewDialog
+				open={previewOpen}
+				onOpenChange={setPreviewOpen}
+				elements={form.getValues("elements")}
+				formName={form.getValues("name")}
+			/>
 		</div>
 	);
 }

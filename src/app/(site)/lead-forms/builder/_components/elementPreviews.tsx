@@ -16,30 +16,42 @@ export function ElementPreview({ element }: ElementPreviewProps) {
 		case "text":
 			return (
 				<div className="space-y-2">
-					<Label>
+					<Label className="text-sm font-medium flex items-center gap-2">
 						{element.label}
 						{element.required && (
-							<span className="text-destructive ml-1">*</span>
+							<span className="text-destructive text-sm">*</span>
 						)}
 					</Label>
-					<Input disabled placeholder="Text input" />
+					<div className="relative">
+						<Input
+							disabled
+							placeholder="Text input"
+							className="bg-muted/40 border-muted transition-colors focus-visible:bg-background"
+						/>
+						<div className="absolute inset-0 pointer-events-none border border-dashed border-muted-foreground/20 rounded-md" />
+					</div>
 				</div>
 			);
 
 		case "multipleChoice":
 			return (
-				<div className="space-y-2">
-					<Label>
+				<div className="space-y-3">
+					<Label className="text-sm font-medium flex items-center gap-2">
 						{element.label}
 						{element.required && (
-							<span className="text-destructive ml-1">*</span>
+							<span className="text-destructive text-sm">*</span>
 						)}
 					</Label>
-					<RadioGroup disabled>
+					<RadioGroup disabled className="space-y-2">
 						{element.options?.map((option, i) => (
-							<div key={i} className="flex items-center space-x-2">
+							<div
+								key={i}
+								className="flex items-center space-x-3 relative rounded-lg border border-muted bg-muted/40 p-3 transition-colors hover:bg-muted/60"
+							>
 								<RadioGroupItem value={option} />
-								<Label>{option}</Label>
+								<Label className="text-sm cursor-pointer font-normal">
+									{option}
+								</Label>
 							</div>
 						))}
 					</RadioGroup>
@@ -49,26 +61,41 @@ export function ElementPreview({ element }: ElementPreviewProps) {
 		case "phone":
 			return (
 				<div className="space-y-2">
-					<Label>
+					<Label className="text-sm font-medium flex items-center gap-2">
 						{element.label}
 						{element.required && (
-							<span className="text-destructive ml-1">*</span>
+							<span className="text-destructive text-sm">*</span>
 						)}
 					</Label>
-					<Input disabled type="tel" placeholder="Phone number" />
+					<div className="relative">
+						<Input
+							disabled
+							type="tel"
+							placeholder="(555) 000-0000"
+							className="bg-muted/40 border-muted transition-colors focus-visible:bg-background"
+						/>
+						<div className="absolute inset-0 pointer-events-none border border-dashed border-muted-foreground/20 rounded-md" />
+					</div>
 				</div>
 			);
 
 		case "calendar":
 			return (
 				<div className="space-y-2">
-					<Label>
+					<Label className="text-sm font-medium flex items-center gap-2">
 						{element.label}
 						{element.required && (
-							<span className="text-destructive ml-1">*</span>
+							<span className="text-destructive text-sm">*</span>
 						)}
 					</Label>
-					<Input disabled type="datetime-local" />
+					<div className="relative">
+						<Input
+							disabled
+							type="datetime-local"
+							className="bg-muted/40 border-muted transition-colors focus-visible:bg-background"
+						/>
+						<div className="absolute inset-0 pointer-events-none border border-dashed border-muted-foreground/20 rounded-md" />
+					</div>
 				</div>
 			);
 
