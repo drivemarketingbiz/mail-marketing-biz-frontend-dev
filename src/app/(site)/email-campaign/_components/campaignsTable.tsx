@@ -24,7 +24,10 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
 import { MdOutlineCampaign } from "react-icons/md";
-import { EmailCampaign } from "@/interfaces/email-campaign";
+import {
+	EmailCampaign,
+	EmailCampaignStatus,
+} from "@/interfaces/email-campaign";
 import { useApiMutation } from "@/hooks/useApi";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
@@ -58,9 +61,17 @@ const columns: ColumnDef<EmailCampaign>[] = [
 		},
 	},
 	{
-		accessorKey: "fromEmail",
-		header: "From Email",
-		cell: ({ row }) => <span>{row.original.fromEmail}</span>,
+		accessorKey: "fromEmails",
+		header: "From Emails",
+		cell: ({ row }) => (
+			<span>
+				{row.original.fromEmails.length > 1
+					? `${row.original.fromEmails[0]} +${
+							row.original.fromEmails.length - 1
+					  }`
+					: row.original.fromEmails[0]}
+			</span>
+		),
 	},
 	{
 		accessorKey: "totalRecipients",
@@ -271,6 +282,11 @@ export default function CampaignsTable({
 											<Link href={`/email-campaign/${campaign.id}`}>
 												<DropdownMenuItem>View Campaign</DropdownMenuItem>
 											</Link>
+											{campaign.status === EmailCampaignStatus.DRAFT && (
+												<Link href={`/email-campaign/${campaign.id}/edit`}>
+													<DropdownMenuItem>Edit Campaign</DropdownMenuItem>
+												</Link>
+											)}
 											<DropdownMenuItem
 												onClick={() => setCampaignToDelete(campaign)}
 												disabled={campaign.status === "active"}

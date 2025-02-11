@@ -1531,6 +1531,7 @@ export default function NewCampaignPage() {
 										type="button"
 										variant="outline"
 										onClick={handleSaveAsDraft}
+										disabled={saveDraft.isPending || isCreatingCampaign}
 										className="flex-1"
 									>
 										Save as Draft
@@ -1538,6 +1539,7 @@ export default function NewCampaignPage() {
 									<Button
 										type="submit"
 										disabled={isCreatingCampaign}
+										loading={isCreatingCampaign}
 										className="flex-1"
 									>
 										Create Campaign

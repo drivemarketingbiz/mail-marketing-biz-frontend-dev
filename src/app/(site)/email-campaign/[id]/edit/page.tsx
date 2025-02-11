@@ -207,7 +207,10 @@ export default function NewCampaignPage() {
 
 	const { data: campaign, isFetching } = useApiQuery<Response<EmailCampaign>>(
 		["campaign", campaignId],
-		`/email-campaigns/${campaignId}`
+		`/email-campaigns/${campaignId}`,
+		{
+			enabled: !!campaignId,
+		}
 	);
 
 	const form = useForm<z.infer<typeof campaignFormSchema>>({
@@ -452,10 +455,11 @@ export default function NewCampaignPage() {
 
 	const [previewStep, setPreviewStep] = useState<number | null>(null);
 
-	const saveDraft = useApiMutation<
+	const updateDraft = useApiMutation<
 		Response<any>,
-		z.infer<typeof campaignFormSchema> & { status: EmailCampaignStatus }
-	>("/email-campaigns/draft", "POST", {
+		z.infer<typeof campaignFormSchema>,
+		{ id: string }
+	>((params) => `/email-campaigns/draft/${params.id}`, "PATCH", {
 		onSuccess: () => {
 			// Success is handled in the individual functions
 		},
@@ -469,11 +473,10 @@ export default function NewCampaignPage() {
 
 		const values = form.getValues();
 		try {
-			await saveDraft.mutateAsync({
-				params: {},
+			await updateDraft.mutateAsync({
+				params: { id: campaignId },
 				body: {
 					...values,
-					status: EmailCampaignStatus.DRAFT,
 				},
 			});
 			setLastSaved(new Date());
@@ -490,14 +493,13 @@ export default function NewCampaignPage() {
 		}
 	};
 
-	const handleSaveAsDraft = async () => {
+	const handleUpdateDraft = async () => {
 		const values = form.getValues();
 		try {
-			await saveDraft.mutateAsync({
-				params: {},
+			await updateDraft.mutateAsync({
+				params: { id: campaignId },
 				body: {
 					...values,
-					status: EmailCampaignStatus.DRAFT,
 				},
 			});
 			toast({
@@ -1549,15 +1551,18 @@ export default function NewCampaignPage() {
 									<Button
 										type="button"
 										variant="outline"
-										onClick={handleSaveAsDraft}
+										onClick={handleUpdateDraft}
+										disabled={updateDraft.isPending || isCreatingCampaign}
 										className="flex-1"
+										loading={updateDraft.isPending}
 									>
-										Save as Draft
+										Update Draft
 									</Button>
 									<Button
 										type="submit"
 										disabled={isCreatingCampaign}
 										className="flex-1"
+										loading={isCreatingCampaign}
 									>
 										Create Campaign
 									</Button>
