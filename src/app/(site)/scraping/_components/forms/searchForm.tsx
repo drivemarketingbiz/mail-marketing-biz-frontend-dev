@@ -128,7 +128,7 @@ export function SearchForm({ form }: SearchFormProps) {
 				)}
 			/>
 
-			{isContinuous && Number(contactLists.data?.data?.length) > 0 && (
+			{Number(contactLists.data?.data?.length) > 0 && (
 				<FormField
 					control={form.control}
 					name="contactListId"

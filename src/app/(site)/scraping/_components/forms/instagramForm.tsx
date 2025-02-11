@@ -277,7 +277,7 @@ export function InstagramForm({ onSubmit, isLoading }: InstagramFormProps) {
 					)}
 				/>
 
-				{isContinuous && Number(contactLists.data?.data?.length) > 0 && (
+				{Number(contactLists.data?.data?.length) > 0 && (
 					<FormField
 						control={form.control}
 						name="contactListId"
