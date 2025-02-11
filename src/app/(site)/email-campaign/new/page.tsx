@@ -58,6 +58,7 @@ import { Settings2 } from "lucide-react";
 import { VariableSelector } from "@/components/variable-selector";
 import { EmailPreviewDialog } from "@/components/email-preview-dialog";
 import { EyeIcon } from "lucide-react";
+import { EmailCampaignStatus } from "@/interfaces/email-campaign";
 
 const campaignFormSchema = z
 	.object({
@@ -193,6 +194,10 @@ const ContactListCard = ({
 
 export default function NewCampaignPage() {
 	const router = useRouter();
+	const [autoSaveEnabled, setAutoSaveEnabled] = useState(false);
+	const [lastSaved, setLastSaved] = useState<Date | null>(null);
+	const { toast } = useToast();
+
 	const form = useForm<z.infer<typeof campaignFormSchema>>({
 		resolver: zodResolver(campaignFormSchema),
 		defaultValues: {
@@ -203,12 +208,20 @@ export default function NewCampaignPage() {
 			replyToEmail: "",
 			senderName: "",
 			stopOnReply: true,
-			scheduleType: "scheduled",
+			scheduleType: "immediate",
 			dailyLimit: 10,
+			steps: [
+				{
+					subject: "",
+					body: "",
+					waitDuration: 0,
+					order: 0,
+					smsEnabled: false,
+				},
+			],
 		},
 	});
 
-	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
 	const { mutate: createCampaign, isPending: isCreatingCampaign } =
@@ -232,11 +245,10 @@ export default function NewCampaignPage() {
 		Response<ContactList[]>
 	>(["contact-lists"], "/contacts");
 
-	const { data: twilioSettings, isFetching: isLoadingTwilioSettings } =
-		useApiQuery<Response<TwilioCredentials>>(
-			["twilio-settings"],
-			"/settings/twilio"
-		);
+	const { data: twilioSettings } = useApiQuery<Response<TwilioCredentials>>(
+		["twilio-settings"],
+		"/settings/twilio"
+	);
 
 	const [progressSteps, setProgressSteps] = useState<ProgressStep[]>([
 		{
@@ -298,7 +310,7 @@ export default function NewCampaignPage() {
 
 	// Update the progress tracking effect
 	useEffect(() => {
-		const subscription = form.watch((value, { name }) => {
+		const subscription = form.watch(() => {
 			setProgressSteps((currentSteps) =>
 				currentSteps.map((step) => ({
 					...step,
@@ -428,6 +440,77 @@ export default function NewCampaignPage() {
 
 	const [previewStep, setPreviewStep] = useState<number | null>(null);
 
+	const saveDraft = useApiMutation<
+		Response<any>,
+		z.infer<typeof campaignFormSchema> & { status: EmailCampaignStatus }
+	>("/email-campaigns/draft", "POST", {
+		onSuccess: () => {
+			// Success is handled in the individual functions
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
+
+	const autoSave = async () => {
+		if (!autoSaveEnabled) return;
+
+		const values = form.getValues();
+		try {
+			await saveDraft.mutateAsync({
+				params: {},
+				body: {
+					...values,
+					status: EmailCampaignStatus.DRAFT,
+				},
+			});
+			setLastSaved(new Date());
+			toast({
+				title: "Draft saved",
+				description: "Your campaign has been auto-saved",
+			});
+		} catch (error) {
+			toast({
+				title: "Error saving draft",
+				description: "There was an error saving your campaign",
+				variant: "destructive",
+			});
+		}
+	};
+
+	const handleSaveAsDraft = async () => {
+		const values = form.getValues();
+		try {
+			await saveDraft.mutateAsync({
+				params: {},
+				body: {
+					...values,
+					status: EmailCampaignStatus.DRAFT,
+				},
+			});
+			toast({
+				title: "Draft saved",
+				description: "Your campaign has been saved as a draft",
+			});
+			router.push("/email-campaign");
+		} catch (error) {
+			toast({
+				title: "Error saving draft",
+				description: "There was an error saving your campaign",
+				variant: "destructive",
+			});
+		}
+	};
+
+	useEffect(() => {
+		if (autoSaveEnabled) {
+			const interval = setInterval(() => {
+				void autoSave();
+			}, 60000);
+			return () => clearInterval(interval);
+		}
+	}, [autoSaveEnabled, form.getValues()]);
+
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6">
 			<PageHeader
@@ -435,10 +518,10 @@ export default function NewCampaignPage() {
 				description="Design your email sequence in just a few steps"
 			/>
 
-			<div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
-				<div className="lg:col-span-8">
-					<Form {...form}>
-						<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+			<Form {...form}>
+				<form onSubmit={form.handleSubmit(onSubmit)} className="w-full">
+					<div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
+						<div className="lg:col-span-8 space-y-6">
 							<div className="w-full flex items-center justify-between mb-8">
 								<div className="flex-1 flex items-center">
 									{progressSteps.map((step, index) => (
@@ -1164,7 +1247,7 @@ export default function NewCampaignPage() {
 								</div>
 							</Card>
 
-							<Card className="p-6">
+							<Card className="p-6 !mb-6">
 								<div className="flex items-center justify-between mb-6">
 									<div>
 										<h3 className="text-lg font-semibold">Schedule</h3>
@@ -1332,108 +1415,139 @@ export default function NewCampaignPage() {
 									/>
 								)}
 							</Card>
+						</div>
 
-							<div className="flex justify-end space-x-4 pb-6">
-								<Button
-									variant="outline"
-									onClick={() => router.push("/email-campaign")}
-								>
-									Cancel
-								</Button>
-								<Button type="submit" loading={isCreatingCampaign}>
-									Schedule Campaign
-								</Button>
-							</div>
-						</form>
-					</Form>
-				</div>
-
-				<div className="lg:col-span-4">
-					<div className="space-y-6 sticky top-6">
-						<Card className="p-6">
-							<h3 className="text-lg font-semibold mb-4">Campaign Summary</h3>
-							<div className="space-y-4">
-								<div>
-									<p className="text-sm text-muted-foreground">Campaign Name</p>
-									<p className="font-medium">
-										{form.watch("name") || "Untitled Campaign"}
-									</p>
-								</div>
-								<Separator />
-								<div>
-									<p className="text-sm text-muted-foreground">From</p>
-									<p className="font-medium">
-										{form.watch("senderName")}{" "}
-										{form.watch("fromEmails")?.length > 0 && (
-											<>
-												{"<"}
-												{form.watch("fromEmails").join(", ")}
-												{">"}
-											</>
-										)}
-									</p>
-								</div>
-								<Separator />
-								<div>
-									<p className="text-sm text-muted-foreground">Schedule</p>
-									<p className="font-medium">
-										{form.watch("scheduleType") === "scheduled" ? (
-											form.watch("scheduleDate.date") ? (
-												<>
-													{format(form.watch("scheduleDate.date"), "PPP")}
-													{form.watch("scheduleDate.time") && (
-														<span> at {form.watch("scheduleDate.time")}</span>
-													)}
-												</>
-											) : (
-												"Date not set"
-											)
-										) : (
-											<>
-												Immediate start
-												{form.watch("dailyLimit") && (
-													<span className="block text-sm text-muted-foreground mt-1">
-														{form.watch("dailyLimit")} emails per day
-													</span>
+						<div className="lg:col-span-4">
+							<div className="space-y-6 sticky top-6">
+								<Card className="p-6">
+									<h3 className="text-lg font-semibold mb-4">
+										Campaign Summary
+									</h3>
+									<div className="space-y-4">
+										<div>
+											<p className="text-sm text-muted-foreground">
+												Campaign Name
+											</p>
+											<p className="font-medium">
+												{form.watch("name") || "Untitled Campaign"}
+											</p>
+										</div>
+										<Separator />
+										<div>
+											<p className="text-sm text-muted-foreground">From</p>
+											<p className="font-medium">
+												{form.watch("senderName")}{" "}
+												{form.watch("fromEmails")?.length > 0 && (
+													<>
+														{"<"}
+														{form.watch("fromEmails").join(", ")}
+														{">"}
+													</>
 												)}
-											</>
-										)}
-									</p>
-								</div>
-								<Separator />
-								<div>
-									<p className="text-sm text-muted-foreground">Sequence</p>
-									<p className="font-medium">{emailSteps.length} emails</p>
-								</div>
-							</div>
-						</Card>
+											</p>
+										</div>
+										<Separator />
+										<div>
+											<p className="text-sm text-muted-foreground">Schedule</p>
+											<p className="font-medium">
+												{form.watch("scheduleType") === "scheduled" ? (
+													form.watch("scheduleDate.date") ? (
+														<>
+															{format(form.watch("scheduleDate.date"), "PPP")}
+															{form.watch("scheduleDate.time") && (
+																<span>
+																	{" "}
+																	at {form.watch("scheduleDate.time")}
+																</span>
+															)}
+														</>
+													) : (
+														"Date not set"
+													)
+												) : (
+													<>
+														Immediate start
+														{form.watch("dailyLimit") && (
+															<span className="block text-sm text-muted-foreground mt-1">
+																{form.watch("dailyLimit")} emails per day
+															</span>
+														)}
+													</>
+												)}
+											</p>
+										</div>
+										<Separator />
+										<div>
+											<p className="text-sm text-muted-foreground">Sequence</p>
+											<p className="font-medium">{emailSteps.length} emails</p>
+										</div>
+									</div>
+								</Card>
 
-						<Card className="p-6 bg-primary/5">
-							<h3 className="text-lg font-semibold mb-4">Tips for Success</h3>
-							<div className="space-y-3">
-								<div className="flex items-start gap-3">
-									<CheckCircleIcon className="h-5 w-5 text-primary mt-0.5" />
-									<p className="text-sm">
-										Personalize your subject lines for better open rates
-									</p>
+								<Card className="p-6 bg-primary/5">
+									<h3 className="text-lg font-semibold mb-4">
+										Tips for Success
+									</h3>
+									<div className="space-y-3">
+										<div className="flex items-start gap-3">
+											<CheckCircleIcon className="h-5 w-5 text-primary mt-0.5" />
+											<p className="text-sm">
+												Personalize your subject lines for better open rates
+											</p>
+										</div>
+										<div className="flex items-start gap-3">
+											<CheckCircleIcon className="h-5 w-5 text-primary mt-0.5" />
+											<p className="text-sm">
+												Keep your emails concise and focused on one main goal
+											</p>
+										</div>
+										<div className="flex items-start gap-3">
+											<CheckCircleIcon className="h-5 w-5 text-primary mt-0.5" />
+											<p className="text-sm">
+												Test your campaign with different wait durations
+											</p>
+										</div>
+									</div>
+								</Card>
+
+								<div className="flex items-center space-x-4 p-4 border rounded-lg bg-background">
+									<Switch
+										checked={autoSaveEnabled}
+										onCheckedChange={setAutoSaveEnabled}
+										id="auto-save"
+									/>
+									<div className="space-y-1">
+										<FormLabel htmlFor="auto-save">Enable Auto-save</FormLabel>
+										<FormDescription>
+											{lastSaved
+												? `Last saved at ${lastSaved.toLocaleTimeString()}`
+												: "Auto-save your campaign every minute"}
+										</FormDescription>
+									</div>
 								</div>
-								<div className="flex items-start gap-3">
-									<CheckCircleIcon className="h-5 w-5 text-primary mt-0.5" />
-									<p className="text-sm">
-										Keep your emails concise and focused on one main goal
-									</p>
-								</div>
-								<div className="flex items-start gap-3">
-									<CheckCircleIcon className="h-5 w-5 text-primary mt-0.5" />
-									<p className="text-sm">
-										Test your campaign with different wait durations
-									</p>
+
+								<div className="flex justify-between space-x-4">
+									<Button
+										type="button"
+										variant="outline"
+										onClick={handleSaveAsDraft}
+										className="flex-1"
+									>
+										Save as Draft
+									</Button>
+									<Button
+										type="submit"
+										disabled={isCreatingCampaign}
+										className="flex-1"
+									>
+										Create Campaign
+									</Button>
 								</div>
 							</div>
-						</Card>
+						</div>
 					</div>
-				</div>
-			</div>
+				</form>
+			</Form>
 
 			<EmailPreviewDialog
 				isOpen={previewStep !== null}

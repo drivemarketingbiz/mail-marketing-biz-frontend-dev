@@ -1,6 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
+import { FiCalendar } from "react-icons/fi";
 
 interface ElementPreviewProps {
 	element: {
@@ -8,6 +9,13 @@ interface ElementPreviewProps {
 		label: string;
 		required: boolean;
 		options?: string[];
+		calendarConfig?: {
+			bookingLink?: string;
+			duration?: number;
+			bufferTime?: number;
+			description?: string;
+			availabilityWindow?: number;
+		};
 	};
 }
 
@@ -97,11 +105,26 @@ export function ElementPreview({ element }: ElementPreviewProps) {
 						)}
 					</Label>
 					<div className="relative">
-						<Input
-							disabled
-							type="datetime-local"
-							className="bg-muted/40 border-muted transition-colors focus-visible:bg-background"
-						/>
+						<div className="p-4 border rounded-md bg-muted/40">
+							<div className="flex items-center gap-2 text-sm text-muted-foreground">
+								<FiCalendar className="h-4 w-4" />
+								<span>
+									{element.calendarConfig?.bookingLink ? (
+										<>
+											Schedule {element.calendarConfig.duration || 30} min
+											meeting
+										</>
+									) : (
+										"Configure booking link in properties"
+									)}
+								</span>
+							</div>
+							{element.calendarConfig?.description && (
+								<p className="mt-2 text-sm text-muted-foreground">
+									{element.calendarConfig.description}
+								</p>
+							)}
+						</div>
 						<div className="absolute inset-0 pointer-events-none border border-dashed border-muted-foreground/20 rounded-md" />
 					</div>
 				</div>

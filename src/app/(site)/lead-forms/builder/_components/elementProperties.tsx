@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Trash2, ChevronLeft } from "lucide-react";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 export type ElementType = {
 	id: string;
@@ -11,6 +12,13 @@ export type ElementType = {
 	required: boolean;
 	placeholder?: string;
 	options?: string[];
+	calendarConfig?: {
+		bookingLink?: string;
+		duration?: number;
+		bufferTime?: number;
+		description?: string;
+		availabilityWindow?: number;
+	};
 };
 
 interface ElementPropertiesProps {
@@ -92,6 +100,119 @@ export function ElementProperties({
 						}
 					/>
 				</div>
+
+				{element.type === "calendar" ? (
+					<div className="space-y-4">
+						<div className="space-y-2">
+							<Label className="text-sm font-medium">Booking Link</Label>
+							<Input
+								value={element.calendarConfig?.bookingLink || ""}
+								onChange={(e) =>
+									onUpdate(element.id, {
+										calendarConfig: {
+											...element.calendarConfig,
+											bookingLink: e.target.value,
+										},
+									})
+								}
+								className="bg-background transition-colors"
+								placeholder="https://calendly.com/your-link"
+							/>
+							<p className="text-xs text-muted-foreground">
+								Enter your Calendly, Google Calendar, or other booking link
+							</p>
+						</div>
+
+						<div className="space-y-2">
+							<Label className="text-sm font-medium">
+								Meeting Duration (minutes)
+							</Label>
+							<Input
+								type="number"
+								min={15}
+								step={15}
+								value={element.calendarConfig?.duration || 30}
+								onChange={(e) =>
+									onUpdate(element.id, {
+										calendarConfig: {
+											...element.calendarConfig,
+											duration: Number(e.target.value),
+										},
+									})
+								}
+								className="bg-background transition-colors"
+								placeholder="30"
+							/>
+						</div>
+
+						<div className="space-y-2">
+							<Label className="text-sm font-medium">
+								Buffer Time (minutes)
+							</Label>
+							<Input
+								type="number"
+								min={0}
+								step={5}
+								value={element.calendarConfig?.bufferTime || 0}
+								onChange={(e) =>
+									onUpdate(element.id, {
+										calendarConfig: {
+											...element.calendarConfig,
+											bufferTime: Number(e.target.value),
+										},
+									})
+								}
+								className="bg-background transition-colors"
+								placeholder="0"
+							/>
+							<p className="text-xs text-muted-foreground">
+								Add buffer time between meetings
+							</p>
+						</div>
+
+						<div className="space-y-2">
+							<Label className="text-sm font-medium">Meeting Description</Label>
+							<Textarea
+								value={element.calendarConfig?.description || ""}
+								onChange={(e) =>
+									onUpdate(element.id, {
+										calendarConfig: {
+											...element.calendarConfig,
+											description: e.target.value,
+										},
+									})
+								}
+								className="bg-background transition-colors min-h-[100px]"
+								placeholder="Enter a description of the meeting"
+							/>
+						</div>
+
+						<div className="space-y-2">
+							<Label className="text-sm font-medium">
+								Availability Window (days)
+							</Label>
+							<Input
+								type="number"
+								min={1}
+								max={90}
+								value={element.calendarConfig?.availabilityWindow || 30}
+								onChange={(e) =>
+									onUpdate(element.id, {
+										calendarConfig: {
+											...element.calendarConfig,
+											availabilityWindow: Number(e.target.value),
+										},
+									})
+								}
+								className="bg-background transition-colors"
+								placeholder="30"
+							/>
+							<p className="text-xs text-muted-foreground">
+								How many days in advance can meetings be booked
+							</p>
+						</div>
+					</div>
+				) : null}
 
 				{element.type === "multipleChoice" && (
 					<div className="space-y-4">

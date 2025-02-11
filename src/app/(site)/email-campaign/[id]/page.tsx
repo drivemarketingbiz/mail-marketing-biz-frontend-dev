@@ -306,16 +306,11 @@ export default function CampaignDetails() {
 	const params = useParams();
 	const router = useRouter();
 	const campaignId = params.id as string;
-	const [isEditing, setIsEditing] = useState(false);
 	const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
-	const {
-		data: campaign,
-		refetch,
-		isLoading,
-	} = useApiQuery<Response<EmailCampaign>>(
+	const { data: campaign, isLoading } = useApiQuery<Response<EmailCampaign>>(
 		["campaign", campaignId],
 		`/email-campaigns/${campaignId}`
 	);
@@ -343,24 +338,6 @@ export default function CampaignDetails() {
 		}
 	}, [campaign?.data, form]);
 
-	const { mutate: updateCampaign } = useApiMutation<
-		unknown,
-		z.infer<typeof campaignFormSchema>,
-		{ id: string }
-	>((params) => `/email-campaigns/${params.id}`, "PUT", {
-		onSuccess: () => {
-			toast({
-				title: "Campaign updated",
-				description: "The campaign has been updated successfully.",
-			});
-			setIsEditing(false);
-			refetch();
-		},
-		onError: (error) => {
-			showErrorToast(error);
-		},
-	});
-
 	const { mutate: deleteCampaign, isPending: isDeleting } = useApiMutation<
 		unknown,
 		{},
@@ -377,13 +354,6 @@ export default function CampaignDetails() {
 			showErrorToast(error);
 		},
 	});
-
-	const onSubmit = (values: z.infer<typeof campaignFormSchema>) => {
-		updateCampaign({
-			params: { id: campaignId },
-			body: values,
-		});
-	};
 
 	const StatCard = ({
 		title,

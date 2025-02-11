@@ -12,16 +12,22 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { formatPhoneNumber } from "@/lib/utils";
+import { FiCalendar } from "react-icons/fi";
 
 interface PreviewData {
 	name: string;
 	elements: Array<{
 		id: string;
-		type: "text" | "phone" | "multipleChoice";
+		type: "text" | "phone" | "multipleChoice" | "calendar";
 		label: string;
 		required: boolean;
 		options?: string[];
 		placeholder?: string;
+		calendarConfig?: {
+			bookingLink: string;
+			duration: number;
+			description?: string;
+		};
 	}>;
 	theme: {
 		colors: {
@@ -219,6 +225,41 @@ export default function PreviewPage() {
 								</div>
 							))}
 						</RadioGroup>
+						{errors[element.id] && (
+							<p className="text-sm text-destructive">
+								{errors[element.id]?.message as string}
+							</p>
+						)}
+					</div>
+				);
+
+			case "calendar":
+				return (
+					<div className="space-y-2">
+						<Label className="text-sm font-medium">
+							{element.label}
+							{element.required && (
+								<span className="text-destructive ml-1">*</span>
+							)}
+						</Label>
+						<div className="p-4 border rounded-md bg-background/50 hover:bg-background/80 transition-colors cursor-pointer">
+							<a
+								href={element.calendarConfig?.bookingLink}
+								target="_blank"
+								rel="noopener noreferrer"
+								className="flex items-center gap-2 text-sm"
+							>
+								<FiCalendar className="h-4 w-4" />
+								<span>
+									Schedule {element.calendarConfig?.duration || 30} min meeting
+								</span>
+							</a>
+							{element.calendarConfig?.description && (
+								<p className="mt-2 text-sm text-muted-foreground">
+									{element.calendarConfig.description}
+								</p>
+							)}
+						</div>
 						{errors[element.id] && (
 							<p className="text-sm text-destructive">
 								{errors[element.id]?.message as string}

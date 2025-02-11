@@ -49,6 +49,15 @@ const formSchema = z.object({
 			required: z.boolean(),
 			placeholder: z.string().optional(),
 			options: z.array(z.string()).optional(),
+			calendarConfig: z
+				.object({
+					bookingLink: z.string().url().optional(),
+					duration: z.number().min(15).max(240).optional(),
+					bufferTime: z.number().min(0).max(60).optional(),
+					description: z.string().optional(),
+					availabilityWindow: z.number().min(1).max(90).optional(),
+				})
+				.optional(),
 		})
 	),
 });
@@ -94,6 +103,75 @@ const FORM_TEMPLATES = [
 				type: "text" as const,
 				label: "Full Name",
 				required: true,
+				placeholder: "Enter your full name",
+			},
+			{
+				id: crypto.randomUUID(),
+				type: "text" as const,
+				label: "Email Address",
+				required: true,
+				placeholder: "your@email.com",
+			},
+			{
+				id: crypto.randomUUID(),
+				type: "phone" as const,
+				label: "Phone Number",
+				required: true,
+				placeholder: "(555) 000-0000",
+			},
+		],
+	},
+	{
+		id: "consultation",
+		name: "Consultation Booking",
+		icon: HiOutlineTemplate,
+		description: "Contact info with calendar booking",
+		elements: [
+			{
+				id: crypto.randomUUID(),
+				type: "text" as const,
+				label: "Full Name",
+				required: true,
+				placeholder: "Enter your full name",
+			},
+			{
+				id: crypto.randomUUID(),
+				type: "text" as const,
+				label: "Email Address",
+				required: true,
+				placeholder: "your@email.com",
+			},
+			{
+				id: crypto.randomUUID(),
+				type: "phone" as const,
+				label: "Phone Number",
+				required: true,
+				placeholder: "(555) 000-0000",
+			},
+			{
+				id: crypto.randomUUID(),
+				type: "calendar" as const,
+				label: "Schedule Consultation",
+				required: true,
+				calendarConfig: {
+					duration: 30,
+					description: "Book a consultation call with our team",
+					availabilityWindow: 14,
+				},
+			},
+		],
+	},
+	{
+		id: "survey",
+		name: "Feedback Survey",
+		icon: HiOutlineTemplate,
+		description: "Multiple choice questions with contact info",
+		elements: [
+			{
+				id: crypto.randomUUID(),
+				type: "text" as const,
+				label: "Full Name",
+				required: true,
 			},
 			{
 				id: crypto.randomUUID(),
@@ -103,9 +181,28 @@ const FORM_TEMPLATES = [
 			},
 			{
 				id: crypto.randomUUID(),
-				type: "phone" as const,
-				label: "Phone Number",
+				type: "multipleChoice" as const,
+				label: "How did you hear about us?",
 				required: true,
+				options: [
+					"Search Engine",
+					"Social Media",
+					"Friend/Referral",
+					"Advertisement",
+					"Other",
+				],
+			},
+			{
+				id: crypto.randomUUID(),
+				type: "multipleChoice" as const,
+				label: "What best describes your needs?",
+				required: true,
+				options: [
+					"Product Information",
+					"Sales Inquiry",
+					"Technical Support",
+					"Partnership Opportunity",
+				],
 			},
 		],
 	},
@@ -120,12 +217,14 @@ const FORM_TEMPLATES = [
 				type: "text" as const,
 				label: "Name",
 				required: true,
+				placeholder: "Enter your name",
 			},
 			{
 				id: crypto.randomUUID(),
 				type: "phone" as const,
 				label: "Phone Number",
 				required: true,
+				placeholder: "(555) 000-0000",
 			},
 		],
 	},
@@ -197,9 +296,18 @@ export default function FormBuilder() {
 			type: elementType as "text" | "multipleChoice" | "phone" | "calendar",
 			label: `New ${elementType} field`,
 			required: false,
-			placeholder: `Enter ${elementType}`,
+			placeholder:
+				elementType !== "calendar" ? `Enter ${elementType}` : undefined,
 			options:
 				elementType === "multipleChoice" ? ["Option 1", "Option 2"] : undefined,
+			calendarConfig:
+				elementType === "calendar"
+					? {
+							duration: 30,
+							availabilityWindow: 14,
+							description: "Schedule a meeting",
+					  }
+					: undefined,
 		};
 
 		const currentElements = form.getValues("elements");

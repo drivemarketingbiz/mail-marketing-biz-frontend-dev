@@ -1,4 +1,4 @@
-import { ContactList, ScrapingJob } from "./job";
+import { ContactList } from "./job";
 
 export enum EmailCampaignStatus {
    DRAFT = "draft",
