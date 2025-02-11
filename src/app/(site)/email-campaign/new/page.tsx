@@ -63,7 +63,9 @@ const campaignFormSchema = z
 	.object({
 		name: z.string().min(2, "Campaign name must be at least 2 characters"),
 		domain: z.string().min(1, "Please select a domain"),
-		fromEmail: z.string().email("Invalid from email address"),
+		fromEmails: z
+			.array(z.string().email("Invalid from email address"))
+			.min(1, "At least one sender email is required"),
 		toEmail: z
 			.string()
 			.min(1, "Please select a recipient list or enter an email"),
@@ -128,7 +130,7 @@ interface ProgressStep {
 }
 
 const REQUIRED_FIELDS_BY_STEP = {
-	details: ["name", "domain", "fromEmail", "senderName", "replyToEmail"],
+	details: ["name", "domain", "fromEmails", "senderName", "replyToEmail"],
 	recipients: ["toEmail"],
 	sequence: ["steps"],
 } as const;
@@ -196,7 +198,7 @@ export default function NewCampaignPage() {
 		defaultValues: {
 			name: "",
 			domain: "",
-			fromEmail: "",
+			fromEmails: [],
 			toEmail: "",
 			replyToEmail: "",
 			senderName: "",
@@ -356,21 +358,18 @@ export default function NewCampaignPage() {
 		const cleanedSteps = values.steps.map((step) => ({
 			...step,
 			body: step.body
-				// Replace variable spans with just the variable placeholder
 				.replace(
 					/<span class="variable-tag"[^>]*>.*?⚡.*?{{(\w+)}}.*?<\/span>/g,
 					"{{$1}}"
 				)
-				// Replace &nbsp; with regular spaces
 				.replace(/&nbsp;/g, " ")
-				// Remove any extra spaces
 				.trim(),
 		}));
 
 		const payload: any = {
 			name: values.name,
 			domain: values.domain,
-			fromEmail: values.fromEmail,
+			fromEmails: values.fromEmails,
 			replyToEmail: values.replyToEmail,
 			senderName: values.senderName,
 			stopOnReply: values.stopOnReply,
@@ -515,10 +514,10 @@ export default function NewCampaignPage() {
 									<div className="grid grid-cols-2 gap-4">
 										<FormField
 											control={form.control}
-											name="fromEmail"
+											name="fromEmails"
 											render={({ field }) => (
 												<FormItem className="col-span-2">
-													<FormLabel>Select Sender Email</FormLabel>
+													<FormLabel>Select Sender Emails</FormLabel>
 													<FormControl>
 														{isLoadingEmailConnections ? (
 															<div className="space-y-2">
@@ -535,18 +534,37 @@ export default function NewCampaignPage() {
 																		<div
 																			key={connection.id}
 																			onClick={() => {
-																				field.onChange(connection.senderEmail);
-																				// Set the domain when email is selected
-																				form.setValue(
-																					"domain",
-																					connection.domainName
-																				);
+																				const currentEmails = field.value || [];
+																				const emailIndex =
+																					currentEmails.indexOf(
+																						connection.senderEmail
+																					);
+
+																				if (emailIndex === -1) {
+																					field.onChange([
+																						...currentEmails,
+																						connection.senderEmail,
+																					]);
+																					// Set the domain when first email is selected
+																					if (currentEmails.length === 0) {
+																						form.setValue(
+																							"domain",
+																							connection.domainName
+																						);
+																					}
+																				} else {
+																					const newEmails = [...currentEmails];
+																					newEmails.splice(emailIndex, 1);
+																					field.onChange(newEmails);
+																				}
 																			}}
 																			className={cn(
 																				"relative p-4 rounded-lg border-2 cursor-pointer transition-all duration-200",
 																				"hover:shadow-md hover:border-primary/50",
 																				"group flex flex-col gap-2",
-																				field.value === connection.senderEmail
+																				field.value?.includes(
+																					connection.senderEmail
+																				)
 																					? "border-primary bg-primary/5"
 																					: "border-gray-200"
 																			)}
@@ -555,13 +573,16 @@ export default function NewCampaignPage() {
 																				className={cn(
 																					"absolute top-4 right-4 h-5 w-5 rounded-full border-2",
 																					"flex items-center justify-center transition-colors duration-200",
-																					field.value === connection.senderEmail
+																					field.value?.includes(
+																						connection.senderEmail
+																					)
 																						? "border-primary bg-primary"
 																						: "border-muted-foreground"
 																				)}
 																			>
-																				{field.value ===
-																					connection.senderEmail && (
+																				{field.value?.includes(
+																					connection.senderEmail
+																				) && (
 																					<CheckIcon className="h-3 w-3 text-white" />
 																				)}
 																			</div>
@@ -1343,7 +1364,13 @@ export default function NewCampaignPage() {
 									<p className="text-sm text-muted-foreground">From</p>
 									<p className="font-medium">
 										{form.watch("senderName")}{" "}
-										{form.watch("fromEmail") && `<${form.watch("fromEmail")}>`}
+										{form.watch("fromEmails")?.length > 0 && (
+											<>
+												{"<"}
+												{form.watch("fromEmails").join(", ")}
+												{">"}
+											</>
+										)}
 									</p>
 								</div>
 								<Separator />
@@ -1417,7 +1444,7 @@ export default function NewCampaignPage() {
 								subject: emailSteps[previewStep]?.subject || "",
 								body: emailSteps[previewStep]?.body || "",
 								senderName: form.getValues("senderName"),
-								fromEmail: form.getValues("fromEmail"),
+								fromEmail: form.getValues("fromEmails")[0],
 						  }
 						: {
 								subject: "",

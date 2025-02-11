@@ -72,7 +72,9 @@ const campaignFormSchema = z
 	.object({
 		name: z.string().min(2, "Campaign name must be at least 2 characters"),
 		domain: z.string().min(1, "Please select a domain"),
-		fromEmail: z.string().email("Invalid from email address"),
+		fromEmails: z
+			.array(z.string().email("Invalid from email address"))
+			.min(1, "At least one sender email is required"),
 		toEmail: z
 			.string()
 			.min(1, "Please select a recipient list or enter an email"),
@@ -332,7 +334,7 @@ export default function CampaignDetails() {
 			form.reset({
 				name: campaign.data.name,
 				domain: campaign.data.domain,
-				fromEmail: campaign.data.fromEmail,
+				fromEmails: campaign.data.fromEmails,
 				replyToEmail: campaign.data.replyToEmail,
 				senderName: campaign.data.senderName,
 				stopOnReply: campaign.data.stopOnReply,
@@ -490,8 +492,10 @@ export default function CampaignDetails() {
 									<p className="font-medium">{campaign.data.senderName}</p>
 								</div>
 								<div>
-									<p className="text-sm text-muted-foreground">From Email</p>
-									<p className="font-medium">{campaign.data.fromEmail}</p>
+									<p className="text-sm text-muted-foreground">From Emails</p>
+									<p className="font-medium">
+										{campaign.data.fromEmails.join(", ")}
+									</p>
 								</div>
 							</div>
 							<Separator />

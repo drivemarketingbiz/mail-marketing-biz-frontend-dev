@@ -39,7 +39,7 @@ export interface EmailCampaign {
    id: string;
    name: string;
    domain: string;
-   fromEmail: string;
+   fromEmails: string[];
    replyToEmail: string;
    senderName: string;
    steps: EmailSequenceStep[];
