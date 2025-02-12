@@ -166,6 +166,11 @@ const DeliveryStatistics = ({ campaign, stats }: DeliveryStatisticsProps) => {
 		pending: totalRecipients - (stats?.data?.emailsSent || 0),
 	};
 
+	const calculatePercentage = (value: number, total: number) => {
+		if (total === 0) return 0;
+		return ((value / total) * 100).toFixed(1);
+	};
+
 	return (
 		<Card className="p-6 w-full">
 			<div className="flex items-center justify-between mb-6">
@@ -229,8 +234,9 @@ const DeliveryStatistics = ({ campaign, stats }: DeliveryStatisticsProps) => {
 							<div className="space-y-1">
 								<p className="text-sm text-muted-foreground">Opened</p>
 								<p className="text-2xl font-bold">
-									{((deliveryStats.opened / deliveryStats.sent) * 100).toFixed(
-										1
+									{calculatePercentage(
+										deliveryStats.opened,
+										deliveryStats.sent
 									)}
 									%
 								</p>
@@ -241,8 +247,9 @@ const DeliveryStatistics = ({ campaign, stats }: DeliveryStatisticsProps) => {
 							<div className="space-y-1">
 								<p className="text-sm text-muted-foreground">Replied</p>
 								<p className="text-2xl font-bold">
-									{((deliveryStats.replied / deliveryStats.sent) * 100).toFixed(
-										1
+									{calculatePercentage(
+										deliveryStats.replied,
+										deliveryStats.sent
 									)}
 									%
 								</p>
@@ -408,8 +415,17 @@ export default function CampaignDetails() {
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-6">
 			<PageHeader
+				backButton
 				title={`Campaign: ${campaign.data.name}`}
-				description={`Status: ${campaign.data.status.replace(/_/g, " ")}`}
+				description={`Status: ${campaign.data.status.replace(/_/g, " ")}${
+					campaign.data.status === EmailCampaignStatus.SCHEDULED &&
+					campaign.data.scheduledFor
+						? ` - Scheduled for ${format(
+								new Date(campaign.data.scheduledFor),
+								"MMM d, yyyy 'at' h:mm a"
+						  )}`
+						: ""
+				}`}
 			>
 				<Button
 					variant="destructive"

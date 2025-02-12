@@ -242,7 +242,7 @@ export default function NewCampaignPage() {
 	const showErrorToast = useErrorToast();
 
 	const { mutate: createCampaign, isPending: isCreatingCampaign } =
-		useApiMutation("/email-campaigns", "POST", {
+		useApiMutation(`/email-campaigns/draft/${campaignId}/start`, "POST", {
 			onSuccess: () => {
 				toast({
 					title: "Campaign created successfully",
@@ -1571,7 +1571,7 @@ export default function NewCampaignPage() {
 										loading={isCreatingCampaign}
 									>
 										<MdCampaign className="w-4 h-4" />
-										Create Campaign
+										Start Campaign
 									</Button>
 								</div>
 							</div>
