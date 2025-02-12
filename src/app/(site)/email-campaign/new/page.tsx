@@ -194,8 +194,6 @@ const ContactListCard = ({
 
 export default function NewCampaignPage() {
 	const router = useRouter();
-	const [autoSaveEnabled, setAutoSaveEnabled] = useState(false);
-	const [lastSaved, setLastSaved] = useState<Date | null>(null);
 	const { toast } = useToast();
 
 	const form = useForm<z.infer<typeof campaignFormSchema>>({
@@ -452,39 +450,46 @@ export default function NewCampaignPage() {
 		},
 	});
 
-	const autoSave = async () => {
-		if (!autoSaveEnabled) return;
-
-		const values = form.getValues();
-		try {
-			await saveDraft.mutateAsync({
-				params: {},
-				body: {
-					...values,
-					status: EmailCampaignStatus.DRAFT,
-				},
-			});
-			setLastSaved(new Date());
-			toast({
-				title: "Draft saved",
-				description: "Your campaign has been auto-saved",
-			});
-		} catch (error) {
-			toast({
-				title: "Error saving draft",
-				description: "There was an error saving your campaign",
-				variant: "destructive",
-			});
-		}
-	};
-
 	const handleSaveAsDraft = async () => {
 		const values = form.getValues();
+
+		const cleanedSteps = values.steps.map((step) => ({
+			...step,
+			body: step.body
+				.replace(
+					/<span class="variable-tag"[^>]*>.*?⚡.*?{{(\w+)}}.*?<\/span>/g,
+					"{{$1}}"
+				)
+				.replace(/&nbsp;/g, " ")
+				.trim(),
+		}));
+
+		const payload: any = {
+			name: values.name,
+			domain: values.domain,
+			fromEmails: values.fromEmails,
+			replyToEmail: values.replyToEmail,
+			senderName: values.senderName,
+			stopOnReply: values.stopOnReply,
+			contactListId: values.toEmail,
+			steps: cleanedSteps,
+		};
+
+		if (values.scheduleType === "scheduled" && values.scheduleDate) {
+			const scheduledDateTime = new Date(values.scheduleDate.date);
+			const [hours, minutes] = values.scheduleDate.time.split(":");
+			scheduledDateTime.setHours(parseInt(hours), parseInt(minutes));
+			payload.scheduledFor = scheduledDateTime.toISOString();
+		} else {
+			payload.dailyLimit = values.dailyLimit;
+			payload.startImmediately = true;
+		}
+
 		try {
 			await saveDraft.mutateAsync({
 				params: {},
 				body: {
-					...values,
+					...payload,
 					status: EmailCampaignStatus.DRAFT,
 				},
 			});
@@ -501,15 +506,6 @@ export default function NewCampaignPage() {
 			});
 		}
 	};
-
-	useEffect(() => {
-		if (autoSaveEnabled) {
-			const interval = setInterval(() => {
-				void autoSave();
-			}, 60000);
-			return () => clearInterval(interval);
-		}
-	}, [autoSaveEnabled, form.getValues()]);
 
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6">
@@ -1509,23 +1505,6 @@ export default function NewCampaignPage() {
 										</div>
 									</div>
 								</Card>
-
-								<div className="flex items-center space-x-4 p-4 border rounded-lg bg-background">
-									<Switch
-										checked={autoSaveEnabled}
-										onCheckedChange={setAutoSaveEnabled}
-										id="auto-save"
-									/>
-									<div className="space-y-1">
-										<FormLabel htmlFor="auto-save">Enable Auto-save</FormLabel>
-										<FormDescription>
-											{lastSaved
-												? `Last saved at ${lastSaved.toLocaleTimeString()}`
-												: "Auto-save your campaign every minute"}
-										</FormDescription>
-									</div>
-								</div>
-
 								<div className="flex justify-between space-x-4">
 									<Button
 										type="button"
@@ -1533,6 +1512,7 @@ export default function NewCampaignPage() {
 										onClick={handleSaveAsDraft}
 										disabled={saveDraft.isPending || isCreatingCampaign}
 										className="flex-1"
+										loading={saveDraft.isPending}
 									>
 										Save as Draft
 									</Button>

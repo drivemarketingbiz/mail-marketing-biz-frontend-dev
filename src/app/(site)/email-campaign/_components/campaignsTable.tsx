@@ -279,9 +279,11 @@ export default function CampaignsTable({
 												Copy Campaign ID
 											</DropdownMenuItem>
 											<DropdownMenuSeparator />
-											<Link href={`/email-campaign/${campaign.id}`}>
-												<DropdownMenuItem>View Campaign</DropdownMenuItem>
-											</Link>
+											{campaign.status !== EmailCampaignStatus.DRAFT && (
+												<Link href={`/email-campaign/${campaign.id}`}>
+													<DropdownMenuItem>View Campaign</DropdownMenuItem>
+												</Link>
+											)}
 											{campaign.status === EmailCampaignStatus.DRAFT && (
 												<Link href={`/email-campaign/${campaign.id}/edit`}>
 													<DropdownMenuItem>Edit Campaign</DropdownMenuItem>
