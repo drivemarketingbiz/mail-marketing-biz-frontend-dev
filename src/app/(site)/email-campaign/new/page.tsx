@@ -514,6 +514,8 @@ export default function NewCampaignPage() {
 				description="Design your email sequence in just a few steps"
 			/>
 
+			<Separator className="w-full" />
+
 			<Form {...form}>
 				<form onSubmit={form.handleSubmit(onSubmit)} className="w-full">
 					<div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6">

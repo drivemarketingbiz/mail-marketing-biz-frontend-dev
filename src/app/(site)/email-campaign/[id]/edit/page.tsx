@@ -211,15 +211,22 @@ export default function NewCampaignPage() {
 	const form = useForm<z.infer<typeof campaignFormSchema>>({
 		resolver: zodResolver(campaignFormSchema),
 		values: {
-			name: campaign?.data?.name || "",
-			domain: campaign?.data?.domain || "",
-			fromEmails: campaign?.data?.fromEmails || [],
-			toEmail: campaign?.data?.contactList?.id || "",
-			replyToEmail: campaign?.data?.replyToEmail || "",
-			senderName: campaign?.data?.senderName || "",
-			stopOnReply: campaign?.data?.stopOnReply || true,
-			scheduleType: campaign?.data?.scheduledFor ? "scheduled" : "immediate",
-			dailyLimit: campaign?.data?.dailyLimit || 10,
+			name: campaign?.data?.name ?? "",
+			domain: campaign?.data?.domain ?? "",
+			fromEmails: campaign?.data?.fromEmails ?? [],
+			toEmail: campaign?.data?.contactList?.id ?? "",
+			replyToEmail: campaign?.data?.replyToEmail ?? "",
+			senderName: campaign?.data?.senderName ?? "",
+			stopOnReply: campaign?.data?.stopOnReply ?? true,
+			scheduleType:
+				campaign?.data?.startImmediately === false ? "scheduled" : "immediate",
+			scheduleDate: campaign?.data?.scheduledFor
+				? {
+						date: new Date(campaign.data.scheduledFor),
+						time: format(new Date(campaign.data.scheduledFor), "HH:mm"),
+				  }
+				: undefined,
+			dailyLimit: campaign?.data?.dailyLimit ?? 10,
 			steps:
 				campaign?.data?.steps?.map((step) => ({
 					subject: step.subject,
@@ -533,9 +540,12 @@ export default function NewCampaignPage() {
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6">
 			<PageHeader
-				title="Create New Campaign"
-				description="Design your email sequence in just a few steps"
+				title="Edit Campaign"
+				description="Edit your drafted campaign details"
+				backButton
 			/>
+
+			<Separator className="w-full" />
 
 			<Form {...form}>
 				<form onSubmit={form.handleSubmit(onSubmit)} className="w-full">
@@ -1294,7 +1304,7 @@ export default function NewCampaignPage() {
 														form.setValue("dailyLimit", undefined);
 													}
 												}}
-												defaultValue={field.value}
+												value={field.value}
 											>
 												<FormControl>
 													<SelectTrigger>
