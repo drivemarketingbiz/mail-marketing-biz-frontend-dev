@@ -235,7 +235,7 @@ export default function NewCampaignPage() {
 					order: step.order,
 					smsEnabled: step.smsEnabled,
 					smsBody: step.smsBody,
-				})) || [],
+				})) ?? [],
 		},
 	});
 
@@ -381,6 +381,21 @@ export default function NewCampaignPage() {
 			form.setValue("steps", emailSteps);
 		}
 	}, [emailSteps]);
+
+	useEffect(() => {
+		if (campaign?.data?.steps) {
+			const formattedSteps = campaign.data.steps.map((step) => ({
+				id: step.id,
+				subject: step.subject,
+				body: step.body,
+				waitDuration: step.waitDuration,
+				order: step.order,
+				smsEnabled: step.smsEnabled,
+				smsBody: step.smsBody || "",
+			}));
+			setEmailSteps(formattedSteps);
+		}
+	}, [campaign?.data?.steps]);
 
 	function onSubmit(values: z.infer<typeof campaignFormSchema>) {
 		// Clean up the steps body content
