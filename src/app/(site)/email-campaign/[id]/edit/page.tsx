@@ -1561,16 +1561,18 @@ export default function NewCampaignPage() {
 										onClick={handleUpdateDraft}
 										className="flex-1"
 										loading={updateDraft.isPending}
+										disabled={isCreatingCampaign}
+										icon={<SaveIcon className="w-3.5 h-3.5" />}
 									>
-										<SaveIcon className="w-3.5 h-3.5" />
 										Update Draft
 									</Button>
 									<Button
 										type="submit"
 										className="flex-1"
 										loading={isCreatingCampaign}
+										disabled={updateDraft.isPending}
+										icon={<MdCampaign className="w-4 h-4" />}
 									>
-										<MdCampaign className="w-4 h-4" />
 										Start Campaign
 									</Button>
 								</div>

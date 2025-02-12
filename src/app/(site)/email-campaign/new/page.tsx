@@ -510,6 +510,7 @@ export default function NewCampaignPage() {
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6">
 			<PageHeader
+				backButton
 				title="Create New Campaign"
 				description="Design your email sequence in just a few steps"
 			/>
@@ -1514,16 +1515,18 @@ export default function NewCampaignPage() {
 										onClick={handleSaveAsDraft}
 										className="flex-1"
 										loading={saveDraft.isPending}
+										icon={<SaveIcon className="w-3.5 h-3.5" />}
+										disabled={isCreatingCampaign}
 									>
-										<SaveIcon className="w-3.5 h-3.5" />
 										Save as Draft
 									</Button>
 									<Button
 										type="submit"
 										loading={isCreatingCampaign}
 										className="flex-1"
+										icon={<MdCampaign className="w-4 h-4" />}
+										disabled={saveDraft.isPending}
 									>
-										<MdCampaign className="w-4 h-4" />
 										Create Campaign
 									</Button>
 								</div>
