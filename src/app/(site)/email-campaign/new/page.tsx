@@ -27,7 +27,7 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-import { CalendarIcon, ClockIcon } from "lucide-react";
+import { CalendarIcon, ClockIcon, SaveIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { useApiMutation, useApiQuery } from "@/hooks/useApi";
@@ -43,7 +43,7 @@ import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { useState, useEffect, useMemo } from "react";
-import { MdOutlineCampaign } from "react-icons/md";
+import { MdCampaign, MdOutlineCampaign } from "react-icons/md";
 import { RiContactsLine } from "react-icons/ri";
 import { CheckCircleIcon } from "lucide-react";
 import { PlusIcon } from "lucide-react";
@@ -1510,18 +1510,18 @@ export default function NewCampaignPage() {
 										type="button"
 										variant="outline"
 										onClick={handleSaveAsDraft}
-										disabled={saveDraft.isPending || isCreatingCampaign}
 										className="flex-1"
 										loading={saveDraft.isPending}
 									>
+										<SaveIcon className="w-3.5 h-3.5" />
 										Save as Draft
 									</Button>
 									<Button
 										type="submit"
-										disabled={isCreatingCampaign}
 										loading={isCreatingCampaign}
 										className="flex-1"
 									>
+										<MdCampaign className="w-4 h-4" />
 										Create Campaign
 									</Button>
 								</div>
