@@ -20,10 +20,21 @@ interface FormStats {
 	responseRate: number;
 }
 
+interface RecentSubmissions {
+	date: string;
+	submissions: number;
+}
+
 export default function LeadFormsDashboard() {
 	const { data: formStats, isFetching: isFetchingFormStats } = useApiQuery<
 		Response<FormStats>
 	>(["lead-forms"], "/forms/stats");
+	const { data: recentSubmissions, isFetching: isFetchingRecentSubmissions } =
+		useApiQuery<
+			Response<{
+				data: RecentSubmissions[];
+			}>
+		>(["recent-submissions"], "/forms/stats/recent-submissions");
 
 	const KPIs = [
 		{
@@ -75,7 +86,10 @@ export default function LeadFormsDashboard() {
 			</div>
 
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 w-full">
-				<FormSubmissionsChart />
+				<FormSubmissionsChart
+					recentSubmissions={recentSubmissions?.data?.data ?? []}
+					loading={isFetchingRecentSubmissions}
+				/>
 				<FormPerformanceMetrics />
 			</div>
 

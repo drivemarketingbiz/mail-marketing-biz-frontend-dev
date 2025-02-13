@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { format, subDays } from "date-fns";
+import { format } from "date-fns";
 import {
 	XAxis,
 	YAxis,
@@ -11,17 +11,6 @@ import {
 	Area,
 	AreaChart,
 } from "recharts";
-
-const generateDummyData = () => {
-	const data = [];
-	for (let i = 6; i >= 0; i--) {
-		data.push({
-			date: subDays(new Date(), i).toISOString(),
-			submissions: Math.floor(Math.random() * 30) + 5,
-		});
-	}
-	return data;
-};
 
 const CustomTooltip = ({ active, payload, label }: any) => {
 	if (active && payload && payload.length) {
@@ -39,8 +28,19 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 	return null;
 };
 
-export function FormSubmissionsChart() {
-	const stats = generateDummyData();
+interface RecentSubmissions {
+	date: string;
+	submissions: number;
+}
+
+export function FormSubmissionsChart({
+	recentSubmissions,
+	loading,
+}: {
+	recentSubmissions: RecentSubmissions[] | undefined;
+	loading: boolean;
+}) {
+	const stats = recentSubmissions ?? [];
 
 	const formatDate = (date: string) => {
 		return format(new Date(date), "MMM d");
