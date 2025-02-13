@@ -10,37 +10,43 @@ import { FormPerformanceMetrics } from "./_components/formPerformanceMetrics";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "lucide-react";
+import { useApiQuery } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
+
+interface FormStats {
+	totalFormsCreated: number;
+	totalSubmissions: number;
+	activeConversations: number;
+	responseRate: number;
+}
 
 export default function LeadFormsDashboard() {
-	const stats = {
-		totalForms: 12,
-		totalSubmissions: 248,
-		activeConversations: 18,
-		responseRate: 67,
-	};
+	const { data: formStats, isFetching: isFetchingFormStats } = useApiQuery<
+		Response<FormStats>
+	>(["lead-forms"], "/forms/stats");
 
 	const KPIs = [
 		{
 			label: "Total Forms Created",
-			value: stats.totalForms,
+			value: formStats?.data?.totalFormsCreated ?? 0,
 			change: null,
 			icon: MdOutlineDescription,
 		},
 		{
 			label: "Total Submissions",
-			value: stats.totalSubmissions,
+			value: formStats?.data?.totalSubmissions ?? 0,
 			change: null,
 			icon: MdOutlineForum,
 		},
 		{
 			label: "Active Conversations",
-			value: stats.activeConversations,
+			value: formStats?.data?.activeConversations ?? 0,
 			change: null,
 			icon: TbMessageCircle,
 		},
 		{
 			label: "Response Rate",
-			value: stats.responseRate,
+			value: formStats?.data?.responseRate ?? 0,
 			change: null,
 			icon: TbMessageDots,
 			suffix: "%",
@@ -64,7 +70,7 @@ export default function LeadFormsDashboard() {
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
 				{KPIs.map((kpi, index) => (
-					<KPICard kpi={kpi} key={index} />
+					<KPICard kpi={kpi} key={index} loading={isFetchingFormStats} />
 				))}
 			</div>
 
