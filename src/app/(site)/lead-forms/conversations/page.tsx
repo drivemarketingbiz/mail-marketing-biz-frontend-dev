@@ -90,11 +90,7 @@ export default function ConversationsPage() {
 	return (
 		<ConversationProvider>
 			<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6">
-				<PageHeader
-					backButton
-					title="Conversations"
-					description="Manage and respond to your form submission conversations"
-				/>
+				<PageHeader backButton title="Conversations" />
 				<ConversationsContent />
 			</div>
 		</ConversationProvider>
