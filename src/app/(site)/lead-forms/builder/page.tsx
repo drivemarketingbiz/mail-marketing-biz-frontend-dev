@@ -33,7 +33,7 @@ import {
 } from "./_components/elementProperties";
 import { Eye } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useApiMutation } from "@/hooks/useApi";
+import { useApiMutation, useApiQuery } from "@/hooks/useApi";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import {
 	Dialog,
@@ -43,6 +43,19 @@ import {
 	DialogDescription,
 } from "@/components/ui/dialog";
 import { Check, Copy } from "lucide-react";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Response } from "@/interfaces/response";
+import { TwilioCredentials } from "@/interfaces/twilio";
+import { Loader2 } from "lucide-react";
 
 const formSchema = z.object({
 	name: z.string().min(2, "Form name must be at least 2 characters"),
@@ -279,6 +292,7 @@ export default function FormBuilder() {
 	const [embedCode, setEmbedCode] = useState<string>("");
 	const [showEmbedDialog, setShowEmbedDialog] = useState(false);
 	const [copied, setCopied] = useState(false);
+	const [showTwilioAlert, setShowTwilioAlert] = useState(false);
 
 	const form = useForm<z.infer<typeof formSchema>>({
 		resolver: zodResolver(formSchema),
@@ -314,6 +328,21 @@ export default function FormBuilder() {
 			},
 		}
 	);
+
+	const { data: twilioSettings, isFetching: isTwilioSettingsLoading } =
+		useApiQuery<Response<TwilioCredentials>>(
+			["twilio-settings"],
+			"/settings/twilio"
+		);
+
+	useEffect(() => {
+		if (
+			!isTwilioSettingsLoading &&
+			(!twilioSettings?.data || !twilioSettings.data?.isActive)
+		) {
+			setShowTwilioAlert(true);
+		}
+	}, [twilioSettings, isTwilioSettingsLoading]);
 
 	const onSubmit = (data: z.infer<typeof formSchema>) => {
 		const payload = {
@@ -469,8 +498,158 @@ export default function FormBuilder() {
 		setTimeout(() => setCopied(false), 2000);
 	};
 
+	if (isTwilioSettingsLoading) {
+		return (
+			<div className="w-full">
+				<div className="flex items-center justify-between mb-8">
+					<div className="space-y-2">
+						<div className="h-9 w-48 bg-muted animate-pulse rounded-md" />
+						<div className="h-5 w-64 bg-muted/60 animate-pulse rounded-md" />
+					</div>
+					<div className="flex items-center gap-3">
+						<div className="h-10 w-32 border bg-muted/60 animate-pulse rounded-md" />
+						<div className="h-10 w-28 bg-primary/10 animate-pulse rounded-md" />
+					</div>
+				</div>
+
+				<div className="grid grid-cols-12 gap-6 h-[calc(100vh-12rem)] bg-gradient-to-b from-muted/50 to-muted/30 rounded-lg">
+					{/* Left Sidebar Skeleton */}
+					<div className="col-span-3 bg-background/60 backdrop-blur rounded-lg border overflow-hidden">
+						<div className="p-4 border-b bg-background">
+							<div className="flex items-center gap-2">
+								<div className="h-5 w-5 bg-primary/10 animate-pulse rounded-md" />
+								<div className="h-5 w-32 bg-muted animate-pulse rounded-md" />
+							</div>
+						</div>
+						<div className="divide-y">
+							<div className="p-4 space-y-3">
+								{[1, 2, 3, 4].map((i) => (
+									<div
+										key={i}
+										className="p-3 border rounded-lg space-y-2 hover:border-primary/10 transition-colors"
+									>
+										<div className="flex items-start gap-3">
+											<div className="p-2 rounded-md bg-primary/5 w-8 h-8 animate-pulse" />
+											<div className="flex-1 space-y-2">
+												<div className="h-4 w-24 bg-muted animate-pulse rounded-sm" />
+												<div className="h-3 w-32 bg-muted/60 animate-pulse rounded-sm" />
+											</div>
+										</div>
+									</div>
+								))}
+							</div>
+
+							<div className="p-4 space-y-3">
+								<div className="h-4 w-20 bg-muted/60 animate-pulse rounded-sm mb-4" />
+								{[1, 2, 3].map((i) => (
+									<div
+										key={i}
+										className="p-3 border rounded-lg space-y-2 hover:border-primary/10 transition-colors"
+									>
+										<div className="flex items-start gap-3">
+											<div className="p-2 rounded-md bg-primary/5 w-8 h-8 animate-pulse" />
+											<div className="flex-1 space-y-2">
+												<div className="h-4 w-28 bg-muted animate-pulse rounded-sm" />
+												<div className="h-3 w-36 bg-muted/60 animate-pulse rounded-sm" />
+											</div>
+										</div>
+									</div>
+								))}
+							</div>
+						</div>
+					</div>
+
+					{/* Center Content Skeleton */}
+					<div className="col-span-6 bg-background/60 backdrop-blur rounded-lg border overflow-hidden">
+						<div className="p-4 border-b bg-background">
+							<div className="space-y-2">
+								<div className="flex items-center gap-2">
+									<div className="h-4 w-20 bg-muted/60 animate-pulse rounded-sm" />
+									<div className="h-5 px-2 w-24 bg-yellow-500/10 animate-pulse rounded-full" />
+								</div>
+								<div className="h-10 w-full bg-muted/40 animate-pulse rounded-md border" />
+								<div className="h-3 w-48 bg-muted/60 animate-pulse rounded-sm" />
+							</div>
+						</div>
+						<div className="p-6">
+							<div className="h-[400px] border-2 border-dashed rounded-lg bg-background/40 flex flex-col items-center justify-center">
+								<div className="p-4 rounded-full bg-primary/10 animate-pulse mb-4 w-16 h-16" />
+								<div className="h-6 w-40 bg-muted animate-pulse rounded-md mb-2" />
+								<div className="h-4 w-64 bg-muted/60 animate-pulse rounded-md" />
+							</div>
+						</div>
+					</div>
+
+					{/* Right Sidebar Skeleton */}
+					<div className="col-span-3 bg-background/60 backdrop-blur rounded-lg border overflow-hidden">
+						<div className="p-4 border-b bg-background">
+							<div className="flex items-center gap-2">
+								<div className="h-5 w-5 bg-primary/10 animate-pulse rounded-md" />
+								<div className="h-5 w-24 bg-muted animate-pulse rounded-md" />
+							</div>
+						</div>
+						<div className="p-4 space-y-6">
+							{[1, 2, 3].map((i) => (
+								<div key={i} className="space-y-2">
+									<div className="h-4 w-32 bg-muted animate-pulse rounded-sm" />
+									<div className="h-10 w-full bg-muted/40 animate-pulse rounded-md border" />
+									<div className="h-3 w-48 bg-muted/60 animate-pulse rounded-sm" />
+								</div>
+							))}
+						</div>
+					</div>
+				</div>
+			</div>
+		);
+	}
+
 	return (
 		<div className="w-full">
+			<AlertDialog open={showTwilioAlert} onOpenChange={setShowTwilioAlert}>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>SMS Configuration Required</AlertDialogTitle>
+						<AlertDialogDescription className="space-y-3">
+							<p className="font-medium text-destructive">
+								Twilio settings must be configured before creating lead forms.
+							</p>
+							<p>Lead forms require SMS capabilities to:</p>
+							<ul className="list-disc pl-4 space-y-1">
+								<li>Send automated SMS responses to form submissions</li>
+								<li>Include SMS follow-up sequences</li>
+								<li>Engage with leads through text messaging</li>
+							</ul>
+							<div className="mt-4 p-3 bg-muted rounded-lg">
+								<p className="text-sm font-medium">What you'll need:</p>
+								<ul className="mt-2 text-sm space-y-1">
+									<li>• Twilio Account SID</li>
+									<li>• Twilio Auth Token</li>
+									<li>• Twilio Phone Number</li>
+								</ul>
+							</div>
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter className="flex-col sm:flex-row">
+						<AlertDialogCancel
+							onClick={() => {
+								router.push("/lead-forms");
+							}}
+						>
+							Back to Forms
+						</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={() => {
+								router.push("/settings");
+								setShowTwilioAlert(false);
+							}}
+							className="gap-2"
+						>
+							Configure Twilio Settings
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+
 			<div className="flex items-center justify-between mb-8">
 				<div>
 					<h1 className="text-3xl font-bold">Form Builder</h1>
