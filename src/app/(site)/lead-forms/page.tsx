@@ -12,6 +12,7 @@ import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import Link from "next/link";
 import { FormsList } from "./_components/formsList";
+import { Separator } from "@/components/ui/separator";
 
 interface FormStats {
 	totalFormsCreated: number;
@@ -90,7 +91,9 @@ export default function LeadFormsDashboard() {
 				loading={isFetchingRecentSubmissions}
 			/>
 
+			<Separator className="w-full" />
 			<FormsList />
+			<Separator className="w-full" />
 
 			<div className="w-full pb-4">
 				<ActiveConversationsList />

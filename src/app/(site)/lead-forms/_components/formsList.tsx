@@ -93,10 +93,12 @@ export function FormsList() {
 
 	return (
 		<div className="w-full">
-			<Card className="p-6">
+			<Card className="border-none">
 				<div className="flex items-center justify-between mb-8">
-					<div className="space-y-1">
-						<h3 className="text-xl font-semibold">Your Forms</h3>
+					<div>
+						<h2 className="text-2xl font-semibold tracking-tight">
+							Your Forms
+						</h2>
 						<p className="text-sm text-muted-foreground">
 							Manage and track all your lead capture forms
 						</p>
