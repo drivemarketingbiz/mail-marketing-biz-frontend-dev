@@ -11,6 +11,7 @@ import { PlusIcon } from "lucide-react";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import Link from "next/link";
+import { FormsList } from "./_components/formsList";
 
 interface FormStats {
 	totalFormsCreated: number;
@@ -89,7 +90,9 @@ export default function LeadFormsDashboard() {
 				loading={isFetchingRecentSubmissions}
 			/>
 
-			<div className="w-full">
+			<FormsList />
+
+			<div className="w-full pb-4">
 				<ActiveConversationsList />
 			</div>
 		</div>
