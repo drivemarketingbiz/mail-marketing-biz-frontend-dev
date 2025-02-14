@@ -6,12 +6,11 @@ import { MdOutlineDescription, MdOutlineForum } from "react-icons/md";
 import { TbMessageCircle, TbMessageDots } from "react-icons/tb";
 import { FormSubmissionsChart } from "./_components/formSubmissionsChart";
 import { ActiveConversationsList } from "./_components/activeConversationsList";
-import { FormPerformanceMetrics } from "./_components/formPerformanceMetrics";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "lucide-react";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
+import Link from "next/link";
 
 interface FormStats {
 	totalFormsCreated: number;
@@ -85,13 +84,10 @@ export default function LeadFormsDashboard() {
 				))}
 			</div>
 
-			<div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 w-full">
-				<FormSubmissionsChart
-					recentSubmissions={recentSubmissions?.data?.data ?? []}
-					loading={isFetchingRecentSubmissions}
-				/>
-				<FormPerformanceMetrics />
-			</div>
+			<FormSubmissionsChart
+				recentSubmissions={recentSubmissions?.data?.data ?? []}
+				loading={isFetchingRecentSubmissions}
+			/>
 
 			<div className="w-full">
 				<ActiveConversationsList />
