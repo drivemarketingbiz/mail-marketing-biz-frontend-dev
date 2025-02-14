@@ -134,7 +134,7 @@ export default function FormView() {
 						{copied ? "Copied!" : "Embed Code"}
 					</Button>
 					<Button
-						onClick={() => router.push(`/lead-forms/builder?edit=${form.id}`)}
+						onClick={() => router.push(`/lead-forms/${form.id}/edit`)}
 						className="gap-2"
 					>
 						<Pencil className="h-4 w-4" />

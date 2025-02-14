@@ -72,7 +72,6 @@ export default function Dashboard() {
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
 			<PageHeader title="Dashboard" />
-
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
 				{KPIs.map((kpi, index) => (
 					<KPICard kpi={kpi} key={index} />
