@@ -186,7 +186,7 @@ export function FormsList() {
 						filteredForms?.map((form) => (
 							<div
 								key={form.id}
-								className="group relative overflow-hidden rounded-xl border bg-card transition-all duration-200 hover:shadow-lg hover:shadow-primary/5"
+								className="group relative overflow-hidden rounded-xl border bg-card transition-all duration-200"
 							>
 								{/* Top Pattern */}
 								<div className="absolute inset-x-0 top-0 h-[100px] bg-gradient-to-br from-primary/5 via-primary/10 to-transparent" />
@@ -246,12 +246,18 @@ export function FormsList() {
 									{/* Action Bar */}
 									<div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-background to-background/50">
 										<div className="flex items-center gap-2">
+											<Link href={`/lead-forms/${form.id}`} className="flex-1">
+												<Button size="sm" className="w-full gap-2">
+													<Eye className="h-4 w-4" />
+													View Form
+												</Button>
+											</Link>
 											<Link
 												href={`/lead-forms/builder/${form.id}`}
 												className="flex-1"
 											>
 												<Button
-													variant="default"
+													variant="outline"
 													size="sm"
 													className="w-full gap-2"
 												>

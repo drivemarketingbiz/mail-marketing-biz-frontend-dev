@@ -86,13 +86,13 @@ export default function LeadFormsDashboard() {
 				))}
 			</div>
 
+			<FormsList />
+
+			<Separator className="w-full" />
 			<FormSubmissionsChart
 				recentSubmissions={recentSubmissions?.data?.data ?? []}
 				loading={isFetchingRecentSubmissions}
 			/>
-
-			<Separator className="w-full" />
-			<FormsList />
 			<Separator className="w-full" />
 
 			<div className="w-full pb-4">
