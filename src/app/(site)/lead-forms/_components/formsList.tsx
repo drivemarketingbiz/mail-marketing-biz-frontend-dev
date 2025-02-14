@@ -253,7 +253,7 @@ export function FormsList() {
 												</Button>
 											</Link>
 											<Link
-												href={`/lead-forms/builder/${form.id}`}
+												href={`/lead-forms/${form.id}/edit`}
 												className="flex-1"
 											>
 												<Button

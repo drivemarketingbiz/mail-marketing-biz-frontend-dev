@@ -1,0 +1,66 @@
+export interface FormResponse {
+   embedCode: string;
+   form: FormData;
+}
+
+export interface FormData {
+   id: string;
+   name: string;
+   elements: FormElementResponse[];
+   theme: FormThemeResponse;
+   settings: FormSettingsResponse;
+   userId: string;
+   status: 'draft' | 'published';
+   publishedVersion?: number;
+   publicId?: string;
+   embedSettings?: FormEmbedSettingsResponse;
+   createdAt: string;
+   updatedAt: string;
+   publishedAt?: string;
+   views: number;
+   totalSubmissions?: number;
+   conversionRate?: number;
+}
+
+export interface FormElementResponse {
+   id: string;
+   type: 'text' | 'email' | 'phone' | 'textarea' | 'select' | 'radio' | 'checkbox' | 'calendar';
+   label: string;
+   placeholder?: string;
+   required: boolean;
+   order: number;
+   settings?: {
+      characterLimit?: number;
+      validationPattern?: string;
+      countryCode?: string;
+      phoneFormat?: string;
+      rows?: number;
+      options?: Array<{
+         label: string;
+         value: string;
+      }>;
+      bookingLink?: string;
+      meetingDuration?: number;
+      bufferTime?: number;
+      meetingDescription?: string;
+      availabilityWindow?: number;
+   };
+}
+
+export interface FormThemeResponse {
+   primary: string;
+   secondary: string;
+}
+
+export interface FormSettingsResponse {
+   complianceMessage?: string;
+   submitButtonText: string;
+   successMessage: string;
+   redirectUrl?: string;
+}
+
+export interface FormEmbedSettingsResponse {
+   allowedDomains: string[];
+   customCss?: string;
+   honeypot?: string[];
+}
