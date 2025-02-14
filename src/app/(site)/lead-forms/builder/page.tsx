@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import { Card } from "@/components/ui/card";
-import PageHeader from "@/components/pageheader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,6 +33,16 @@ import {
 } from "./_components/elementProperties";
 import { Eye } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useApiMutation } from "@/hooks/useApi";
+import { useErrorToast } from "@/hooks/useErrorToast";
+import {
+	Dialog,
+	DialogContent,
+	DialogHeader,
+	DialogTitle,
+	DialogDescription,
+} from "@/components/ui/dialog";
+import { Check, Copy } from "lucide-react";
 
 const formSchema = z.object({
 	name: z.string().min(2, "Form name must be at least 2 characters"),
@@ -60,6 +69,11 @@ const formSchema = z.object({
 				.optional(),
 		})
 	),
+	settings: z.object({
+		submitButtonText: z.string().min(1, "Submit button text is required"),
+		successMessage: z.string().min(1, "Success message is required"),
+		redirectUrl: z.string().url().optional().or(z.literal("")),
+	}),
 });
 
 type FormElement = z.infer<typeof formSchema>["elements"][0];
@@ -262,6 +276,9 @@ export default function FormBuilder() {
 	const [selectedElement, setSelectedElement] = useState<string | null>(null);
 	const { toast } = useToast();
 	const [selectedTheme, setSelectedTheme] = useState(COLOR_THEMES[0]);
+	const [embedCode, setEmbedCode] = useState<string>("");
+	const [showEmbedDialog, setShowEmbedDialog] = useState(false);
+	const [copied, setCopied] = useState(false);
 
 	const form = useForm<z.infer<typeof formSchema>>({
 		resolver: zodResolver(formSchema),
@@ -270,11 +287,68 @@ export default function FormBuilder() {
 			description: "",
 			complianceMessage: "I agree to receive communications via email and SMS",
 			elements: [],
+			settings: {
+				submitButtonText: "Submit",
+				successMessage: "Thank you! Your form has been submitted successfully.",
+				redirectUrl: "",
+			},
 		},
 	});
 
+	const showErrorToast = useErrorToast();
+
+	const { mutate: createForm, isPending: creatingForm } = useApiMutation(
+		"/forms",
+		"POST",
+		{
+			onSuccess(response: {
+				data: {
+					embedCode: string;
+				};
+			}) {
+				setEmbedCode(response.data.embedCode);
+				setShowEmbedDialog(true);
+			},
+			onError(error) {
+				showErrorToast(error);
+			},
+		}
+	);
+
 	const onSubmit = (data: z.infer<typeof formSchema>) => {
-		console.log(data);
+		const payload = {
+			name: data.name,
+			elements: data.elements.map((element, index) => ({
+				id: element.id,
+				type: element.type,
+				label: element.label,
+				required: element.required,
+				placeholder: element.placeholder,
+				order: index,
+				settings:
+					element.type === "calendar"
+						? {
+								bookingLink: element.calendarConfig?.bookingLink,
+								meetingDuration: element.calendarConfig?.duration,
+								bufferTime: element.calendarConfig?.bufferTime,
+								meetingDescription: element.calendarConfig?.description,
+								availabilityWindow: element.calendarConfig?.availabilityWindow,
+						  }
+						: undefined,
+			})),
+			theme: {
+				primary: selectedTheme.colors.primary,
+				secondary: selectedTheme.colors.secondary,
+			},
+			settings: {
+				complianceMessage: data.complianceMessage,
+				submitButtonText: data.settings.submitButtonText,
+				successMessage: data.settings.successMessage,
+				redirectUrl: data.settings.redirectUrl,
+			},
+		};
+
+		createForm({ params: {}, body: payload });
 	};
 
 	const onDragEnd = (result: any) => {
@@ -389,6 +463,12 @@ export default function FormBuilder() {
 		window.open("/preview", "_blank");
 	};
 
+	const handleCopyCode = () => {
+		navigator.clipboard.writeText(embedCode);
+		setCopied(true);
+		setTimeout(() => setCopied(false), 2000);
+	};
+
 	return (
 		<div className="w-full">
 			<div className="flex items-center justify-between mb-8">
@@ -407,7 +487,11 @@ export default function FormBuilder() {
 						<Eye className="w-4 h-4" />
 						Preview Form
 					</Button>
-					<Button type="submit" form="lead-form">
+					<Button
+						form="lead-form"
+						onClick={form.handleSubmit(onSubmit)}
+						loading={creatingForm}
+					>
 						Save Form
 					</Button>
 				</div>
@@ -417,7 +501,7 @@ export default function FormBuilder() {
 				<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
 					<div className="grid grid-cols-12 gap-6 h-[calc(100vh-12rem)] bg-gradient-to-b from-muted/50 to-muted/30 rounded-lg">
 						{/* Left Sidebar - Elements */}
-						<Card className="col-span-3 overflow-hidden bg-background/60 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+						<Card className="col-span-3 overflow-hidden bg-background/60 backdrop-blur supports-[backdrop-filter]:bg-background/60 overflow-y-auto">
 							<div className="p-4 border-b bg-background">
 								<div className="flex items-center gap-2 text-primary">
 									<LuLayoutTemplate className="w-5 h-5" />
@@ -518,7 +602,7 @@ export default function FormBuilder() {
 
 						{/* Center - Form Preview */}
 						<Card
-							className="col-span-6 overflow-hidden bg-background/60 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+							className="col-span-6 overflow-hidden bg-background/60 backdrop-blur supports-[backdrop-filter]:bg-background/60 overflow-y-auto"
 							style={
 								{
 									"--form-accent-color": "var(--theme-primary)",
@@ -627,7 +711,7 @@ export default function FormBuilder() {
 						</Card>
 
 						{/* Right Sidebar - Properties */}
-						<Card className="col-span-3 overflow-hidden bg-background/60 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+						<Card className="col-span-3 overflow-hidden bg-background/60 backdrop-blur supports-[backdrop-filter]:bg-background/60 overflow-y-auto">
 							<div className="p-4 border-b bg-background">
 								<div className="flex items-center gap-2 text-primary">
 									<LuSettings2 className="w-5 h-5" />
@@ -715,6 +799,72 @@ export default function FormBuilder() {
 												</FormItem>
 											)}
 										/>
+
+										<FormField
+											control={form.control}
+											name="settings.submitButtonText"
+											render={({ field }) => (
+												<FormItem>
+													<FormLabel className="text-sm font-medium">
+														Submit Button Text
+													</FormLabel>
+													<FormControl>
+														<Input
+															placeholder="Submit"
+															className="text-sm bg-background"
+															{...field}
+														/>
+													</FormControl>
+													<FormMessage />
+												</FormItem>
+											)}
+										/>
+
+										<FormField
+											control={form.control}
+											name="settings.successMessage"
+											render={({ field }) => (
+												<FormItem>
+													<FormLabel className="text-sm font-medium">
+														Success Message
+													</FormLabel>
+													<FormControl>
+														<Textarea
+															placeholder="Thank you for submitting the form!"
+															className="text-sm min-h-[80px] bg-background"
+															{...field}
+														/>
+													</FormControl>
+													<FormDescription className="text-xs">
+														Message shown after successful form submission
+													</FormDescription>
+													<FormMessage />
+												</FormItem>
+											)}
+										/>
+
+										<FormField
+											control={form.control}
+											name="settings.redirectUrl"
+											render={({ field }) => (
+												<FormItem>
+													<FormLabel className="text-sm font-medium">
+														Redirect URL
+													</FormLabel>
+													<FormControl>
+														<Input
+															placeholder="https://example.com/thank-you"
+															className="text-sm bg-background"
+															{...field}
+														/>
+													</FormControl>
+													<FormDescription className="text-xs">
+														Optional: Redirect users after form submission
+													</FormDescription>
+													<FormMessage />
+												</FormItem>
+											)}
+										/>
 									</div>
 								)}
 							</div>
@@ -722,6 +872,101 @@ export default function FormBuilder() {
 					</div>
 				</form>
 			</Form>
+
+			<Dialog open={showEmbedDialog} onOpenChange={setShowEmbedDialog}>
+				<DialogContent className="sm:max-w-[600px]">
+					<DialogHeader>
+						<DialogTitle>Your Form is Ready!</DialogTitle>
+						<DialogDescription>
+							Copy the code below and paste it into your website to embed the
+							form.
+						</DialogDescription>
+					</DialogHeader>
+
+					<div className="space-y-6">
+						<div className="space-y-2">
+							<div className="flex items-center justify-between">
+								<label className="text-sm font-medium">Embed Code</label>
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={handleCopyCode}
+									className="h-8 gap-2"
+								>
+									{copied ? (
+										<>
+											<Check className="w-4 h-4" />
+											Copied!
+										</>
+									) : (
+										<>
+											<Copy className="w-4 h-4" />
+											Copy Code
+										</>
+									)}
+								</Button>
+							</div>
+							<div className="relative">
+								<pre className="p-4 rounded-lg bg-muted border text-sm whitespace-pre-wrap break-all">
+									{embedCode}
+								</pre>
+							</div>
+						</div>
+
+						<div className="space-y-4">
+							<h4 className="text-sm font-medium">Instructions</h4>
+							<div className="space-y-3">
+								<div className="flex gap-3">
+									<div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs">
+										1
+									</div>
+									<p className="text-sm text-muted-foreground">
+										Copy the embed code above by clicking the "Copy Code" button
+									</p>
+								</div>
+								<div className="flex gap-3">
+									<div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs">
+										2
+									</div>
+									<p className="text-sm text-muted-foreground">
+										Paste the code into your website's HTML where you want the
+										form to appear
+									</p>
+								</div>
+								<div className="flex gap-3">
+									<div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs">
+										3
+									</div>
+									<p className="text-sm text-muted-foreground">
+										The form will automatically adjust to fit your website's
+										layout
+									</p>
+								</div>
+							</div>
+						</div>
+
+						<div className="rounded-lg border p-4 bg-muted/30">
+							<h4 className="text-sm font-medium mb-2">Need Help?</h4>
+							<p className="text-sm text-muted-foreground">
+								If you need assistance embedding the form or have any questions,
+								please contact our support team.
+							</p>
+						</div>
+
+						<div className="flex justify-end">
+							<Button
+								variant="outline"
+								onClick={() => {
+									setShowEmbedDialog(false);
+									router.push("/lead-forms");
+								}}
+							>
+								Done
+							</Button>
+						</div>
+					</div>
+				</DialogContent>
+			</Dialog>
 		</div>
 	);
 }
