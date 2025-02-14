@@ -6,7 +6,6 @@ import { AlertCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/components/ui/use-toast";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -35,13 +34,11 @@ interface PreviewData {
 			secondary: string;
 		};
 	};
-	complianceMessage: string;
 }
 
 // Define form data type
 interface FormData {
 	[key: string]: string | boolean;
-	agreedToCompliance: boolean;
 }
 
 export default function PreviewPage() {
@@ -66,19 +63,11 @@ export default function PreviewPage() {
 					: z.string().optional();
 			}
 		});
-		schemaFields.agreedToCompliance = z.boolean();
 		return z.object(schemaFields);
 	};
 
 	const form = useForm<FormData>({
-		resolver: zodResolver(
-			previewData
-				? createFormSchema(previewData.elements)
-				: z.object({ agreedToCompliance: z.boolean() })
-		),
-		defaultValues: {
-			agreedToCompliance: false,
-		},
+		resolver: zodResolver(createFormSchema(previewData?.elements || [])),
 	});
 
 	useEffect(() => {
@@ -86,11 +75,6 @@ export default function PreviewPage() {
 		if (data) {
 			const parsedData = JSON.parse(data);
 			setPreviewData(parsedData);
-
-			// Reset form with new schema when preview data changes
-			form.reset({
-				agreedToCompliance: false,
-			});
 		}
 	}, [form]);
 
@@ -108,16 +92,7 @@ export default function PreviewPage() {
 		}
 	}, [previewData?.theme]);
 
-	const onSubmit = async (data: FormData) => {
-		if (!data.agreedToCompliance) {
-			toast({
-				title: "Agreement Required",
-				description: "Please agree to the compliance message to continue",
-				variant: "destructive",
-			});
-			return;
-		}
-
+	const onSubmit = async () => {
 		try {
 			await new Promise((resolve) => setTimeout(resolve, 1500));
 			toast({
@@ -129,11 +104,9 @@ export default function PreviewPage() {
 			const resetValues = previewData?.elements.reduce(
 				(acc, element) => ({
 					...acc,
-					[element.id]: "",
+					[element.id]: element.type === "multipleChoice" ? "" : "",
 				}),
-				{
-					agreedToCompliance: false,
-				}
+				{} as { [key: string]: string }
 			);
 
 			form.reset(resetValues);
@@ -306,25 +279,6 @@ export default function PreviewPage() {
 						{previewData.elements.map((element) => (
 							<div key={element.id}>{renderFormElement(element)}</div>
 						))}
-
-						{previewData.complianceMessage && (
-							<div className="flex items-start space-x-3 p-3 rounded-lg bg-zinc-50 border border-zinc-100">
-								<Checkbox
-									id="compliance"
-									checked={form.watch("agreedToCompliance")}
-									onCheckedChange={(checked) =>
-										form.setValue("agreedToCompliance", checked as boolean)
-									}
-									className="mt-1"
-								/>
-								<Label
-									htmlFor="compliance"
-									className="text-sm text-zinc-600 cursor-pointer"
-								>
-									{previewData.complianceMessage}
-								</Label>
-							</div>
-						)}
 
 						<Button
 							type="submit"

@@ -308,7 +308,9 @@ export default function FormBuilder({
 		resolver: zodResolver(formSchema),
 		values: {
 			name: formData?.data?.form.name ?? "",
-			complianceMessage: formData?.data?.form.settings.complianceMessage ?? "",
+			complianceMessage:
+				formData?.data?.form.settings.complianceMessage ??
+				"You’ve agreed to receive text messages. Reply “STOP” if you’d like to no longer receive text messages.",
 			elements: formData?.data?.form.elements
 				? formData?.data?.form.elements.map((element, index) => ({
 						id: element.id,
