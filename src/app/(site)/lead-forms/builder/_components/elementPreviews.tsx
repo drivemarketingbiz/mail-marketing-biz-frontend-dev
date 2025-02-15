@@ -1,7 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { FiCalendar } from "react-icons/fi";
+import { CalendarDays, Clock } from "lucide-react";
 
 interface ElementPreviewProps {
 	element: {
@@ -105,27 +105,41 @@ export function ElementPreview({ element }: ElementPreviewProps) {
 						)}
 					</Label>
 					<div className="relative">
-						<div className="p-4 border rounded-md bg-muted/40">
-							<div className="flex items-center gap-2 text-sm text-muted-foreground">
-								<FiCalendar className="h-4 w-4" />
-								<span>
-									{element.calendarConfig?.bookingLink ? (
-										<>
-											Schedule {element.calendarConfig.duration || 30} min
-											meeting
-										</>
-									) : (
-										"Configure booking link in properties"
-									)}
-								</span>
+						<div className="p-6 border rounded-xl bg-muted/40 hover:bg-muted/60 transition-all duration-200">
+							<div className="flex flex-col gap-4">
+								<div className="flex items-start gap-4">
+									<div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+										<CalendarDays className="h-5 w-5 text-primary" />
+									</div>
+									<div className="space-y-1 flex-1">
+										<h4 className="font-medium">
+											{element.calendarConfig?.bookingLink
+												? "Schedule a Meeting"
+												: "Configure booking link in properties"}
+										</h4>
+										<div className="flex items-center gap-4 text-sm text-muted-foreground">
+											<div className="flex items-center gap-1.5">
+												<Clock className="h-4 w-4" />
+												<span>
+													{element.calendarConfig?.duration || 30} min
+												</span>
+											</div>
+											{element.calendarConfig?.bufferTime && (
+												<div className="text-sm text-muted-foreground">
+													({element.calendarConfig.bufferTime} min buffer)
+												</div>
+											)}
+										</div>
+									</div>
+								</div>
+
+								{element.calendarConfig?.description && (
+									<p className="text-sm text-muted-foreground border-t pt-3">
+										{element.calendarConfig.description}
+									</p>
+								)}
 							</div>
-							{element.calendarConfig?.description && (
-								<p className="mt-2 text-sm text-muted-foreground">
-									{element.calendarConfig.description}
-								</p>
-							)}
 						</div>
-						<div className="absolute inset-0 pointer-events-none border border-dashed border-muted-foreground/20 rounded-md" />
 					</div>
 				</div>
 			);

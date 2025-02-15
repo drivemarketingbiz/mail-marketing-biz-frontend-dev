@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, CalendarDays, Clock, ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -26,6 +26,7 @@ interface PreviewData {
 			bookingLink: string;
 			duration: number;
 			description?: string;
+			bufferTime?: number;
 		};
 	}>;
 	theme: {
@@ -215,24 +216,51 @@ export default function PreviewPage() {
 								<span className="text-destructive ml-1">*</span>
 							)}
 						</Label>
-						<div className="p-4 border rounded-md bg-background/50 hover:bg-background/80 transition-colors cursor-pointer">
-							<a
-								href={element.calendarConfig?.bookingLink}
-								target="_blank"
-								rel="noopener noreferrer"
-								className="flex items-center gap-2 text-sm"
-							>
-								<FiCalendar className="h-4 w-4" />
-								<span>
-									Schedule {element.calendarConfig?.duration || 30} min meeting
-								</span>
-							</a>
-							{element.calendarConfig?.description && (
-								<p className="mt-2 text-sm text-muted-foreground">
-									{element.calendarConfig.description}
-								</p>
-							)}
-						</div>
+						<a
+							href={element.calendarConfig?.bookingLink}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="block"
+						>
+							<div className="group p-6 border rounded-xl bg-background/50 hover:bg-background/80 transition-all duration-200 cursor-pointer">
+								<div className="flex flex-col gap-4">
+									<div className="flex items-start gap-4">
+										<div className="h-12 w-12 rounded-full bg-primary/10 group-hover:bg-primary/20 transition-colors flex items-center justify-center">
+											<CalendarDays className="h-6 w-6 text-primary" />
+										</div>
+										<div className="space-y-2 flex-1">
+											<div className="flex items-center justify-between">
+												<h4 className="font-medium text-lg">
+													Schedule a Meeting
+												</h4>
+												<ArrowRight className="h-5 w-5 text-primary opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
+											</div>
+											<div className="flex items-center gap-4 text-muted-foreground">
+												<div className="flex items-center gap-1.5">
+													<Clock className="h-4 w-4" />
+													<span>
+														{element.calendarConfig?.duration || 30} min
+													</span>
+												</div>
+												{element.calendarConfig?.bufferTime && (
+													<div className="text-sm">
+														({element.calendarConfig.bufferTime} min buffer)
+													</div>
+												)}
+											</div>
+										</div>
+									</div>
+
+									{element.calendarConfig?.description && (
+										<div className="border-t pt-3">
+											<p className="text-sm text-muted-foreground">
+												{element.calendarConfig.description}
+											</p>
+										</div>
+									)}
+								</div>
+							</div>
+						</a>
 						{errors[element.id] && (
 							<p className="text-sm text-destructive">
 								{errors[element.id]?.message as string}
