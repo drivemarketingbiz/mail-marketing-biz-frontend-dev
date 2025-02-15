@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { useApiQuery } from "@/hooks/useApi";
+import { useApiQuery, useApiMutation } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import PageHeader from "@/components/pageheader";
 import { Button } from "@/components/ui/button";
@@ -22,11 +22,23 @@ import {
 	CheckCircle,
 	ShieldCheck,
 	ExternalLink,
+	Trash2,
 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { format } from "date-fns";
 import { ElementPreview } from "../builder/_components/elementPreviews";
 import { CalendarIcon, RocketIcon } from "lucide-react";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useErrorToast } from "@/hooks/useErrorToast";
 
 interface FormData {
 	form: {
@@ -70,10 +82,30 @@ export default function FormView() {
 	const router = useRouter();
 	const { toast } = useToast();
 	const [copied, setCopied] = useState(false);
+	const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
 	const { data: formData, isLoading } = useApiQuery<Response<FormData>>(
 		["form", params.id as string],
 		`/forms/${params.id}`
+	);
+
+	const showErrorToast = useErrorToast();
+
+	const { mutate: deleteForm, isPending: isDeleting } = useApiMutation(
+		`/forms/${params.id}`,
+		"DELETE",
+		{
+			onSuccess() {
+				toast({
+					title: "Form Deleted",
+					description: "Your form has been permanently deleted.",
+				});
+				router.push("/lead-forms");
+			},
+			onError(error) {
+				showErrorToast(error);
+			},
+		}
 	);
 
 	const handleCopyEmbed = () => {
@@ -121,6 +153,14 @@ export default function FormView() {
 				backButton
 			>
 				<div className="flex items-center gap-2">
+					<Button
+						variant="outline"
+						onClick={() => setShowDeleteDialog(true)}
+						className="gap-2"
+					>
+						<Trash2 className="h-4 w-4" />
+						Delete Form
+					</Button>
 					<Button
 						variant="outline"
 						onClick={handlePreviewClick}
@@ -394,6 +434,39 @@ export default function FormView() {
 					</Card>
 				</div>
 			</div>
+
+			<AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>
+							Are you sure you want to delete this form?
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							This action cannot be undone. This will permanently delete:
+							<ul className="list-disc list-inside mt-2 space-y-1">
+								<li>The form configuration and all its elements</li>
+								<li>All form submissions and response data</li>
+								<li>Form analytics and tracking data</li>
+								<li>Any embedded instances of this form will stop working</li>
+							</ul>
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={() => {
+								deleteForm({
+									params: {},
+									body: {},
+								});
+							}}
+							disabled={isDeleting}
+						>
+							{isDeleting ? "Deleting..." : "Delete Form"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</div>
 	);
 }
