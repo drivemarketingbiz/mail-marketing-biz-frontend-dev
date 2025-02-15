@@ -5,13 +5,14 @@ import { useQueryClient } from '@tanstack/react-query';
 
 export function useApiQuery<TData = unknown, TError = AxiosError>(
    key: string | string[],
-   url: string,
+   url: string | null,
    options?: Omit<UseQueryOptions<TData, TError>, 'queryKey' | 'queryFn'>,
    config?: AxiosRequestConfig
 ) {
    return useQuery<TData, TError>({
       queryKey: Array.isArray(key) ? key : [key],
       queryFn: async () => {
+         if (!url) return null as unknown as TData;
          const { data } = await api.get<TData>(url, config);
          return data;
       },

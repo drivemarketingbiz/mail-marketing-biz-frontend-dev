@@ -1,23 +1,16 @@
 "use client";
 
 import { Card } from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import { useState, useMemo } from "react";
-
-interface Conversation {
-	id: number;
-	name: string;
-	lastMessage: string;
-	avatar: string;
-	isActive?: boolean;
-}
+import { Conversation } from "../types";
 
 interface ConversationsListProps {
 	conversations: Conversation[];
-	onSelectConversation: (id: number) => void;
-	activeConversationId?: number;
+	onSelectConversation: (id: string) => void;
+	activeConversationId: string | null;
 }
 
 export function ConversationsList({
@@ -28,11 +21,19 @@ export function ConversationsList({
 	const [searchQuery, setSearchQuery] = useState("");
 
 	const filteredConversations = useMemo(() => {
-		return conversations.filter(
-			(conv) =>
-				conv.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-				conv.lastMessage.toLowerCase().includes(searchQuery.toLowerCase())
-		);
+		return conversations.filter((conv) => {
+			const searchTerms = [
+				conv.formSubmission.data.name,
+				conv.phoneNumber,
+				conv.formSubmission.data.email,
+			]
+				.filter(Boolean)
+				.map((term) => term.toString().toLowerCase());
+
+			return searchTerms.some((term) =>
+				term.includes(searchQuery.toLowerCase())
+			);
+		});
 	}, [conversations, searchQuery]);
 
 	return (
@@ -62,15 +63,22 @@ export function ConversationsList({
 								}`}
 							>
 								<Avatar>
-									<AvatarImage src={conv.avatar} />
 									<AvatarFallback>
-										{conv.name.slice(0, 2).toUpperCase()}
+										{(
+											(conv.formSubmission.data.name as string) ||
+											conv.phoneNumber
+										)
+											.slice(0, 2)
+											.toUpperCase()}
 									</AvatarFallback>
 								</Avatar>
 								<div className="flex-1 overflow-hidden">
-									<p className="font-medium">{conv.name}</p>
+									<p className="font-medium">
+										{(conv.formSubmission.data.name as string) ||
+											conv.phoneNumber}
+									</p>
 									<p className="truncate text-sm text-muted-foreground">
-										{conv.lastMessage}
+										{conv.isActive ? "Active" : "Inactive"} - {conv.phoneNumber}
 									</p>
 								</div>
 							</div>

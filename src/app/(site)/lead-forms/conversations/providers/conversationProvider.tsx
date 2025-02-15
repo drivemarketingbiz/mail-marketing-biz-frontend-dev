@@ -1,173 +1,45 @@
 "use client";
 
-import React, { createContext, useContext, useReducer, useEffect } from "react";
-import { ConversationState, Message, Conversation, Prospect } from "../types";
-import { subHours } from "date-fns";
+import React, {
+	createContext,
+	useContext,
+	useReducer,
+	useEffect,
+	useState,
+} from "react";
+import { ConversationState, Message, Conversation } from "../types";
+import { useApiQuery, useApiMutation } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
+import { useToast } from "@/components/ui/use-toast";
+import { useErrorToast } from "@/hooks/useErrorToast";
 
-// Dummy data
-const dummyConversations: Conversation[] = [
-	{
-		id: 1,
-		name: "John Smith",
-		lastMessage: "I'm interested in your services",
-		avatar: "/avatars/01.png",
-		lastMessageTime: subHours(new Date(), 1),
-		status: "online",
-	},
-	{
-		id: 2,
-		name: "Sarah Johnson",
-		lastMessage: "When can we schedule a demo?",
-		avatar: "/avatars/02.png",
-		lastMessageTime: subHours(new Date(), 2),
-		status: "away",
-	},
-	{
-		id: 3,
-		name: "Michael Brown",
-		lastMessage: "Thanks for the information",
-		avatar: "/avatars/03.png",
-		lastMessageTime: subHours(new Date(), 3),
-		status: "offline",
-	},
-];
-
-const dummyMessages: Record<number, Message[]> = {
-	1: [
-		{
-			id: 1,
-			sender: "prospect",
-			message: "Hi, I'm interested in your services",
-			timestamp: subHours(new Date(), 2),
-			status: "read",
-		},
-		{
-			id: 2,
-			sender: "agent",
-			message: "Hello! Thank you for your interest. How can I help you today?",
-			timestamp: subHours(new Date(), 2),
-			status: "read",
-		},
-		{
-			id: 3,
-			sender: "prospect",
-			message: "I'd like to know more about your pricing plans",
-			timestamp: subHours(new Date(), 1),
-			status: "delivered",
-		},
-	],
-	2: [
-		{
-			id: 1,
-			sender: "prospect",
-			message: "When can we schedule a demo?",
-			timestamp: subHours(new Date(), 3),
-			status: "read",
-		},
-		{
-			id: 2,
-			sender: "agent",
-			message:
-				"I'd be happy to schedule a demo with you. What time works best for you?",
-			timestamp: subHours(new Date(), 3),
-			status: "read",
-		},
-	],
-	3: [
-		{
-			id: 1,
-			sender: "prospect",
-			message: "Thanks for the detailed information about your product",
-			timestamp: subHours(new Date(), 4),
-			status: "read",
-		},
-		{
-			id: 2,
-			sender: "agent",
-			message: "You're welcome! Let me know if you have any other questions.",
-			timestamp: subHours(new Date(), 4),
-			status: "read",
-		},
-		{
-			id: 3,
-			sender: "prospect",
-			message: "I'll discuss with my team and get back to you",
-			timestamp: subHours(new Date(), 3),
-			status: "read",
-		},
-	],
-};
-
-const dummyProspects: Record<number, Prospect> = {
-	1: {
-		id: 1,
-		name: "John Smith",
-		email: "john.smith@example.com",
-		phone: "+1 (555) 123-4567",
-		company: "Tech Solutions Inc.",
-		location: "New York, USA",
-		avatar: "/avatars/01.png",
-		formSubmitted: "Contact Sales Form",
-		submissionDate: subHours(new Date(), 3),
-		source: "LinkedIn",
-		status: "Active Lead",
-		tags: ["Enterprise", "High Priority"],
-	},
-	2: {
-		id: 2,
-		name: "Sarah Johnson",
-		email: "sarah.j@example.com",
-		phone: "+1 (555) 987-6543",
-		company: "Digital Innovations Ltd",
-		location: "San Francisco, USA",
-		avatar: "/avatars/02.png",
-		formSubmitted: "Demo Request Form",
-		submissionDate: subHours(new Date(), 4),
-		source: "Website",
-		status: "Hot Lead",
-		tags: ["Mid-Market", "Demo Scheduled"],
-	},
-	3: {
-		id: 3,
-		name: "Michael Brown",
-		email: "m.brown@example.com",
-		phone: "+1 (555) 456-7890",
-		company: "Global Systems Corp",
-		location: "Chicago, USA",
-		avatar: "/avatars/03.png",
-		formSubmitted: "Product Information Form",
-		submissionDate: subHours(new Date(), 5),
-		source: "Twitter",
-		status: "Warm Lead",
-		tags: ["SMB", "Product Interest"],
-	},
-};
+interface ConversationProviderProps {
+	children: React.ReactNode;
+	initialConversationId?: string;
+}
 
 const initialState: ConversationState = {
-	conversations: dummyConversations,
-	activeConversation: 1,
-	messages: dummyMessages,
-	prospects: dummyProspects,
+	conversations: [],
+	activeConversation: null,
+	messages: {},
 	isLoading: false,
+	isLoadingMessages: false,
 	error: null,
 };
 
 type Action =
-	| { type: "SET_ACTIVE_CONVERSATION"; payload: number }
+	| { type: "SET_ACTIVE_CONVERSATION"; payload: string | null }
 	| {
 			type: "ADD_MESSAGE";
-			payload: { conversationId: number; message: Message };
+			payload: { conversationId: string; message: Message };
 	  }
 	| { type: "SET_LOADING"; payload: boolean }
+	| { type: "SET_LOADING_MESSAGES"; payload: boolean }
 	| { type: "SET_ERROR"; payload: string | null }
 	| { type: "SET_CONVERSATIONS"; payload: Conversation[] }
 	| {
 			type: "SET_MESSAGES";
-			payload: { conversationId: number; messages: Message[] };
-	  }
-	| {
-			type: "SET_PROSPECT";
-			payload: { conversationId: number; prospect: Prospect };
+			payload: { conversationId: string; messages: Message[] };
 	  };
 
 function conversationReducer(
@@ -176,7 +48,7 @@ function conversationReducer(
 ): ConversationState {
 	switch (action.type) {
 		case "SET_ACTIVE_CONVERSATION":
-			return { ...state, activeConversation: action.payload };
+			return { ...state, activeConversation: action.payload, error: null };
 		case "ADD_MESSAGE":
 			return {
 				...state,
@@ -190,6 +62,8 @@ function conversationReducer(
 			};
 		case "SET_LOADING":
 			return { ...state, isLoading: action.payload };
+		case "SET_LOADING_MESSAGES":
+			return { ...state, isLoadingMessages: action.payload };
 		case "SET_ERROR":
 			return { ...state, error: action.payload };
 		case "SET_CONVERSATIONS":
@@ -202,14 +76,6 @@ function conversationReducer(
 					[action.payload.conversationId]: action.payload.messages,
 				},
 			};
-		case "SET_PROSPECT":
-			return {
-				...state,
-				prospects: {
-					...state.prospects,
-					[action.payload.conversationId]: action.payload.prospect,
-				},
-			};
 		default:
 			return state;
 	}
@@ -220,26 +86,130 @@ const ConversationContext = createContext<
 			state: ConversationState;
 			dispatch: React.Dispatch<Action>;
 			sendMessage: (message: string) => void;
+			isSendingMessage: boolean;
 	  }
 	| undefined
 >(undefined);
 
 export function ConversationProvider({
 	children,
-}: {
-	children: React.ReactNode;
-}) {
-	const [state, dispatch] = useReducer(conversationReducer, initialState);
+	initialConversationId,
+}: ConversationProviderProps) {
+	const [state, dispatch] = useReducer(conversationReducer, {
+		...initialState,
+		activeConversation: initialConversationId || null,
+	});
+	const { toast } = useToast();
+	const showErrorToast = useErrorToast();
+
+	const { data: conversations, isFetching: isFetchingConversations } =
+		useApiQuery<Response<Conversation[]>>(
+			["conversations"],
+			"/sms/conversations"
+		);
+
+	const {
+		data: conversationMessages,
+		isFetching: isFetchingConversationMessages,
+		error: messagesError,
+	} = useApiQuery<Response<Message[]>>(
+		["conversationMessages", state.activeConversation || ""],
+		typeof state.activeConversation === "string"
+			? `/sms/conversations/${state.activeConversation}/messages`
+			: null,
+		{
+			enabled: !!state.activeConversation,
+		}
+	);
+
+	const { mutate: sendMessageMutation, isPending: isSendingMessage } =
+		useApiMutation<Response<Message>, { content: string }, { id: string }>(
+			(params) => `/sms/conversations/${params.id}/messages`,
+			"POST",
+			{
+				onSuccess: (data) => {
+					dispatch({
+						type: "SET_MESSAGES",
+						payload: {
+							conversationId: state.activeConversation!,
+							messages: state.messages[state.activeConversation!].map((msg) =>
+								msg.twilioStatus === "sending" ? data.data : msg
+							),
+						},
+					});
+				},
+				onError: (error) => {
+					showErrorToast(error);
+				},
+			}
+		);
+
+	useEffect(() => {
+		dispatch({
+			type: "SET_LOADING",
+			payload: isFetchingConversations,
+		});
+	}, [isFetchingConversations]);
+
+	useEffect(() => {
+		dispatch({
+			type: "SET_LOADING_MESSAGES",
+			payload: isFetchingConversationMessages,
+		});
+	}, [isFetchingConversationMessages]);
+
+	useEffect(() => {
+		if (conversations?.data) {
+			dispatch({ type: "SET_CONVERSATIONS", payload: conversations.data });
+
+			// If we have an initialConversationId, validate it exists
+			if (
+				initialConversationId &&
+				!conversations.data.find((c) => c.id === initialConversationId)
+			) {
+				dispatch({
+					type: "SET_ERROR",
+					payload: "Conversation not found",
+				});
+			}
+		}
+	}, [conversations, initialConversationId]);
+
+	useEffect(() => {
+		if (conversationMessages?.data && state.activeConversation) {
+			dispatch({
+				type: "SET_MESSAGES",
+				payload: {
+					conversationId: state.activeConversation,
+					messages: conversationMessages.data,
+				},
+			});
+		}
+	}, [conversationMessages, state.activeConversation]);
+
+	useEffect(() => {
+		if (messagesError) {
+			dispatch({
+				type: "SET_ERROR",
+				payload:
+					messagesError.message ||
+					"An error occurred while loading the conversation",
+			});
+		}
+	}, [messagesError]);
 
 	const sendMessage = async (message: string) => {
 		if (!state.activeConversation) return;
 
 		const newMessage: Message = {
-			id: Date.now(),
-			sender: "agent",
-			message,
-			timestamp: new Date(),
-			status: "sent",
+			id: Date.now().toString(),
+			conversationId: state.activeConversation,
+			content: message,
+			direction: "outbound",
+			senderIdentifier: "system",
+			sentAt: new Date().toISOString(),
+			twilioMessageId: "",
+			twilioStatus: "sending",
 		};
 
 		dispatch({
@@ -250,35 +220,16 @@ export function ConversationProvider({
 			},
 		});
 
-		// Here you would typically make an API call to send the message
-		// For now, we'll just simulate a delay and update the message status
-		setTimeout(() => {
-			newMessage.status = "delivered";
-			dispatch({
-				type: "SET_MESSAGES",
-				payload: {
-					conversationId: state.activeConversation!,
-					messages: state.messages[state.activeConversation!].map((msg) =>
-						msg.id === newMessage.id ? newMessage : msg
-					),
-				},
-			});
-		}, 1000);
+		sendMessageMutation({
+			params: { id: state.activeConversation },
+			body: { content: message },
+		});
 	};
 
-	// In a real application, you would fetch data here
-	useEffect(() => {
-		// Simulate API calls to fetch initial data
-		dispatch({ type: "SET_LOADING", payload: true });
-
-		// Simulate API delay
-		setTimeout(() => {
-			dispatch({ type: "SET_LOADING", payload: false });
-		}, 1000);
-	}, []);
-
 	return (
-		<ConversationContext.Provider value={{ state, dispatch, sendMessage }}>
+		<ConversationContext.Provider
+			value={{ state, dispatch, sendMessage, isSendingMessage }}
+		>
 			{children}
 		</ConversationContext.Provider>
 	);
