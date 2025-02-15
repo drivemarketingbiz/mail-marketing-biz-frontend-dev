@@ -9,6 +9,7 @@ import { Response } from "@/interfaces/response";
 import { Conversation } from "../conversations/types";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export function ActiveConversationsList() {
 	const router = useRouter();
@@ -42,6 +43,47 @@ export function ActiveConversationsList() {
 							</Card>
 						))}
 				</div>
+			</div>
+		);
+	}
+
+	if (
+		!isFetching &&
+		(!conversationsData?.data || conversationsData.data.length === 0)
+	) {
+		return (
+			<div className="space-y-6">
+				<div className="flex items-center justify-between">
+					<div>
+						<h2 className="text-2xl font-semibold tracking-tight">
+							Active Conversations
+						</h2>
+						<p className="text-sm text-muted-foreground">
+							Manage and track your lead conversations
+						</p>
+					</div>
+				</div>
+
+				<Card className="w-full">
+					<div className="flex flex-col items-center justify-center py-12 px-4">
+						<div className="p-4 rounded-full bg-primary/10 text-primary mb-4">
+							<MessageSquare className="w-8 h-8" />
+						</div>
+						<h3 className="text-lg font-semibold mb-2">
+							No Active Conversations
+						</h3>
+						<p className="text-sm text-muted-foreground text-center max-w-sm mb-6">
+							When leads start engaging with your forms, their conversations
+							will appear here
+						</p>
+						<Link href="/lead-forms/builder">
+							<Button variant="outline" className="gap-2">
+								<ArrowRight className="h-4 w-4" />
+								Create a Form to Get Started
+							</Button>
+						</Link>
+					</div>
+				</Card>
 			</div>
 		);
 	}

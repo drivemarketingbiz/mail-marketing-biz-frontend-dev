@@ -11,6 +11,7 @@ import {
 	Area,
 	AreaChart,
 } from "recharts";
+import { TrendingUp } from "lucide-react";
 
 const CustomTooltip = ({ active, payload, label }: any) => {
 	if (active && payload && payload.length) {
@@ -42,9 +43,37 @@ export function FormSubmissionsChart({
 }) {
 	const stats = recentSubmissions ?? [];
 
+	// Check if all submissions are 0
+	const hasNoSubmissions = stats.every((day) => day.submissions === 0);
+
 	const formatDate = (date: string) => {
 		return format(new Date(date), "MMM d");
 	};
+
+	if (
+		!loading &&
+		(!recentSubmissions || recentSubmissions.length === 0 || hasNoSubmissions)
+	) {
+		return (
+			<Card className="w-full">
+				<CardHeader>
+					<CardTitle>Recent Form Submissions</CardTitle>
+				</CardHeader>
+				<CardContent>
+					<div className="h-[300px] flex flex-col items-center justify-center">
+						<div className="p-4 rounded-full bg-primary/10 text-primary mb-4">
+							<TrendingUp className="w-8 h-8" />
+						</div>
+						<h3 className="text-lg font-semibold mb-2">No Submissions Yet</h3>
+						<p className="text-sm text-muted-foreground text-center max-w-sm">
+							Once your forms start receiving submissions, you'll see the data
+							visualized here
+						</p>
+					</div>
+				</CardContent>
+			</Card>
+		);
+	}
 
 	return (
 		<Card className="w-full">

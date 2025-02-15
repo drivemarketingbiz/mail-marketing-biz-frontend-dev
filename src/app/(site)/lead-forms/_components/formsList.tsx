@@ -20,6 +20,7 @@ import {
 	Copy,
 	Pencil,
 	Trash2,
+	PlusIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,7 @@ import { SiFormstack } from "react-icons/si";
 import { MdOutlineForum } from "react-icons/md";
 import { TbActivityHeartbeat } from "react-icons/tb";
 import { CalendarIcon } from "lucide-react";
+import { LuLayoutTemplate } from "react-icons/lu";
 
 interface Form {
 	id: string;
@@ -179,8 +181,22 @@ export function FormsList() {
 								/>
 							))
 					) : filteredForms?.length === 0 ? (
-						<div className="col-span-full text-center py-8 text-muted-foreground">
-							No forms found
+						<div className="col-span-full flex flex-col items-center justify-center py-12 px-4 border rounded-xl bg-card">
+							<div className="p-4 rounded-full bg-primary/10 text-primary mb-4">
+								<LuLayoutTemplate className="w-8 h-8" />
+							</div>
+							<h3 className="text-lg font-semibold mb-2">No Forms Found</h3>
+							<p className="text-sm text-muted-foreground text-center max-w-sm mb-6">
+								{searchQuery || statusFilter.length > 0
+									? "Try adjusting your search or filters to find what you're looking for"
+									: "Get started by creating your first lead capture form"}
+							</p>
+							<Link href="/lead-forms/builder">
+								<Button className="gap-2">
+									<PlusIcon className="h-4 w-4" />
+									Create Your First Form
+								</Button>
+							</Link>
 						</div>
 					) : (
 						filteredForms?.map((form) => (
