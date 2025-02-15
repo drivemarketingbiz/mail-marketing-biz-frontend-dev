@@ -13,8 +13,8 @@ import { ClipLoader } from "react-spinners";
 interface ChatInterfaceProps {
 	messages: Message[];
 	onSendMessage: (message: string) => void;
-	submitterName: string;
-	submitterEmail?: string;
+	submitterName: string | undefined;
+	submitterEmail: string | undefined;
 	isSending?: boolean;
 	isLoadingMessages?: boolean;
 }
@@ -48,9 +48,7 @@ export function ChatInterface({
 			<div className="border-b p-4">
 				<div className="flex items-center gap-2">
 					<Avatar className="h-8 w-8">
-						<AvatarFallback>
-							{submitterName.slice(0, 2).toUpperCase()}
-						</AvatarFallback>
+						<AvatarFallback>{submitterName?.slice(0, 2)}</AvatarFallback>
 					</Avatar>
 					<div>
 						<h2 className="font-semibold">{submitterName}</h2>
@@ -78,9 +76,7 @@ export function ChatInterface({
 							>
 								{message.direction === "inbound" && (
 									<Avatar className="h-6 w-6">
-										<AvatarFallback>
-											{submitterName.slice(0, 2).toUpperCase()}
-										</AvatarFallback>
+										<AvatarFallback>{submitterName}</AvatarFallback>
 									</Avatar>
 								)}
 								<div

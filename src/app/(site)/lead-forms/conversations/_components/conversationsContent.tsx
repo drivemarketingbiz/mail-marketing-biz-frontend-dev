@@ -7,11 +7,10 @@ import { AlertCircle } from "lucide-react";
 import { useConversation } from "../providers/conversationProvider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/navigation";
-import { ClipLoader } from "react-spinners";
 
 export default function ConversationsContent() {
 	const router = useRouter();
-	const { state, dispatch, sendMessage, isSendingMessage } = useConversation();
+	const { state, sendMessage, isSendingMessage } = useConversation();
 	const activeConversation = state.activeConversation
 		? state.conversations.find((conv) => conv.id === state.activeConversation)
 		: null;
@@ -62,16 +61,12 @@ export default function ConversationsContent() {
 					<ChatInterface
 						messages={activeMessages}
 						onSendMessage={sendMessage}
-						submitterName={
-							activeConversation.formSubmission.data[
-								"d686001b-e577-4fa2-a688-4b3c1a023554"
-							] as string
-						}
-						submitterEmail={
-							activeConversation.formSubmission.data[
-								"46eb5e1a-c07f-402e-9805-738a11f8e511"
-							] as string
-						}
+						submitterName={activeConversation.formSubmission.data.fields[
+							"Full Name"
+						].value.toString()}
+						submitterEmail={activeConversation.formSubmission.data.fields[
+							"Email Address"
+						].value.toString()}
 						isSending={isSendingMessage}
 						isLoadingMessages={state.isLoadingMessages}
 					/>

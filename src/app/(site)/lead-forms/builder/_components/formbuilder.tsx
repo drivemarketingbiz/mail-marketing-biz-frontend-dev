@@ -18,7 +18,6 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
-import { Editor } from "@/components/editor";
 import { useToast } from "@/components/ui/use-toast";
 import { LuLayoutTemplate, LuSettings2 } from "react-icons/lu";
 import { RiDragMove2Line } from "react-icons/ri";
@@ -58,7 +57,6 @@ import { mapElementType } from "@/utils";
 const formSchema = z.object({
 	name: z.string().min(2, "Form name must be at least 2 characters"),
 	webhookUrl: z.string().url().optional(),
-	initialSmsTemplate: z.string().optional(),
 	complianceMessage: z.string().min(1, "Compliance message is required"),
 	elements: z.array(
 		z.object({
@@ -988,26 +986,6 @@ export default function FormBuilder({
 													<FormDescription className="text-xs">
 														Receive form submissions in real-time
 													</FormDescription>
-													<FormMessage />
-												</FormItem>
-											)}
-										/>
-
-										<FormField
-											control={form.control}
-											name="initialSmsTemplate"
-											render={({ field }) => (
-												<FormItem>
-													<FormLabel className="text-sm font-medium">
-														Initial SMS Template
-													</FormLabel>
-													<FormControl>
-														<Editor
-															value={field.value || ""}
-															onChange={field.onChange}
-															placeholder="Enter SMS template..."
-														/>
-													</FormControl>
 													<FormMessage />
 												</FormItem>
 											)}

@@ -14,12 +14,21 @@ export interface Conversation {
 interface FormSubmission {
    id: string;
    formId: string;
-   data: FormSubmissionData;
+   data: {
+      fields: {
+         [key: string]: {
+            type: string;
+            value: string | string[] | boolean | number;
+         }
+      }
+      raw: {
+         [key: string]: {
+            type: string;
+            value: string | string[] | boolean | number;
+         }
+      };
+   };
    submittedAt: string;
-}
-
-interface FormSubmissionData {
-   [key: string]: string | string[] | boolean | number;
 }
 
 export interface Message {
