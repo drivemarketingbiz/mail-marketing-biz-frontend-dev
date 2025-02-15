@@ -140,6 +140,13 @@ export default function FormView() {
 						<Pencil className="h-4 w-4" />
 						Edit Form
 					</Button>
+					<Button
+						onClick={() => router.push(`/lead-forms/${form.id}/submissions`)}
+						className="gap-2"
+					>
+						<Eye className="h-4 w-4" />
+						View Submissions
+					</Button>
 				</div>
 			</PageHeader>
 

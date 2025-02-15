@@ -5,13 +5,13 @@ export interface Conversation {
    isActive: boolean;
    userId: string;
    formSubmissionId: string;
-   formSubmission: FormSubmission;
+   formSubmission: Submission;
    phoneNumber: string;
    twilioConversationSid: string;
    latestMessage?: Message;
 }
 
-interface FormSubmission {
+export interface Submission {
    id: string;
    formId: string;
    data: {
