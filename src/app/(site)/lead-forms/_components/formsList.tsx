@@ -5,23 +5,13 @@ import { Badge } from "@/components/ui/badge";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
-	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { format } from "date-fns";
 import { useState } from "react";
-import {
-	Search,
-	Filter,
-	MoreVertical,
-	Eye,
-	Copy,
-	Pencil,
-	Trash2,
-	PlusIcon,
-} from "lucide-react";
+import { Search, Filter, Eye, Pencil, PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { SiFormstack } from "react-icons/si";
@@ -281,28 +271,6 @@ export function FormsList() {
 													Edit Form
 												</Button>
 											</Link>
-											<DropdownMenu>
-												<DropdownMenuTrigger asChild>
-													<Button variant="outline" size="sm" className="gap-2">
-														<MoreVertical className="h-4 w-4" />
-														Actions
-													</Button>
-												</DropdownMenuTrigger>
-												<DropdownMenuContent align="end" className="w-[160px]">
-													<DropdownMenuItem>
-														<Eye className="h-4 w-4 mr-2" />
-														Preview
-													</DropdownMenuItem>
-													<DropdownMenuItem>
-														<Copy className="h-4 w-4 mr-2" />
-														Share Link
-													</DropdownMenuItem>
-													<DropdownMenuItem className="text-destructive">
-														<Trash2 className="h-4 w-4 mr-2" />
-														Delete Form
-													</DropdownMenuItem>
-												</DropdownMenuContent>
-											</DropdownMenu>
 										</div>
 									</div>
 								</div>
