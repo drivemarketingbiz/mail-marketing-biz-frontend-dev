@@ -57,6 +57,7 @@ export interface FormSettingsResponse {
    submitButtonText: string;
    successMessage: string;
    redirectUrl?: string;
+   webhookUrl?: string;
 }
 
 export interface FormEmbedSettingsResponse {

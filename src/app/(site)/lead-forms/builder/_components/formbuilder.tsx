@@ -326,6 +326,7 @@ export default function FormBuilder({
 				successMessage: formData?.data?.form.settings.successMessage ?? "",
 				redirectUrl: formData?.data?.form.settings.redirectUrl ?? "",
 			},
+			webhookUrl: formData?.data?.form.settings.webhookUrl ?? "",
 		},
 	});
 
@@ -427,6 +428,7 @@ export default function FormBuilder({
 				submitButtonText: data.settings.submitButtonText,
 				successMessage: data.settings.successMessage,
 				redirectUrl: data.settings.redirectUrl,
+				webhookUrl: data.webhookUrl,
 			},
 		};
 
