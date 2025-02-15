@@ -8,6 +8,7 @@ export interface Conversation {
    formSubmission: FormSubmission;
    phoneNumber: string;
    twilioConversationSid: string;
+   latestMessage?: Message;
 }
 
 interface FormSubmission {
@@ -30,22 +31,6 @@ export interface Message {
    sentAt: string;
    twilioMessageId: string;
    twilioStatus: string;
-}
-
-export interface Prospect {
-   id: string;
-   name: string;
-   email: string;
-   phone: string;
-   company: string;
-   location: string;
-   avatar?: string;
-   formSubmitted: string;
-   submissionDate: Date;
-   source?: string;
-   status?: string;
-   tags?: string[];
-   customFields?: Record<string, string>;
 }
 
 export interface ConversationState {
