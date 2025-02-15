@@ -73,14 +73,6 @@ export default function Dashboard() {
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
 			<PageHeader title="Dashboard" />
 
-			<iframe
-				src="http://localhost:5000/api/public/forms/render/112f5360-7558-4d9b-b7f0-4dfb9041976e"
-				style={{ width: "100%", border: "none", minHeight: "500px" }}
-				title="Contact Form"
-				loading="lazy"
-				allow="fullscreen"
-			></iframe>
-
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
 				{KPIs.map((kpi, index) => (
 					<KPICard kpi={kpi} key={index} />

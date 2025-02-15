@@ -318,6 +318,7 @@ export default function FormBuilder({
 						placeholder: element.placeholder,
 						order: index,
 						settings: element.settings,
+						options: element.settings?.options?.map((opt) => opt.value),
 				  }))
 				: [],
 			settings: {

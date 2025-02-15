@@ -7,7 +7,8 @@ export function mapElementType(type: string): "text" | "multipleChoice" | "phone
       email: "text",
       textarea: "text",
       phone: "phone",
-      calendar: "calendar"
+      calendar: "calendar",
+      multipleChoice: "multipleChoice",
    };
    return typeMap[type] || "text";
 }
