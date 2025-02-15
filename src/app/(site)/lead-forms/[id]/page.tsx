@@ -51,11 +51,14 @@ interface FormData {
 			required: boolean;
 			order: number;
 			placeholder?: string;
-			options?: string[];
+			options?: Array<{ label: string; value: string }>;
 			calendarConfig?: {
 				bookingLink?: string;
 				duration?: number;
 				description?: string;
+			};
+			settings?: {
+				options?: Array<{ label: string; value: string }>;
 			};
 		}>;
 		status: "draft" | "published";
@@ -248,16 +251,28 @@ export default function FormView() {
 							<CardDescription>Preview of your form fields</CardDescription>
 						</CardHeader>
 						<CardContent className="space-y-6">
-							{form.elements.map((element, index) => (
-								<div key={element.id} className="relative">
-									<div className="absolute -left-4 top-1/2 -translate-y-1/2">
-										<Badge variant="outline" className="rounded-full">
-											{index + 1}
-										</Badge>
+							{form.elements.map((element, index) => {
+								console.log("Element:", element);
+								console.log("Element options:", element.options);
+
+								return (
+									<div key={element.id} className="relative">
+										<div className="absolute -left-4 top-1/2 -translate-y-1/2">
+											<Badge variant="outline" className="rounded-full">
+												{index + 1}
+											</Badge>
+										</div>
+										<ElementPreview
+											element={{
+												...element,
+												options: element.settings?.options?.map((opt) =>
+													typeof opt === "string" ? opt : opt.label || opt.value
+												),
+											}}
+										/>
 									</div>
-									<ElementPreview element={element} />
-								</div>
-							))}
+								);
+							})}
 						</CardContent>
 					</Card>
 

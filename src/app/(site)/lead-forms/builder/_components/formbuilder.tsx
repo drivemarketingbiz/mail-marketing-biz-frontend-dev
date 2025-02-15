@@ -411,6 +411,10 @@ export default function FormBuilder({
 								meetingDescription: element.calendarConfig?.description,
 								availabilityWindow: element.calendarConfig?.availabilityWindow,
 						  }
+						: element.type === "multipleChoice"
+						? {
+								options: element.options,
+						  }
 						: undefined,
 			})),
 			theme: {
