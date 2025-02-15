@@ -3,11 +3,12 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { format } from "date-fns";
-import { Clock, MessageSquare } from "lucide-react";
+import { ArrowRight, Clock, MessageSquare } from "lucide-react";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { Conversation } from "../conversations/types";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 
 export function ActiveConversationsList() {
 	const router = useRouter();
@@ -56,6 +57,14 @@ export function ActiveConversationsList() {
 						Manage and track your lead conversations
 					</p>
 				</div>
+
+				<Button
+					variant="default"
+					onClick={() => router.push("/lead-forms/conversations")}
+					icon={<ArrowRight className="h-4 w-4" />}
+				>
+					View All Conversations
+				</Button>
 			</div>
 
 			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
