@@ -11,7 +11,7 @@ interface ConversationPageProps {
 
 export default function ConversationPage({ params }: ConversationPageProps) {
 	if (!params.id) {
-		redirect("/lead-forms/conversations");
+		redirect("/conversations");
 	}
 
 	return (

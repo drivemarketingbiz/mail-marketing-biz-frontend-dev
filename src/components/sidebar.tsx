@@ -18,7 +18,7 @@ import { deleteCookie } from "cookies-next";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { siteConfig } from "@/config/site";
-import { TbHomeFilled } from "react-icons/tb";
+import { TbHomeFilled, TbMessageFilled } from "react-icons/tb";
 import { MdAttachEmail, MdOutlineAutoMode } from "react-icons/md";
 import { MdEmail } from "react-icons/md";
 import { MdMarkEmailRead } from "react-icons/md";
@@ -49,6 +49,11 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 				icon: SiFormstack,
 				label: "Lead Forms",
 				href: "/lead-forms",
+			},
+			{
+				icon: TbMessageFilled,
+				label: "Form Conversations",
+				href: "/conversations",
 			},
 		],
 	},

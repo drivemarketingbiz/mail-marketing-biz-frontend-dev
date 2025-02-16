@@ -44,7 +44,7 @@ export default function ConversationsContent() {
 	}
 
 	const handleConversationSelect = (id: string) => {
-		router.push(`/lead-forms/conversations/${id}`);
+		router.push(`/conversations/${id}`);
 	};
 
 	return (

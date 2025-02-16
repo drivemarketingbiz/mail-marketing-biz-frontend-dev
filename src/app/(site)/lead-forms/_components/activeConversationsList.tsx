@@ -6,7 +6,7 @@ import { format } from "date-fns";
 import { ArrowRight, Clock, MessageSquare } from "lucide-react";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
-import { Conversation } from "../conversations/types";
+import { Conversation } from "../../conversations/types";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -102,7 +102,7 @@ export function ActiveConversationsList() {
 
 				<Button
 					variant="default"
-					onClick={() => router.push("/lead-forms/conversations")}
+					onClick={() => router.push("/conversations")}
 					icon={<ArrowRight className="h-4 w-4" />}
 				>
 					View All Conversations
@@ -115,7 +115,7 @@ export function ActiveConversationsList() {
 						key={conversation.id}
 						className="group relative overflow-hidden hover:shadow-lg transition-all duration-200 cursor-pointer"
 						onClick={() => {
-							router.push(`/lead-forms/conversations/${conversation.id}`);
+							router.push(`/conversations/${conversation.id}`);
 						}}
 					>
 						<div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary/40 via-primary/60 to-primary/40" />

@@ -20,7 +20,7 @@ import {
 import { useState } from "react";
 import { format } from "date-fns";
 import { Search, Filter, Download } from "lucide-react";
-import { Submission } from "../../../conversations/types";
+import { Submission } from "../../../../conversations/types";
 import { ClipLoader } from "react-spinners";
 
 interface FormSubmissionsListProps {

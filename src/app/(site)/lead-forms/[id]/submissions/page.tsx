@@ -5,7 +5,7 @@ import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import PageHeader from "@/components/pageheader";
 import { FormSubmissionsList } from "./_components/formSubmissionsList";
-import { Submission } from "../../conversations/types";
+import { Submission } from "../../../conversations/types";
 
 export default function FormSubmissionsPage() {
 	const params = useParams();
