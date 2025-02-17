@@ -2,7 +2,7 @@
 
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Phone, Mail, Building, MapPin, Calendar, Link } from "lucide-react";
+import { Phone, Mail, Building, MapPin, Link, User } from "lucide-react";
 import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 
@@ -30,21 +30,33 @@ export function ProspectDetails({ prospect }: ProspectDetailsProps) {
 				<h2 className="font-semibold">Prospect Details</h2>
 			</div>
 			<div className="flex-1 overflow-y-auto p-4">
-				<div className="mb-6 text-center">
-					<Avatar className="mx-auto mb-2 h-20 w-20">
-						<AvatarImage src={prospect.avatar} />
-						<AvatarFallback>
-							{prospect.name.slice(0, 2).toUpperCase()}
-						</AvatarFallback>
-					</Avatar>
-					<h2 className="text-xl font-semibold">{prospect.name}</h2>
-					<p className="text-sm text-muted-foreground">{prospect.company}</p>
-					{prospect.status && (
-						<Badge variant="secondary" className="mt-2">
-							{prospect.status}
-						</Badge>
-					)}
-				</div>
+				{!prospect ? (
+					<div className="flex flex-col items-center justify-center h-full py-12">
+						<User className="h-12 w-12 text-muted-foreground mb-4" />
+						<h3 className="text-lg font-medium mb-1">
+							No Prospect Information
+						</h3>
+						<p className="text-sm text-muted-foreground text-center max-w-xs">
+							Prospect details will appear here when a conversation is selected
+						</p>
+					</div>
+				) : (
+					<div className="mb-6 text-center">
+						<Avatar className="mx-auto mb-2 h-20 w-20">
+							<AvatarImage src={prospect.avatar} />
+							<AvatarFallback>
+								{prospect.name.slice(0, 2).toUpperCase()}
+							</AvatarFallback>
+						</Avatar>
+						<h2 className="text-xl font-semibold">{prospect.name}</h2>
+						<p className="text-sm text-muted-foreground">{prospect.company}</p>
+						{prospect.status && (
+							<Badge variant="secondary" className="mt-2">
+								{prospect.status}
+							</Badge>
+						)}
+					</div>
+				)}
 
 				<div className="space-y-4">
 					<div className="flex items-center gap-2">

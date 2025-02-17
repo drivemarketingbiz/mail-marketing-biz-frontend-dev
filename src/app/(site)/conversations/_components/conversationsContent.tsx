@@ -3,7 +3,7 @@
 import { ConversationsList } from "./conversationsList";
 import { ChatInterface } from "./chatInterface";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, MessageSquare } from "lucide-react";
 import { useConversation } from "../providers/conversationProvider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/navigation";
@@ -71,10 +71,17 @@ export default function ConversationsContent() {
 						isLoadingMessages={state.isLoadingMessages}
 					/>
 				) : (
-					<div className="flex h-full items-center justify-center">
-						<p className="text-muted-foreground">
-							Select a conversation to start chatting
-						</p>
+					<div className="flex flex-col items-center justify-center h-full">
+						<div className="max-w-md text-center space-y-4">
+							<MessageSquare className="h-12 w-12 text-muted-foreground mx-auto" />
+							<h2 className="text-2xl font-semibold tracking-tight">
+								No Conversation Selected
+							</h2>
+							<p className="text-muted-foreground">
+								Select a conversation from the list or start a new one to begin
+								messaging.
+							</p>
+						</div>
 					</div>
 				)}
 			</div>

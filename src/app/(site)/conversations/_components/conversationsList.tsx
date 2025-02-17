@@ -3,7 +3,7 @@
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
+import { Search, MessageSquare } from "lucide-react";
 import { useState, useMemo } from "react";
 import { Conversation } from "../types";
 
@@ -84,8 +84,16 @@ export function ConversationsList({
 							</div>
 						))
 					) : (
-						<div className="flex h-32 items-center justify-center text-muted-foreground">
-							No conversations found
+						<div className="flex flex-col items-center justify-center h-full py-12">
+							<MessageSquare className="h-12 w-12 text-muted-foreground mb-4" />
+							<h3 className="text-lg font-medium mb-1">
+								No Conversations Found
+							</h3>
+							<p className="text-sm text-muted-foreground text-center max-w-xs">
+								{searchQuery
+									? "No matches for your search"
+									: "Start a conversation to begin messaging"}
+							</p>
 						</div>
 					)}
 				</div>

@@ -52,7 +52,7 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 			},
 			{
 				icon: TbMessageFilled,
-				label: "Form Conversations",
+				label: "Conversations",
 				href: "/conversations",
 			},
 		],

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Send } from "lucide-react";
+import { Send, MessageSquare } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Message } from "../types";
@@ -63,7 +63,7 @@ export function ChatInterface({
 					<div className="flex h-full items-center justify-center">
 						<ClipLoader size={30} color="hsl(var(--primary))" />
 					</div>
-				) : (
+				) : messages.length > 0 ? (
 					<div className="space-y-4">
 						{messages.map((message) => (
 							<div
@@ -99,6 +99,14 @@ export function ChatInterface({
 									)}
 							</div>
 						))}
+					</div>
+				) : (
+					<div className="flex flex-col items-center justify-center h-full py-12">
+						<MessageSquare className="h-12 w-12 text-muted-foreground mb-4" />
+						<h3 className="text-lg font-medium mb-1">No Messages Yet</h3>
+						<p className="text-sm text-muted-foreground text-center max-w-xs">
+							Send your first message to start the conversation
+						</p>
 					</div>
 				)}
 			</div>
