@@ -1,14 +1,19 @@
 import { Separator } from "@/components/ui/separator";
 import SettingsForm from "./form";
 import TwilioSettings from "./_components/twilioSettings";
+import GoogleCalendarSettings from "./_components/googleCalendarSettings";
+import PageHeader from "@/components/pageheader";
 
 export default async function Settings() {
 	return (
-		<div className="p-5 flex-grow h-full flex flex-col items-start gap-8 rounded-lg overflow-y-auto w-full max-w-4xl">
-			<h1 className="text-3xl font-bold">Settings</h1>
-			<Separator />
-			<SettingsForm />
-			<TwilioSettings />
+		<div className="flex-grow h-full overflow-y-auto w-full">
+			<div className="w-full max-w-4xl flex flex-col gap-8">
+				<PageHeader title="Settings" />
+				<Separator />
+				<SettingsForm />
+				<TwilioSettings />
+				<GoogleCalendarSettings />
+			</div>
 		</div>
 	);
 }

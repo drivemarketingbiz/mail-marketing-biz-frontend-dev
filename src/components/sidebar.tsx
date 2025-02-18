@@ -8,11 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion } from "framer-motion";
 import { FiCornerUpLeft, FiCornerUpRight } from "react-icons/fi";
-import {
-	RiKey2Line,
-	RiLogoutCircleLine,
-	RiMoneyDollarCircleFill,
-} from "react-icons/ri";
+import { RiKey2Line, RiLogoutCircleLine } from "react-icons/ri";
 import { RiMenuFill } from "react-icons/ri";
 import { deleteCookie } from "cookies-next";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +23,9 @@ import { SiFormstack, SiScrapbox } from "react-icons/si";
 import { IoSettings } from "react-icons/io5";
 import { FaAngleRight } from "react-icons/fa6";
 import Image from "next/image";
+import { useApiQuery } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
+import { User } from "@/lib/getCurrentUser";
 
 type SidebarItem = {
 	icon: React.ComponentType<any>;
@@ -70,12 +69,12 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 			{ icon: MdOutlineAutoMode, label: "Warmup Email", href: "/warmup" },
 		],
 	},
-	{
-		name: "Billing",
-		items: [
-			{ icon: RiMoneyDollarCircleFill, label: "Billing", href: "/billing" },
-		],
-	},
+	// {
+	// 	name: "Billing",
+	// 	items: [
+	// 		{ icon: RiMoneyDollarCircleFill, label: "Billing", href: "/billing" },
+	// 	],
+	// },
 	{
 		name: "System",
 		items: [
@@ -96,6 +95,8 @@ const Sidebar = () => {
 		window.location.href = "/";
 	};
 
+	const { data: userData } = useApiQuery<Response<User>>(["user"], "/users/me");
+
 	const updatedSidebarGroups = sidebarGroups.map((group) => {
 		if (group.name === "Notifications") {
 			return {
@@ -106,6 +107,17 @@ const Sidebar = () => {
 				})),
 			};
 		}
+
+		if (
+			userData?.data?.email !== "jb@marketing.biz" &&
+			userData?.data?.email !== "Jb@marketing.biz"
+		) {
+			return {
+				...group,
+				items: group.items.filter((item) => item.label !== "Scraping"),
+			};
+		}
+
 		return group;
 	});
 
