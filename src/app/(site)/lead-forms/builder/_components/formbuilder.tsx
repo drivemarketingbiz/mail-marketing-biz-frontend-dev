@@ -56,7 +56,7 @@ import { mapElementType } from "@/utils";
 
 const formSchema = z.object({
 	name: z.string().min(2, "Form name must be at least 2 characters"),
-	webhookUrl: z.string().url().optional(),
+	webhookUrl: z.string().url().optional().or(z.literal("")),
 	complianceMessage: z.string().min(1, "Compliance message is required"),
 	elements: z.array(
 		z.object({
@@ -308,7 +308,7 @@ export default function FormBuilder({
 			name: formData?.data?.form.name ?? "",
 			complianceMessage:
 				formData?.data?.form.settings.complianceMessage ??
-				"You’ve agreed to receive text messages. Reply “STOP” if you’d like to no longer receive text messages.",
+				"You've agreed to receive text messages. Reply 'STOP' if you'd like to no longer receive text messages.",
 			elements: formData?.data?.form.elements
 				? formData?.data?.form.elements.map((element, index) => ({
 						id: element.id,
