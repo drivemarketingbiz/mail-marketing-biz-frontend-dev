@@ -341,22 +341,20 @@ export default function PreviewPage() {
 					</div>
 
 					{/* Progress indicator */}
-					<div className="mb-6">
-						<div className="flex items-center justify-between mb-2">
-							<span className="text-sm font-medium text-zinc-600">
-								Step {currentStep + 1} of {totalSteps}
-							</span>
-							<span className="text-sm text-zinc-500">
-								{Math.round(((currentStep + 1) / totalSteps) * 100)}% Complete
-							</span>
-						</div>
-						<div className="w-full bg-zinc-100 rounded-full h-1">
-							<div
-								className="h-1 rounded-full transition-all duration-300 bg-gradient-to-r from-[var(--theme-primary)] to-[var(--theme-secondary)]"
-								style={{
-									width: `${((currentStep + 1) / totalSteps) * 100}%`,
-								}}
-							/>
+					<div className="mb-6 flex justify-center">
+						<div className="flex items-center gap-2">
+							{Array.from({ length: totalSteps }).map((_, index) => (
+								<div
+									key={index}
+									className={`h-2 w-2 rounded-full transition-all duration-300 ${
+										index === currentStep
+											? "bg-[var(--theme-primary)]"
+											: index < currentStep
+											? "bg-[var(--theme-secondary)]"
+											: "bg-zinc-200"
+									}`}
+								/>
+							))}
 						</div>
 					</div>
 
