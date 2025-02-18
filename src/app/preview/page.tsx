@@ -11,7 +11,6 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { formatPhoneNumber } from "@/lib/utils";
-import { FiCalendar } from "react-icons/fi";
 
 interface PreviewData {
 	name: string;
@@ -44,6 +43,7 @@ interface FormData {
 
 export default function PreviewPage() {
 	const [previewData, setPreviewData] = useState<PreviewData | null>(null);
+	const [currentStep, setCurrentStep] = useState(0);
 	const { toast } = useToast();
 
 	const createFormSchema = (elements: PreviewData["elements"]) => {
@@ -274,6 +274,43 @@ export default function PreviewPage() {
 		}
 	};
 
+	const totalSteps = previewData?.elements
+		? Math.ceil(previewData.elements.length / 2)
+		: 1;
+
+	const getCurrentStepElements = () => {
+		if (!previewData?.elements) return [];
+		const startIndex = currentStep * 2;
+		return previewData.elements.slice(startIndex, startIndex + 2);
+	};
+
+	const handleNext = async () => {
+		const currentElements = getCurrentStepElements();
+		const currentElementIds = currentElements.map((el) => el.id);
+
+		// Trigger validation for current step fields
+		const isValid = await form.trigger(currentElementIds);
+
+		if (!isValid) {
+			return;
+		}
+
+		const currentStepData: { [key: string]: any } = {};
+		currentElementIds.forEach((id) => {
+			currentStepData[id] = form.getValues(id);
+		});
+
+		if (currentStep === totalSteps - 1) {
+			await onSubmit();
+		} else {
+			setCurrentStep((prev) => prev + 1);
+		}
+	};
+
+	const handleBack = () => {
+		setCurrentStep((prev) => Math.max(0, prev - 1));
+	};
+
 	if (!previewData) {
 		return (
 			<div className="min-h-screen flex items-center justify-center bg-muted/10">
@@ -303,18 +340,57 @@ export default function PreviewPage() {
 						<div className="mt-2 h-1 w-20 bg-gradient-to-r from-[var(--theme-primary)] to-[var(--theme-secondary)]" />
 					</div>
 
-					<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-						{previewData.elements.map((element) => (
-							<div key={element.id}>{renderFormElement(element)}</div>
-						))}
+					{/* Progress indicator */}
+					<div className="mb-6">
+						<div className="flex items-center justify-between mb-2">
+							<span className="text-sm font-medium text-zinc-600">
+								Step {currentStep + 1} of {totalSteps}
+							</span>
+							<span className="text-sm text-zinc-500">
+								{Math.round(((currentStep + 1) / totalSteps) * 100)}% Complete
+							</span>
+						</div>
+						<div className="w-full bg-zinc-100 rounded-full h-1">
+							<div
+								className="h-1 rounded-full transition-all duration-300 bg-gradient-to-r from-[var(--theme-primary)] to-[var(--theme-secondary)]"
+								style={{
+									width: `${((currentStep + 1) / totalSteps) * 100}%`,
+								}}
+							/>
+						</div>
+					</div>
 
-						<Button
-							type="submit"
-							className="w-full mt-8 bg-[var(--theme-primary)] hover:bg-[var(--theme-secondary)] text-white transition-all duration-300"
-							disabled={form.formState.isSubmitting}
-						>
-							{form.formState.isSubmitting ? "Submitting..." : "Submit Form"}
-						</Button>
+					<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+						{/* Form elements for current step */}
+						<div className="space-y-6">
+							{getCurrentStepElements().map((element) => (
+								<div key={element.id}>{renderFormElement(element)}</div>
+							))}
+						</div>
+
+						{/* Navigation buttons */}
+						<div className="flex justify-between gap-4 pt-4">
+							<Button
+								type="button"
+								variant="outline"
+								onClick={handleBack}
+								disabled={currentStep === 0}
+								className="flex-1"
+							>
+								Back
+							</Button>
+							<Button
+								type="button"
+								onClick={handleNext}
+								className="flex-1 bg-[var(--theme-primary)] hover:bg-[var(--theme-secondary)] text-white transition-all duration-300"
+							>
+								{currentStep === totalSteps - 1
+									? form.formState.isSubmitting
+										? "Submitting..."
+										: "Submit Form"
+									: "Next"}
+							</Button>
+						</div>
 					</form>
 				</div>
 			</div>
