@@ -323,8 +323,22 @@ export default function FormBuilder({
 						required: element.required,
 						placeholder: element.placeholder,
 						order: index,
-						settings: element.settings,
 						options: element.settings?.options?.map((opt) => opt.value),
+						...(element.type === "calendar"
+							? {
+									calendarConfig: {
+										duration: element.settings?.meetingDuration ?? 30,
+										description: element.settings?.meetingDescription ?? "",
+										availableDays: element.settings?.availableDays ?? [
+											0, 1, 2, 3, 4, 5, 6,
+										],
+										availableHours: {
+											start: element.settings?.availableHours?.start ?? "09:00",
+											end: element.settings?.availableHours?.end ?? "17:00",
+										},
+									},
+							  }
+							: {}),
 				  }))
 				: [],
 			settings: {

@@ -39,11 +39,13 @@ export interface FormElementResponse {
          label: string;
          value: string;
       }>;
-      bookingLink?: string;
       meetingDuration?: number;
-      bufferTime?: number;
       meetingDescription?: string;
-      availabilityWindow?: number;
+      availableDays?: number[];
+      availableHours?: {
+         start: string;
+         end: string;
+      };
    };
 }
 
