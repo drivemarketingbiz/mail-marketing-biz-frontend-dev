@@ -67,7 +67,7 @@ export function BookingCalendar({ config, onSelect }: BookingCalendarProps) {
 
 			{selectedDate && (
 				<div className="w-1/3 rounded-md border">
-					<div className="p-3 border-b bg-muted/50">
+					<div className="p-3 border-b">
 						<h3 className="font-medium">
 							{format(selectedDate, "EEEE, MMMM d")}
 						</h3>

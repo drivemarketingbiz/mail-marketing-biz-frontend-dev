@@ -228,8 +228,8 @@ export function FormsList() {
 									</div>
 
 									{/* Stats Grid */}
-									<div className="grid grid-cols-2 gap-4 mt-6">
-										<div className="space-y-1 p-3 rounded-lg bg-muted/50">
+									<div className="grid grid-cols-2 gap-4 mt-10">
+										<div className="space-y-1 p-3 rounded-lg">
 											<div className="text-2xl font-semibold">
 												{form.totalSubmissions}
 											</div>
@@ -238,7 +238,7 @@ export function FormsList() {
 												Submissions
 											</div>
 										</div>
-										<div className="space-y-1 p-3 rounded-lg bg-muted/50">
+										<div className="space-y-1 p-3 rounded-lg">
 											<div className="text-2xl font-semibold">
 												{form.conversionRate}%
 											</div>
