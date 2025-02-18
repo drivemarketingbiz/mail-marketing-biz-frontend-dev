@@ -13,11 +13,13 @@ export type ElementType = {
 	placeholder?: string;
 	options?: string[];
 	calendarConfig?: {
-		bookingLink?: string;
-		duration?: number;
-		bufferTime?: number;
-		description?: string;
-		availabilityWindow?: number;
+		duration: number;
+		description: string;
+		availableDays: number[];
+		availableHours: {
+			start: string;
+			end: string;
+		};
 	};
 };
 
@@ -104,26 +106,6 @@ export function ElementProperties({
 				{element.type === "calendar" ? (
 					<div className="space-y-4">
 						<div className="space-y-2">
-							<Label className="text-sm font-medium">Booking Link</Label>
-							<Input
-								value={element.calendarConfig?.bookingLink || ""}
-								onChange={(e) =>
-									onUpdate(element.id, {
-										calendarConfig: {
-											...element.calendarConfig,
-											bookingLink: e.target.value,
-										},
-									})
-								}
-								className="bg-background transition-colors"
-								placeholder="https://calendly.com/your-link"
-							/>
-							<p className="text-xs text-muted-foreground">
-								Enter your Calendly, Google Calendar, or other booking link
-							</p>
-						</div>
-
-						<div className="space-y-2">
 							<Label className="text-sm font-medium">
 								Meeting Duration (minutes)
 							</Label>
@@ -135,8 +117,16 @@ export function ElementProperties({
 								onChange={(e) =>
 									onUpdate(element.id, {
 										calendarConfig: {
-											...element.calendarConfig,
 											duration: Number(e.target.value),
+											description: element.calendarConfig?.description || "",
+											availableDays: element.calendarConfig?.availableDays || [
+												1, 2, 3, 4, 5,
+											],
+											availableHours: element.calendarConfig
+												?.availableHours || {
+												start: "09:00",
+												end: "17:00",
+											},
 										},
 									})
 								}
@@ -146,28 +136,99 @@ export function ElementProperties({
 						</div>
 
 						<div className="space-y-2">
-							<Label className="text-sm font-medium">
-								Buffer Time (minutes)
-							</Label>
-							<Input
-								type="number"
-								min={0}
-								step={5}
-								value={element.calendarConfig?.bufferTime || 0}
-								onChange={(e) =>
-									onUpdate(element.id, {
-										calendarConfig: {
-											...element.calendarConfig,
-											bufferTime: Number(e.target.value),
-										},
-									})
-								}
-								className="bg-background transition-colors"
-								placeholder="0"
-							/>
-							<p className="text-xs text-muted-foreground">
-								Add buffer time between meetings
-							</p>
+							<Label className="text-sm font-medium">Available Days</Label>
+							<div className="flex flex-wrap gap-2">
+								{["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
+									(day, index) => {
+										const availableDays = element.calendarConfig
+											?.availableDays || [1, 2, 3, 4, 5];
+										return (
+											<Button
+												key={day}
+												type="button"
+												variant={
+													availableDays.includes(index) ? "default" : "outline"
+												}
+												onClick={() => {
+													const newDays = availableDays.includes(index)
+														? availableDays.filter((d) => d !== index)
+														: [...availableDays, index];
+													onUpdate(element.id, {
+														calendarConfig: {
+															duration: element.calendarConfig?.duration || 30,
+															description:
+																element.calendarConfig?.description || "",
+															availableDays: newDays,
+															availableHours: element.calendarConfig
+																?.availableHours || {
+																start: "09:00",
+																end: "17:00",
+															},
+														},
+													});
+												}}
+											>
+												{day}
+											</Button>
+										);
+									}
+								)}
+							</div>
+						</div>
+
+						<div className="grid grid-cols-2 gap-4">
+							<div className="space-y-2">
+								<Label className="text-sm font-medium">Available Hours</Label>
+								<div className="flex items-center gap-2">
+									<Input
+										type="time"
+										value={
+											element.calendarConfig?.availableHours?.start || "09:00"
+										}
+										onChange={(e) =>
+											onUpdate(element.id, {
+												calendarConfig: {
+													duration: element.calendarConfig?.duration || 30,
+													description:
+														element.calendarConfig?.description || "",
+													availableDays: element.calendarConfig
+														?.availableDays || [1, 2, 3, 4, 5],
+													availableHours: {
+														start: e.target.value,
+														end:
+															element.calendarConfig?.availableHours?.end ||
+															"17:00",
+													},
+												},
+											})
+										}
+									/>
+									<span>to</span>
+									<Input
+										type="time"
+										value={
+											element.calendarConfig?.availableHours?.end || "17:00"
+										}
+										onChange={(e) =>
+											onUpdate(element.id, {
+												calendarConfig: {
+													duration: element.calendarConfig?.duration || 30,
+													description:
+														element.calendarConfig?.description || "",
+													availableDays: element.calendarConfig
+														?.availableDays || [1, 2, 3, 4, 5],
+													availableHours: {
+														start:
+															element.calendarConfig?.availableHours?.start ||
+															"09:00",
+														end: e.target.value,
+													},
+												},
+											})
+										}
+									/>
+								</div>
+							</div>
 						</div>
 
 						<div className="space-y-2">
@@ -177,39 +238,22 @@ export function ElementProperties({
 								onChange={(e) =>
 									onUpdate(element.id, {
 										calendarConfig: {
-											...element.calendarConfig,
+											duration: element.calendarConfig?.duration || 30,
 											description: e.target.value,
+											availableDays: element.calendarConfig?.availableDays || [
+												1, 2, 3, 4, 5,
+											],
+											availableHours: element.calendarConfig
+												?.availableHours || {
+												start: "09:00",
+												end: "17:00",
+											},
 										},
 									})
 								}
 								className="bg-background transition-colors min-h-[100px]"
 								placeholder="Enter a description of the meeting"
 							/>
-						</div>
-
-						<div className="space-y-2">
-							<Label className="text-sm font-medium">
-								Availability Window (days)
-							</Label>
-							<Input
-								type="number"
-								min={1}
-								max={90}
-								value={element.calendarConfig?.availabilityWindow || 30}
-								onChange={(e) =>
-									onUpdate(element.id, {
-										calendarConfig: {
-											...element.calendarConfig,
-											availabilityWindow: Number(e.target.value),
-										},
-									})
-								}
-								className="bg-background transition-colors"
-								placeholder="30"
-							/>
-							<p className="text-xs text-muted-foreground">
-								How many days in advance can meetings be booked
-							</p>
 						</div>
 					</div>
 				) : null}

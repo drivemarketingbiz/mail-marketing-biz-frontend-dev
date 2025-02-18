@@ -11,6 +11,8 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { formatPhoneNumber } from "@/lib/utils";
+import { BookingCalendar } from "@/components/booking-calendar";
+import { format } from "date-fns";
 
 interface PreviewData {
 	name: string;
@@ -22,10 +24,14 @@ interface PreviewData {
 		options?: string[];
 		placeholder?: string;
 		calendarConfig?: {
-			bookingLink: string;
 			duration: number;
-			description?: string;
-			bufferTime?: number;
+			description: string;
+			availableDays: number[];
+			availableHours: {
+				start: string;
+				end: string;
+			};
+			selectedDateTime?: string;
 		};
 	}>;
 	theme: {
@@ -58,6 +64,14 @@ export default function PreviewPage() {
 							.string()
 							.regex(/^\(\d{3}\) \d{3}-\d{4}$/, "Invalid phone number format")
 							.optional();
+			} else if (element.type === "calendar") {
+				// Add specific validation for calendar fields
+				schemaFields[element.id] = element.required
+					? z.string().refine((value) => {
+							const date = new Date(value);
+							return !isNaN(date.getTime()); // Validate it's a valid date
+					  }, "Please select a valid date and time")
+					: z.string().optional();
 			} else {
 				schemaFields[element.id] = element.required
 					? z.string().min(1, `${element.label} is required`)
@@ -95,23 +109,61 @@ export default function PreviewPage() {
 
 	const onSubmit = async () => {
 		try {
+			const formData = form.getValues();
+
+			// Transform the form data to include calendar metadata
+			const submissionData = Object.entries(formData).reduce(
+				(acc, [key, value]) => {
+					const element = previewData?.elements.find((e) => e.id === key);
+					if (element?.type === "calendar") {
+						const selectedDate = new Date(value as string);
+						acc[key] = {
+							selectedDateTime: value,
+							settings: {
+								duration: element.calendarConfig?.duration,
+								description: element.calendarConfig?.description,
+								availableDays: element.calendarConfig?.availableDays,
+								availableHours: element.calendarConfig?.availableHours,
+							},
+							formattedDate: {
+								date: format(selectedDate, "yyyy-MM-dd"),
+								time: format(selectedDate, "HH:mm"),
+								timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+								dayOfWeek: format(selectedDate, "EEEE"),
+								formattedString: format(selectedDate, "PPP 'at' h:mm a"),
+							},
+						};
+					} else {
+						acc[key] = value;
+					}
+					return acc;
+				},
+				{} as Record<string, any>
+			);
+
+			// Log the submission data for debugging
+			console.log("Form submission:", submissionData);
+
+			// Your API call here with submissionData
 			await new Promise((resolve) => setTimeout(resolve, 1500));
+
 			toast({
 				title: "Form Submitted",
 				description: "Your form has been submitted successfully!",
 			});
 
-			// Create an object with all fields set to empty string or false
+			// Reset form
 			const resetValues = previewData?.elements.reduce(
 				(acc, element) => ({
 					...acc,
-					[element.id]: element.type === "multipleChoice" ? "" : "",
+					[element.id]: "",
 				}),
 				{} as { [key: string]: string }
 			);
 
 			form.reset(resetValues);
 		} catch (error) {
+			console.error("Form submission error:", error);
 			toast({
 				title: "Error",
 				description: "Something went wrong. Please try again.",
@@ -216,51 +268,36 @@ export default function PreviewPage() {
 								<span className="text-destructive ml-1">*</span>
 							)}
 						</Label>
-						<a
-							href={element.calendarConfig?.bookingLink}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="block"
-						>
-							<div className="group p-6 border rounded-xl bg-background/50 hover:bg-background/80 transition-all duration-200 cursor-pointer">
-								<div className="flex flex-col gap-4">
-									<div className="flex items-start gap-4">
-										<div className="h-12 w-12 rounded-full bg-primary/10 group-hover:bg-primary/20 transition-colors flex items-center justify-center">
-											<CalendarDays className="h-6 w-6 text-primary" />
-										</div>
-										<div className="space-y-2 flex-1">
-											<div className="flex items-center justify-between">
-												<h4 className="font-medium text-lg">
-													Schedule a Meeting
-												</h4>
-												<ArrowRight className="h-5 w-5 text-primary opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
-											</div>
-											<div className="flex items-center gap-4 text-muted-foreground">
-												<div className="flex items-center gap-1.5">
-													<Clock className="h-4 w-4" />
-													<span>
-														{element.calendarConfig?.duration || 30} min
-													</span>
-												</div>
-												{element.calendarConfig?.bufferTime && (
-													<div className="text-sm">
-														({element.calendarConfig.bufferTime} min buffer)
-													</div>
-												)}
-											</div>
-										</div>
-									</div>
-
-									{element.calendarConfig?.description && (
-										<div className="border-t pt-3">
-											<p className="text-sm text-muted-foreground">
-												{element.calendarConfig.description}
-											</p>
-										</div>
-									)}
-								</div>
-							</div>
-						</a>
+						<div onClick={(e) => e.stopPropagation()}>
+							<BookingCalendar
+								config={{
+									duration: element.calendarConfig?.duration || 30,
+									availableDays: element.calendarConfig?.availableDays || [
+										1, 2, 3, 4, 5,
+									],
+									availableHours: element.calendarConfig?.availableHours || {
+										start: "09:00",
+										end: "17:00",
+									},
+								}}
+								onSelect={(date) => {
+									form.setValue(element.id, date.toISOString(), {
+										shouldValidate: true,
+										shouldDirty: true,
+										shouldTouch: true,
+									});
+								}}
+							/>
+						</div>
+						{form.getValues(element.id) && (
+							<p className="text-sm text-muted-foreground">
+								Selected:{" "}
+								{format(
+									new Date(form.getValues(element.id) as string),
+									"PPP 'at' h:mm a"
+								)}
+							</p>
+						)}
 						{errors[element.id] && (
 							<p className="text-sm text-destructive">
 								{errors[element.id]?.message as string}

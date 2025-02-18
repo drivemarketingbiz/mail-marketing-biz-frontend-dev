@@ -68,11 +68,13 @@ const formSchema = z.object({
 			options: z.array(z.string()).optional(),
 			calendarConfig: z
 				.object({
-					bookingLink: z.string().url().optional(),
-					duration: z.number().min(15).max(240).optional(),
-					bufferTime: z.number().min(0).max(60).optional(),
-					description: z.string().optional(),
-					availabilityWindow: z.number().min(1).max(90).optional(),
+					duration: z.number(),
+					description: z.string(),
+					availableDays: z.array(z.number()),
+					availableHours: z.object({
+						start: z.string(),
+						end: z.string(),
+					}),
 				})
 				.optional(),
 		})
@@ -178,7 +180,11 @@ const FORM_TEMPLATES = [
 				calendarConfig: {
 					duration: 30,
 					description: "Book a consultation call with our team",
-					availabilityWindow: 14,
+					availableDays: [0, 1, 2, 3, 4, 5, 6],
+					availableHours: {
+						start: "09:00",
+						end: "17:00",
+					},
 				},
 			},
 		],
@@ -407,11 +413,13 @@ export default function FormBuilder({
 				settings:
 					element.type === "calendar"
 						? {
-								bookingLink: element.calendarConfig?.bookingLink,
 								meetingDuration: element.calendarConfig?.duration,
-								bufferTime: element.calendarConfig?.bufferTime,
 								meetingDescription: element.calendarConfig?.description,
-								availabilityWindow: element.calendarConfig?.availabilityWindow,
+								availableDays: element.calendarConfig?.availableDays,
+								availableHours: {
+									start: element.calendarConfig?.availableHours?.start,
+									end: element.calendarConfig?.availableHours?.end,
+								},
 						  }
 						: element.type === "multipleChoice"
 						? {
@@ -466,8 +474,12 @@ export default function FormBuilder({
 				elementType === "calendar"
 					? {
 							duration: 30,
-							availabilityWindow: 14,
 							description: "Schedule a meeting",
+							availableDays: [0, 1, 2, 3, 4, 5, 6],
+							availableHours: {
+								start: "09:00",
+								end: "17:00",
+							},
 					  }
 					: undefined,
 		};
@@ -956,7 +968,7 @@ export default function FormBuilder({
 									<h3 className="font-semibold">Properties</h3>
 								</div>
 							</div>
-							<div className="p-4">
+							<div className="p-2">
 								{selectedElement ? (
 									<ElementProperties
 										element={
