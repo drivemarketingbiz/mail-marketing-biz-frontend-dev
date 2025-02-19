@@ -2,6 +2,7 @@ import { Separator } from "@/components/ui/separator";
 import SettingsForm from "./form";
 import TwilioSettings from "./_components/twilioSettings";
 import GoogleCalendarSettings from "./_components/googleCalendarSettings";
+import SignInLinkSettings from "./_components/signInLinkSettings";
 import PageHeader from "@/components/pageheader";
 
 export default async function Settings() {
@@ -11,6 +12,7 @@ export default async function Settings() {
 				<PageHeader title="Settings" />
 				<Separator />
 				<SettingsForm />
+				<SignInLinkSettings />
 				<TwilioSettings />
 				<GoogleCalendarSettings />
 			</div>
