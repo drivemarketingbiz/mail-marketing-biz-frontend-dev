@@ -1141,7 +1141,7 @@ export default function FormBuilder({
 														<FormLabel>Contact List (Optional)</FormLabel>
 														<Select
 															onValueChange={field.onChange}
-															defaultValue={field.value ?? undefined}
+															defaultValue={field.value ?? ""}
 														>
 															<FormControl>
 																<SelectTrigger>
