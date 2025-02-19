@@ -53,6 +53,14 @@ import { Response } from "@/interfaces/response";
 import { TwilioCredentials } from "@/interfaces/twilio";
 import { FormResponse } from "@/interfaces/form";
 import { mapElementType } from "@/utils";
+import { ContactList } from "@/interfaces/job";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
 
 const formSchema = z.object({
 	name: z.string().min(2, "Form name must be at least 2 characters"),
@@ -84,6 +92,7 @@ const formSchema = z.object({
 		successMessage: z.string().min(1, "Success message is required"),
 		redirectUrl: z.string().url().optional().or(z.literal("")),
 	}),
+	contactListId: z.string().optional().nullable(),
 });
 
 type FormElement = z.infer<typeof formSchema>["elements"][0];
@@ -314,6 +323,11 @@ export default function FormBuilder({
 		enabled: editMode,
 	});
 
+	const contactLists = useApiQuery<Response<ContactList[]>>(
+		["contact-lists"],
+		"/contacts"
+	);
+
 	const form = useForm<z.infer<typeof formSchema>>({
 		resolver: zodResolver(formSchema),
 		values: {
@@ -353,6 +367,7 @@ export default function FormBuilder({
 				redirectUrl: formData?.data?.form.settings.redirectUrl ?? "",
 			},
 			webhookUrl: formData?.data?.form.settings.webhookUrl ?? "",
+			contactListId: formData?.data?.form.contactListId ?? "",
 		},
 	});
 
@@ -458,6 +473,7 @@ export default function FormBuilder({
 				redirectUrl: data.settings.redirectUrl,
 				webhookUrl: data.webhookUrl,
 			},
+			contactListId: data.contactListId,
 		};
 
 		if (editMode) {
@@ -1115,6 +1131,40 @@ export default function FormBuilder({
 												</FormItem>
 											)}
 										/>
+
+										{Number(contactLists.data?.data?.length) > 0 && (
+											<FormField
+												control={form.control}
+												name="contactListId"
+												render={({ field }) => (
+													<FormItem>
+														<FormLabel>Contact List (Optional)</FormLabel>
+														<Select
+															onValueChange={field.onChange}
+															defaultValue={field.value ?? undefined}
+														>
+															<FormControl>
+																<SelectTrigger>
+																	<SelectValue placeholder="Select a contact list" />
+																</SelectTrigger>
+															</FormControl>
+															<SelectContent>
+																{contactLists.data?.data?.map((list) => (
+																	<SelectItem key={list.id} value={list.id}>
+																		{list.name}
+																	</SelectItem>
+																))}
+															</SelectContent>
+														</Select>
+														<FormDescription>
+															Choose a list where you want to save the
+															submissions
+														</FormDescription>
+														<FormMessage />
+													</FormItem>
+												)}
+											/>
+										)}
 									</div>
 								)}
 							</div>

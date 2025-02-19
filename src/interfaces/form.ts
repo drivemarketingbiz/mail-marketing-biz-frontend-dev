@@ -20,6 +20,7 @@ export interface FormData {
    views: number;
    totalSubmissions?: number;
    conversionRate?: number;
+   contactListId?: string | null;
 }
 
 export interface FormElementResponse {

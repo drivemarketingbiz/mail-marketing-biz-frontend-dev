@@ -111,7 +111,6 @@ export interface Username {
 }
 
 export interface ContactList {
-
    id: string;
    name: string;
    status: "active" | "archived";
