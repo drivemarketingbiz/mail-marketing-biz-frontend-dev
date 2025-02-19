@@ -10,7 +10,7 @@ import { useToast } from "@/components/ui/use-toast";
 
 export type ElementType = {
 	id: string;
-	type: "text" | "multipleChoice" | "phone" | "calendar";
+	type: "text" | "email" | "multipleChoice" | "phone" | "calendar";
 	label: string;
 	required: boolean;
 	placeholder?: string;

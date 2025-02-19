@@ -46,6 +46,27 @@ export function ElementPreview({ element }: ElementPreviewProps) {
 				</div>
 			);
 
+		case "email":
+			return (
+				<div className="space-y-2" style={previewStyles}>
+					<Label className="text-sm font-medium flex items-center gap-2">
+						{element.label}
+						{element.required && (
+							<span className="text-destructive text-sm">*</span>
+						)}
+					</Label>
+					<div className="relative">
+						<Input
+							disabled
+							type="email"
+							placeholder="email@example.com"
+							className="bg-muted/40 border-muted transition-colors focus-visible:bg-background hover:border-[var(--preview-accent)] focus-visible:ring-[var(--preview-accent)]"
+						/>
+						<div className="absolute inset-0 pointer-events-none border border-dashed border-muted-foreground/20 rounded-md" />
+					</div>
+				</div>
+			);
+
 		case "multipleChoice":
 			return (
 				<div className="space-y-3" style={previewStyles}>

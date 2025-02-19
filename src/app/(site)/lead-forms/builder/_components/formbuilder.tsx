@@ -22,7 +22,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { LuLayoutTemplate, LuSettings2 } from "react-icons/lu";
 import { RiDragMove2Line } from "react-icons/ri";
 import { HiOutlineTemplate } from "react-icons/hi";
-import { IoTextOutline } from "react-icons/io5";
+import { IoTextOutline, IoMailOutline } from "react-icons/io5";
 import { BsListCheck } from "react-icons/bs";
 import { FiPhone, FiCalendar } from "react-icons/fi";
 import { ElementPreview } from "./elementPreviews";
@@ -61,7 +61,7 @@ const formSchema = z.object({
 	elements: z.array(
 		z.object({
 			id: z.string(),
-			type: z.enum(["text", "multipleChoice", "phone", "calendar"]),
+			type: z.enum(["text", "email", "multipleChoice", "phone", "calendar"]),
 			label: z.string(),
 			required: z.boolean(),
 			placeholder: z.string().optional(),
@@ -94,6 +94,12 @@ const ELEMENT_TYPES = [
 		label: "Text Input",
 		icon: IoTextOutline,
 		description: "Single line text input field",
+	},
+	{
+		type: "email",
+		label: "Email Input",
+		icon: IoMailOutline,
+		description: "Email address input with validation",
 	},
 	{
 		type: "multipleChoice",
@@ -131,7 +137,7 @@ const FORM_TEMPLATES = [
 			},
 			{
 				id: crypto.randomUUID(),
-				type: "text" as const,
+				type: "email" as const,
 				label: "Email Address",
 				required: true,
 				placeholder: "your@email.com",
@@ -160,7 +166,7 @@ const FORM_TEMPLATES = [
 			},
 			{
 				id: crypto.randomUUID(),
-				type: "text" as const,
+				type: "email" as const,
 				label: "Email Address",
 				required: true,
 				placeholder: "your@email.com",
@@ -203,7 +209,7 @@ const FORM_TEMPLATES = [
 			},
 			{
 				id: crypto.randomUUID(),
-				type: "text" as const,
+				type: "email" as const,
 				label: "Email Address",
 				required: true,
 			},
