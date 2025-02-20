@@ -18,11 +18,12 @@ interface PreviewData {
 	name: string;
 	elements: Array<{
 		id: string;
-		type: "text" | "phone" | "multipleChoice" | "calendar";
+		type: "text" | "email" | "phone" | "multipleChoice" | "calendar";
 		label: string;
 		required: boolean;
 		options?: string[];
 		placeholder?: string;
+		stepNumber?: number;
 		calendarConfig?: {
 			duration: number;
 			description: string;
@@ -49,7 +50,7 @@ interface FormData {
 
 export default function PreviewPage() {
 	const [previewData, setPreviewData] = useState<PreviewData | null>(null);
-	const [currentStep, setCurrentStep] = useState(0);
+	const [currentStep, setCurrentStep] = useState(1);
 	const { toast } = useToast();
 
 	const createFormSchema = (elements: PreviewData["elements"]) => {
@@ -65,11 +66,10 @@ export default function PreviewPage() {
 							.regex(/^\(\d{3}\) \d{3}-\d{4}$/, "Invalid phone number format")
 							.optional();
 			} else if (element.type === "calendar") {
-				// Add specific validation for calendar fields
 				schemaFields[element.id] = element.required
 					? z.string().refine((value) => {
 							const date = new Date(value);
-							return !isNaN(date.getTime()); // Validate it's a valid date
+							return !isNaN(date.getTime());
 					  }, "Please select a valid date and time")
 					: z.string().optional();
 			} else {
@@ -91,7 +91,7 @@ export default function PreviewPage() {
 			const parsedData = JSON.parse(data);
 			setPreviewData(parsedData);
 		}
-	}, [form]);
+	}, []);
 
 	useEffect(() => {
 		if (previewData?.theme) {
@@ -141,10 +141,17 @@ export default function PreviewPage() {
 				{} as Record<string, any>
 			);
 
-			// Log the submission data for debugging
+			// Add total steps and current step to submission data
+			submissionData._formMetadata = {
+				totalSteps: maxStep,
+				elementSteps: previewData?.elements.reduce((acc, element) => {
+					acc[element.id] = element.stepNumber || 1;
+					return acc;
+				}, {} as Record<string, number>),
+			};
+
 			console.log("Form submission:", submissionData);
 
-			// Your API call here with submissionData
 			await new Promise((resolve) => setTimeout(resolve, 1500));
 
 			toast({
@@ -152,7 +159,6 @@ export default function PreviewPage() {
 				description: "Your form has been submitted successfully!",
 			});
 
-			// Reset form
 			const resetValues = previewData?.elements.reduce(
 				(acc, element) => ({
 					...acc,
@@ -162,6 +168,7 @@ export default function PreviewPage() {
 			);
 
 			form.reset(resetValues);
+			setCurrentStep(1);
 		} catch (error) {
 			console.error("Form submission error:", error);
 			toast({
@@ -199,6 +206,29 @@ export default function PreviewPage() {
 						{errors[element.id] && (
 							<p className="text-sm text-destructive">
 								{(errors[element.id]?.message as string) || "Invalid input"}
+							</p>
+						)}
+					</div>
+				);
+
+			case "email":
+				return (
+					<div className="space-y-2">
+						<Label className="text-sm font-medium">
+							{element.label}
+							{element.required && (
+								<span className="text-destructive ml-1">*</span>
+							)}
+						</Label>
+						<Input
+							{...register(element.id)}
+							type="email"
+							className="bg-white"
+							placeholder={element.placeholder || "your@email.com"}
+						/>
+						{errors[element.id] && (
+							<p className="text-sm text-destructive">
+								{(errors[element.id]?.message as string) || "Invalid email"}
 							</p>
 						)}
 					</div>
@@ -311,47 +341,47 @@ export default function PreviewPage() {
 		}
 	};
 
-	const totalSteps = previewData?.elements
-		? Math.ceil(previewData.elements.length / 2)
-		: 1;
+	const maxStep = Math.max(
+		...(previewData?.elements.map((e) => e.stepNumber || 1) || [1])
+	);
 
 	const getCurrentStepElements = () => {
-		if (!previewData?.elements) return [];
-		const startIndex = currentStep * 2;
-		return previewData.elements.slice(startIndex, startIndex + 2);
+		return (
+			previewData?.elements.filter(
+				(element) => (element.stepNumber || 1) === currentStep
+			) || []
+		);
 	};
 
 	const handleNext = async () => {
 		const currentElements = getCurrentStepElements();
-		const currentElementIds = currentElements.map((el) => el.id);
+		const currentElementIds = currentElements.map((e) => e.id);
 
-		// Trigger validation for current step fields
-		const isValid = await form.trigger(currentElementIds);
-
-		if (!isValid) {
+		const result = await form.trigger(currentElementIds);
+		if (!result) {
 			return;
 		}
 
-		const currentStepData: { [key: string]: any } = {};
-		currentElementIds.forEach((id) => {
-			currentStepData[id] = form.getValues(id);
-		});
-
-		if (currentStep === totalSteps - 1) {
-			await onSubmit();
-		} else {
+		if (currentStep < maxStep) {
 			setCurrentStep((prev) => prev + 1);
+		} else {
+			await form.handleSubmit(onSubmit)();
 		}
 	};
 
 	const handleBack = () => {
-		setCurrentStep((prev) => Math.max(0, prev - 1));
+		if (currentStep > 1) {
+			setCurrentStep((prev) => prev - 1);
+		}
 	};
 
 	if (!previewData) {
 		return (
-			<div className="min-h-screen flex items-center justify-center bg-muted/10">
-				<p>No preview data available</p>
+			<div className="flex items-center justify-center min-h-screen">
+				<div className="flex items-center gap-2 text-muted-foreground">
+					<AlertCircle className="w-4 h-4" />
+					<p>No preview data available</p>
+				</div>
 			</div>
 		);
 	}
@@ -378,22 +408,24 @@ export default function PreviewPage() {
 					</div>
 
 					{/* Progress indicator */}
-					<div className="mb-6 flex justify-center">
-						<div className="flex items-center gap-2">
-							{Array.from({ length: totalSteps }).map((_, index) => (
-								<div
-									key={index}
-									className={`h-2 w-2 rounded-full transition-all duration-300 ${
-										index === currentStep
-											? "bg-[var(--theme-primary)]"
-											: index < currentStep
-											? "bg-[var(--theme-secondary)]"
-											: "bg-zinc-200"
-									}`}
-								/>
-							))}
+					{maxStep > 1 && (
+						<div className="mb-6 flex justify-center">
+							<div className="flex items-center gap-2">
+								{Array.from({ length: maxStep }).map((_, index) => (
+									<div
+										key={index}
+										className={`h-2 w-2 rounded-full transition-all duration-300 ${
+											index + 1 === currentStep
+												? "bg-[var(--theme-primary)]"
+												: index + 1 < currentStep
+												? "bg-[var(--theme-secondary)]"
+												: "bg-zinc-200"
+										}`}
+									/>
+								))}
+							</div>
 						</div>
-					</div>
+					)}
 
 					<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
 						{/* Form elements for current step */}
@@ -409,7 +441,7 @@ export default function PreviewPage() {
 								type="button"
 								variant="outline"
 								onClick={handleBack}
-								disabled={currentStep === 0}
+								disabled={currentStep === 1}
 								className="flex-1"
 							>
 								Back
@@ -419,7 +451,7 @@ export default function PreviewPage() {
 								onClick={handleNext}
 								className="flex-1 bg-[var(--theme-primary)] hover:bg-[var(--theme-secondary)] text-white transition-all duration-300"
 							>
-								{currentStep === totalSteps - 1
+								{currentStep === maxStep
 									? form.formState.isSubmitting
 										? "Submitting..."
 										: "Submit Form"

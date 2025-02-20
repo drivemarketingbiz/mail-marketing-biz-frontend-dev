@@ -30,6 +30,7 @@ export interface FormElementResponse {
    placeholder?: string;
    required: boolean;
    order: number;
+   stepNumber?: number;
    settings?: {
       characterLimit?: number;
       validationPattern?: string;

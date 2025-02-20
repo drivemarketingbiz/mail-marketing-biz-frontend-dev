@@ -61,6 +61,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { StepsConfigDialog } from "./stepsConfigDialog";
 
 const formSchema = z.object({
 	name: z.string().min(2, "Form name must be at least 2 characters"),
@@ -74,6 +75,7 @@ const formSchema = z.object({
 			required: z.boolean(),
 			placeholder: z.string().optional(),
 			options: z.array(z.string()).optional(),
+			stepNumber: z.number().optional(),
 			calendarConfig: z
 				.object({
 					duration: z.number(),
@@ -313,6 +315,7 @@ export default function FormBuilder({
 	const [showEmbedDialog, setShowEmbedDialog] = useState(false);
 	const [copied, setCopied] = useState(false);
 	const [showTwilioAlert, setShowTwilioAlert] = useState(false);
+	const [stepsDialogOpen, setStepsDialogOpen] = useState(false);
 
 	const params = useParams();
 	const formId = params.id as string;
@@ -344,6 +347,7 @@ export default function FormBuilder({
 						placeholder: element.placeholder,
 						order: index,
 						options: element.settings?.options?.map((opt) => opt.value),
+						stepNumber: element.stepNumber,
 						...(element.type === "calendar"
 							? {
 									calendarConfig: {
@@ -445,6 +449,7 @@ export default function FormBuilder({
 				required: element.required,
 				placeholder: element.placeholder,
 				order: index,
+				stepNumber: element.stepNumber || Math.floor(index / 2) + 1,
 				settings:
 					element.type === "calendar"
 						? {
@@ -584,10 +589,13 @@ export default function FormBuilder({
 			return;
 		}
 
-		// Create preview data
+		// Create preview data with step numbers
 		const previewData = {
 			name: form.getValues("name"),
-			elements: elements,
+			elements: elements.map((element, index) => ({
+				...element,
+				stepNumber: element.stepNumber || Math.floor(index / 2) + 1, // Default to 2 fields per step
+			})),
 			theme: selectedTheme,
 			complianceMessage: form.getValues("complianceMessage"),
 		};
@@ -595,7 +603,7 @@ export default function FormBuilder({
 		// Store preview data in localStorage
 		localStorage.setItem("formPreview", JSON.stringify(previewData));
 
-		// Open preview in new tab - update the URL to the new location
+		// Open preview in new tab
 		window.open("/preview", "_blank");
 	};
 
@@ -603,6 +611,15 @@ export default function FormBuilder({
 		navigator.clipboard.writeText(embedCode);
 		setCopied(true);
 		setTimeout(() => setCopied(false), 2000);
+	};
+
+	const handleSaveSteps = (stepConfig: { [key: string]: number }) => {
+		const elements = form.getValues("elements");
+		const updatedElements = elements.map((element) => ({
+			...element,
+			stepNumber: stepConfig[element.id],
+		}));
+		form.setValue("elements", updatedElements);
 	};
 
 	if (isTwilioSettingsLoading || isFormLoading) {
@@ -765,6 +782,15 @@ export default function FormBuilder({
 					</p>
 				</div>
 				<div className="flex items-center gap-3">
+					<Button
+						variant="outline"
+						onClick={() => setStepsDialogOpen(true)}
+						className="flex items-center gap-2"
+						disabled={form.watch("elements").length === 0}
+					>
+						<LuLayoutTemplate className="w-4 h-4" />
+						Form Steps
+					</Button>
 					<Button
 						variant="outline"
 						onClick={handlePreviewClick}
@@ -1267,6 +1293,13 @@ export default function FormBuilder({
 					</div>
 				</DialogContent>
 			</Dialog>
+
+			<StepsConfigDialog
+				open={stepsDialogOpen}
+				onOpenChange={setStepsDialogOpen}
+				elements={form.watch("elements")}
+				onSaveSteps={handleSaveSteps}
+			/>
 		</div>
 	);
 }

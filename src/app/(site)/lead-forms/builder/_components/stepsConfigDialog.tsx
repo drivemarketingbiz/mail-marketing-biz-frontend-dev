@@ -1,0 +1,266 @@
+import { useState, useEffect } from "react";
+import {
+	Dialog,
+	DialogContent,
+	DialogHeader,
+	DialogTitle,
+	DialogDescription,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
+import { RiDragMove2Line } from "react-icons/ri";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { LuLayoutTemplate, LuPlus } from "react-icons/lu";
+import { cn } from "@/lib/utils";
+
+interface StepsConfigDialogProps {
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+	elements: Array<{
+		id: string;
+		type: string;
+		label: string;
+		stepNumber?: number;
+	}>;
+	onSaveSteps: (stepConfig: { [key: string]: number }) => void;
+}
+
+const FIELDS_PER_STEP = 2;
+
+export function StepsConfigDialog({
+	open,
+	onOpenChange,
+	elements,
+	onSaveSteps,
+}: StepsConfigDialogProps) {
+	const [steps, setSteps] = useState<{ [key: string]: number }>({});
+
+	// Reset steps when dialog opens or elements change
+	useEffect(() => {
+		if (open && elements.length > 0) {
+			const initialSteps: { [key: string]: number } = {};
+			// Organize fields into steps with 2 fields per step
+			elements.forEach((element, index) => {
+				// If element already has a step number, use it, otherwise calculate new step
+				const stepNumber =
+					element.stepNumber || Math.floor(index / FIELDS_PER_STEP) + 1;
+				initialSteps[element.id] = stepNumber;
+			});
+			setSteps(initialSteps);
+		}
+	}, [open, elements]);
+
+	const maxStep = Math.max(
+		...(Object.values(steps).length > 0 ? Object.values(steps) : [1])
+	);
+
+	const handleAddStep = () => {
+		// Find the last step that has more than FIELDS_PER_STEP fields
+		const stepCounts = new Map<number, number>();
+		Object.values(steps).forEach((step) => {
+			stepCounts.set(step, (stepCounts.get(step) || 0) + 1);
+		});
+
+		let stepToSplit = -1;
+		for (let i = 1; i <= maxStep; i++) {
+			if ((stepCounts.get(i) || 0) > FIELDS_PER_STEP) {
+				stepToSplit = i;
+				break;
+			}
+		}
+
+		if (stepToSplit > 0) {
+			// Move excess fields to new step
+			const fieldsInStep = elements.filter(
+				(element) => steps[element.id] === stepToSplit
+			);
+			const fieldsToMove = fieldsInStep.slice(FIELDS_PER_STEP);
+
+			const newSteps = { ...steps };
+			fieldsToMove.forEach((field) => {
+				newSteps[field.id] = maxStep + 1;
+			});
+			setSteps(newSteps);
+		} else {
+			// If no step has excess fields, move last field to new step
+			const lastElementId = elements[elements.length - 1]?.id;
+			if (lastElementId) {
+				setSteps((prev) => ({
+					...prev,
+					[lastElementId]: maxStep + 1,
+				}));
+			}
+		}
+	};
+
+	const handleSave = () => {
+		// Ensure all elements have a step number
+		const finalSteps = { ...steps };
+		elements.forEach((element) => {
+			if (!finalSteps[element.id]) {
+				finalSteps[element.id] = 1;
+			}
+		});
+		onSaveSteps(finalSteps);
+		onOpenChange(false);
+	};
+
+	const onDragEnd = (result: any) => {
+		if (!result.destination || !result.draggableId) return;
+
+		const { draggableId, destination } = result;
+		const targetStep = parseInt(destination.droppableId);
+
+		setSteps((prev) => {
+			const newSteps = {
+				...prev,
+				[draggableId]: targetStep,
+			};
+			return newSteps;
+		});
+	};
+
+	// If no elements, show a message
+	if (elements.length === 0) {
+		return (
+			<Dialog open={open} onOpenChange={onOpenChange}>
+				<DialogContent>
+					<DialogHeader>
+						<DialogTitle>Configure Form Steps</DialogTitle>
+						<DialogDescription>
+							Add some form elements first to configure steps.
+						</DialogDescription>
+					</DialogHeader>
+					<div className="flex justify-end">
+						<Button variant="outline" onClick={() => onOpenChange(false)}>
+							Close
+						</Button>
+					</div>
+				</DialogContent>
+			</Dialog>
+		);
+	}
+
+	return (
+		<Dialog open={open} onOpenChange={onOpenChange}>
+			<DialogContent className="max-w-4xl">
+				<DialogHeader>
+					<div className="flex items-center gap-2 text-primary mb-2">
+						<LuLayoutTemplate className="w-5 h-5" />
+						<DialogTitle>Configure Form Steps</DialogTitle>
+					</div>
+					<DialogDescription className="text-base">
+						Break your form into multiple steps to improve user experience and
+						completion rates. Drag and drop form elements between steps to
+						organize them.
+					</DialogDescription>
+				</DialogHeader>
+
+				<div className="flex flex-col gap-6">
+					<div className="flex items-center justify-between">
+						<div className="flex items-center gap-4">
+							<div className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 text-primary rounded-md">
+								<LuLayoutTemplate className="w-4 h-4" />
+								<span className="font-medium">{maxStep} Steps</span>
+							</div>
+							<p className="text-sm text-muted-foreground">
+								{elements.length} Total Fields
+							</p>
+						</div>
+						<Button onClick={handleAddStep} size="sm" className="gap-1">
+							<LuPlus className="w-4 h-4" />
+							Add Step
+						</Button>
+					</div>
+
+					<ScrollArea className="h-[450px] pr-4">
+						<div className="grid grid-cols-3 gap-6">
+							<DragDropContext onDragEnd={onDragEnd}>
+								{Array.from({ length: maxStep }, (_, i) => i + 1).map(
+									(stepNum) => (
+										<Droppable key={stepNum} droppableId={stepNum.toString()}>
+											{(provided, snapshot) => (
+												<div
+													ref={provided.innerRef}
+													{...provided.droppableProps}
+													className={cn(
+														"border rounded-lg overflow-hidden transition-colors",
+														snapshot.isDraggingOver &&
+															"border-primary/50 bg-primary/5"
+													)}
+												>
+													<div className="p-3 border-b bg-muted/40">
+														<div className="flex items-center justify-between">
+															<Label className="font-medium flex items-center gap-2">
+																Step {stepNum}
+																<span className="text-xs px-2 py-0.5 rounded-full bg-background">
+																	{
+																		elements.filter(
+																			(e) => steps[e.id] === stepNum
+																		).length
+																	}{" "}
+																	fields
+																</span>
+															</Label>
+														</div>
+													</div>
+													<div className="p-3 space-y-2 min-h-[150px]">
+														{elements
+															.filter(
+																(element) => steps[element.id] === stepNum
+															)
+															.map((element, index) => (
+																<Draggable
+																	key={element.id}
+																	draggableId={element.id}
+																	index={index}
+																>
+																	{(provided, snapshot) => (
+																		<div
+																			ref={provided.innerRef}
+																			{...provided.draggableProps}
+																			{...provided.dragHandleProps}
+																			className={cn(
+																				"flex items-center gap-2 p-2.5 bg-background rounded-md border transition-colors",
+																				snapshot.isDragging &&
+																					"border-primary/50 bg-primary/5",
+																				!snapshot.isDragging &&
+																					"hover:border-primary/30"
+																			)}
+																		>
+																			<RiDragMove2Line className="w-4 h-4 text-muted-foreground shrink-0" />
+																			<span className="text-sm truncate">
+																				{element.label}
+																			</span>
+																		</div>
+																	)}
+																</Draggable>
+															))}
+														{provided.placeholder}
+													</div>
+												</div>
+											)}
+										</Droppable>
+									)
+								)}
+							</DragDropContext>
+						</div>
+					</ScrollArea>
+
+					<div className="flex items-center justify-between pt-2 border-t">
+						<p className="text-sm text-muted-foreground">
+							Drag fields between steps to reorganize them
+						</p>
+						<div className="flex gap-2">
+							<Button variant="outline" onClick={() => onOpenChange(false)}>
+								Cancel
+							</Button>
+							<Button onClick={handleSave}>Save Configuration</Button>
+						</div>
+					</div>
+				</div>
+			</DialogContent>
+		</Dialog>
+	);
+}
