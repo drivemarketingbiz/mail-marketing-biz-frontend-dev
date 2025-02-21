@@ -10,6 +10,12 @@ export enum EmailCampaignStatus {
    PAUSED = "paused",
 }
 
+export interface SMSMessage {
+   id: string;
+   body: string;
+   order: number;
+}
+
 export interface EmailSequenceStep {
    id: string;
    subject: string;
@@ -17,7 +23,7 @@ export interface EmailSequenceStep {
    waitDuration: number;
    order: number;
    smsEnabled: boolean;
-   smsBody?: string;
+   smsMessages: SMSMessage[];
 }
 
 export interface EmailDelivery {

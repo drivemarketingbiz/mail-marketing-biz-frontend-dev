@@ -557,14 +557,28 @@ export default function CampaignDetails() {
 											<p className="font-medium">{step.subject}</p>
 										</div>
 
-										{step.smsEnabled && step.smsBody && (
-											<div>
-												<p className="text-sm text-muted-foreground">
-													SMS Message
-												</p>
-												<p className="font-medium">{step.smsBody}</p>
-											</div>
-										)}
+										{step.smsEnabled &&
+											step.smsMessages &&
+											step.smsMessages.length > 0 && (
+												<div>
+													<p className="text-sm text-muted-foreground mb-2">
+														SMS Messages
+													</p>
+													<div className="space-y-2">
+														{step.smsMessages.map((message, messageIndex) => (
+															<div
+																key={message.id}
+																className="bg-muted p-3 rounded-md"
+															>
+																<p className="text-sm text-muted-foreground mb-1">
+																	Message {messageIndex + 1}
+																</p>
+																<p className="font-medium">{message.body}</p>
+															</div>
+														))}
+													</div>
+												</div>
+											)}
 
 										<div>
 											<p className="text-sm text-muted-foreground">

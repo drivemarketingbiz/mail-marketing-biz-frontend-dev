@@ -27,7 +27,7 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-import { CalendarIcon, ClockIcon, SaveIcon } from "lucide-react";
+import { CalendarIcon, ClockIcon, SaveIcon, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { useApiMutation, useApiQuery } from "@/hooks/useApi";
@@ -91,7 +91,15 @@ const campaignFormSchema = z
 					waitDuration: z.number().min(0, "Wait duration must be 0 or greater"),
 					order: z.number(),
 					smsEnabled: z.boolean().default(false),
-					smsBody: z.string().optional(),
+					smsMessages: z
+						.array(
+							z.object({
+								id: z.string(),
+								body: z.string().min(1, "SMS message is required"),
+								order: z.number(),
+							})
+						)
+						.default([]),
 				})
 			)
 			.min(1, "At least one email step is required"),
@@ -215,6 +223,7 @@ export default function NewCampaignPage() {
 					waitDuration: 0,
 					order: 0,
 					smsEnabled: false,
+					smsMessages: [],
 				},
 			],
 		},
@@ -270,7 +279,21 @@ export default function NewCampaignPage() {
 	]);
 
 	// For the email sequence steps
-	const [emailSteps, setEmailSteps] = useState([
+	const [emailSteps, setEmailSteps] = useState<
+		Array<{
+			id: string;
+			subject: string;
+			body: string;
+			waitDuration: number;
+			order: number;
+			smsEnabled: boolean;
+			smsMessages: Array<{
+				id: string;
+				body: string;
+				order: number;
+			}>;
+		}>
+	>([
 		{
 			id: "1",
 			subject: "",
@@ -278,7 +301,7 @@ export default function NewCampaignPage() {
 			waitDuration: 0,
 			order: 0,
 			smsEnabled: false,
-			smsBody: "",
+			smsMessages: [],
 		},
 	]);
 
@@ -333,13 +356,11 @@ export default function NewCampaignPage() {
 			waitDuration: 24,
 			order: emailSteps.length,
 			smsEnabled: false,
-			smsBody: "",
+			smsMessages: [],
 		};
 
 		setEmailSteps([...emailSteps, newStep]);
-
-		const currentSteps = form.getValues("steps") || [];
-		form.setValue("steps", [...currentSteps, newStep]);
+		form.setValue("steps", [...form.getValues("steps"), newStep]);
 	};
 
 	const removeStep = (stepId: string) => {
@@ -362,6 +383,38 @@ export default function NewCampaignPage() {
 			form.setValue("steps", emailSteps);
 		}
 	}, [emailSteps]);
+
+	// Update the SMS enable switch handler
+	const handleSMSEnable = (index: number, checked: boolean) => {
+		if (!twilioSettings?.data?.isActive && checked) {
+			toast({
+				variant: "destructive",
+				title: "SMS not available",
+				description: "Please configure your Twilio settings first",
+			});
+			return;
+		}
+
+		const newSteps = [...emailSteps];
+		newSteps[index].smsEnabled = checked;
+		if (checked) {
+			// Add a default message when SMS is enabled
+			newSteps[index].smsMessages = [
+				{
+					id: crypto.randomUUID(),
+					body: "",
+					order: 0,
+				},
+			];
+			form.setValue(`steps.${index}.smsMessages`, newSteps[index].smsMessages);
+		} else {
+			// Clear messages when SMS is disabled
+			newSteps[index].smsMessages = [];
+			form.setValue(`steps.${index}.smsMessages`, []);
+		}
+		setEmailSteps(newSteps);
+		form.setValue(`steps.${index}.smsEnabled`, checked);
+	};
 
 	function onSubmit(values: z.infer<typeof campaignFormSchema>) {
 		// Clean up the steps body content
@@ -1116,21 +1169,9 @@ export default function NewCampaignPage() {
 																<FormControl>
 																	<Switch
 																		checked={field.value}
-																		onCheckedChange={(checked) => {
-																			if (
-																				checked &&
-																				!twilioSettings?.data?.isActive
-																			) {
-																				toast({
-																					variant: "destructive",
-																					title: "SMS not available",
-																					description:
-																						"Please configure your Twilio settings first",
-																				});
-																				return;
-																			}
-																			field.onChange(checked);
-																		}}
+																		onCheckedChange={(checked) =>
+																			handleSMSEnable(index, checked)
+																		}
 																		disabled={!twilioSettings?.data?.isActive}
 																	/>
 																</FormControl>
@@ -1162,82 +1203,128 @@ export default function NewCampaignPage() {
 													/>
 
 													{form.watch(`steps.${index}.smsEnabled`) && (
-														<FormField
-															control={form.control}
-															name={`steps.${index}.smsBody`}
-															render={({ field }) => (
-																<FormItem>
-																	<div className="flex items-center justify-between w-full">
-																		<FormLabel>SMS Message</FormLabel>
-																		<div className="flex items-center gap-2">
-																			<VariableSelector
-																				onSelectVariable={(variable) => {
-																					const textarea =
-																						document.querySelector(
-																							`[data-sms-id="step-${index}"]`
-																						) as HTMLTextAreaElement;
+														<div className="space-y-4 mt-4">
+															<div className="flex items-center justify-between">
+																<FormLabel>SMS Messages</FormLabel>
+																{(
+																	form.watch(`steps.${index}.smsMessages`) || []
+																).length > 0 && (
+																	<Button
+																		type="button"
+																		variant="outline"
+																		size="sm"
+																		onClick={() => {
+																			const currentMessages =
+																				form.getValues(
+																					`steps.${index}.smsMessages`
+																				) || [];
+																			form.setValue(
+																				`steps.${index}.smsMessages`,
+																				[
+																					...currentMessages,
+																					{
+																						id: crypto.randomUUID(),
+																						body: "",
+																						order: currentMessages.length,
+																					},
+																				]
+																			);
+																		}}
+																	>
+																		Add Message
+																	</Button>
+																)}
+															</div>
 
-																					if (textarea) {
-																						// Get cursor position
-																						const start =
-																							textarea.selectionStart;
-																						const end = textarea.selectionEnd;
-
-																						// Insert variable at cursor position
-																						const newValue =
-																							textarea.value.substring(
-																								0,
-																								start
-																							) +
-																							variable +
-																							textarea.value.substring(end);
-
-																						// Update the field value
-																						field.onChange(newValue);
-
-																						// Update the steps state
-																						const newSteps = [...emailSteps];
-																						newSteps[index].smsBody = newValue;
-																						setEmailSteps(newSteps);
-
-																						// Reset cursor position after variable
-																						setTimeout(() => {
-																							textarea.focus();
-																							const newPosition =
-																								start + variable.length;
-																							textarea.setSelectionRange(
-																								newPosition,
-																								newPosition
-																							);
-																						}, 0);
-																					}
+															{(
+																form.watch(`steps.${index}.smsMessages`) || []
+															).map((message, messageIndex) => (
+																<div
+																	key={message.id}
+																	className="space-y-2 border rounded-lg p-4"
+																>
+																	<div className="flex items-center justify-between">
+																		<FormLabel className="!m-0">
+																			Message {messageIndex + 1}
+																		</FormLabel>
+																		{messageIndex > 0 && (
+																			<Button
+																				type="button"
+																				variant="ghost"
+																				size="sm"
+																				className="h-8 w-8 p-0"
+																				onClick={() => {
+																					const currentMessages =
+																						form.getValues(
+																							`steps.${index}.smsMessages`
+																						) || [];
+																					form.setValue(
+																						`steps.${index}.smsMessages`,
+																						currentMessages.filter(
+																							(_, i) => i !== messageIndex
+																						)
+																					);
 																				}}
-																			/>
-																		</div>
+																			>
+																				<X className="h-4 w-4" />
+																			</Button>
+																		)}
 																	</div>
-																	<FormControl>
-																		<Textarea
-																			data-sms-id={`step-${index}`}
-																			placeholder="Enter SMS message"
-																			className="h-40"
-																			maxLength={300}
-																			{...field}
-																			onChange={(e) => {
-																				field.onChange(e);
-																				const newSteps = [...emailSteps];
-																				newSteps[index].smsBody =
-																					e.target.value;
-																				setEmailSteps(newSteps);
-																			}}
-																		/>
-																	</FormControl>
-																	<FormDescription>
-																		{field.value?.length || 0}/160 characters
-																	</FormDescription>
-																	<FormMessage />
-																</FormItem>
-															)}
-														/>
+
+																	<FormField
+																		control={form.control}
+																		name={`steps.${index}.smsMessages.${messageIndex}.body`}
+																		render={({ field }) => (
+																			<FormItem>
+																				<div className="flex items-center justify-between w-full">
+																					<div className="flex items-center gap-2">
+																						<VariableSelector
+																							onSelectVariable={(variable) => {
+																								const textarea =
+																									document.querySelector(
+																										`[data-sms-id="step-${index}-message-${messageIndex}"]`
+																									) as HTMLTextAreaElement;
+
+																								if (textarea) {
+																									const start =
+																										textarea.selectionStart;
+																									const end =
+																										textarea.selectionEnd;
+																									const newValue =
+																										textarea.value.substring(
+																											0,
+																											start
+																										) +
+																										variable +
+																										textarea.value.substring(
+																											end
+																										);
+																									field.onChange(newValue);
+																								}
+																							}}
+																						/>
+																					</div>
+																				</div>
+																				<FormControl>
+																					<Textarea
+																						data-sms-id={`step-${index}-message-${messageIndex}`}
+																						placeholder="Enter SMS message"
+																						className="h-24"
+																						maxLength={160}
+																						{...field}
+																					/>
+																				</FormControl>
+																				<FormDescription>
+																					{field.value?.length || 0}/160
+																					characters
+																				</FormDescription>
+																				<FormMessage />
+																			</FormItem>
+																		)}
+																	/>
+																</div>
+															))}
+														</div>
 													)}
 												</div>
 											</Card>
