@@ -18,12 +18,29 @@ interface PreviewData {
 	name: string;
 	elements: Array<{
 		id: string;
-		type: "text" | "email" | "phone" | "multipleChoice" | "calendar";
+		type:
+			| "text"
+			| "email"
+			| "phone"
+			| "multipleChoice"
+			| "calendar"
+			| "address";
 		label: string;
 		required: boolean;
 		options?: string[];
 		placeholder?: string;
 		stepNumber?: number;
+		settings?: {
+			isLink?: boolean;
+			linkUrl?: string;
+			linkTarget?: string;
+		};
+		addressConfig?: {
+			showStreet2?: boolean;
+			requireState?: boolean;
+			requireZip?: boolean;
+			requireCountry?: boolean;
+		};
 		calendarConfig?: {
 			duration: number;
 			description: string;
@@ -56,7 +73,28 @@ export default function PreviewPage() {
 	const createFormSchema = (elements: PreviewData["elements"]) => {
 		const schemaFields: { [key: string]: z.ZodType<any> } = {};
 		elements.forEach((element) => {
-			if (element.type === "phone") {
+			if (element.type === "address") {
+				schemaFields[element.id] = z.object({
+					street1: element.required
+						? z.string().min(1, "Street address is required")
+						: z.string().optional(),
+					street2: z.string().optional(),
+					city: element.required
+						? z.string().min(1, "City is required")
+						: z.string().optional(),
+					state:
+						element.addressConfig?.requireState || element.required
+							? z.string().min(1, "State/Province is required")
+							: z.string().optional(),
+					zip:
+						element.addressConfig?.requireZip || element.required
+							? z.string().min(1, "ZIP/Postal code is required")
+							: z.string().optional(),
+					country: element.addressConfig?.requireCountry
+						? z.string().min(1, "Country is required")
+						: z.string().optional(),
+				});
+			} else if (element.type === "phone") {
 				schemaFields[element.id] = element.required
 					? z
 							.string()
@@ -196,13 +234,38 @@ export default function PreviewPage() {
 								<span className="text-destructive ml-1">*</span>
 							)}
 						</Label>
-						<Input
-							{...register(element.id)}
-							className="bg-white"
-							placeholder={
-								element.placeholder || `Enter ${element.label.toLowerCase()}`
-							}
-						/>
+						{element.settings?.isLink ? (
+							<div className="flex items-center gap-2 group">
+								<a
+									href={element.settings?.linkUrl}
+									target={element.settings?.linkTarget}
+									className="text-[var(--theme-primary)] hover:text-[var(--theme-secondary)] font-medium transition-colors group-hover:underline"
+								>
+									{element.placeholder || element.label}
+								</a>
+								<svg
+									className="w-3.5 h-3.5 text-muted-foreground group-hover:text-[var(--theme-secondary)] transition-colors"
+									fill="none"
+									stroke="currentColor"
+									viewBox="0 0 24 24"
+								>
+									<path
+										strokeLinecap="round"
+										strokeLinejoin="round"
+										strokeWidth={2}
+										d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+									/>
+								</svg>
+							</div>
+						) : (
+							<Input
+								{...register(element.id)}
+								className="bg-white"
+								placeholder={
+									element.placeholder || `Enter ${element.label.toLowerCase()}`
+								}
+							/>
+						)}
 						{errors[element.id] && (
 							<p className="text-sm text-destructive">
 								{(errors[element.id]?.message as string) || "Invalid input"}
@@ -331,6 +394,67 @@ export default function PreviewPage() {
 						{errors[element.id] && (
 							<p className="text-sm text-destructive">
 								{errors[element.id]?.message as string}
+							</p>
+						)}
+					</div>
+				);
+
+			case "address":
+				return (
+					<div className="space-y-2">
+						<Label className="text-sm font-medium">
+							{element.label}
+							{element.required && (
+								<span className="text-destructive ml-1">*</span>
+							)}
+						</Label>
+						<div className="space-y-3">
+							<Input
+								{...register(`${element.id}.street1`)}
+								className="bg-white"
+								placeholder="Street Address"
+							/>
+							{element.addressConfig?.showStreet2 && (
+								<Input
+									{...register(`${element.id}.street2`)}
+									className="bg-white"
+									placeholder="Apartment, suite, etc."
+								/>
+							)}
+							<div className="grid grid-cols-2 gap-3">
+								<Input
+									{...register(`${element.id}.city`)}
+									className="bg-white"
+									placeholder="City"
+								/>
+								{(element.addressConfig?.requireState || true) && (
+									<Input
+										{...register(`${element.id}.state`)}
+										className="bg-white"
+										placeholder="State/Province"
+									/>
+								)}
+							</div>
+							<div className="grid grid-cols-2 gap-3">
+								{(element.addressConfig?.requireZip || true) && (
+									<Input
+										{...register(`${element.id}.zip`)}
+										className="bg-white"
+										placeholder="ZIP/Postal Code"
+									/>
+								)}
+								{element.addressConfig?.requireCountry && (
+									<Input
+										{...register(`${element.id}.country`)}
+										className="bg-white"
+										placeholder="Country"
+									/>
+								)}
+							</div>
+						</div>
+						{errors[element.id] && (
+							<p className="text-sm text-destructive">
+								{(errors[element.id]?.message as string) || "Invalid address"}
 							</p>
 						)}
 					</div>

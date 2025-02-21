@@ -2,13 +2,23 @@ import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { CalendarDays, Clock } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface ElementPreviewProps {
 	element: {
 		type: string;
 		label: string;
 		required: boolean;
+		isLink?: boolean;
+		linkTarget?: string;
+		linkUrl?: string;
 		options?: string[];
+		addressConfig?: {
+			showStreet2?: boolean;
+			requireState?: boolean;
+			requireZip?: boolean;
+			requireCountry?: boolean;
+		};
 		calendarConfig?: {
 			bookingLink?: string;
 			duration?: number;
@@ -27,7 +37,7 @@ export function ElementPreview({ element }: ElementPreviewProps) {
 
 	switch (element.type) {
 		case "text":
-			return (
+			return element.isLink ? (
 				<div className="space-y-2" style={previewStyles}>
 					<Label className="text-sm font-medium flex items-center gap-2">
 						{element.label}
@@ -36,10 +46,41 @@ export function ElementPreview({ element }: ElementPreviewProps) {
 						)}
 					</Label>
 					<div className="relative">
+						<a
+							href={element.linkUrl}
+							target={element.linkTarget}
+							className="text-[var(--preview-accent)] hover:text-[var(--preview-accent-light)] transition-colors"
+						>
+							{element.linkUrl || element.label}
+						</a>
+						<div className="absolute inset-0 pointer-events-none border border-dashed border-muted-foreground/20 rounded-md" />
+					</div>
+				</div>
+			) : (
+				<div className="space-y-2" style={previewStyles}>
+					<Label className="text-sm font-medium flex items-center gap-2">
+						{element.label}
+						{element.required && (
+							<span className="text-destructive text-sm">*</span>
+						)}
+						{element.isLink && (
+							<span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+								Link{" "}
+								{element.linkTarget === "_blank" ? "(New Tab)" : "(Same Tab)"}
+								{element.linkUrl && (
+									<span className="ml-1 opacity-50">→ {element.linkUrl}</span>
+								)}
+							</span>
+						)}
+					</Label>
+					<div className="relative">
 						<Input
 							disabled
 							placeholder="Text input"
-							className="bg-muted/40 border-muted transition-colors focus-visible:bg-background hover:border-[var(--preview-accent)] focus-visible:ring-[var(--preview-accent)]"
+							className={cn(
+								"bg-muted/40 border-muted transition-colors focus-visible:bg-background hover:border-[var(--preview-accent)] focus-visible:ring-[var(--preview-accent)]",
+								element.isLink && "cursor-pointer hover:underline"
+							)}
 						/>
 						<div className="absolute inset-0 pointer-events-none border border-dashed border-muted-foreground/20 rounded-md" />
 					</div>
@@ -160,6 +201,85 @@ export function ElementPreview({ element }: ElementPreviewProps) {
 									</p>
 								)}
 							</div>
+						</div>
+					</div>
+				</div>
+			);
+
+		case "address":
+			return (
+				<div className="space-y-2" style={previewStyles}>
+					<Label className="text-sm font-medium flex items-center gap-2">
+						{element.label}
+						{element.required && (
+							<span className="text-destructive text-sm">*</span>
+						)}
+					</Label>
+					<div className="space-y-3">
+						<div className="relative">
+							<Input
+								disabled
+								placeholder="Street Address"
+								className="bg-muted/40 border-muted transition-colors focus-visible:bg-background hover:border-[var(--preview-accent)] focus-visible:ring-[var(--preview-accent)]"
+							/>
+							<div className="absolute inset-0 pointer-events-none border border-dashed border-muted-foreground/20 rounded-md" />
+						</div>
+
+						{element.addressConfig?.showStreet2 && (
+							<div className="relative">
+								<Input
+									disabled
+									placeholder="Apartment, suite, etc."
+									className="bg-muted/40 border-muted transition-colors focus-visible:bg-background hover:border-[var(--preview-accent)] focus-visible:ring-[var(--preview-accent)]"
+								/>
+								<div className="absolute inset-0 pointer-events-none border border-dashed border-muted-foreground/20 rounded-md" />
+							</div>
+						)}
+
+						<div className="grid grid-cols-2 gap-3">
+							<div className="relative">
+								<Input
+									disabled
+									placeholder="City"
+									className="bg-muted/40 border-muted transition-colors focus-visible:bg-background hover:border-[var(--preview-accent)] focus-visible:ring-[var(--preview-accent)]"
+								/>
+								<div className="absolute inset-0 pointer-events-none border border-dashed border-muted-foreground/20 rounded-md" />
+							</div>
+
+							{(element.addressConfig?.requireState || true) && (
+								<div className="relative">
+									<Input
+										disabled
+										placeholder="State/Province"
+										className="bg-muted/40 border-muted transition-colors focus-visible:bg-background hover:border-[var(--preview-accent)] focus-visible:ring-[var(--preview-accent)]"
+									/>
+									<div className="absolute inset-0 pointer-events-none border border-dashed border-muted-foreground/20 rounded-md" />
+								</div>
+							)}
+						</div>
+
+						<div className="grid grid-cols-2 gap-3">
+							{(element.addressConfig?.requireZip || true) && (
+								<div className="relative">
+									<Input
+										disabled
+										placeholder="ZIP/Postal Code"
+										className="bg-muted/40 border-muted transition-colors focus-visible:bg-background hover:border-[var(--preview-accent)] focus-visible:ring-[var(--preview-accent)]"
+									/>
+									<div className="absolute inset-0 pointer-events-none border border-dashed border-muted-foreground/20 rounded-md" />
+								</div>
+							)}
+
+							{element.addressConfig?.requireCountry && (
+								<div className="relative">
+									<Input
+										disabled
+										placeholder="Country"
+										className="bg-muted/40 border-muted transition-colors focus-visible:bg-background hover:border-[var(--preview-accent)] focus-visible:ring-[var(--preview-accent)]"
+									/>
+									<div className="absolute inset-0 pointer-events-none border border-dashed border-muted-foreground/20 rounded-md" />
+								</div>
+							)}
 						</div>
 					</div>
 				</div>

@@ -25,7 +25,7 @@ export interface FormData {
 
 export interface FormElementResponse {
    id: string;
-   type: 'text' | 'email' | 'phone' | 'textarea' | 'select' | 'radio' | 'checkbox' | 'calendar';
+   type: 'text' | 'email' | 'phone' | 'textarea' | 'select' | 'radio' | 'checkbox' | 'calendar' | 'address';
    label: string;
    placeholder?: string;
    required: boolean;
@@ -48,6 +48,13 @@ export interface FormElementResponse {
          start: string;
          end: string;
       };
+      isLink?: boolean;
+      linkUrl?: string;
+      linkTarget?: '_blank' | '_self';
+      requireCountry?: boolean;
+      requireState?: boolean;
+      requireZip?: boolean;
+      showStreet2?: boolean;
    };
 }
 

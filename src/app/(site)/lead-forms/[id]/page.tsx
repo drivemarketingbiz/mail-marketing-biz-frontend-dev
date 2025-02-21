@@ -39,46 +39,7 @@ import {
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useErrorToast } from "@/hooks/useErrorToast";
-
-interface FormData {
-	form: {
-		id: string;
-		name: string;
-		elements: Array<{
-			id: string;
-			type: "text" | "phone" | "multipleChoice" | "calendar";
-			label: string;
-			required: boolean;
-			order: number;
-			placeholder?: string;
-			options?: Array<{ label: string; value: string }>;
-			calendarConfig?: {
-				bookingLink?: string;
-				duration?: number;
-				description?: string;
-			};
-			settings?: {
-				options?: Array<{ label: string; value: string }>;
-			};
-		}>;
-		status: "draft" | "published";
-		theme: {
-			primary: string;
-			secondary: string;
-		};
-		settings: {
-			complianceMessage: string;
-			submitButtonText: string;
-			successMessage: string;
-			redirectUrl: string;
-		};
-		views: number;
-		publishedAt?: string;
-		createdAt: string;
-		updatedAt: string;
-	};
-	embedCode: string;
-}
+import { FormResponse } from "@/interfaces/form";
 
 export default function FormView() {
 	const params = useParams();
@@ -87,7 +48,7 @@ export default function FormView() {
 	const [copied, setCopied] = useState(false);
 	const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
-	const { data: formData, isLoading } = useApiQuery<Response<FormData>>(
+	const { data: formData, isLoading } = useApiQuery<Response<FormResponse>>(
 		["form", params.id as string],
 		`/forms/${params.id}`
 	);
@@ -252,9 +213,6 @@ export default function FormView() {
 						</CardHeader>
 						<CardContent className="space-y-6">
 							{form.elements.map((element, index) => {
-								console.log("Element:", element);
-								console.log("Element options:", element.options);
-
 								return (
 									<div key={element.id} className="relative">
 										<div className="absolute -left-4 top-1/2 -translate-y-1/2">
@@ -268,6 +226,9 @@ export default function FormView() {
 												options: element.settings?.options?.map((opt) =>
 													typeof opt === "string" ? opt : opt.label || opt.value
 												),
+												isLink: element.settings?.isLink,
+												linkTarget: element.settings?.linkTarget,
+												linkUrl: element.settings?.linkUrl,
 											}}
 										/>
 									</div>

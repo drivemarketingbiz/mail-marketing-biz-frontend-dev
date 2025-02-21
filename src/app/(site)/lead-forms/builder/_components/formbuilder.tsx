@@ -21,7 +21,7 @@ import * as z from "zod";
 import { useToast } from "@/components/ui/use-toast";
 import { LuLayoutTemplate, LuSettings2 } from "react-icons/lu";
 import { RiDragMove2Line } from "react-icons/ri";
-import { HiOutlineTemplate } from "react-icons/hi";
+import { HiOutlineTemplate, HiOutlineHome } from "react-icons/hi";
 import { IoTextOutline, IoMailOutline } from "react-icons/io5";
 import { BsListCheck } from "react-icons/bs";
 import { FiPhone, FiCalendar } from "react-icons/fi";
@@ -70,7 +70,14 @@ const formSchema = z.object({
 	elements: z.array(
 		z.object({
 			id: z.string(),
-			type: z.enum(["text", "email", "multipleChoice", "phone", "calendar"]),
+			type: z.enum([
+				"text",
+				"email",
+				"multipleChoice",
+				"phone",
+				"calendar",
+				"address",
+			]),
 			label: z.string(),
 			required: z.boolean(),
 			placeholder: z.string().optional(),
@@ -85,6 +92,17 @@ const formSchema = z.object({
 						start: z.string(),
 						end: z.string(),
 					}),
+				})
+				.optional(),
+			isLink: z.boolean().optional(),
+			linkUrl: z.string().url().optional(),
+			linkTarget: z.string().optional(),
+			addressConfig: z
+				.object({
+					showStreet2: z.boolean().optional(),
+					requireState: z.boolean().optional(),
+					requireZip: z.boolean().optional(),
+					requireCountry: z.boolean().optional(),
 				})
 				.optional(),
 		})
@@ -129,6 +147,12 @@ const ELEMENT_TYPES = [
 		label: "Calendar Booking",
 		icon: FiCalendar,
 		description: "Meeting scheduler component",
+	},
+	{
+		type: "address",
+		label: "Address Input",
+		icon: HiOutlineHome,
+		description: "Full address input with multiple fields",
 	},
 ];
 
@@ -363,6 +387,23 @@ export default function FormBuilder({
 									},
 							  }
 							: {}),
+						...(element.type === "address"
+							? {
+									addressConfig: {
+										showStreet2: element.settings?.showStreet2 ?? false,
+										requireState: element.settings?.requireState ?? false,
+										requireZip: element.settings?.requireZip ?? false,
+										requireCountry: element.settings?.requireCountry ?? false,
+									},
+							  }
+							: {}),
+						...(element.type === "text"
+							? {
+									isLink: element.settings?.isLink ?? false,
+									linkUrl: element.settings?.linkUrl ?? "",
+									linkTarget: element.settings?.linkTarget ?? "",
+							  }
+							: {}),
 				  }))
 				: [],
 			settings: {
@@ -464,6 +505,19 @@ export default function FormBuilder({
 						: element.type === "multipleChoice"
 						? {
 								options: element.options,
+						  }
+						: element.type === "text" && element.isLink
+						? {
+								isLink: true,
+								linkUrl: element.linkUrl,
+								linkTarget: element.linkTarget,
+						  }
+						: element.type === "address"
+						? {
+								showStreet2: element.addressConfig?.showStreet2,
+								requireState: element.addressConfig?.requireState,
+								requireZip: element.addressConfig?.requireZip,
+								requireCountry: element.addressConfig?.requireCountry,
 						  }
 						: undefined,
 			})),
@@ -594,7 +648,12 @@ export default function FormBuilder({
 			name: form.getValues("name"),
 			elements: elements.map((element, index) => ({
 				...element,
-				stepNumber: element.stepNumber || Math.floor(index / 2) + 1, // Default to 2 fields per step
+				stepNumber: element.stepNumber || Math.floor(index / 2) + 1,
+				settings: {
+					isLink: element.isLink,
+					linkUrl: element.linkUrl,
+					linkTarget: element.linkTarget,
+				},
 			})),
 			theme: selectedTheme,
 			complianceMessage: form.getValues("complianceMessage"),

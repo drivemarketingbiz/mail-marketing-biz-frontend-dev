@@ -7,14 +7,30 @@ import { Textarea } from "@/components/ui/textarea";
 import { useApiMutation, useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { useToast } from "@/components/ui/use-toast";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
 
 export type ElementType = {
 	id: string;
-	type: "text" | "email" | "multipleChoice" | "phone" | "calendar";
+	type: "text" | "email" | "multipleChoice" | "phone" | "calendar" | "address";
 	label: string;
 	required: boolean;
 	placeholder?: string;
 	options?: string[];
+	isLink?: boolean;
+	linkTarget?: string;
+	linkUrl?: string;
+	addressConfig?: {
+		showStreet2?: boolean;
+		requireState?: boolean;
+		requireZip?: boolean;
+		requireCountry?: boolean;
+	};
 	calendarConfig?: {
 		duration: number;
 		description: string;
@@ -173,22 +189,93 @@ export function ElementProperties({
 					/>
 				</div>
 
-				<div className="flex items-center justify-between p-4 rounded-lg border bg-muted/40">
-					<div className="space-y-0.5">
-						<Label className="text-sm font-medium cursor-pointer">
-							Required Field
-						</Label>
-						<p className="text-sm text-muted-foreground">
-							Make this field mandatory
-						</p>
+				{element.type === "text" && (
+					<div className="space-y-4">
+						<div className="flex items-center justify-between p-4 rounded-lg border bg-muted/40">
+							<div className="space-y-0.5">
+								<Label className="text-sm font-medium cursor-pointer">
+									Make Field a Link
+								</Label>
+								<p className="text-sm text-muted-foreground">
+									Convert this text field into a clickable link
+								</p>
+							</div>
+							<Switch
+								checked={element.isLink}
+								onCheckedChange={(checked) =>
+									onUpdate(element.id, {
+										isLink: checked,
+										linkTarget: checked
+											? element.linkTarget || "_blank"
+											: undefined,
+										linkUrl: checked ? element.linkUrl || "" : undefined,
+										required: checked ? false : element.required,
+									})
+								}
+							/>
+						</div>
+
+						{!element.isLink && (
+							<div className="flex items-center justify-between p-4 rounded-lg border bg-muted/40">
+								<div className="space-y-0.5">
+									<Label className="text-sm font-medium cursor-pointer">
+										Required Field
+									</Label>
+									<p className="text-sm text-muted-foreground">
+										Make this field mandatory
+									</p>
+								</div>
+								<Switch
+									checked={element.required}
+									onCheckedChange={(checked) =>
+										onUpdate(element.id, { required: checked })
+									}
+								/>
+							</div>
+						)}
+
+						{element.isLink && (
+							<>
+								<div className="space-y-2">
+									<Label className="text-sm font-medium">Link URL</Label>
+									<Input
+										type="url"
+										value={element.linkUrl || ""}
+										onChange={(e) =>
+											onUpdate(element.id, { linkUrl: e.target.value })
+										}
+										className="bg-background transition-colors"
+										placeholder="https://example.com"
+									/>
+									<p className="text-xs text-muted-foreground">
+										Enter the URL where this link should direct to
+									</p>
+								</div>
+
+								<div className="space-y-2">
+									<Label className="text-sm font-medium">Link Target</Label>
+									<Select
+										value={element.linkTarget || "_blank"}
+										onValueChange={(value) =>
+											onUpdate(element.id, { linkTarget: value })
+										}
+									>
+										<SelectTrigger>
+											<SelectValue placeholder="Select target behavior" />
+										</SelectTrigger>
+										<SelectContent>
+											<SelectItem value="_blank">New Tab (_blank)</SelectItem>
+											<SelectItem value="_self">Same Tab (_self)</SelectItem>
+										</SelectContent>
+									</Select>
+									<p className="text-xs text-muted-foreground">
+										Choose how the link should open when clicked
+									</p>
+								</div>
+							</>
+						)}
 					</div>
-					<Switch
-						checked={element.required}
-						onCheckedChange={(checked) =>
-							onUpdate(element.id, { required: checked })
-						}
-					/>
-				</div>
+				)}
 
 				{element.type === "calendar" ? (
 					<div className="space-y-4">
@@ -408,6 +495,98 @@ export function ElementProperties({
 						>
 							Add Option
 						</Button>
+					</div>
+				)}
+
+				{element.type === "address" && (
+					<div className="space-y-4">
+						<div className="flex items-center justify-between p-4 rounded-lg border bg-muted/40">
+							<div className="space-y-0.5">
+								<Label className="text-sm font-medium cursor-pointer">
+									Additional Street Line
+								</Label>
+								<p className="text-sm text-muted-foreground">
+									Show a second street address field
+								</p>
+							</div>
+							<Switch
+								checked={element.addressConfig?.showStreet2 || false}
+								onCheckedChange={(checked) =>
+									onUpdate(element.id, {
+										addressConfig: {
+											...element.addressConfig,
+											showStreet2: checked,
+										},
+									})
+								}
+							/>
+						</div>
+
+						<div className="flex items-center justify-between p-4 rounded-lg border bg-muted/40">
+							<div className="space-y-0.5">
+								<Label className="text-sm font-medium cursor-pointer">
+									Require State/Province
+								</Label>
+								<p className="text-sm text-muted-foreground">
+									Make state/province field required
+								</p>
+							</div>
+							<Switch
+								checked={element.addressConfig?.requireState || false}
+								onCheckedChange={(checked) =>
+									onUpdate(element.id, {
+										addressConfig: {
+											...element.addressConfig,
+											requireState: checked,
+										},
+									})
+								}
+							/>
+						</div>
+
+						<div className="flex items-center justify-between p-4 rounded-lg border bg-muted/40">
+							<div className="space-y-0.5">
+								<Label className="text-sm font-medium cursor-pointer">
+									Require ZIP/Postal Code
+								</Label>
+								<p className="text-sm text-muted-foreground">
+									Make ZIP/postal code field required
+								</p>
+							</div>
+							<Switch
+								checked={element.addressConfig?.requireZip || false}
+								onCheckedChange={(checked) =>
+									onUpdate(element.id, {
+										addressConfig: {
+											...element.addressConfig,
+											requireZip: checked,
+										},
+									})
+								}
+							/>
+						</div>
+
+						<div className="flex items-center justify-between p-4 rounded-lg border bg-muted/40">
+							<div className="space-y-0.5">
+								<Label className="text-sm font-medium cursor-pointer">
+									Require Country
+								</Label>
+								<p className="text-sm text-muted-foreground">
+									Show and require country field
+								</p>
+							</div>
+							<Switch
+								checked={element.addressConfig?.requireCountry || false}
+								onCheckedChange={(checked) =>
+									onUpdate(element.id, {
+										addressConfig: {
+											...element.addressConfig,
+											requireCountry: checked,
+										},
+									})
+								}
+							/>
+						</div>
 					</div>
 				)}
 			</div>

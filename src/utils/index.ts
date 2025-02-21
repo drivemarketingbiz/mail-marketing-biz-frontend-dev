@@ -10,6 +10,8 @@ export function mapElementType(type: string) {
          return "phone";
       case "calendar":
          return "calendar";
+      case "address":
+         return "address";
       default:
          return "text";
    }
