@@ -49,14 +49,14 @@ export default function ConversationsContent() {
 
 	return (
 		<div className="grid h-[calc(100vh-12rem)] grid-cols-12 gap-4 w-full">
-			<div className="col-span-3">
+			<div className="col-span-3 overflow-y-auto">
 				<ConversationsList
 					conversations={state.conversations}
 					onSelectConversation={handleConversationSelect}
 					activeConversationId={state.activeConversation}
 				/>
 			</div>
-			<div className="col-span-9">
+			<div className="col-span-9 overflow-y-auto">
 				{state.activeConversation && activeConversation ? (
 					<ChatInterface
 						messages={activeMessages}

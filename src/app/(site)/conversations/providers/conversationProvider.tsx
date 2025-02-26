@@ -1,17 +1,11 @@
 "use client";
 
-import React, {
-	createContext,
-	useContext,
-	useReducer,
-	useEffect,
-	useState,
-} from "react";
+import React, { createContext, useContext, useReducer, useEffect } from "react";
 import { ConversationState, Message, Conversation } from "../types";
 import { useApiQuery, useApiMutation } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
-import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
+import { useWebSocket } from "@/providers/websocketProvider";
 
 interface ConversationProviderProps {
 	children: React.ReactNode;
@@ -50,14 +44,25 @@ function conversationReducer(
 		case "SET_ACTIVE_CONVERSATION":
 			return { ...state, activeConversation: action.payload, error: null };
 		case "ADD_MESSAGE":
+			const existingMessages =
+				state.messages[action.payload.conversationId] || [];
+			// Check if message with same ID already exists
+			const messageExists = existingMessages.some(
+				(msg) => msg.id === action.payload.message.id
+			);
+
+			// Only add the message if it doesn't already exist
+			// Then sort all messages by timestamp to maintain chronological order
 			return {
 				...state,
 				messages: {
 					...state.messages,
-					[action.payload.conversationId]: [
-						...(state.messages[action.payload.conversationId] || []),
-						action.payload.message,
-					],
+					[action.payload.conversationId]: messageExists
+						? existingMessages
+						: [...existingMessages, action.payload.message].sort(
+								(a, b) =>
+									new Date(a.sentAt).valueOf() - new Date(b.sentAt).valueOf()
+						  ),
 				},
 			};
 		case "SET_LOADING":
@@ -73,7 +78,17 @@ function conversationReducer(
 				...state,
 				messages: {
 					...state.messages,
-					[action.payload.conversationId]: action.payload.messages,
+					[action.payload.conversationId]: action.payload.messages
+						.filter(
+							(message, index, self) =>
+								// Filter out duplicates based on message ID
+								index === self.findIndex((m) => m.id === message.id)
+						)
+						// Sort messages by timestamp
+						.sort(
+							(a, b) =>
+								new Date(a.sentAt).getTime() - new Date(b.sentAt).getTime()
+						),
 				},
 			};
 		default:
@@ -99,8 +114,13 @@ export function ConversationProvider({
 		...initialState,
 		activeConversation: initialConversationId || null,
 	});
-	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
+	const {
+		socket,
+		isConnected,
+		subscribeToConversation,
+		subscribeToUserConversations,
+	} = useWebSocket();
 
 	const { data: conversations, isFetching: isFetchingConversations } =
 		useApiQuery<Response<Conversation[]>>(
@@ -143,6 +163,57 @@ export function ConversationProvider({
 				},
 			}
 		);
+
+	// Subscribe to WebSocket events
+	useEffect(() => {
+		if (!socket || !isConnected) return;
+
+		// Subscribe to all user conversations
+		subscribeToUserConversations();
+
+		// Listen for new messages
+		socket.on("new_message", (message: Message) => {
+			if (state.messages[message.conversationId]) {
+				// Check if this message already exists in the conversation
+				const messageExists = state.messages[message.conversationId].some(
+					(msg) => msg.id === message.id
+				);
+
+				// Only dispatch if the message doesn't already exist
+				if (!messageExists) {
+					dispatch({
+						type: "ADD_MESSAGE",
+						payload: {
+							conversationId: message.conversationId,
+							message,
+						},
+					});
+				}
+			}
+		});
+
+		// Listen for conversation updates
+		socket.on("conversation_update", (updatedConversation: Conversation) => {
+			dispatch({
+				type: "SET_CONVERSATIONS",
+				payload: state.conversations.map((conv) =>
+					conv.id === updatedConversation.id ? updatedConversation : conv
+				),
+			});
+		});
+
+		return () => {
+			socket.off("new_message");
+			socket.off("conversation_update");
+		};
+	}, [socket, isConnected, state.conversations, state.messages]);
+
+	// Subscribe to active conversation
+	useEffect(() => {
+		if (socket && isConnected && state.activeConversation) {
+			subscribeToConversation(state.activeConversation);
+		}
+	}, [socket, isConnected, state.activeConversation]);
 
 	useEffect(() => {
 		dispatch({

@@ -65,40 +65,47 @@ export function ChatInterface({
 					</div>
 				) : messages.length > 0 ? (
 					<div className="space-y-4">
-						{messages.map((message) => (
-							<div
-								key={message.id}
-								className={`flex items-end gap-2 ${
-									message.direction === "outbound"
-										? "justify-end"
-										: "justify-start"
-								}`}
-							>
-								{message.direction === "inbound" && (
-									<Avatar className="h-6 w-6">
-										<AvatarFallback>{submitterName}</AvatarFallback>
-									</Avatar>
-								)}
+						{messages
+							.slice()
+							.sort((a, b) => {
+								const timeA = new Date(a.sentAt).valueOf();
+								const timeB = new Date(b.sentAt).valueOf();
+								return timeA - timeB;
+							})
+							.map((message) => (
 								<div
-									className={`max-w-[70%] rounded-lg p-3 ${
+									key={message.id}
+									className={`flex items-end gap-2 ${
 										message.direction === "outbound"
-											? "bg-primary text-primary-foreground"
-											: "bg-muted"
+											? "justify-end"
+											: "justify-start"
 									}`}
 								>
-									<p className="text-sm">{message.content}</p>
-									<p className="mt-1 text-xs opacity-70">
-										{format(parseISO(message.sentAt), "HH:mm")}
-									</p>
-								</div>
-								{message.direction === "outbound" &&
-									message.twilioStatus === "sending" && (
-										<div className="ml-2">
-											<ClipLoader size={12} color="hsl(var(--primary))" />
-										</div>
+									{message.direction === "inbound" && (
+										<Avatar className="h-6 w-6">
+											<AvatarFallback>{submitterName}</AvatarFallback>
+										</Avatar>
 									)}
-							</div>
-						))}
+									<div
+										className={`max-w-[70%] rounded-lg p-3 ${
+											message.direction === "outbound"
+												? "bg-primary text-primary-foreground"
+												: "bg-muted"
+										}`}
+									>
+										<p className="text-sm">{message.content}</p>
+										<p className="mt-1 text-xs opacity-70">
+											{format(parseISO(message.sentAt), "HH:mm")}
+										</p>
+									</div>
+									{message.direction === "outbound" &&
+										message.twilioStatus === "sending" && (
+											<div className="ml-2">
+												<ClipLoader size={12} color="hsl(var(--primary))" />
+											</div>
+										)}
+								</div>
+							))}
 					</div>
 				) : (
 					<div className="flex flex-col items-center justify-center h-full py-12">
