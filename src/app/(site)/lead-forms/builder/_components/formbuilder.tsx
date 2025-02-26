@@ -95,7 +95,7 @@ const formSchema = z.object({
 				})
 				.optional(),
 			isLink: z.boolean().optional(),
-			linkUrl: z.string().url().optional(),
+			linkUrl: z.string().url().optional().or(z.literal("")),
 			linkTarget: z.string().optional(),
 			addressConfig: z
 				.object({
@@ -415,6 +415,8 @@ export default function FormBuilder({
 			contactListId: formData?.data?.form.contactListId ?? "",
 		},
 	});
+
+	console.log(form.formState.errors);
 
 	const showErrorToast = useErrorToast();
 
