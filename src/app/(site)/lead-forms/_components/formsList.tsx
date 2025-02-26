@@ -231,7 +231,7 @@ export function FormsList() {
 									<div className="grid grid-cols-2 gap-4 mt-10">
 										<div className="space-y-1 p-3 rounded-lg">
 											<div className="text-2xl font-semibold">
-												{form.totalSubmissions}
+												{Math.round(form.totalSubmissions ?? 0)}
 											</div>
 											<div className="text-xs text-muted-foreground flex items-center gap-1">
 												<MdOutlineForum className="h-3 w-3" />
@@ -240,7 +240,7 @@ export function FormsList() {
 										</div>
 										<div className="space-y-1 p-3 rounded-lg">
 											<div className="text-2xl font-semibold">
-												{form.conversionRate}%
+												{Math.round(form.conversionRate ?? 0)}%
 											</div>
 											<div className="text-xs text-muted-foreground flex items-center gap-1">
 												<TbActivityHeartbeat className="h-3 w-3" />
