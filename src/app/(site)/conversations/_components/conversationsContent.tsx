@@ -61,12 +61,16 @@ export default function ConversationsContent() {
 					<ChatInterface
 						messages={activeMessages}
 						onSendMessage={sendMessage}
-						submitterName={activeConversation.formSubmission.data.fields[
-							"Full Name"
-						].value.toString()}
-						submitterEmail={activeConversation.formSubmission.data.fields[
-							"Email Address"
-						].value.toString()}
+						submitterName={
+							activeConversation.formSubmission?.data?.fields?.[
+								"Full Name"
+							]?.value?.toString() || "Unknown"
+						}
+						submitterEmail={
+							activeConversation.formSubmission?.data?.fields?.[
+								"Email Address"
+							]?.value?.toString() || ""
+						}
 						isSending={isSendingMessage}
 						isLoadingMessages={state.isLoadingMessages}
 					/>

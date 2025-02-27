@@ -23,12 +23,12 @@ export function ConversationsList({
 	const filteredConversations = useMemo(() => {
 		return conversations.filter((conv) => {
 			const searchTerms = [
-				conv.formSubmission.data.fields["Full Name"].value,
+				conv.formSubmission?.data?.fields?.["Full Name"]?.value,
 				conv.phoneNumber,
-				conv.formSubmission.data.fields["Email Address"].value,
+				conv.formSubmission?.data?.fields?.["Email Address"]?.value,
 			]
 				.filter(Boolean)
-				.map((term) => term.toString().toLowerCase());
+				.map((term) => term?.toString().toLowerCase());
 
 			return searchTerms.some((term) =>
 				term.includes(searchQuery.toLowerCase())
@@ -65,17 +65,17 @@ export function ConversationsList({
 								<Avatar>
 									<AvatarFallback>
 										{(
-											conv.formSubmission.data.fields["Full Name"]
-												.value as string
+											conv.formSubmission?.data?.fields?.["Full Name"]
+												?.value as string
 										)
 											?.toLocaleString()
-											.slice(0, 2)}
+											?.slice(0, 2) || "UN"}
 									</AvatarFallback>
 								</Avatar>
 								<div className="flex-1 overflow-hidden">
 									<p className="font-medium">
-										{(conv.formSubmission.data.fields["Full Name"]
-											.value as string) || conv.phoneNumber}
+										{(conv.formSubmission?.data?.fields?.["Full Name"]
+											?.value as string) || conv.phoneNumber}
 									</p>
 									<p className="truncate text-sm text-muted-foreground">
 										{conv.isActive ? "Active" : "Inactive"} - {conv.phoneNumber}
