@@ -67,7 +67,7 @@ export default function SignUp() {
 			}) => {
 				setCookie("authToken", data.data.access_token);
 
-				window.location.href = "/dashboard";
+				window.location.href = siteConfig.redirectUrl;
 			},
 			onError: (error) => {
 				console.error("Error during Google login:", error);

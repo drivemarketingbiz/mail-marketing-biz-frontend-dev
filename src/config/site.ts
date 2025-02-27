@@ -8,6 +8,7 @@ export type SiteConfig = {
    links: {
       twitter: string
    }
+   redirectUrl: string
 }
 
 export type SiteStatus = "coming soon" | "maintainance" | "live"
@@ -22,4 +23,5 @@ export const siteConfig: SiteConfig = {
    links: {
       twitter: "",
    },
+   redirectUrl: "/conversations",
 }

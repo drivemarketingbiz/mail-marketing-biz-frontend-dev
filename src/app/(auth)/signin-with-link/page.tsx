@@ -6,6 +6,7 @@ import { useErrorToast } from "@/hooks/useErrorToast";
 import { useApiQuery } from "@/hooks/useApi";
 import { setCookie } from "cookies-next";
 import { Response } from "@/interfaces/response";
+import { siteConfig } from "@/config/site";
 
 export default function SignInWithLinkCallback() {
 	const searchParams = useSearchParams();
@@ -30,7 +31,7 @@ export default function SignInWithLinkCallback() {
 		if (tokenData) {
 			setCookie("authToken", tokenData.data.access_token);
 
-			window.location.href = "/dashboard";
+			window.location.href = siteConfig.redirectUrl;
 		} else if (isError) {
 			showErrorToast(error);
 		}

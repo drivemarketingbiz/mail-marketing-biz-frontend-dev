@@ -8,8 +8,8 @@ export function middleware(request: NextRequest) {
 
    if (isAuthRoute) {
       if (token) {
-         // Redirect to the dashboard if there's a token on the auth route
-         return NextResponse.redirect(new URL('/dashboard', request.url));
+         // Redirect to conversations instead of dashboard if there's a token on the auth route
+         return NextResponse.redirect(new URL('/conversations', request.url));
       }
       return NextResponse.next();
    }

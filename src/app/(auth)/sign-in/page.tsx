@@ -59,7 +59,7 @@ export default function SignIn() {
 			if (redirect === "checkout" && priceId) {
 				window.location.href = `/checkout?priceId=${priceId}`;
 			} else {
-				window.location.href = "/dashboard";
+				window.location.href = siteConfig.redirectUrl;
 			}
 		},
 		onError: (error) => {
@@ -78,7 +78,7 @@ export default function SignIn() {
 				if (redirect === "checkout" && priceId) {
 					window.location.href = `/checkout?priceId=${priceId}`;
 				} else {
-					window.location.href = "/dashboard";
+					window.location.href = siteConfig.redirectUrl;
 				}
 			},
 			onError: (error) => {

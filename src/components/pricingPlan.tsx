@@ -9,6 +9,7 @@ import {
 import { useRouter } from "next/navigation";
 import { PlanPeriod } from "@/app/(landing)/_sections/pricing";
 import { getCookie } from "cookies-next";
+import { siteConfig } from "@/config/site";
 
 interface PricingPlanProps {
 	name: string;
@@ -35,7 +36,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({
 		const authToken = getCookie("authToken");
 
 		if (price === 0) {
-			router.push("/dashboard");
+			router.push(siteConfig.redirectUrl);
 			return;
 		}
 
