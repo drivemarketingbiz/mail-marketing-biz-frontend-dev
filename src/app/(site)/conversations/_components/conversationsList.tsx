@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Search, MessageSquare } from "lucide-react";
 import { useState, useMemo } from "react";
 import { Conversation } from "../types";
+import { extractNameFromFields, extractEmailFromFields } from "@/lib/utils";
 
 interface ConversationsListProps {
 	conversations: Conversation[];
@@ -22,11 +23,11 @@ export function ConversationsList({
 
 	const filteredConversations = useMemo(() => {
 		return conversations.filter((conv) => {
-			const searchTerms = [
-				conv.formSubmission?.data?.fields?.["Full Name"]?.value,
-				conv.phoneNumber,
-				conv.formSubmission?.data?.fields?.["Email Address"]?.value,
-			]
+			const fields = conv.formSubmission?.data?.fields;
+			const name = extractNameFromFields(fields);
+			const email = extractEmailFromFields(fields);
+
+			const searchTerms = [name, conv.phoneNumber, email]
 				.filter(Boolean)
 				.map((term) => term?.toString().toLowerCase());
 
@@ -52,37 +53,41 @@ export function ConversationsList({
 			<div className="flex-1 overflow-y-auto p-4">
 				<div className="space-y-2">
 					{filteredConversations.length > 0 ? (
-						filteredConversations.map((conv) => (
-							<div
-								key={conv.id}
-								onClick={() => onSelectConversation(conv.id)}
-								className={`flex cursor-pointer items-center gap-3 rounded-lg p-3 transition-colors ${
-									activeConversationId === conv.id
-										? "bg-primary/10"
-										: "hover:bg-muted"
-								}`}
-							>
-								<Avatar>
-									<AvatarFallback>
-										{(
-											conv.formSubmission?.data?.fields?.["Full Name"]
-												?.value as string
-										)
-											?.toLocaleString()
-											?.slice(0, 2) || "UN"}
-									</AvatarFallback>
-								</Avatar>
-								<div className="flex-1 overflow-hidden">
-									<p className="font-medium">
-										{(conv.formSubmission?.data?.fields?.["Full Name"]
-											?.value as string) || conv.phoneNumber}
-									</p>
-									<p className="truncate text-sm text-muted-foreground">
-										{conv.isActive ? "Active" : "Inactive"} - {conv.phoneNumber}
-									</p>
+						filteredConversations.map((conv) => {
+							const name = extractNameFromFields(
+								conv.formSubmission?.data?.fields
+							);
+							const initials =
+								name
+									.split(" ")
+									.map((part) => part[0])
+									.slice(0, 2)
+									.join("")
+									.toUpperCase() || "UN";
+
+							return (
+								<div
+									key={conv.id}
+									onClick={() => onSelectConversation(conv.id)}
+									className={`flex cursor-pointer items-center gap-3 rounded-lg p-3 transition-colors ${
+										activeConversationId === conv.id
+											? "bg-primary/10"
+											: "hover:bg-muted"
+									}`}
+								>
+									<Avatar>
+										<AvatarFallback>{initials}</AvatarFallback>
+									</Avatar>
+									<div className="flex-1 overflow-hidden">
+										<p className="font-medium">{name || conv.phoneNumber}</p>
+										<p className="truncate text-sm text-muted-foreground">
+											{conv.isActive ? "Active" : "Inactive"} -{" "}
+											{conv.phoneNumber}
+										</p>
+									</div>
 								</div>
-							</div>
-						))
+							);
+						})
 					) : (
 						<div className="flex flex-col items-center justify-center h-full py-12">
 							<MessageSquare className="h-12 w-12 text-muted-foreground mb-4" />

@@ -70,3 +70,70 @@ export function formatPhoneNumber(value: string): string {
   }
   return `(${numbers.slice(0, 3)}) ${numbers.slice(3, 6)}-${numbers.slice(6, 10)}`;
 }
+
+/**
+ * Extracts a name from form submission fields, handling various field naming conventions
+ */
+export function extractNameFromFields(fields: Record<string, { value: any }> | undefined): string {
+  if (!fields) return "Unknown";
+
+  // Check for various possible name field formats in order of preference
+  const nameFields = [
+    "Full Name",
+    "FullName",
+    "Name",
+    "full name",
+    "name",
+    "First Name Last Name",
+    "first name last name"
+  ];
+
+  // Try to find a matching field
+  for (const fieldName of nameFields) {
+    if (fields[fieldName]?.value) {
+      return fields[fieldName].value.toString();
+    }
+  }
+
+  // If no direct match, try to combine first name and last name fields if both exist
+  if (fields["First Name"]?.value && fields["Last Name"]?.value) {
+    return `${fields["First Name"].value} ${fields["Last Name"].value}`;
+  }
+
+  if (fields["FirstName"]?.value && fields["LastName"]?.value) {
+    return `${fields["FirstName"].value} ${fields["LastName"].value}`;
+  }
+
+  if (fields["first name"]?.value && fields["last name"]?.value) {
+    return `${fields["first name"].value} ${fields["last name"].value}`;
+  }
+
+  // If nothing found, return Unknown
+  return "Unknown";
+}
+
+/**
+ * Extracts an email from form submission fields, handling various field naming conventions
+ */
+export function extractEmailFromFields(fields: Record<string, { value: any }> | undefined): string {
+  if (!fields) return "";
+
+  // Check for various possible email field formats
+  const emailFields = [
+    "Email Address",
+    "EmailAddress",
+    "Email",
+    "email address",
+    "email",
+    "e-mail"
+  ];
+
+  // Try to find a matching field
+  for (const fieldName of emailFields) {
+    if (fields[fieldName]?.value) {
+      return fields[fieldName].value.toString();
+    }
+  }
+
+  return "";
+}

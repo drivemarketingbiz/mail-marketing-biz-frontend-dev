@@ -7,6 +7,7 @@ import { AlertCircle, MessageSquare } from "lucide-react";
 import { useConversation } from "../providers/conversationProvider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/navigation";
+import { extractNameFromFields, extractEmailFromFields } from "@/lib/utils";
 
 export default function ConversationsContent() {
 	const router = useRouter();
@@ -17,73 +18,6 @@ export default function ConversationsContent() {
 	const activeMessages = state.activeConversation
 		? state.messages[state.activeConversation] || []
 		: [];
-
-	// Add a function to extract the submitter's name from various possible field names
-	const getSubmitterName = () => {
-		if (!activeConversation?.formSubmission?.data?.fields) return "Unknown";
-
-		const fields = activeConversation.formSubmission.data.fields;
-
-		// Check for various possible name field formats in order of preference
-		const nameFields = [
-			"Full Name",
-			"FullName",
-			"Name",
-			"full name",
-			"name",
-			"First Name Last Name",
-			"first name last name",
-		];
-
-		// Try to find a matching field
-		for (const fieldName of nameFields) {
-			if (fields[fieldName]?.value) {
-				return fields[fieldName].value.toString();
-			}
-		}
-
-		// If no direct match, try to combine first name and last name fields if both exist
-		if (fields["First Name"]?.value && fields["Last Name"]?.value) {
-			return `${fields["First Name"].value} ${fields["Last Name"].value}`;
-		}
-
-		if (fields["FirstName"]?.value && fields["LastName"]?.value) {
-			return `${fields["FirstName"].value} ${fields["LastName"].value}`;
-		}
-
-		if (fields["first name"]?.value && fields["last name"]?.value) {
-			return `${fields["first name"].value} ${fields["last name"].value}`;
-		}
-
-		// If nothing found, return Unknown
-		return "Unknown";
-	};
-
-	// Similarly, create a function for email
-	const getSubmitterEmail = () => {
-		if (!activeConversation?.formSubmission?.data?.fields) return "";
-
-		const fields = activeConversation.formSubmission.data.fields;
-
-		// Check for various possible email field formats
-		const emailFields = [
-			"Email Address",
-			"EmailAddress",
-			"Email",
-			"email address",
-			"email",
-			"e-mail",
-		];
-
-		// Try to find a matching field
-		for (const fieldName of emailFields) {
-			if (fields[fieldName]?.value) {
-				return fields[fieldName].value.toString();
-			}
-		}
-
-		return "";
-	};
 
 	if (state.isLoading) {
 		return (
@@ -128,8 +62,12 @@ export default function ConversationsContent() {
 					<ChatInterface
 						messages={activeMessages}
 						onSendMessage={sendMessage}
-						submitterName={getSubmitterName()}
-						submitterEmail={getSubmitterEmail()}
+						submitterName={extractNameFromFields(
+							activeConversation.formSubmission?.data?.fields
+						)}
+						submitterEmail={extractEmailFromFields(
+							activeConversation.formSubmission?.data?.fields
+						)}
 						isSending={isSendingMessage}
 						isLoadingMessages={state.isLoadingMessages}
 					/>
