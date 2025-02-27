@@ -81,11 +81,6 @@ export function ChatInterface({
 											: "justify-start"
 									}`}
 								>
-									{message.direction === "inbound" && (
-										<Avatar className="h-6 w-6">
-											<AvatarFallback>{submitterName}</AvatarFallback>
-										</Avatar>
-									)}
 									<div
 										className={`max-w-[70%] rounded-lg p-3 ${
 											message.direction === "outbound"
