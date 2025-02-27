@@ -13,10 +13,10 @@ export type SiteConfig = {
 export type SiteStatus = "coming soon" | "maintainance" | "live"
 
 export const siteConfig: SiteConfig = {
-   name: "MailBiz",
+   name: "Drive",
    domain: "api.mail.marketing.biz",
    description: "Find verified leads, send targeted emails, and track your results - all in one place.",
-   url: "https://mail.marketing.biz",
+   url: "https://drive.marketing.biz",
    logo: "/images/logo.png",
    siteStatus: "live",
    links: {

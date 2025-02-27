@@ -407,12 +407,15 @@ export default function FormBuilder({
 				  }))
 				: [],
 			settings: {
-				submitButtonText: formData?.data?.form.settings.submitButtonText ?? "",
-				successMessage: formData?.data?.form.settings.successMessage ?? "",
+				submitButtonText:
+					formData?.data?.form.settings.submitButtonText ?? "Submit Form",
+				successMessage:
+					formData?.data?.form.settings.successMessage ??
+					"Thank you for your submission! We'll be in touch soon.",
 				redirectUrl: formData?.data?.form.settings.redirectUrl ?? "",
 			},
 			webhookUrl: formData?.data?.form.settings.webhookUrl ?? "",
-			contactListId: formData?.data?.form.contactListId ?? "",
+			contactListId: formData?.data?.form.contactListId ?? null,
 		},
 	});
 
