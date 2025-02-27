@@ -18,6 +18,73 @@ export default function ConversationsContent() {
 		? state.messages[state.activeConversation] || []
 		: [];
 
+	// Add a function to extract the submitter's name from various possible field names
+	const getSubmitterName = () => {
+		if (!activeConversation?.formSubmission?.data?.fields) return "Unknown";
+
+		const fields = activeConversation.formSubmission.data.fields;
+
+		// Check for various possible name field formats in order of preference
+		const nameFields = [
+			"Full Name",
+			"FullName",
+			"Name",
+			"full name",
+			"name",
+			"First Name Last Name",
+			"first name last name",
+		];
+
+		// Try to find a matching field
+		for (const fieldName of nameFields) {
+			if (fields[fieldName]?.value) {
+				return fields[fieldName].value.toString();
+			}
+		}
+
+		// If no direct match, try to combine first name and last name fields if both exist
+		if (fields["First Name"]?.value && fields["Last Name"]?.value) {
+			return `${fields["First Name"].value} ${fields["Last Name"].value}`;
+		}
+
+		if (fields["FirstName"]?.value && fields["LastName"]?.value) {
+			return `${fields["FirstName"].value} ${fields["LastName"].value}`;
+		}
+
+		if (fields["first name"]?.value && fields["last name"]?.value) {
+			return `${fields["first name"].value} ${fields["last name"].value}`;
+		}
+
+		// If nothing found, return Unknown
+		return "Unknown";
+	};
+
+	// Similarly, create a function for email
+	const getSubmitterEmail = () => {
+		if (!activeConversation?.formSubmission?.data?.fields) return "";
+
+		const fields = activeConversation.formSubmission.data.fields;
+
+		// Check for various possible email field formats
+		const emailFields = [
+			"Email Address",
+			"EmailAddress",
+			"Email",
+			"email address",
+			"email",
+			"e-mail",
+		];
+
+		// Try to find a matching field
+		for (const fieldName of emailFields) {
+			if (fields[fieldName]?.value) {
+				return fields[fieldName].value.toString();
+			}
+		}
+
+		return "";
+	};
+
 	if (state.isLoading) {
 		return (
 			<div className="grid h-[calc(100vh-12rem)] grid-cols-12 gap-4 w-full">
@@ -61,16 +128,8 @@ export default function ConversationsContent() {
 					<ChatInterface
 						messages={activeMessages}
 						onSendMessage={sendMessage}
-						submitterName={
-							activeConversation.formSubmission?.data?.fields?.[
-								"Full Name"
-							]?.value?.toString() || "Unknown"
-						}
-						submitterEmail={
-							activeConversation.formSubmission?.data?.fields?.[
-								"Email Address"
-							]?.value?.toString() || ""
-						}
+						submitterName={getSubmitterName()}
+						submitterEmail={getSubmitterEmail()}
 						isSending={isSendingMessage}
 						isLoadingMessages={state.isLoadingMessages}
 					/>
