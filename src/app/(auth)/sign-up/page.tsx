@@ -32,6 +32,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { useState } from "react";
 import { siteConfig } from "@/config/site";
+import { useRouter } from "next/navigation";
 
 const signUpSchema = z.object({
 	fullName: z.string().min(2, "Full name must be at least 2 characters"),
@@ -44,6 +45,7 @@ const signUpSchema = z.object({
 
 export default function SignUp() {
 	const [showPassword, setShowPassword] = useState(false);
+	const router = useRouter();
 
 	const form = useForm<z.infer<typeof signUpSchema>>({
 		resolver: zodResolver(signUpSchema),
@@ -80,10 +82,9 @@ export default function SignUp() {
 		"POST",
 		{
 			onSuccess: () => {
-				toast({
-					title: "Sign up successful",
-					description: "Please check your email for verification!",
-				});
+				router.push(
+					`/sign-in?email=${encodeURIComponent(form.getValues("email"))}`
+				);
 			},
 			onError: (error) => {
 				showErrorToast(error);

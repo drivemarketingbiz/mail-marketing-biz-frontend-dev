@@ -45,6 +45,7 @@ export default function SignIn() {
 	const searchParams = useSearchParams();
 	const redirect = searchParams.get("redirect");
 	const priceId = searchParams.get("priceId");
+	const emailFromSignup = searchParams.get("email");
 
 	const showErrorToast = useErrorToast();
 
@@ -116,6 +117,12 @@ export default function SignIn() {
 	useEffect(() => {
 		deleteCookie("authToken");
 	}, []);
+
+	useEffect(() => {
+		if (emailFromSignup) {
+			form.setValue("email", emailFromSignup);
+		}
+	}, [emailFromSignup, form]);
 
 	return (
 		<div className="min-h-screen bg-white flex flex-col lg:flex-row">
