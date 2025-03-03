@@ -62,6 +62,7 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { StepsConfigDialog } from "./stepsConfigDialog";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const formSchema = z.object({
 	name: z.string().min(2, "Form name must be at least 2 characters"),
@@ -111,6 +112,7 @@ const formSchema = z.object({
 		submitButtonText: z.string().min(1, "Submit button text is required"),
 		successMessage: z.string().min(1, "Success message is required"),
 		redirectUrl: z.string().url().optional().or(z.literal("")),
+		showTitle: z.boolean().optional(),
 	}),
 	contactListId: z.string().optional().nullable(),
 });
@@ -413,6 +415,7 @@ export default function FormBuilder({
 					formData?.data?.form.settings.successMessage ??
 					"Thank you for your submission! We'll be in touch soon.",
 				redirectUrl: formData?.data?.form.settings.redirectUrl ?? "",
+				showTitle: formData?.data?.form.settings.showTitle ?? true,
 			},
 			webhookUrl: formData?.data?.form.settings.webhookUrl ?? "",
 			contactListId: formData?.data?.form.contactListId ?? null,
@@ -536,6 +539,7 @@ export default function FormBuilder({
 				successMessage: data.settings.successMessage,
 				redirectUrl: data.settings.redirectUrl,
 				webhookUrl: data.webhookUrl,
+				showTitle: data.settings.showTitle,
 			},
 			contactListId: data.contactListId,
 		};
@@ -662,6 +666,7 @@ export default function FormBuilder({
 			})),
 			theme: selectedTheme,
 			complianceMessage: form.getValues("complianceMessage"),
+			showTitle: form.getValues("settings.showTitle"),
 		};
 
 		// Store preview data in localStorage
@@ -1017,6 +1022,27 @@ export default function FormBuilder({
 												This name will be displayed at the top of your form
 											</FormDescription>
 											<FormMessage />
+											<div className="mt-2">
+												<FormField
+													control={form.control}
+													name="settings.showTitle"
+													render={({ field }) => (
+														<div className="flex items-center space-x-2">
+															<Checkbox
+																id="showTitle"
+																checked={field.value}
+																onCheckedChange={field.onChange}
+															/>
+															<label
+																htmlFor="showTitle"
+																className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+															>
+																Show form title on embedded form
+															</label>
+														</div>
+													)}
+												/>
+											</div>
 										</FormItem>
 									)}
 								/>
@@ -1209,13 +1235,13 @@ export default function FormBuilder({
 													</FormLabel>
 													<FormControl>
 														<Input
-															placeholder="https://example.com/thank-you"
+															placeholder="https://your-website.com/thank-you"
 															className="text-sm bg-background"
 															{...field}
 														/>
 													</FormControl>
 													<FormDescription className="text-xs">
-														Optional: Redirect users after form submission
+														Redirect users after form submission (optional)
 													</FormDescription>
 													<FormMessage />
 												</FormItem>

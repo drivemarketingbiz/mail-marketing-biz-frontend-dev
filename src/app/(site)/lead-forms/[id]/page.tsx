@@ -92,6 +92,7 @@ export default function FormView() {
 				colors: form.theme,
 			},
 			complianceMessage: form.settings.complianceMessage,
+			showTitle: form.settings.showTitle,
 		};
 
 		localStorage.setItem("formPreview", JSON.stringify(previewData));

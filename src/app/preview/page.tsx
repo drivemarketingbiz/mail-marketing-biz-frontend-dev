@@ -58,6 +58,8 @@ interface PreviewData {
 			secondary: string;
 		};
 	};
+	complianceMessage?: string;
+	showTitle?: boolean;
 }
 
 // Define form data type
@@ -524,12 +526,14 @@ export default function PreviewPage() {
 
 			<div className="min-h-screen flex items-center justify-center p-6 pt-16">
 				<div className="w-full max-w-[500px] bg-white border border-zinc-200 rounded-lg p-8 shadow-sm">
-					<div className="mb-8">
-						<h2 className="text-2xl font-semibold text-zinc-900">
-							{previewData.name || "Untitled Form"}
-						</h2>
-						<div className="mt-2 h-1 w-20 bg-gradient-to-r from-[var(--theme-primary)] to-[var(--theme-secondary)]" />
-					</div>
+					{previewData.showTitle !== false && (
+						<div className="mb-8">
+							<h2 className="text-2xl font-semibold text-zinc-900">
+								{previewData.name || "Untitled Form"}
+							</h2>
+							<div className="mt-2 h-1 w-20 bg-gradient-to-r from-[var(--theme-primary)] to-[var(--theme-secondary)]" />
+						</div>
+					)}
 
 					{/* Progress indicator */}
 					{maxStep > 1 && (

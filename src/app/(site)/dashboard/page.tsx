@@ -2,7 +2,7 @@
 
 import { KPICard } from "@/components/KPICard";
 import PageHeader from "@/components/pageheader";
-import { TbBuildingSkyscraper, TbMail, TbMessageCircle } from "react-icons/tb";
+import { TbMessageCircle } from "react-icons/tb";
 import { RiContactsLine } from "react-icons/ri";
 import { MdOutlineAttachEmail, MdOutlineDescription } from "react-icons/md";
 import { FiMessageSquare } from "react-icons/fi";

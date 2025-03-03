@@ -13,6 +13,7 @@ interface PreviewDialogProps {
 	onOpenChange: (open: boolean) => void;
 	elements: any[];
 	formName?: string;
+	showTitle?: boolean;
 }
 
 export function PreviewDialog({
@@ -20,6 +21,7 @@ export function PreviewDialog({
 	onOpenChange,
 	elements,
 	formName,
+	showTitle = true,
 }: PreviewDialogProps) {
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
@@ -39,6 +41,12 @@ export function PreviewDialog({
 					)}
 				</DialogHeader>
 				<div className="space-y-6 py-4">
+					{showTitle && formName && (
+						<div className="mb-4">
+							<h3 className="text-xl font-semibold">{formName}</h3>
+							<div className="mt-1 h-1 w-16 bg-[var(--preview-accent)]"></div>
+						</div>
+					)}
 					{elements.map((element) => (
 						<ElementPreview key={element.id} element={element} />
 					))}

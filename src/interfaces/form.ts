@@ -69,6 +69,7 @@ export interface FormSettingsResponse {
    successMessage: string;
    redirectUrl?: string;
    webhookUrl?: string;
+   showTitle?: boolean;
 }
 
 export interface FormEmbedSettingsResponse {
