@@ -27,7 +27,17 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-import { CalendarIcon, ClockIcon, SaveIcon, X } from "lucide-react";
+import {
+	CalendarIcon,
+	ClockIcon,
+	SaveIcon,
+	X,
+	Search,
+	Filter,
+	LayoutGrid,
+	List,
+	CheckCircle,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { useApiMutation, useApiQuery } from "@/hooks/useApi";
@@ -59,6 +69,7 @@ import { VariableSelector } from "@/components/variable-selector";
 import { EmailPreviewDialog } from "@/components/email-preview-dialog";
 import { EyeIcon } from "lucide-react";
 import { EmailCampaignStatus } from "@/interfaces/email-campaign";
+import { Label } from "@/components/ui/label";
 
 const campaignFormSchema = z
 	.object({
@@ -159,43 +170,39 @@ const ContactListCard = ({
 		<div
 			onClick={onSelect}
 			className={cn(
-				"relative p-6 rounded-2xl border-2 cursor-pointer transition-all duration-200",
-				"hover:shadow-md hover:border-primary/50",
-				"group flex flex-col gap-4",
+				"relative p-4 rounded-lg border cursor-pointer transition-all duration-200",
+				"hover:shadow-sm hover:border-primary/50",
+				"group flex items-center justify-between",
 				selected ? "border-primary bg-primary/5" : "border-gray-200"
 			)}
 		>
-			<div
-				className={cn(
-					"absolute top-4 right-4 h-5 w-5 rounded-full border-2",
-					"flex items-center justify-center transition-colors duration-200",
-					selected ? "border-primary bg-primary" : "border-muted-foreground"
-				)}
-			>
-				{selected && <CheckIcon className="h-3 w-3 text-white" />}
-			</div>
+			<div className="flex items-center gap-3">
+				<div
+					className={cn(
+						"h-5 w-5 rounded-full border-2",
+						"flex items-center justify-center transition-colors duration-200",
+						selected ? "border-primary bg-primary" : "border-muted-foreground"
+					)}
+				>
+					{selected && <CheckIcon className="h-3 w-3 text-white" />}
+				</div>
 
-			<div className="flex items-start gap-3 flex-col">
-				<h3 className="font-medium max-w-[90%]">{list.name}</h3>
-				<p className="text-sm text-muted-foreground">
-					Created {format(new Date(list.createdAt), "MMM d, yyyy")}
-				</p>
-			</div>
-
-			<div className="flex flex-col gap-3 mt-auto">
-				<Separator className="w-full" />
-
-				<div className="grid grid-cols-2 gap-4">
-					<div className="space-y-1">
-						<p className="text-sm text-muted-foreground">Total Contacts</p>
-						<p className="font-medium">{list.contactsCount}</p>
-					</div>
-					<div className="space-y-1">
-						<p className="text-sm text-muted-foreground">Verified</p>
-						<p className="font-medium">{list.verifiedContactsCount}</p>
+				<div>
+					<h3 className="font-medium text-sm">{list.name}</h3>
+					<div className="flex items-center gap-2 text-xs text-muted-foreground">
+						<span>{list.contactsCount} contacts</span>
+						<span>•</span>
+						<span>{list.verifiedContactsCount} verified</span>
+						<span>•</span>
+						<span>{format(new Date(list.createdAt), "MMM d, yyyy")}</span>
 					</div>
 				</div>
 			</div>
+
+			<Badge variant="outline" className="text-xs">
+				{Math.round((list.verifiedContactsCount / list.contactsCount) * 100)}%
+				verified
+			</Badge>
 		</div>
 	);
 };
@@ -458,13 +465,35 @@ export default function NewCampaignPage() {
 
 	const [searchQuery, setSearchQuery] = useState("");
 	const [sortBy, setSortBy] = useState<SortOption>("newest");
+	const [viewMode, setViewMode] = useState<"list" | "grid">("list");
+	const [showFilterPopover, setShowFilterPopover] = useState(false);
+	const [filterVerified, setFilterVerified] = useState<number | null>(null);
+	const [filterMinContacts, setFilterMinContacts] = useState<number | null>(
+		null
+	);
 
 	const filteredContactLists = useMemo(() => {
 		if (!contactLists?.data) return [];
 
-		let filtered = contactLists.data.filter((list) =>
-			list.name.toLowerCase().includes(searchQuery.toLowerCase())
-		);
+		let filtered = contactLists.data.filter((list) => {
+			// Apply name search filter
+			const matchesSearch = list.name
+				.toLowerCase()
+				.includes(searchQuery.toLowerCase());
+
+			// Apply verified percentage filter if set
+			const verifiedPercentage = Math.round(
+				(list.verifiedContactsCount / list.contactsCount) * 100
+			);
+			const matchesVerified =
+				filterVerified === null || verifiedPercentage >= filterVerified;
+
+			// Apply minimum contacts filter if set
+			const matchesMinContacts =
+				filterMinContacts === null || list.contactsCount >= filterMinContacts;
+
+			return matchesSearch && matchesVerified && matchesMinContacts;
+		});
 
 		return filtered.sort((a, b) => {
 			switch (sortBy) {
@@ -487,7 +516,13 @@ export default function NewCampaignPage() {
 					return 0;
 			}
 		});
-	}, [contactLists?.data, searchQuery, sortBy]);
+	}, [
+		contactLists?.data,
+		searchQuery,
+		sortBy,
+		filterVerified,
+		filterMinContacts,
+	]);
 
 	const [previewStep, setPreviewStep] = useState<number | null>(null);
 
@@ -829,15 +864,19 @@ export default function NewCampaignPage() {
 										<FormItem className="space-y-4">
 											<FormLabel>Select Recipients</FormLabel>
 											<FormControl>
-												<div className="space-y-6">
-													{/* Search and filter */}
-													<div className="flex items-center gap-4">
-														<Input
-															placeholder="Search contact lists..."
-															className="max-w-sm"
-															value={searchQuery}
-															onChange={(e) => setSearchQuery(e.target.value)}
-														/>
+												<div className="space-y-4">
+													{/* Advanced search and filter */}
+													<div className="flex flex-wrap items-center gap-3">
+														<div className="relative flex-1 min-w-[240px]">
+															<Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+															<Input
+																placeholder="Search contact lists..."
+																className="pl-9"
+																value={searchQuery}
+																onChange={(e) => setSearchQuery(e.target.value)}
+															/>
+														</div>
+
 														<Select
 															value={sortBy}
 															onValueChange={(value: SortOption) =>
@@ -862,71 +901,435 @@ export default function NewCampaignPage() {
 																</SelectItem>
 															</SelectContent>
 														</Select>
+
+														<Popover
+															open={showFilterPopover}
+															onOpenChange={setShowFilterPopover}
+														>
+															<PopoverTrigger asChild>
+																<Button
+																	variant="outline"
+																	size="sm"
+																	className="gap-1"
+																	type="button"
+																>
+																	<Filter className="h-3.5 w-3.5" />
+																	Filters
+																	{(filterVerified !== null ||
+																		filterMinContacts !== null) && (
+																		<Badge
+																			variant="secondary"
+																			className="ml-1 h-5 px-1"
+																		>
+																			{filterVerified !== null &&
+																			filterMinContacts !== null
+																				? 2
+																				: 1}
+																		</Badge>
+																	)}
+																</Button>
+															</PopoverTrigger>
+															<PopoverContent className="w-80">
+																<div className="space-y-4">
+																	<h4 className="font-medium">Filter Lists</h4>
+
+																	<div className="space-y-2">
+																		<div className="flex items-center justify-between">
+																			<Label htmlFor="verified-filter">
+																				Minimum Verified %
+																			</Label>
+																			{filterVerified !== null && (
+																				<Button
+																					variant="ghost"
+																					size="sm"
+																					className="h-6 px-2 text-xs"
+																					onClick={() =>
+																						setFilterVerified(null)
+																					}
+																					type="button"
+																				>
+																					Clear
+																				</Button>
+																			)}
+																		</div>
+																		<Select
+																			value={
+																				filterVerified?.toString() || "any"
+																			}
+																			onValueChange={(value) =>
+																				setFilterVerified(
+																					value === "any"
+																						? null
+																						: parseInt(value)
+																				)
+																			}
+																		>
+																			<SelectTrigger id="verified-filter">
+																				<SelectValue placeholder="Any percentage" />
+																			</SelectTrigger>
+																			<SelectContent>
+																				<SelectItem value="any">
+																					Any percentage
+																				</SelectItem>
+																				<SelectItem value="50">
+																					At least 50%
+																				</SelectItem>
+																				<SelectItem value="75">
+																					At least 75%
+																				</SelectItem>
+																				<SelectItem value="90">
+																					At least 90%
+																				</SelectItem>
+																				<SelectItem value="100">
+																					100% verified
+																				</SelectItem>
+																			</SelectContent>
+																		</Select>
+																	</div>
+
+																	<div className="space-y-2">
+																		<div className="flex items-center justify-between">
+																			<Label htmlFor="contacts-filter">
+																				Minimum Contacts
+																			</Label>
+																			{filterMinContacts !== null && (
+																				<Button
+																					variant="ghost"
+																					size="sm"
+																					className="h-6 px-2 text-xs"
+																					onClick={() =>
+																						setFilterMinContacts(null)
+																					}
+																					type="button"
+																				>
+																					Clear
+																				</Button>
+																			)}
+																		</div>
+																		<Select
+																			value={
+																				filterMinContacts?.toString() || "any"
+																			}
+																			onValueChange={(value) =>
+																				setFilterMinContacts(
+																					value === "any"
+																						? null
+																						: parseInt(value)
+																				)
+																			}
+																		>
+																			<SelectTrigger id="contacts-filter">
+																				<SelectValue placeholder="Any number" />
+																			</SelectTrigger>
+																			<SelectContent>
+																				<SelectItem value="any">
+																					Any number
+																				</SelectItem>
+																				<SelectItem value="10">
+																					At least 10
+																				</SelectItem>
+																				<SelectItem value="50">
+																					At least 50
+																				</SelectItem>
+																				<SelectItem value="100">
+																					At least 100
+																				</SelectItem>
+																				<SelectItem value="500">
+																					At least 500
+																				</SelectItem>
+																			</SelectContent>
+																		</Select>
+																	</div>
+
+																	<div className="flex justify-between pt-2">
+																		<Button
+																			variant="outline"
+																			size="sm"
+																			onClick={() => {
+																				setFilterVerified(null);
+																				setFilterMinContacts(null);
+																			}}
+																			type="button"
+																		>
+																			Reset All
+																		</Button>
+																		<Button
+																			size="sm"
+																			onClick={() =>
+																				setShowFilterPopover(false)
+																			}
+																			type="button"
+																		>
+																			Apply Filters
+																		</Button>
+																	</div>
+																</div>
+															</PopoverContent>
+														</Popover>
+
+														<div className="ml-auto flex items-center gap-2">
+															<Button
+																variant={
+																	viewMode === "grid" ? "ghost" : "ghost"
+																}
+																size="sm"
+																className={cn(
+																	"h-8 px-2",
+																	viewMode === "grid" && "bg-muted/50"
+																)}
+																onClick={() => setViewMode("grid")}
+																type="button"
+															>
+																<LayoutGrid className="h-4 w-4" />
+															</Button>
+															<Button
+																variant={
+																	viewMode === "list" ? "ghost" : "ghost"
+																}
+																size="sm"
+																className={cn(
+																	"h-8 px-2",
+																	viewMode === "list" && "bg-muted/50"
+																)}
+																onClick={() => setViewMode("list")}
+																type="button"
+															>
+																<List className="h-4 w-4" />
+															</Button>
+														</div>
 													</div>
 
-													{/* Contact list grid */}
+													{/* Contact list view */}
 													{isLoadingContactLists ? (
-														<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+														<div
+															className={
+																viewMode === "list"
+																	? "space-y-2"
+																	: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+															}
+														>
 															{[1, 2, 3].map((i) => (
 																<div
 																	key={i}
-																	className="relative p-6 rounded-2xl border-2 border-gray-200 animate-pulse"
+																	className={cn(
+																		"relative border border-gray-200 animate-pulse",
+																		viewMode === "list"
+																			? "p-4 rounded-lg"
+																			: "p-6 rounded-2xl"
+																	)}
 																>
 																	<div className="flex items-center gap-3">
-																		<div className="p-2 rounded-md bg-gray-200 w-10 h-10" />
+																		<div className="p-2 rounded-full bg-gray-200 w-5 h-5" />
 																		<div className="space-y-2">
 																			<div className="h-4 w-32 bg-gray-200 rounded" />
-																			<div className="h-3 w-24 bg-gray-200 rounded" />
+																			<div className="h-3 w-48 bg-gray-200 rounded" />
 																		</div>
-																	</div>
-																	<div className="grid grid-cols-2 gap-4 mt-6">
-																		<div className="space-y-2">
-																			<div className="h-3 w-20 bg-gray-200 rounded" />
-																			<div className="h-4 w-12 bg-gray-200 rounded" />
-																		</div>
-																		<div className="space-y-2">
-																			<div className="h-3 w-16 bg-gray-200 rounded" />
-																			<div className="h-4 w-12 bg-gray-200 rounded" />
-																		</div>
-																	</div>
-																	<div className="mt-6 space-y-2">
-																		<div className="flex justify-between">
-																			<div className="h-3 w-24 bg-gray-200 rounded" />
-																			<div className="h-3 w-8 bg-gray-200 rounded" />
-																		</div>
-																		<div className="h-2 bg-gray-200 rounded" />
 																	</div>
 																</div>
 															))}
 														</div>
 													) : contactLists?.data ? (
 														<>
-															<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-																{filteredContactLists.map((list) => (
-																	<ContactListCard
-																		key={list.id}
-																		list={list}
-																		selected={field.value === list.id}
-																		onSelect={() => field.onChange(list.id)}
-																	/>
-																))}
-															</div>
-															{filteredContactLists.length === 0 && (
-																<div className="text-center py-8">
-																	<div className="flex flex-col items-center gap-2">
-																		<RiContactsLine className="h-8 w-8 text-muted-foreground" />
-																		<h3 className="font-medium">
-																			No Results Found
-																		</h3>
-																		<p className="text-sm text-muted-foreground">
-																			Try adjusting your search or filters
-																		</p>
+															{viewMode === "list" ? (
+																<div className="border rounded-md">
+																	<div className="p-3 bg-muted/50 border-b flex items-center justify-between text-sm font-medium">
+																		<div>
+																			Contact Lists (
+																			{filteredContactLists.length})
+																		</div>
+																		{field.value && (
+																			<Button
+																				variant="ghost"
+																				size="sm"
+																				onClick={() =>
+																					field.onChange(undefined)
+																				}
+																				className="h-7 text-xs"
+																				type="button"
+																			>
+																				Clear Selection
+																			</Button>
+																		)}
 																	</div>
+
+																	<div className="divide-y max-h-[400px] overflow-y-auto">
+																		{filteredContactLists.length > 0 ? (
+																			filteredContactLists.map((list) => (
+																				<ContactListCard
+																					key={list.id}
+																					list={list}
+																					selected={field.value === list.id}
+																					onSelect={() =>
+																						field.onChange(list.id)
+																					}
+																				/>
+																			))
+																		) : (
+																			<div className="text-center py-8">
+																				<div className="flex flex-col items-center gap-2">
+																					<RiContactsLine className="h-8 w-8 text-muted-foreground" />
+																					<h3 className="font-medium">
+																						No Results Found
+																					</h3>
+																					<p className="text-sm text-muted-foreground">
+																						Try adjusting your search or filters
+																					</p>
+																				</div>
+																			</div>
+																		)}
+																	</div>
+
+																	{filteredContactLists.length > 10 && (
+																		<div className="p-2 border-t bg-muted/30 text-center text-sm text-muted-foreground">
+																			Showing {filteredContactLists.length}{" "}
+																			contact lists
+																		</div>
+																	)}
+																</div>
+															) : (
+																<div className="space-y-4">
+																	<div className="flex items-center justify-between text-sm font-medium px-1">
+																		<div>
+																			Contact Lists (
+																			{filteredContactLists.length})
+																		</div>
+																		{field.value && (
+																			<Button
+																				variant="ghost"
+																				size="sm"
+																				onClick={() =>
+																					field.onChange(undefined)
+																				}
+																				className="h-7 text-xs"
+																				type="button"
+																			>
+																				Clear Selection
+																			</Button>
+																		)}
+																	</div>
+
+																	{filteredContactLists.length > 0 ? (
+																		<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+																			{filteredContactLists.map((list) => (
+																				<div
+																					key={list.id}
+																					onClick={() =>
+																						field.onChange(list.id)
+																					}
+																					className={cn(
+																						"relative p-6 rounded-2xl border-2 cursor-pointer transition-all duration-200",
+																						"hover:shadow-md hover:border-primary/50",
+																						"group flex flex-col gap-4",
+																						field.value === list.id
+																							? "border-primary bg-primary/5"
+																							: "border-gray-200"
+																					)}
+																				>
+																					<div
+																						className={cn(
+																							"absolute top-4 right-4 h-5 w-5 rounded-full border-2",
+																							"flex items-center justify-center transition-colors duration-200",
+																							field.value === list.id
+																								? "border-primary bg-primary"
+																								: "border-muted-foreground"
+																						)}
+																					>
+																						{field.value === list.id && (
+																							<CheckIcon className="h-3 w-3 text-white" />
+																						)}
+																					</div>
+
+																					<div className="flex items-start gap-3 flex-col">
+																						<h3 className="font-medium max-w-[90%]">
+																							{list.name}
+																						</h3>
+																						<p className="text-sm text-muted-foreground">
+																							Created{" "}
+																							{format(
+																								new Date(list.createdAt),
+																								"MMM d, yyyy"
+																							)}
+																						</p>
+																					</div>
+
+																					<div className="flex flex-col gap-3 mt-auto">
+																						<Separator className="w-full" />
+
+																						<div className="grid grid-cols-2 gap-4">
+																							<div className="space-y-1">
+																								<p className="text-sm text-muted-foreground">
+																									Total Contacts
+																								</p>
+																								<p className="font-medium">
+																									{list.contactsCount}
+																								</p>
+																							</div>
+																							<div className="space-y-1">
+																								<p className="text-sm text-muted-foreground">
+																									Verified
+																								</p>
+																								<p className="font-medium">
+																									{list.verifiedContactsCount}
+																								</p>
+																							</div>
+																						</div>
+																					</div>
+																				</div>
+																			))}
+																		</div>
+																	) : (
+																		<div className="text-center py-8 border rounded-md">
+																			<div className="flex flex-col items-center gap-2">
+																				<RiContactsLine className="h-8 w-8 text-muted-foreground" />
+																				<h3 className="font-medium">
+																					No Results Found
+																				</h3>
+																				<p className="text-sm text-muted-foreground">
+																					Try adjusting your search or filters
+																				</p>
+																			</div>
+																		</div>
+																	)}
+																</div>
+															)}
+
+															{field.value && (
+																<div className="mt-4 p-3 bg-primary/5 border border-primary/20 rounded-md flex items-center justify-between">
+																	<div className="flex items-center gap-3">
+																		<CheckCircle className="h-5 w-5 text-primary" />
+																		<div>
+																			<p className="text-sm font-medium">
+																				{
+																					filteredContactLists.find(
+																						(l) => l.id === field.value
+																					)?.name
+																				}{" "}
+																				selected
+																			</p>
+																			<p className="text-xs text-muted-foreground">
+																				{
+																					filteredContactLists.find(
+																						(l) => l.id === field.value
+																					)?.contactsCount
+																				}{" "}
+																				contacts will receive this campaign
+																			</p>
+																		</div>
+																	</div>
+																	<Button
+																		variant="outline"
+																		size="sm"
+																		onClick={() => field.onChange(undefined)}
+																		className="border-primary/30 text-primary hover:bg-primary/10 hover:text-primary"
+																		type="button"
+																	>
+																		Change
+																	</Button>
 																</div>
 															)}
 														</>
 													) : (
-														<div className="text-center py-8">
+														<div className="text-center py-8 border rounded-md">
 															<div className="flex flex-col items-center gap-2">
 																<RiContactsLine className="h-8 w-8 text-muted-foreground" />
 																<h3 className="font-medium">
@@ -940,6 +1343,7 @@ export default function NewCampaignPage() {
 																	variant="outline"
 																	className="mt-2"
 																	onClick={() => router.push("/contacts/new")}
+																	type="button"
 																>
 																	Create Contact List
 																</Button>

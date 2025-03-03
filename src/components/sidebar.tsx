@@ -62,7 +62,7 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 			{ icon: MdMarkEmailRead, label: "Verify Email", href: "/verify-email" },
 			{
 				icon: MdEmail,
-				label: "Email Campaign",
+				label: "Campaigns",
 				href: "/email-campaign",
 			},
 			{ icon: MdAttachEmail, label: "Connect Email", href: "/connect-email" },
