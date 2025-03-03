@@ -2,9 +2,10 @@
 
 import { KPICard } from "@/components/KPICard";
 import PageHeader from "@/components/pageheader";
-import { TbBuildingSkyscraper, TbMail } from "react-icons/tb";
+import { TbBuildingSkyscraper, TbMail, TbMessageCircle } from "react-icons/tb";
 import { RiContactsLine } from "react-icons/ri";
-import { MdOutlineAttachEmail } from "react-icons/md";
+import { MdOutlineAttachEmail, MdOutlineDescription } from "react-icons/md";
+import { FiMessageSquare } from "react-icons/fi";
 import DistributionChart from "./_charts/distributionChart";
 import ContactsDistributionChart from "./_charts/contactsDistributionChart";
 import { ContactsTable } from "@/app/(site)/dashboard/_components/contactsTable";
@@ -18,10 +19,11 @@ interface StatWithChange {
 }
 
 interface UserStats {
-	scrapingJobs: StatWithChange;
-	emailCampaigns: StatWithChange;
-	contactLists: StatWithChange;
-	emailConnections: StatWithChange;
+	formEntries: StatWithChange;
+	conversations: StatWithChange;
+	emailsSent: StatWithChange;
+	smsSent: StatWithChange;
+	totalContacts: StatWithChange;
 }
 
 interface Distribution {
@@ -44,28 +46,34 @@ export default function Dashboard() {
 
 	const KPIs = [
 		{
-			label: "Total Scraping Job",
-			value: stats?.data.scrapingJobs.count ?? 0,
-			change: stats?.data.scrapingJobs.change ?? 0,
-			icon: TbBuildingSkyscraper,
+			label: "Form Entries",
+			value: stats?.data.formEntries.count ?? 0,
+			change: stats?.data.formEntries.change ?? 0,
+			icon: MdOutlineDescription,
 		},
 		{
-			label: "Total Email Campaigns",
-			value: stats?.data.emailCampaigns.count ?? 0,
-			change: stats?.data.emailCampaigns.change ?? 0,
-			icon: TbMail,
+			label: "Conversations",
+			value: stats?.data.conversations.count ?? 0,
+			change: stats?.data.conversations.change ?? 0,
+			icon: TbMessageCircle,
 		},
 		{
-			label: "Total Contact List",
-			value: stats?.data.contactLists.count ?? 0,
-			change: stats?.data.contactLists.change ?? 0,
-			icon: RiContactsLine,
-		},
-		{
-			label: "Total Connected Mail",
-			value: stats?.data.emailConnections.count ?? 0,
-			change: stats?.data.emailConnections.change ?? 0,
+			label: "Emails Sent",
+			value: stats?.data.emailsSent.count ?? 0,
+			change: stats?.data.emailsSent.change ?? 0,
 			icon: MdOutlineAttachEmail,
+		},
+		{
+			label: "SMS Sent",
+			value: stats?.data.smsSent.count ?? 0,
+			change: stats?.data.smsSent.change ?? 0,
+			icon: FiMessageSquare,
+		},
+		{
+			label: "Total Contacts",
+			value: stats?.data.totalContacts.count ?? 0,
+			change: stats?.data.totalContacts.change ?? 0,
+			icon: RiContactsLine,
 		},
 	];
 
@@ -73,7 +81,7 @@ export default function Dashboard() {
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
 			<PageHeader title="Dashboard" />
 
-			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 w-full">
 				{KPIs.map((kpi, index) => (
 					<KPICard kpi={kpi} key={index} />
 				))}
