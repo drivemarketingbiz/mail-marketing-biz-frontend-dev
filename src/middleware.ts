@@ -4,7 +4,6 @@ import type { NextRequest } from 'next/server';
 export function middleware(request: NextRequest) {
    const token = request.cookies.get('authToken')?.value;
    const isAuthRoute = request.nextUrl.pathname === '/sign-in' || request.nextUrl.pathname === '/sign-up' || request.nextUrl.pathname === '/verify' || request.nextUrl.pathname === '/forgot-password' || request.nextUrl.pathname === '/reset-password';
-   const landingPage = request.nextUrl.pathname === '/';
 
    if (isAuthRoute) {
       if (token) {
@@ -14,8 +13,8 @@ export function middleware(request: NextRequest) {
       return NextResponse.next();
    }
 
-   if (!token && !landingPage) {
-      // Redirect to the auth page (root) if there's no token
+   if (!token) {
+      // Redirect to the sign-in page if there's no token
       return NextResponse.redirect(new URL('/sign-in', request.url));
    }
 
@@ -25,6 +24,6 @@ export function middleware(request: NextRequest) {
 
 export const config = {
    matcher: [
-      "/((?!api|_next/static|_next/image|images|videos|terms|privacy|favicon.ico|sign-up|sign-in\\?.*|verify$|forgot-password|reset-password|solutions|signin-with-link|about|contact|faq|legal|checkout|lifetime).*)",
+      "/((?!api|_next/static|_next/image|images|videos|favicon.ico|sign-up|sign-in\\?.*|verify$|forgot-password|reset-password|signin-with-link).*)",
    ],
 };
