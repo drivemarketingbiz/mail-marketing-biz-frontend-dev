@@ -414,52 +414,58 @@ export default function FormView() {
 								className="w-full"
 								onValueChange={setActiveCodeTab}
 							>
-								<TabsList className="grid grid-cols-2 w-full mb-4">
-									<TabsTrigger
-										value="embed"
-										className="flex items-center gap-2"
-									>
-										<svg
-											xmlns="http://www.w3.org/2000/svg"
-											width="16"
-											height="16"
-											viewBox="0 0 24 24"
-											fill="none"
-											stroke="currentColor"
-											strokeWidth="2"
-											strokeLinecap="round"
-											strokeLinejoin="round"
-											className="lucide lucide-code"
+								{form.settings.popup?.enabled ? (
+									<TabsList className="grid grid-cols-2 w-full mb-4">
+										<TabsTrigger
+											value="embed"
+											className="flex items-center gap-2"
 										>
-											<polyline points="16 18 22 12 16 6"></polyline>
-											<polyline points="8 6 2 12 8 18"></polyline>
-										</svg>
-										Embed Form
-									</TabsTrigger>
-									<TabsTrigger
-										value="popup"
-										className="flex items-center gap-2"
-									>
-										<svg
-											xmlns="http://www.w3.org/2000/svg"
-											width="16"
-											height="16"
-											viewBox="0 0 24 24"
-											fill="none"
-											stroke="currentColor"
-											strokeWidth="2"
-											strokeLinecap="round"
-											strokeLinejoin="round"
-											className="lucide lucide-maximize-2"
+											<svg
+												xmlns="http://www.w3.org/2000/svg"
+												width="16"
+												height="16"
+												viewBox="0 0 24 24"
+												fill="none"
+												stroke="currentColor"
+												strokeWidth="2"
+												strokeLinecap="round"
+												strokeLinejoin="round"
+												className="lucide lucide-code"
+											>
+												<polyline points="16 18 22 12 16 6"></polyline>
+												<polyline points="8 6 2 12 8 18"></polyline>
+											</svg>
+											Embed Form
+										</TabsTrigger>
+										<TabsTrigger
+											value="popup"
+											className="flex items-center gap-2"
 										>
-											<polyline points="15 3 21 3 21 9"></polyline>
-											<polyline points="9 21 3 21 3 15"></polyline>
-											<line x1="21" y1="3" x2="14" y2="10"></line>
-											<line x1="3" y1="21" x2="10" y2="14"></line>
-										</svg>
-										Popup Form
-									</TabsTrigger>
-								</TabsList>
+											<svg
+												xmlns="http://www.w3.org/2000/svg"
+												width="16"
+												height="16"
+												viewBox="0 0 24 24"
+												fill="none"
+												stroke="currentColor"
+												strokeWidth="2"
+												strokeLinecap="round"
+												strokeLinejoin="round"
+												className="lucide lucide-maximize-2"
+											>
+												<polyline points="15 3 21 3 21 9"></polyline>
+												<polyline points="9 21 3 21 3 15"></polyline>
+												<line x1="21" y1="3" x2="14" y2="10"></line>
+												<line x1="3" y1="21" x2="10" y2="14"></line>
+											</svg>
+											Popup Form
+										</TabsTrigger>
+									</TabsList>
+								) : (
+									<div className="mb-4">
+										{/* No heading needed here as the content already has one */}
+									</div>
+								)}
 
 								<TabsContent value="embed">
 									<div className="space-y-4">
@@ -524,82 +530,84 @@ export default function FormView() {
 									</div>
 								</TabsContent>
 
-								<TabsContent value="popup">
-									<div className="space-y-4">
-										<div className="bg-muted p-3 rounded-lg max-h-[200px] overflow-y-auto">
-											<code className="text-xs break-all">
-												{formData.data.popupCode}
-											</code>
-										</div>
-
-										<div className="flex items-start gap-4 flex-col">
-											<div className="text-xs text-muted-foreground">
-												{form.settings.popup?.enabled ? (
-													<span className="flex items-center gap-1">
-														<span className="w-2 h-2 rounded-full bg-green-500"></span>
-														Popup shows after {form.settings.popup.delay}{" "}
-														seconds
-													</span>
-												) : (
-													<span className="flex items-center gap-1">
-														<span className="w-2 h-2 rounded-full bg-yellow-500"></span>
-														Popup disabled in form settings
-													</span>
-												)}
+								{form.settings.popup?.enabled && (
+									<TabsContent value="popup">
+										<div className="space-y-4">
+											<div className="bg-muted p-3 rounded-lg max-h-[200px] overflow-y-auto">
+												<code className="text-xs break-all">
+													{formData.data.popupCode}
+												</code>
 											</div>
-											<Button
-												variant="outline"
-												size="sm"
-												onClick={handleCopyPopup}
-												className="h-8 gap-2"
-											>
-												{copied && activeCodeTab === "popup" ? (
-													<>
-														<Check className="h-4 w-4" />
-														Copied!
-													</>
-												) : (
-													<>
-														<Copy className="h-4 w-4" />
-														Copy Code
-													</>
-												)}
-											</Button>
-										</div>
 
-										<div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg p-3 flex items-start gap-3">
-											<svg
-												xmlns="http://www.w3.org/2000/svg"
-												width="18"
-												height="18"
-												viewBox="0 0 24 24"
-												fill="none"
-												stroke="currentColor"
-												strokeWidth="2"
-												strokeLinecap="round"
-												strokeLinejoin="round"
-												className="text-amber-500 mt-0.5"
-											>
-												<circle cx="12" cy="12" r="10"></circle>
-												<path d="M12 16v-4"></path>
-												<path d="M12 8h.01"></path>
-											</svg>
-											<div className="text-xs text-amber-700 dark:text-amber-300">
-												<p>
-													This code creates a popup that appears after{" "}
-													{form.settings.popup?.delay || 3} seconds.
-												</p>
-												<p className="mt-1">
-													Add this script to your page's{" "}
-													<code className="bg-amber-100 dark:bg-amber-900 px-1 rounded">
-														&lt;head&gt;
-													</code>{" "}
-													section for best results.
-												</p>
+											<div className="flex items-start gap-4 flex-col">
+												<div className="text-xs text-muted-foreground">
+													{form.settings.popup?.enabled ? (
+														<span className="flex items-center gap-1">
+															<span className="w-2 h-2 rounded-full bg-green-500"></span>
+															Popup shows after {form.settings.popup.delay}{" "}
+															seconds
+														</span>
+													) : (
+														<span className="flex items-center gap-1">
+															<span className="w-2 h-2 rounded-full bg-yellow-500"></span>
+															Popup disabled in form settings
+														</span>
+													)}
+												</div>
+												<Button
+													variant="outline"
+													size="sm"
+													onClick={handleCopyPopup}
+													className="h-8 gap-2"
+												>
+													{copied && activeCodeTab === "popup" ? (
+														<>
+															<Check className="h-4 w-4" />
+															Copied!
+														</>
+													) : (
+														<>
+															<Copy className="h-4 w-4" />
+															Copy Code
+														</>
+													)}
+												</Button>
+											</div>
+
+											<div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg p-3 flex items-start gap-3">
+												<svg
+													xmlns="http://www.w3.org/2000/svg"
+													width="18"
+													height="18"
+													viewBox="0 0 24 24"
+													fill="none"
+													stroke="currentColor"
+													strokeWidth="2"
+													strokeLinecap="round"
+													strokeLinejoin="round"
+													className="text-amber-500 mt-0.5"
+												>
+													<circle cx="12" cy="12" r="10"></circle>
+													<path d="M12 16v-4"></path>
+													<path d="M12 8h.01"></path>
+												</svg>
+												<div className="text-xs text-amber-700 dark:text-amber-300">
+													<p>
+														This code creates a popup that appears after{" "}
+														{form.settings.popup?.delay || 3} seconds.
+													</p>
+													<p className="mt-1">
+														Add this script to your page's{" "}
+														<code className="bg-amber-100 dark:bg-amber-900 px-1 rounded">
+															&lt;head&gt;
+														</code>{" "}
+														section for best results.
+													</p>
+												</div>
 											</div>
 										</div>
-									</div>
-								</TabsContent>
+									</TabsContent>
+								)}
 							</Tabs>
 						</CardContent>
 					</Card>

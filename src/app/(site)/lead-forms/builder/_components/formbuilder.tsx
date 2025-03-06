@@ -1379,46 +1379,52 @@ export default function FormBuilder({
 						className="w-full"
 						onValueChange={setActiveTab}
 					>
-						<TabsList className="grid grid-cols-2 w-full">
-							<TabsTrigger value="embed" className="flex items-center gap-2">
-								<svg
-									xmlns="http://www.w3.org/2000/svg"
-									width="16"
-									height="16"
-									viewBox="0 0 24 24"
-									fill="none"
-									stroke="currentColor"
-									strokeWidth="2"
-									strokeLinecap="round"
-									strokeLinejoin="round"
-									className="lucide lucide-code"
-								>
-									<polyline points="16 18 22 12 16 6"></polyline>
-									<polyline points="8 6 2 12 8 18"></polyline>
-								</svg>
-								Embed Form
-							</TabsTrigger>
-							<TabsTrigger value="popup" className="flex items-center gap-2">
-								<svg
-									xmlns="http://www.w3.org/2000/svg"
-									width="16"
-									height="16"
-									viewBox="0 0 24 24"
-									fill="none"
-									stroke="currentColor"
-									strokeWidth="2"
-									strokeLinecap="round"
-									strokeLinejoin="round"
-									className="lucide lucide-maximize-2"
-								>
-									<polyline points="15 3 21 3 21 9"></polyline>
-									<polyline points="9 21 3 21 3 15"></polyline>
-									<line x1="21" y1="3" x2="14" y2="10"></line>
-									<line x1="3" y1="21" x2="10" y2="14"></line>
-								</svg>
-								Popup Form
-							</TabsTrigger>
-						</TabsList>
+						{form.watch("settings.popup.enabled") ? (
+							<TabsList className="grid grid-cols-2 w-full">
+								<TabsTrigger value="embed" className="flex items-center gap-2">
+									<svg
+										xmlns="http://www.w3.org/2000/svg"
+										width="16"
+										height="16"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										strokeWidth="2"
+										strokeLinecap="round"
+										strokeLinejoin="round"
+										className="lucide lucide-code"
+									>
+										<polyline points="16 18 22 12 16 6"></polyline>
+										<polyline points="8 6 2 12 8 18"></polyline>
+									</svg>
+									Embed Form
+								</TabsTrigger>
+								<TabsTrigger value="popup" className="flex items-center gap-2">
+									<svg
+										xmlns="http://www.w3.org/2000/svg"
+										width="16"
+										height="16"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										strokeWidth="2"
+										strokeLinecap="round"
+										strokeLinejoin="round"
+										className="lucide lucide-maximize-2"
+									>
+										<polyline points="15 3 21 3 21 9"></polyline>
+										<polyline points="9 21 3 21 3 15"></polyline>
+										<line x1="21" y1="3" x2="14" y2="10"></line>
+										<line x1="3" y1="21" x2="10" y2="14"></line>
+									</svg>
+									Popup Form
+								</TabsTrigger>
+							</TabsList>
+						) : (
+							<div className="mb-4">
+								{/* No heading needed here as the content already has one */}
+							</div>
+						)}
 
 						<TabsContent value="embed" className="mt-4">
 							<div className="space-y-4">
@@ -1488,85 +1494,87 @@ export default function FormBuilder({
 							</div>
 						</TabsContent>
 
-						<TabsContent value="popup" className="mt-4">
-							<div className="space-y-4">
-								<div className="flex items-center justify-between">
-									<div>
-										<h3 className="text-sm font-medium">Popup Code</h3>
-										<p className="text-xs text-muted-foreground">
-											Add this code to your page header to show the form as a
-											popup after {form.watch("settings.popup.delay") || 3}{" "}
-											seconds.
-										</p>
+						{form.watch("settings.popup.enabled") && (
+							<TabsContent value="popup" className="mt-4">
+								<div className="space-y-4">
+									<div className="flex items-center justify-between">
+										<div>
+											<h3 className="text-sm font-medium">Popup Code</h3>
+											<p className="text-xs text-muted-foreground">
+												Add this code to your page header to show the form as a
+												popup after {form.watch("settings.popup.delay") || 3}{" "}
+												seconds.
+											</p>
+										</div>
+										<Button
+											variant="outline"
+											size="sm"
+											onClick={() => {
+												navigator.clipboard.writeText(popupCode);
+												setCopied(true);
+												setTimeout(() => setCopied(false), 2000);
+												toast({
+													title: "Copied!",
+													description: "Popup code copied to clipboard",
+												});
+											}}
+											className="h-8 gap-2"
+										>
+											{copied && activeTab === "popup" ? (
+												<>
+													<Check className="w-4 h-4" />
+													Copied!
+												</>
+											) : (
+												<>
+													<Copy className="w-4 h-4" />
+													Copy Code
+												</>
+											)}
+										</Button>
 									</div>
-									<Button
-										variant="outline"
-										size="sm"
-										onClick={() => {
-											navigator.clipboard.writeText(popupCode);
-											setCopied(true);
-											setTimeout(() => setCopied(false), 2000);
-											toast({
-												title: "Copied!",
-												description: "Popup code copied to clipboard",
-											});
-										}}
-										className="h-8 gap-2"
-									>
-										{copied && activeTab === "popup" ? (
-											<>
-												<Check className="w-4 h-4" />
-												Copied!
-											</>
-										) : (
-											<>
-												<Copy className="w-4 h-4" />
-												Copy Code
-											</>
-										)}
-									</Button>
-								</div>
-								<div className="relative">
-									<div className="max-h-[200px] overflow-y-auto rounded-lg bg-muted border p-4">
-										<code className="text-xs whitespace-pre-wrap break-all">
-											{popupCode}
-										</code>
+									<div className="relative">
+										<div className="max-h-[200px] overflow-y-auto rounded-lg bg-muted border p-4">
+											<code className="text-xs whitespace-pre-wrap break-all">
+												{popupCode}
+											</code>
+										</div>
 									</div>
-								</div>
 
-								<div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg p-3 flex items-start gap-3">
-									<svg
-										xmlns="http://www.w3.org/2000/svg"
-										width="18"
-										height="18"
-										viewBox="0 0 24 24"
-										fill="none"
-										stroke="currentColor"
-										strokeWidth="2"
-										strokeLinecap="round"
-										strokeLinejoin="round"
-										className="text-amber-500 mt-0.5"
-									>
-										<circle cx="12" cy="12" r="10"></circle>
-										<path d="M12 16v-4"></path>
-										<path d="M12 8h.01"></path>
-									</svg>
-									<div className="text-xs text-amber-700 dark:text-amber-300">
-										<p>
-											This code creates a popup that appears after{" "}
-											{form.watch("settings.popup.delay") || 3} seconds.
-										</p>
-										<p className="mt-1">
-											Add this script to your page's{" "}
-											<code className="bg-amber-100 dark:bg-amber-900 px-1 rounded">
-												&lt;head&gt;
-											</code>{" "}
-											section for best results.
-										</p>
+									<div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg p-3 flex items-start gap-3">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width="18"
+											height="18"
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="currentColor"
+											strokeWidth="2"
+											strokeLinecap="round"
+											strokeLinejoin="round"
+											className="text-amber-500 mt-0.5"
+										>
+											<circle cx="12" cy="12" r="10"></circle>
+											<path d="M12 16v-4"></path>
+											<path d="M12 8h.01"></path>
+										</svg>
+										<div className="text-xs text-amber-700 dark:text-amber-300">
+											<p>
+												This code creates a popup that appears after{" "}
+												{form.watch("settings.popup.delay") || 3} seconds.
+											</p>
+											<p className="mt-1">
+												Add this script to your page's{" "}
+												<code className="bg-amber-100 dark:bg-amber-900 px-1 rounded">
+													&lt;head&gt;
+												</code>{" "}
+												section for best results.
+											</p>
+										</div>
 									</div>
 								</div>
-							</div>
-						</TabsContent>
+							</TabsContent>
+						)}
 					</Tabs>
 
 					<div className="flex justify-end mt-4">
