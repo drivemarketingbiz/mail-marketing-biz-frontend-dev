@@ -27,6 +27,14 @@ import { useErrorToast } from "@/hooks/useErrorToast";
 import { Card } from "@/components/ui/card";
 import { FaGoogle } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
+import { emailProviders, getProviderFromEmail } from "@/utils/emailProviders";
 
 const connectEmailSchema = z.object({
 	name: z.string().min(2, "Name must be at least 2 characters"),
@@ -108,6 +116,7 @@ export default function ConnectEmailDialog({
 }: ConnectEmailDialogProps) {
 	const [connectionMethod, setConnectionMethod] =
 		useState<ConnectionMethod>(null);
+	const [selectedProvider, setSelectedProvider] = useState<string>("");
 
 	const form = useForm<z.infer<typeof connectEmailSchema>>({
 		resolver: zodResolver(connectEmailSchema),
@@ -180,6 +189,55 @@ export default function ConnectEmailDialog({
 			},
 		});
 	}
+
+	// Auto-fill SMTP settings when provider is selected
+	const handleProviderChange = (value: string) => {
+		setSelectedProvider(value);
+
+		if (value && emailProviders[value]) {
+			const provider = emailProviders[value];
+
+			form.setValue("smtpHost", provider.smtpHost);
+			form.setValue("smtpPort", provider.smtpPort);
+			form.setValue("imapHost", provider.imapHost);
+			form.setValue("imapPort", provider.imapPort);
+			form.setValue("domainName", provider.domainName);
+			form.setValue("secure", provider.secure);
+
+			// Try to auto-fill username fields if sender email is already entered
+			const senderEmail = form.getValues("senderEmail");
+			if (senderEmail) {
+				form.setValue("smtpUsername", senderEmail);
+				form.setValue("imapUsername", senderEmail);
+			}
+		}
+	};
+
+	// Auto-detect provider from email and auto-fill when possible
+	const handleEmailChange = (email: string) => {
+		if (email && email.includes("@")) {
+			const provider = getProviderFromEmail(email);
+
+			if (provider) {
+				// Find the provider key
+				const providerKey = Object.keys(emailProviders).find(
+					(key) => emailProviders[key].domainName === provider.domainName
+				);
+
+				if (providerKey) {
+					setSelectedProvider(providerKey);
+					form.setValue("smtpHost", provider.smtpHost);
+					form.setValue("smtpPort", provider.smtpPort);
+					form.setValue("imapHost", provider.imapHost);
+					form.setValue("imapPort", provider.imapPort);
+					form.setValue("domainName", provider.domainName);
+					form.setValue("secure", provider.secure);
+					form.setValue("smtpUsername", email);
+					form.setValue("imapUsername", email);
+				}
+			}
+		}
+	};
 
 	useEffect(() => {
 		if (!isOpen) {
@@ -268,7 +326,14 @@ export default function ConnectEmailDialog({
 									<FormItem>
 										<FormLabel>Sender Email</FormLabel>
 										<FormControl>
-											<Input placeholder="sender@example.com" {...field} />
+											<Input
+												placeholder="sender@example.com"
+												{...field}
+												onChange={(e) => {
+													field.onChange(e);
+													handleEmailChange(e.target.value);
+												}}
+											/>
 										</FormControl>
 										<FormMessage />
 										<p className="text-sm text-muted-foreground">
@@ -279,7 +344,30 @@ export default function ConnectEmailDialog({
 							/>
 
 							<div className="space-y-4">
-								<h3 className="text-lg font-medium">SMTP Configuration</h3>
+								<div className="flex flex-col items-start gap-4">
+									<h3 className="text-lg font-medium">SMTP Configuration</h3>
+									<div className="w-1/2">
+										<Select
+											value={selectedProvider}
+											onValueChange={handleProviderChange}
+										>
+											<SelectTrigger>
+												<SelectValue placeholder="Select email provider" />
+											</SelectTrigger>
+											<SelectContent>
+												{Object.keys(emailProviders).map((key) => (
+													<SelectItem key={key} value={key}>
+														{emailProviders[key].name}
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+										<p className="text-xs text-muted-foreground mt-1">
+											Select a provider to auto-fill settings
+										</p>
+									</div>
+								</div>
+
 								<div className="grid grid-cols-2 gap-4">
 									<FormField
 										control={form.control}
