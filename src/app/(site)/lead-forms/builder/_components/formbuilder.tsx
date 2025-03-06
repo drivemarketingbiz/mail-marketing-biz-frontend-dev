@@ -114,6 +114,7 @@ const formSchema = z.object({
 		successMessage: z.string().min(1, "Success message is required"),
 		redirectUrl: z.string().url().optional().or(z.literal("")),
 		showTitle: z.boolean().optional(),
+		description: z.string().optional(),
 		popup: z
 			.object({
 				enabled: z.boolean(),
@@ -425,6 +426,7 @@ export default function FormBuilder({
 					"Thank you for your submission! We'll be in touch soon.",
 				redirectUrl: formData?.data?.form.settings.redirectUrl ?? "",
 				showTitle: formData?.data?.form.settings.showTitle ?? true,
+				description: formData?.data?.form.settings.description ?? "",
 				popup: formData?.data?.form.settings.popup ?? {
 					enabled: false,
 					delay: 3,
@@ -556,6 +558,7 @@ export default function FormBuilder({
 				redirectUrl: data.settings.redirectUrl,
 				webhookUrl: data.webhookUrl,
 				showTitle: data.settings.showTitle,
+				description: data.settings.description,
 				popup: data.settings.popup,
 			},
 			contactListId: data.contactListId,
@@ -684,6 +687,7 @@ export default function FormBuilder({
 			theme: selectedTheme,
 			complianceMessage: form.getValues("complianceMessage"),
 			showTitle: form.getValues("settings.showTitle"),
+			description: form.getValues("settings.description"),
 		};
 
 		// Store preview data in localStorage
@@ -1008,7 +1012,7 @@ export default function FormBuilder({
 								} as React.CSSProperties
 							}
 						>
-							<div className="p-4 border-b bg-background">
+							<div className="p-4 border-b bg-background space-y-4">
 								<FormField
 									control={form.control}
 									name="name"
@@ -1060,6 +1064,28 @@ export default function FormBuilder({
 													)}
 												/>
 											</div>
+										</FormItem>
+									)}
+								/>
+
+								<FormField
+									control={form.control}
+									name="settings.description"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>Form Description</FormLabel>
+											<FormControl>
+												<Textarea
+													placeholder="Enter a description for your form (optional)"
+													{...field}
+													className="resize-none"
+													rows={3}
+												/>
+											</FormControl>
+											<FormDescription className="text-xs">
+												This description will appear below the form title.
+											</FormDescription>
+											<FormMessage />
 										</FormItem>
 									)}
 								/>

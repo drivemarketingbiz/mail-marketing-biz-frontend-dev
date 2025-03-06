@@ -305,6 +305,51 @@ export default function FormView() {
 										</div>
 									</div>
 
+									{/* Form Description Setting */}
+									{form.settings.description && (
+										<div className="flex items-start gap-4 p-4 rounded-lg border bg-card hover:bg-accent/40 transition-colors">
+											<div className="bg-blue-100 dark:bg-blue-900/20 p-2 rounded-full">
+												<Button
+													variant="ghost"
+													className="h-8 w-8 p-0"
+													disabled
+												>
+													<svg
+														xmlns="http://www.w3.org/2000/svg"
+														width="16"
+														height="16"
+														viewBox="0 0 24 24"
+														fill="none"
+														stroke="currentColor"
+														strokeWidth="2"
+														strokeLinecap="round"
+														strokeLinejoin="round"
+														className="h-4 w-4 text-blue-600 dark:text-blue-400"
+													>
+														<path d="M14 3v4a1 1 0 0 0 1 1h4" />
+														<path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z" />
+														<path d="M9 9h1" />
+														<path d="M9 13h6" />
+														<path d="M9 17h6" />
+													</svg>
+												</Button>
+											</div>
+											<div className="space-y-1">
+												<div className="flex items-center gap-2">
+													<label className="text-sm font-medium">
+														Form Description
+													</label>
+													<Badge variant="outline" className="text-xs">
+														Text
+													</Badge>
+												</div>
+												<p className="text-sm text-muted-foreground">
+													{form.settings.description}
+												</p>
+											</div>
+										</div>
+									)}
+
 									{/* Compliance Message Setting */}
 									<div className="flex items-start gap-4 p-4 rounded-lg border bg-card hover:bg-accent/40 transition-colors">
 										<div className="bg-blue-100 dark:bg-blue-900/20 p-2 rounded-full">

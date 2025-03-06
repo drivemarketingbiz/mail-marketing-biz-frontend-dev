@@ -60,6 +60,7 @@ interface PreviewData {
 	};
 	complianceMessage?: string;
 	showTitle?: boolean;
+	description?: string;
 }
 
 // Define form data type
@@ -532,6 +533,11 @@ export default function PreviewPage() {
 								{previewData.name || "Untitled Form"}
 							</h2>
 							<div className="mt-2 h-1 w-20 bg-gradient-to-r from-[var(--theme-primary)] to-[var(--theme-secondary)]" />
+							{previewData.description && (
+								<p className="mt-3 text-sm text-zinc-600">
+									{previewData.description}
+								</p>
+							)}
 						</div>
 					)}
 

@@ -71,6 +71,7 @@ export interface FormSettingsResponse {
    redirectUrl?: string;
    webhookUrl?: string;
    showTitle?: boolean;
+   description?: string;
    popup?: {
       enabled: boolean;
       delay: number;
