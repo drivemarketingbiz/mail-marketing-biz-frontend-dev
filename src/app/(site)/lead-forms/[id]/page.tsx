@@ -23,6 +23,7 @@ import {
 	ShieldCheck,
 	ExternalLink,
 	Trash2,
+	Check,
 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { format } from "date-fns";
@@ -40,6 +41,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { FormResponse } from "@/interfaces/form";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function FormView() {
 	const params = useParams();
@@ -47,6 +49,7 @@ export default function FormView() {
 	const { toast } = useToast();
 	const [copied, setCopied] = useState(false);
 	const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+	const [activeCodeTab, setActiveCodeTab] = useState("embed");
 
 	const { data: formData, isLoading } = useApiQuery<Response<FormResponse>>(
 		["form", params.id as string],
@@ -79,6 +82,18 @@ export default function FormView() {
 			toast({
 				title: "Copied!",
 				description: "Embed code copied to clipboard",
+			});
+			setTimeout(() => setCopied(false), 2000);
+		}
+	};
+
+	const handleCopyPopup = () => {
+		if (formData?.data.popupCode) {
+			navigator.clipboard.writeText(formData.data.popupCode);
+			setCopied(true);
+			toast({
+				title: "Copied!",
+				description: "Popup code copied to clipboard",
 			});
 			setTimeout(() => setCopied(false), 2000);
 		}
@@ -390,23 +405,202 @@ export default function FormView() {
 
 					<Card>
 						<CardHeader>
-							<CardTitle>Embed Code</CardTitle>
+							<CardTitle>Integration</CardTitle>
 							<CardDescription>Add this form to your website</CardDescription>
 						</CardHeader>
 						<CardContent>
-							<div className="bg-muted p-3 rounded-lg">
-								<code className="text-xs break-all">
-									{formData.data.embedCode}
-								</code>
-							</div>
-							<Button
-								variant="outline"
-								onClick={handleCopyEmbed}
-								className="w-full mt-4 gap-2"
+							<Tabs
+								defaultValue="embed"
+								className="w-full"
+								onValueChange={setActiveCodeTab}
 							>
-								<Copy className="h-4 w-4" />
-								{copied ? "Copied!" : "Copy Code"}
-							</Button>
+								<TabsList className="grid grid-cols-2 w-full mb-4">
+									<TabsTrigger
+										value="embed"
+										className="flex items-center gap-2"
+									>
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width="16"
+											height="16"
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="currentColor"
+											strokeWidth="2"
+											strokeLinecap="round"
+											strokeLinejoin="round"
+											className="lucide lucide-code"
+										>
+											<polyline points="16 18 22 12 16 6"></polyline>
+											<polyline points="8 6 2 12 8 18"></polyline>
+										</svg>
+										Embed Form
+									</TabsTrigger>
+									<TabsTrigger
+										value="popup"
+										className="flex items-center gap-2"
+									>
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width="16"
+											height="16"
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="currentColor"
+											strokeWidth="2"
+											strokeLinecap="round"
+											strokeLinejoin="round"
+											className="lucide lucide-maximize-2"
+										>
+											<polyline points="15 3 21 3 21 9"></polyline>
+											<polyline points="9 21 3 21 3 15"></polyline>
+											<line x1="21" y1="3" x2="14" y2="10"></line>
+											<line x1="3" y1="21" x2="10" y2="14"></line>
+										</svg>
+										Popup Form
+									</TabsTrigger>
+								</TabsList>
+
+								<TabsContent value="embed">
+									<div className="space-y-4">
+										<div className="bg-muted p-3 rounded-lg max-h-[200px] overflow-y-auto">
+											<code className="text-xs break-all">
+												{formData.data.embedCode}
+											</code>
+										</div>
+
+										<div className="flex items-start gap-4 flex-col">
+											<div className="text-xs text-muted-foreground">
+												Paste this code where you want the form to appear
+											</div>
+											<Button
+												variant="outline"
+												size="sm"
+												onClick={handleCopyEmbed}
+												className="h-8 gap-2"
+											>
+												{copied && activeCodeTab === "embed" ? (
+													<>
+														<Check className="h-4 w-4" />
+														Copied!
+													</>
+												) : (
+													<>
+														<Copy className="h-4 w-4" />
+														Copy Code
+													</>
+												)}
+											</Button>
+										</div>
+
+										<div className="bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg p-3 flex items-start gap-3">
+											<svg
+												xmlns="http://www.w3.org/2000/svg"
+												width="18"
+												height="18"
+												viewBox="0 0 24 24"
+												fill="none"
+												stroke="currentColor"
+												strokeWidth="2"
+												strokeLinecap="round"
+												strokeLinejoin="round"
+												className="text-blue-500 mt-0.5"
+											>
+												<circle cx="12" cy="12" r="10"></circle>
+												<path d="M12 16v-4"></path>
+												<path d="M12 8h.01"></path>
+											</svg>
+											<div className="text-xs text-blue-700 dark:text-blue-300">
+												<p>
+													This code creates an embedded form that will appear
+													directly on your page.
+												</p>
+												<p className="mt-1">
+													Simply paste this code into your HTML where you want
+													the form to appear.
+												</p>
+											</div>
+										</div>
+									</div>
+								</TabsContent>
+
+								<TabsContent value="popup">
+									<div className="space-y-4">
+										<div className="bg-muted p-3 rounded-lg max-h-[200px] overflow-y-auto">
+											<code className="text-xs break-all">
+												{formData.data.popupCode}
+											</code>
+										</div>
+
+										<div className="flex items-start gap-4 flex-col">
+											<div className="text-xs text-muted-foreground">
+												{form.settings.popup?.enabled ? (
+													<span className="flex items-center gap-1">
+														<span className="w-2 h-2 rounded-full bg-green-500"></span>
+														Popup shows after {form.settings.popup.delay}{" "}
+														seconds
+													</span>
+												) : (
+													<span className="flex items-center gap-1">
+														<span className="w-2 h-2 rounded-full bg-yellow-500"></span>
+														Popup disabled in form settings
+													</span>
+												)}
+											</div>
+											<Button
+												variant="outline"
+												size="sm"
+												onClick={handleCopyPopup}
+												className="h-8 gap-2"
+											>
+												{copied && activeCodeTab === "popup" ? (
+													<>
+														<Check className="h-4 w-4" />
+														Copied!
+													</>
+												) : (
+													<>
+														<Copy className="h-4 w-4" />
+														Copy Code
+													</>
+												)}
+											</Button>
+										</div>
+
+										<div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg p-3 flex items-start gap-3">
+											<svg
+												xmlns="http://www.w3.org/2000/svg"
+												width="18"
+												height="18"
+												viewBox="0 0 24 24"
+												fill="none"
+												stroke="currentColor"
+												strokeWidth="2"
+												strokeLinecap="round"
+												strokeLinejoin="round"
+												className="text-amber-500 mt-0.5"
+											>
+												<circle cx="12" cy="12" r="10"></circle>
+												<path d="M12 16v-4"></path>
+												<path d="M12 8h.01"></path>
+											</svg>
+											<div className="text-xs text-amber-700 dark:text-amber-300">
+												<p>
+													This code creates a popup that appears after{" "}
+													{form.settings.popup?.delay || 3} seconds.
+												</p>
+												<p className="mt-1">
+													Add this script to your page's{" "}
+													<code className="bg-amber-100 dark:bg-amber-900 px-1 rounded">
+														&lt;head&gt;
+													</code>{" "}
+													section for best results.
+												</p>
+											</div>
+										</div>
+									</div>
+								</TabsContent>
+							</Tabs>
 						</CardContent>
 					</Card>
 				</div>

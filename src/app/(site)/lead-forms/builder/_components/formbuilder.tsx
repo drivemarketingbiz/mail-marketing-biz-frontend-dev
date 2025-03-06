@@ -63,6 +63,7 @@ import {
 } from "@/components/ui/select";
 import { StepsConfigDialog } from "./stepsConfigDialog";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const formSchema = z.object({
 	name: z.string().min(2, "Form name must be at least 2 characters"),
@@ -113,6 +114,12 @@ const formSchema = z.object({
 		successMessage: z.string().min(1, "Success message is required"),
 		redirectUrl: z.string().url().optional().or(z.literal("")),
 		showTitle: z.boolean().optional(),
+		popup: z
+			.object({
+				enabled: z.boolean(),
+				delay: z.number().min(1).max(60),
+			})
+			.optional(),
 	}),
 	contactListId: z.string().optional().nullable(),
 });
@@ -338,10 +345,12 @@ export default function FormBuilder({
 	const { toast } = useToast();
 	const [selectedTheme, setSelectedTheme] = useState(COLOR_THEMES[0]);
 	const [embedCode, setEmbedCode] = useState<string>("");
+	const [popupCode, setPopupCode] = useState<string>("");
 	const [showEmbedDialog, setShowEmbedDialog] = useState(false);
 	const [copied, setCopied] = useState(false);
 	const [showTwilioAlert, setShowTwilioAlert] = useState(false);
 	const [stepsDialogOpen, setStepsDialogOpen] = useState(false);
+	const [activeTab, setActiveTab] = useState<string>("embed");
 
 	const params = useParams();
 	const formId = params.id as string;
@@ -416,6 +425,10 @@ export default function FormBuilder({
 					"Thank you for your submission! We'll be in touch soon.",
 				redirectUrl: formData?.data?.form.settings.redirectUrl ?? "",
 				showTitle: formData?.data?.form.settings.showTitle ?? true,
+				popup: formData?.data?.form.settings.popup ?? {
+					enabled: false,
+					delay: 3,
+				},
 			},
 			webhookUrl: formData?.data?.form.settings.webhookUrl ?? "",
 			contactListId: formData?.data?.form.contactListId ?? null,
@@ -433,9 +446,12 @@ export default function FormBuilder({
 			onSuccess(response: {
 				data: {
 					embedCode: string;
+					popupCode: string;
+					form: any;
 				};
 			}) {
 				setEmbedCode(response.data.embedCode);
+				setPopupCode(response.data.popupCode);
 				setShowEmbedDialog(true);
 			},
 			onError(error) {
@@ -540,6 +556,7 @@ export default function FormBuilder({
 				redirectUrl: data.settings.redirectUrl,
 				webhookUrl: data.webhookUrl,
 				showTitle: data.settings.showTitle,
+				popup: data.settings.popup,
 			},
 			contactListId: data.contactListId,
 		};
@@ -1248,6 +1265,65 @@ export default function FormBuilder({
 											)}
 										/>
 
+										<div className="space-y-4">
+											<h3 className="text-sm font-medium">Popup Settings</h3>
+											<div className="bg-muted/50 p-4 rounded-lg space-y-4">
+												<FormField
+													control={form.control}
+													name="settings.popup.enabled"
+													render={({ field }) => (
+														<div className="flex items-center space-x-2">
+															<Checkbox
+																id="popupEnabled"
+																checked={field.value}
+																onCheckedChange={field.onChange}
+															/>
+															<label
+																htmlFor="popupEnabled"
+																className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+															>
+																Enable popup form
+															</label>
+														</div>
+													)}
+												/>
+
+												{form.watch("settings.popup.enabled") && (
+													<FormField
+														control={form.control}
+														name="settings.popup.delay"
+														render={({ field }) => (
+															<FormItem>
+																<FormLabel className="text-sm font-medium">
+																	Popup Delay (seconds)
+																</FormLabel>
+																<FormControl>
+																	<Input
+																		type="number"
+																		min="1"
+																		max="60"
+																		className="text-sm bg-background"
+																		{...field}
+																		onChange={(e) => {
+																			const value = parseInt(e.target.value);
+																			if (value >= 1 && value <= 60) {
+																				field.onChange(value);
+																			}
+																		}}
+																	/>
+																</FormControl>
+																<FormDescription className="text-xs">
+																	Time in seconds before the popup appears
+																	(1-60)
+																</FormDescription>
+																<FormMessage />
+															</FormItem>
+														)}
+													/>
+												)}
+											</div>
+										</div>
+
 										{Number(contactLists.data?.data?.length) > 0 && (
 											<FormField
 												control={form.control}
@@ -1294,92 +1370,214 @@ export default function FormBuilder({
 					<DialogHeader>
 						<DialogTitle>Your Form is Ready!</DialogTitle>
 						<DialogDescription>
-							Copy the code below and paste it into your website to embed the
-							form.
+							Choose how you want to add this form to your website.
 						</DialogDescription>
 					</DialogHeader>
 
-					<div className="space-y-6">
-						<div className="space-y-2">
-							<div className="flex items-center justify-between">
-								<label className="text-sm font-medium">Embed Code</label>
-								<Button
-									variant="outline"
-									size="sm"
-									onClick={handleCopyCode}
-									className="h-8 gap-2"
+					<Tabs
+						defaultValue="embed"
+						className="w-full"
+						onValueChange={setActiveTab}
+					>
+						<TabsList className="grid grid-cols-2 w-full">
+							<TabsTrigger value="embed" className="flex items-center gap-2">
+								<svg
+									xmlns="http://www.w3.org/2000/svg"
+									width="16"
+									height="16"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="2"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+									className="lucide lucide-code"
 								>
-									{copied ? (
-										<>
-											<Check className="w-4 h-4" />
-											Copied!
-										</>
-									) : (
-										<>
-											<Copy className="w-4 h-4" />
-											Copy Code
-										</>
-									)}
-								</Button>
-							</div>
-							<div className="relative">
-								<pre className="p-4 rounded-lg bg-muted border text-sm whitespace-pre-wrap break-all">
-									{embedCode}
-								</pre>
-							</div>
-						</div>
+									<polyline points="16 18 22 12 16 6"></polyline>
+									<polyline points="8 6 2 12 8 18"></polyline>
+								</svg>
+								Embed Form
+							</TabsTrigger>
+							<TabsTrigger value="popup" className="flex items-center gap-2">
+								<svg
+									xmlns="http://www.w3.org/2000/svg"
+									width="16"
+									height="16"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="2"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+									className="lucide lucide-maximize-2"
+								>
+									<polyline points="15 3 21 3 21 9"></polyline>
+									<polyline points="9 21 3 21 3 15"></polyline>
+									<line x1="21" y1="3" x2="14" y2="10"></line>
+									<line x1="3" y1="21" x2="10" y2="14"></line>
+								</svg>
+								Popup Form
+							</TabsTrigger>
+						</TabsList>
 
-						<div className="space-y-4">
-							<h4 className="text-sm font-medium">Instructions</h4>
-							<div className="space-y-3">
-								<div className="flex gap-3">
-									<div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs">
-										1
+						<TabsContent value="embed" className="mt-4">
+							<div className="space-y-4">
+								<div className="flex items-center justify-between">
+									<div>
+										<h3 className="text-sm font-medium">Embed Code</h3>
+										<p className="text-xs text-muted-foreground">
+											Add this code to your website where you want the form to
+											appear.
+										</p>
 									</div>
-									<p className="text-sm text-muted-foreground">
-										Copy the embed code above by clicking the "Copy Code" button
-									</p>
+									<Button
+										variant="outline"
+										size="sm"
+										onClick={handleCopyCode}
+										className="h-8 gap-2"
+									>
+										{copied && activeTab === "embed" ? (
+											<>
+												<Check className="w-4 h-4" />
+												Copied!
+											</>
+										) : (
+											<>
+												<Copy className="w-4 h-4" />
+												Copy Code
+											</>
+										)}
+									</Button>
 								</div>
-								<div className="flex gap-3">
-									<div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs">
-										2
+								<div className="relative">
+									<div className="max-h-[200px] overflow-y-auto rounded-lg bg-muted border p-4">
+										<code className="text-xs whitespace-pre-wrap break-all">
+											{embedCode}
+										</code>
 									</div>
-									<p className="text-sm text-muted-foreground">
-										Paste the code into your website's HTML where you want the
-										form to appear
-									</p>
 								</div>
-								<div className="flex gap-3">
-									<div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs">
-										3
+
+								<div className="bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg p-3 flex items-start gap-3">
+									<svg
+										xmlns="http://www.w3.org/2000/svg"
+										width="18"
+										height="18"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										strokeWidth="2"
+										strokeLinecap="round"
+										strokeLinejoin="round"
+										className="text-blue-500 mt-0.5"
+									>
+										<circle cx="12" cy="12" r="10"></circle>
+										<path d="M12 16v-4"></path>
+										<path d="M12 8h.01"></path>
+									</svg>
+									<div className="text-xs text-blue-700 dark:text-blue-300">
+										<p>
+											This code creates an embedded form that will appear
+											directly on your page.
+										</p>
+										<p className="mt-1">
+											Simply paste this code into your HTML where you want the
+											form to appear.
+										</p>
 									</div>
-									<p className="text-sm text-muted-foreground">
-										The form will automatically adjust to fit your website's
-										layout
-									</p>
 								</div>
 							</div>
-						</div>
+						</TabsContent>
 
-						<div className="rounded-lg border p-4 bg-muted/30">
-							<h4 className="text-sm font-medium mb-2">Need Help?</h4>
-							<p className="text-sm text-muted-foreground">
-								If you need assistance embedding the form or have any questions,
-								please contact our support team.
-							</p>
-						</div>
+						<TabsContent value="popup" className="mt-4">
+							<div className="space-y-4">
+								<div className="flex items-center justify-between">
+									<div>
+										<h3 className="text-sm font-medium">Popup Code</h3>
+										<p className="text-xs text-muted-foreground">
+											Add this code to your page header to show the form as a
+											popup after {form.watch("settings.popup.delay") || 3}{" "}
+											seconds.
+										</p>
+									</div>
+									<Button
+										variant="outline"
+										size="sm"
+										onClick={() => {
+											navigator.clipboard.writeText(popupCode);
+											setCopied(true);
+											setTimeout(() => setCopied(false), 2000);
+											toast({
+												title: "Copied!",
+												description: "Popup code copied to clipboard",
+											});
+										}}
+										className="h-8 gap-2"
+									>
+										{copied && activeTab === "popup" ? (
+											<>
+												<Check className="w-4 h-4" />
+												Copied!
+											</>
+										) : (
+											<>
+												<Copy className="w-4 h-4" />
+												Copy Code
+											</>
+										)}
+									</Button>
+								</div>
+								<div className="relative">
+									<div className="max-h-[200px] overflow-y-auto rounded-lg bg-muted border p-4">
+										<code className="text-xs whitespace-pre-wrap break-all">
+											{popupCode}
+										</code>
+									</div>
+								</div>
 
-						<div className="flex justify-end">
-							<Button
-								variant="outline"
-								onClick={() => {
-									setShowEmbedDialog(false);
-									router.push("/lead-forms");
-								}}
-							>
-								Done
-							</Button>
-						</div>
+								<div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg p-3 flex items-start gap-3">
+									<svg
+										xmlns="http://www.w3.org/2000/svg"
+										width="18"
+										height="18"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										strokeWidth="2"
+										strokeLinecap="round"
+										strokeLinejoin="round"
+										className="text-amber-500 mt-0.5"
+									>
+										<circle cx="12" cy="12" r="10"></circle>
+										<path d="M12 16v-4"></path>
+										<path d="M12 8h.01"></path>
+									</svg>
+									<div className="text-xs text-amber-700 dark:text-amber-300">
+										<p>
+											This code creates a popup that appears after{" "}
+											{form.watch("settings.popup.delay") || 3} seconds.
+										</p>
+										<p className="mt-1">
+											Add this script to your page's{" "}
+											<code className="bg-amber-100 dark:bg-amber-900 px-1 rounded">
+												&lt;head&gt;
+											</code>{" "}
+											section for best results.
+										</p>
+									</div>
+								</div>
+							</div>
+						</TabsContent>
+					</Tabs>
+
+					<div className="flex justify-end mt-4">
+						<Button
+							onClick={() => {
+								setShowEmbedDialog(false);
+								router.push(`/lead-forms/${editMode ? formId : ""}`);
+							}}
+						>
+							Go to Form Dashboard
+						</Button>
 					</div>
 				</DialogContent>
 			</Dialog>

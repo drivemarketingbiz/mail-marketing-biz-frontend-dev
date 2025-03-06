@@ -1,5 +1,6 @@
 export interface FormResponse {
    embedCode: string;
+   popupCode: string;
    form: FormData;
 }
 
@@ -70,6 +71,10 @@ export interface FormSettingsResponse {
    redirectUrl?: string;
    webhookUrl?: string;
    showTitle?: boolean;
+   popup?: {
+      enabled: boolean;
+      delay: number;
+   };
 }
 
 export interface FormEmbedSettingsResponse {
