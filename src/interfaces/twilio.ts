@@ -1,7 +1,10 @@
 export interface TwilioCredentials {
-   accountSid: string;
-   authToken: string;
-   phoneNumber: string;
-   isActive: boolean;
-   createdAt: Date;
+   id?: string;
+   accountSid?: string;
+   authToken?: string;
+   phoneNumber?: string;
+   subAccountSid?: string;
+   isSubAccount?: boolean;
+   isActive?: boolean;
+   createdAt?: Date;
 }
