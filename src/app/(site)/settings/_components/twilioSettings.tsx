@@ -30,6 +30,7 @@ import { MessageSquareText, KeyRound, Phone, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useEffect, useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const twilioSchema = z.object({
 	phoneNumber: z.string().optional(),
@@ -40,9 +41,14 @@ export default function TwilioSettings() {
 	const { toast } = useToast();
 	const [showManualSetup, setShowManualSetup] = useState(false);
 
-	const { data: twilioSettings, refetch } = useApiQuery<
-		Response<TwilioCredentials>
-	>(["twilio-settings"], "/settings/twilio");
+	const {
+		data: twilioSettings,
+		refetch,
+		isLoading: isLoadingSettings,
+	} = useApiQuery<Response<TwilioCredentials>>(
+		["twilio-settings"],
+		"/settings/twilio"
+	);
 
 	const form = useForm<z.infer<typeof twilioSchema>>({
 		resolver: zodResolver(twilioSchema),
@@ -53,10 +59,12 @@ export default function TwilioSettings() {
 	});
 
 	useEffect(() => {
-		form.reset({
-			phoneNumber: twilioSettings?.data?.phoneNumber || "",
-			isActive: twilioSettings?.data?.isActive ?? true,
-		});
+		if (twilioSettings?.data) {
+			form.reset({
+				phoneNumber: twilioSettings.data.phoneNumber || "",
+				isActive: twilioSettings.data.isActive ?? true,
+			});
+		}
 	}, [twilioSettings, form]);
 
 	const { mutate: saveTwilioSettings, isPending: isSaving } = useApiMutation<
@@ -110,7 +118,32 @@ export default function TwilioSettings() {
 		generatePhoneNumber({ params: {}, body: {} });
 	};
 
+	// Check if user has a phone number, regardless of active status
 	const hasPhoneNumber = !!twilioSettings?.data?.phoneNumber;
+
+	// Show loading state while fetching data
+	if (isLoadingSettings) {
+		return (
+			<Card className="w-full">
+				<CardHeader>
+					<div className="flex items-center justify-between">
+						<div className="space-y-1">
+							<Skeleton className="h-8 w-48" />
+							<Skeleton className="h-4 w-64" />
+						</div>
+					</div>
+				</CardHeader>
+				<CardContent>
+					<div className="space-y-6">
+						<Skeleton className="h-24 w-full" />
+						<div className="flex justify-center">
+							<Skeleton className="h-10 w-[250px]" />
+						</div>
+					</div>
+				</CardContent>
+			</Card>
+		);
+	}
 
 	return (
 		<Card className="w-full">
@@ -295,7 +328,8 @@ export default function TwilioSettings() {
 													</FormLabel>
 												</div>
 												<FormDescription>
-													Enable or disable SMS functionality using Twilio
+													Enable or disable SMS functionality using Twilio. When
+													disabled, SMS features will be unavailable.
 												</FormDescription>
 											</div>
 											<FormControl>
