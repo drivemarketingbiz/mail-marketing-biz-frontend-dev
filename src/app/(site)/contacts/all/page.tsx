@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useApiQuery } from "@/hooks/useApi";
+import { useApiQuery, useApiMutation } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import PageHeader from "@/components/pageheader";
 import { DataTable } from "@/components/dataTable";
@@ -14,6 +14,30 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import { MdEmail } from "react-icons/md";
+import { FaSms } from "react-icons/fa";
+import { MoreHorizontal } from "lucide-react";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
+import { useErrorToast } from "@/hooks/useErrorToast";
 
 interface Contact {
 	id: string;
@@ -25,6 +49,7 @@ interface Contact {
 		name: string;
 	};
 	createdAt: string;
+	phoneNumber?: string;
 }
 
 interface PaginatedResponse {
@@ -43,6 +68,16 @@ export default function AllContacts() {
 	const [limit, setLimit] = useState(10);
 	const [totalContacts, setTotalContacts] = useState(0);
 	const [totalPages, setTotalPages] = useState(1);
+	const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
+	const [isSmsDialogOpen, setIsSmsDialogOpen] = useState(false);
+	const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
+	const [smsMessage, setSmsMessage] = useState("");
+	const [emailSubject, setEmailSubject] = useState("");
+	const [emailMessage, setEmailMessage] = useState("");
+	const [smsError, setSmsError] = useState<string | null>(null);
+	const [emailError, setEmailError] = useState<string | null>(null);
+	const { toast } = useToast();
+	const showErrorToast = useErrorToast();
 
 	const {
 		data: allContactsResponse,
@@ -53,12 +88,85 @@ export default function AllContacts() {
 		`/contacts/all-contacts?page=${page}&limit=${limit}&verificationStatus=${verificationStatus}`
 	);
 
+	const { mutate: sendSms, isPending: isSendingSms } = useApiMutation<
+		{ success: boolean; message: string },
+		{ message: string },
+		{ id: string }
+	>((params) => `/contacts/${params.id}/send-sms`, "POST", {
+		onSuccess: (data) => {
+			toast({
+				title: "SMS Sent",
+				description: data.message,
+			});
+			setIsSmsDialogOpen(false);
+			setSmsMessage("");
+			setSmsError(null);
+		},
+		onError: (error) => {
+			const errorMessage =
+				error.response?.data?.meta?.errors?.[0] || error.message;
+			setSmsError(errorMessage);
+		},
+	});
+
+	const { mutate: sendEmail, isPending: isSendingEmail } = useApiMutation<
+		{ success: boolean; message: string },
+		{ subject: string; message: string },
+		{ id: string }
+	>((params) => `/contacts/${params.id}/send-email`, "POST", {
+		onSuccess: (data) => {
+			toast({
+				title: "Email Sent",
+				description: data.message,
+			});
+			setIsEmailDialogOpen(false);
+			setEmailSubject("");
+			setEmailMessage("");
+			setEmailError(null);
+		},
+		onError: (error) => {
+			const errorMessage =
+				error.response?.data?.meta?.errors?.[0] || error.message;
+			setEmailError(errorMessage);
+		},
+	});
+
 	useEffect(() => {
 		if (allContactsResponse?.data?.meta) {
 			setTotalContacts(allContactsResponse.data.meta.total);
 			setTotalPages(allContactsResponse.data.meta.totalPages);
 		}
 	}, [allContactsResponse]);
+
+	useEffect(() => {
+		if (!isSmsDialogOpen) {
+			setSmsError(null);
+		}
+	}, [isSmsDialogOpen]);
+
+	useEffect(() => {
+		if (!isEmailDialogOpen) {
+			setEmailError(null);
+		}
+	}, [isEmailDialogOpen]);
+
+	const handleSendSms = () => {
+		if (!selectedContact) return;
+
+		sendSms({
+			params: { id: selectedContact.id },
+			body: { message: smsMessage },
+		});
+	};
+
+	const handleSendEmail = () => {
+		if (!selectedContact) return;
+
+		sendEmail({
+			params: { id: selectedContact.id },
+			body: { subject: emailSubject, message: emailMessage },
+		});
+	};
 
 	const columns: ColumnDef<Contact>[] = [
 		{
@@ -97,6 +205,48 @@ export default function AllContacts() {
 			cell: ({ row }) => {
 				return (
 					<span>{new Date(row.original.createdAt).toLocaleDateString()}</span>
+				);
+			},
+		},
+		{
+			id: "actions",
+			header: "Actions",
+			cell: ({ row }) => {
+				const contact = row.original;
+				return (
+					<DropdownMenu>
+						<DropdownMenuTrigger asChild>
+							<Button variant="ghost" className="h-8 w-8 p-0">
+								<span className="sr-only">Open menu</span>
+								<MoreHorizontal className="h-4 w-4" />
+							</Button>
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="end">
+							<DropdownMenuLabel>Actions</DropdownMenuLabel>
+							<DropdownMenuItem
+								onClick={() => {
+									setSelectedContact(contact);
+									setIsEmailDialogOpen(true);
+								}}
+								className="flex items-center gap-2"
+							>
+								<MdEmail className="h-4 w-4" />
+								Send Email
+							</DropdownMenuItem>
+							{contact.phoneNumber && (
+								<DropdownMenuItem
+									onClick={() => {
+										setSelectedContact(contact);
+										setIsSmsDialogOpen(true);
+									}}
+									className="flex items-center gap-2"
+								>
+									<FaSms className="h-4 w-4" />
+									Send SMS
+								</DropdownMenuItem>
+							)}
+						</DropdownMenuContent>
+					</DropdownMenu>
 				);
 			},
 		},
@@ -153,6 +303,121 @@ export default function AllContacts() {
 					onPageSizeChange: handleLimitChange,
 				}}
 			/>
+
+			{/* SMS Dialog */}
+			<Dialog open={isSmsDialogOpen} onOpenChange={setIsSmsDialogOpen}>
+				<DialogContent className="max-w-md">
+					<DialogHeader>
+						<DialogTitle>Send SMS to {selectedContact?.name}</DialogTitle>
+						<DialogDescription>
+							Send a text message to{" "}
+							{selectedContact?.phoneNumber || "this contact"}.
+						</DialogDescription>
+					</DialogHeader>
+					<div className="space-y-4 py-4">
+						<div className="grid grid-cols-1 gap-2">
+							<label htmlFor="sms-message" className="text-sm font-medium">
+								Message
+							</label>
+							<Textarea
+								id="sms-message"
+								placeholder="Type your message here..."
+								value={smsMessage}
+								onChange={(e) => setSmsMessage(e.target.value)}
+								className={`min-h-[150px] ${smsError ? "border-red-500" : ""}`}
+							/>
+						</div>
+						{smsError && (
+							<div className="bg-red-50 border border-red-200 rounded-md p-3 text-red-600 text-sm">
+								<p className="font-medium">Error sending SMS</p>
+								<p>{smsError}</p>
+								<p className="mt-1 text-xs">
+									Please check that the phone number is valid and try again.
+								</p>
+							</div>
+						)}
+					</div>
+					<DialogFooter className="flex flex-col sm:flex-row gap-2">
+						<Button
+							variant="outline"
+							onClick={() => setIsSmsDialogOpen(false)}
+							className="sm:w-auto w-full"
+						>
+							Cancel
+						</Button>
+						<Button
+							onClick={handleSendSms}
+							disabled={!smsMessage.trim() || isSendingSms}
+							className="sm:w-auto w-full"
+						>
+							{isSendingSms ? "Sending..." : "Send SMS"}
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
+
+			{/* Email Dialog */}
+			<Dialog open={isEmailDialogOpen} onOpenChange={setIsEmailDialogOpen}>
+				<DialogContent className="max-w-md">
+					<DialogHeader>
+						<DialogTitle>Send Email to {selectedContact?.name}</DialogTitle>
+						<DialogDescription>
+							Send an email to {selectedContact?.email || "this contact"}.
+						</DialogDescription>
+					</DialogHeader>
+					<div className="space-y-4 py-4">
+						<div className="grid grid-cols-1 gap-2">
+							<label htmlFor="subject" className="text-sm font-medium">
+								Subject
+							</label>
+							<Input
+								id="subject"
+								value={emailSubject}
+								onChange={(e) => setEmailSubject(e.target.value)}
+								className={emailError ? "border-red-500" : ""}
+							/>
+						</div>
+						<div className="grid grid-cols-1 gap-2">
+							<label htmlFor="message" className="text-sm font-medium">
+								Message
+							</label>
+							<Textarea
+								id="message"
+								placeholder="Type your message here..."
+								value={emailMessage}
+								onChange={(e) => setEmailMessage(e.target.value)}
+								className={`min-h-[150px] ${
+									emailError ? "border-red-500" : ""
+								}`}
+							/>
+						</div>
+						{emailError && (
+							<div className="bg-red-50 border border-red-200 rounded-md p-3 text-red-600 text-sm">
+								<p className="font-medium">Error sending email</p>
+								<p>{emailError}</p>
+							</div>
+						)}
+					</div>
+					<DialogFooter className="flex flex-col sm:flex-row gap-2">
+						<Button
+							variant="outline"
+							onClick={() => setIsEmailDialogOpen(false)}
+							className="sm:w-auto w-full"
+						>
+							Cancel
+						</Button>
+						<Button
+							onClick={handleSendEmail}
+							disabled={
+								!emailSubject.trim() || !emailMessage.trim() || isSendingEmail
+							}
+							className="sm:w-auto w-full"
+						>
+							{isSendingEmail ? "Sending..." : "Send Email"}
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
 		</div>
 	);
 }
