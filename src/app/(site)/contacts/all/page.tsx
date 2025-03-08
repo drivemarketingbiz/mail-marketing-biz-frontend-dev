@@ -38,6 +38,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
+import { ToastAction } from "@/components/ui/toast";
 
 interface Contact {
 	id: string;
@@ -62,6 +63,14 @@ interface PaginatedResponse {
 	};
 }
 
+interface EmailConnection {
+	id: string;
+	name: string;
+	senderEmail: string;
+	isDefault: boolean;
+	isActive: boolean;
+}
+
 export default function AllContacts() {
 	const [verificationStatus, setVerificationStatus] = useState("all");
 	const [page, setPage] = useState(1);
@@ -76,6 +85,9 @@ export default function AllContacts() {
 	const [emailMessage, setEmailMessage] = useState("");
 	const [smsError, setSmsError] = useState<string | null>(null);
 	const [emailError, setEmailError] = useState<string | null>(null);
+	const [selectedEmailConnection, setSelectedEmailConnection] = useState<
+		string | null
+	>(null);
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
@@ -88,16 +100,30 @@ export default function AllContacts() {
 		`/contacts/all-contacts?page=${page}&limit=${limit}&verificationStatus=${verificationStatus}`
 	);
 
+	const { data: emailConnectionsResponse } = useApiQuery<
+		Response<EmailConnection[]>
+	>(["email-connections"], "/email-connections");
+
 	const { mutate: sendSms, isPending: isSendingSms } = useApiMutation<
-		{ success: boolean; message: string },
+		{
+			data: {
+				success: boolean;
+				message: string;
+				details?: {
+					contactName: string;
+					phoneNumber: string;
+					messageLength: number;
+				};
+			};
+		},
 		{ message: string },
 		{ id: string }
 	>((params) => `/contacts/${params.id}/send-sms`, "POST", {
 		onSuccess: (data) => {
 			toast({
-				title: "SMS Sent",
-				description: data.message,
+				title: "SMS Sent Successfully! 📱",
 			});
+
 			setIsSmsDialogOpen(false);
 			setSmsMessage("");
 			setSmsError(null);
@@ -110,24 +136,39 @@ export default function AllContacts() {
 	});
 
 	const { mutate: sendEmail, isPending: isSendingEmail } = useApiMutation<
-		{ success: boolean; message: string },
-		{ subject: string; message: string },
+		{
+			data: {
+				success: boolean;
+				message: string;
+				details?: {
+					contactName: string;
+					email: string;
+					connectionName: string;
+					senderEmail: string;
+					subject: string;
+					messagePreview: string;
+				};
+			};
+		},
+		{ subject: string; message: string; emailConnectionId?: string },
 		{ id: string }
 	>((params) => `/contacts/${params.id}/send-email`, "POST", {
 		onSuccess: (data) => {
 			toast({
-				title: "Email Sent",
-				description: data.message,
+				title: "Email Sent Successfully! ✉️",
 			});
 			setIsEmailDialogOpen(false);
 			setEmailSubject("");
 			setEmailMessage("");
 			setEmailError(null);
+			setSelectedEmailConnection(null);
 		},
 		onError: (error) => {
 			const errorMessage =
 				error.response?.data?.meta?.errors?.[0] || error.message;
 			setEmailError(errorMessage);
+
+			console.error("Email sending error:", error);
 		},
 	});
 
@@ -150,6 +191,24 @@ export default function AllContacts() {
 		}
 	}, [isEmailDialogOpen]);
 
+	useEffect(() => {
+		if (isEmailDialogOpen && emailConnectionsResponse?.data) {
+			const defaultConnection = emailConnectionsResponse.data.find(
+				(conn) => conn.isDefault && conn.isActive
+			);
+			if (defaultConnection) {
+				setSelectedEmailConnection(defaultConnection.id);
+			} else if (emailConnectionsResponse.data.length > 0) {
+				const firstActive = emailConnectionsResponse.data.find(
+					(conn) => conn.isActive
+				);
+				if (firstActive) {
+					setSelectedEmailConnection(firstActive.id);
+				}
+			}
+		}
+	}, [isEmailDialogOpen, emailConnectionsResponse]);
+
 	const handleSendSms = () => {
 		if (!selectedContact) return;
 
@@ -162,9 +221,22 @@ export default function AllContacts() {
 	const handleSendEmail = () => {
 		if (!selectedContact) return;
 
+		const payload: {
+			subject: string;
+			message: string;
+			emailConnectionId?: string;
+		} = {
+			subject: emailSubject,
+			message: emailMessage,
+		};
+
+		if (selectedEmailConnection) {
+			payload.emailConnectionId = selectedEmailConnection;
+		}
+
 		sendEmail({
 			params: { id: selectedContact.id },
-			body: { subject: emailSubject, message: emailMessage },
+			body: payload,
 		});
 	};
 
@@ -366,6 +438,47 @@ export default function AllContacts() {
 						</DialogDescription>
 					</DialogHeader>
 					<div className="space-y-4 py-4">
+						{emailConnectionsResponse?.data &&
+						emailConnectionsResponse.data.length > 0 ? (
+							<div className="grid grid-cols-1 gap-2">
+								<label
+									htmlFor="email-connection"
+									className="text-sm font-medium"
+								>
+									Send from
+								</label>
+								<Select
+									value={selectedEmailConnection || ""}
+									onValueChange={setSelectedEmailConnection}
+								>
+									<SelectTrigger
+										id="email-connection"
+										className={
+											emailError && !selectedEmailConnection
+												? "border-red-500"
+												: ""
+										}
+									>
+										<SelectValue placeholder="Select an email connection" />
+									</SelectTrigger>
+									<SelectContent>
+										{emailConnectionsResponse.data
+											.filter((conn) => conn.isActive)
+											.map((connection) => (
+												<SelectItem key={connection.id} value={connection.id}>
+													{connection.name} ({connection.senderEmail})
+													{connection.isDefault && " (Default)"}
+												</SelectItem>
+											))}
+									</SelectContent>
+								</Select>
+							</div>
+						) : (
+							<div className="bg-yellow-50 border border-yellow-200 rounded-md p-3 text-yellow-800 text-sm">
+								<p className="font-medium">No email connections found</p>
+								<p>Please set up an email connection in settings first.</p>
+							</div>
+						)}
 						<div className="grid grid-cols-1 gap-2">
 							<label htmlFor="subject" className="text-sm font-medium">
 								Subject
@@ -409,7 +522,10 @@ export default function AllContacts() {
 						<Button
 							onClick={handleSendEmail}
 							disabled={
-								!emailSubject.trim() || !emailMessage.trim() || isSendingEmail
+								!emailSubject.trim() ||
+								!emailMessage.trim() ||
+								!selectedEmailConnection ||
+								isSendingEmail
 							}
 							className="sm:w-auto w-full"
 						>
