@@ -27,7 +27,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Divide, MoreHorizontal } from "lucide-react";
+import { Divide, MoreHorizontal, Mail, MessageSquare } from "lucide-react";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -40,6 +40,8 @@ import { Input } from "@/components/ui/input";
 import { IoCloudUploadOutline } from "react-icons/io5";
 import CSVUploadDialog from "./csvUploadDialog";
 import { FaListUl } from "react-icons/fa";
+import EmailDialog from "./email-dialog";
+import SmsDialog from "./sms-dialog";
 
 interface Contact {
 	id: string;
@@ -47,6 +49,7 @@ interface Contact {
 	totalCount: number;
 	status: "active" | "processing";
 	type: "scraped" | "manual";
+	phoneNumber?: string;
 }
 
 export function ContactsTable() {
@@ -55,6 +58,9 @@ export function ContactsTable() {
 	const [editingContact, setEditingContact] = useState<Contact | null>(null);
 	const [newName, setNewName] = useState("");
 	const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
+	const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
+	const [isSmsDialogOpen, setIsSmsDialogOpen] = useState(false);
+	const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
@@ -200,52 +206,71 @@ export function ContactsTable() {
 			},
 		},
 		{
-			accessorKey: "actions",
+			id: "actions",
 			header: "Actions",
 			cell: ({ row }) => {
+				const contact = row.original;
 				return (
-					<div className="flex items-center justify-end">
-						<DropdownMenu>
-							<DropdownMenuTrigger
-								asChild
-								className="flex items-center justify-center"
+					<DropdownMenu>
+						<DropdownMenuTrigger asChild>
+							<Button variant="ghost" className="h-8 w-8 p-0">
+								<span className="sr-only">Open menu</span>
+								<MoreHorizontal className="h-4 w-4" />
+							</Button>
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="end">
+							<DropdownMenuLabel>Actions</DropdownMenuLabel>
+							<DropdownMenuItem
+								onClick={() => navigator.clipboard.writeText(contact.id)}
 							>
-								<Button variant="ghost" className="h-8 w-8 p-0 mr-auto">
-									<span className="sr-only">Open menu</span>
-									<MoreHorizontal className="h-4 w-4" />
-								</Button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent align="end">
-								<DropdownMenuLabel>Actions</DropdownMenuLabel>
-								<DropdownMenuItem
-									onClick={() => navigator.clipboard.writeText(row.original.id)}
-								>
-									Copy ID
-								</DropdownMenuItem>
-								<DropdownMenuSeparator />
-								<DropdownMenuItem
-									onClick={() => {
-										setEditingContact(row.original);
-										setNewName(row.original.name);
-									}}
-								>
-									Edit Name
-								</DropdownMenuItem>
-								<Link href={`/contacts/${row.original.id}`}>
-									<DropdownMenuItem>View Details</DropdownMenuItem>
-								</Link>
-								<Link href={`/contacts/${row.original.id}/webhooks`}>
-									<DropdownMenuItem>Webhooks</DropdownMenuItem>
-								</Link>
-								<DropdownMenuItem
-									onClick={() => setContactToDelete(row.original)}
-									className="text-destructive"
-								>
-									Delete List
-								</DropdownMenuItem>
-							</DropdownMenuContent>
-						</DropdownMenu>
-					</div>
+								Copy ID
+							</DropdownMenuItem>
+							<DropdownMenuSeparator />
+							<DropdownMenuItem
+								onClick={() => {
+									setEditingContact(contact);
+									setNewName(contact.name);
+								}}
+							>
+								Edit Name
+							</DropdownMenuItem>
+							<Link href={`/contacts/${contact.id}`}>
+								<DropdownMenuItem>View Details</DropdownMenuItem>
+							</Link>
+							<Link href={`/contacts/${contact.id}/webhooks`}>
+								<DropdownMenuItem>Webhooks</DropdownMenuItem>
+							</Link>
+							<DropdownMenuSeparator />
+							<DropdownMenuItem
+								onClick={() => {
+									setSelectedContact(contact);
+									setIsEmailDialogOpen(true);
+								}}
+								className="flex items-center gap-2"
+							>
+								<Mail className="h-4 w-4" />
+								Send Email
+							</DropdownMenuItem>
+							<DropdownMenuItem
+								onClick={() => {
+									setSelectedContact(contact);
+									setIsSmsDialogOpen(true);
+								}}
+								className="flex items-center gap-2"
+								disabled={!contact.phoneNumber}
+							>
+								<MessageSquare className="h-4 w-4" />
+								Send SMS
+							</DropdownMenuItem>
+							<DropdownMenuSeparator />
+							<DropdownMenuItem
+								onClick={() => setContactToDelete(contact)}
+								className="text-destructive"
+							>
+								Delete List
+							</DropdownMenuItem>
+						</DropdownMenuContent>
+					</DropdownMenu>
 				);
 			},
 		},
@@ -330,6 +355,16 @@ export function ContactsTable() {
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
+			<EmailDialog
+				isOpen={isEmailDialogOpen}
+				onClose={() => setIsEmailDialogOpen(false)}
+				contact={selectedContact}
+			/>
+			<SmsDialog
+				isOpen={isSmsDialogOpen}
+				onClose={() => setIsSmsDialogOpen(false)}
+				contact={selectedContact}
+			/>
 		</>
 	);
 }
