@@ -27,7 +27,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { MoreHorizontal } from "lucide-react";
+import { Divide, MoreHorizontal } from "lucide-react";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -39,6 +39,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { IoCloudUploadOutline } from "react-icons/io5";
 import CSVUploadDialog from "./csvUploadDialog";
+import { FaListUl } from "react-icons/fa";
 
 interface Contact {
 	id: string;
@@ -164,10 +165,14 @@ export function ContactsTable() {
 						</div>
 					);
 				}
+
 				return (
-					<span className="capitalize">
-						{truncateText(row.original.name, 50)}
-					</span>
+					<Link
+						href={`/contacts/${contact.id}`}
+						className="capitalize hover:underline"
+					>
+						{truncateText(contact.name, 50)}
+					</Link>
 				);
 			},
 		},
@@ -277,13 +282,21 @@ export function ContactsTable() {
 				refresh={refetch}
 				loading={isFetching}
 				action={
-					<Button
-						size="sm"
-						icon={<IoCloudUploadOutline />}
-						onClick={() => setIsUploadDialogOpen(true)}
-					>
-						Import CSV
-					</Button>
+					<div className="flex items-center gap-2">
+						<Link href="/contacts/all">
+							<Button variant="outline" className="flex items-center gap-2">
+								<FaListUl className="h-4 w-4" />
+								View All Contacts
+							</Button>
+						</Link>
+						<Button
+							size="sm"
+							icon={<IoCloudUploadOutline />}
+							onClick={() => setIsUploadDialogOpen(true)}
+						>
+							Import CSV
+						</Button>
+					</div>
 				}
 			/>
 			<CSVUploadDialog

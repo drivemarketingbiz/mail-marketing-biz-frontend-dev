@@ -42,8 +42,16 @@ import {
 import { ClipLoader } from "react-spinners";
 import { cn } from "@/lib/utils";
 
+interface PaginationProps {
+	currentPage: number;
+	totalPages: number;
+	onPageChange: (page: number) => void;
+	pageSize: number;
+	onPageSizeChange: (pageSize: number) => void;
+}
+
 interface DataTableProps<TData, TValue> {
-	title: string;
+	title?: string;
 	action?: React.ReactNode;
 	columns: ColumnDef<TData, TValue>[];
 	data: TData[];
@@ -51,6 +59,8 @@ interface DataTableProps<TData, TValue> {
 	refresh?: () => void;
 	loading?: boolean;
 	className?: string;
+	rowClassName?: (row: { original: TData }) => string;
+	pagination?: PaginationProps;
 }
 
 export function DataTable<TData, TValue>({
@@ -62,19 +72,34 @@ export function DataTable<TData, TValue>({
 	refresh,
 	loading,
 	className,
+	rowClassName,
+	pagination,
 }: DataTableProps<TData, TValue>) {
 	const [sorting, setSorting] = React.useState<SortingState>([]);
 	const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
 		[]
 	);
 	const [globalFilter, setGlobalFilter] = React.useState("");
-	const [rowsPerPage, setRowsPerPage] = React.useState(10);
+	const [rowsPerPage, setRowsPerPage] = React.useState(
+		pagination?.pageSize || 10
+	);
+
+	// Use client-side pagination only if server-side pagination is not provided
+	const paginationEnabled = !pagination;
+
+	React.useEffect(() => {
+		if (pagination) {
+			setRowsPerPage(pagination.pageSize);
+		}
+	}, [pagination]);
 
 	const table = useReactTable({
 		data,
 		columns,
 		getCoreRowModel: getCoreRowModel(),
-		getPaginationRowModel: getPaginationRowModel(),
+		getPaginationRowModel: paginationEnabled
+			? getPaginationRowModel()
+			: undefined,
 		onSortingChange: setSorting,
 		getSortedRowModel: getSortedRowModel(),
 		onColumnFiltersChange: setColumnFilters,
@@ -84,24 +109,37 @@ export function DataTable<TData, TValue>({
 			sorting,
 			columnFilters,
 			globalFilter,
+			pagination: paginationEnabled
+				? { pageIndex: 0, pageSize: rowsPerPage }
+				: undefined,
 		},
-		initialState: {
-			pagination: {
-				pageSize: rowsPerPage,
-			},
-		},
+		manualPagination: !!pagination,
+		pageCount: pagination?.totalPages || -1,
 	});
 
 	React.useEffect(() => {
-		table.setPageSize(rowsPerPage);
-	}, [rowsPerPage, table]);
+		if (paginationEnabled) {
+			table.setPageSize(rowsPerPage);
+		}
+	}, [rowsPerPage, table, paginationEnabled]);
+
+	const handlePageSizeChange = (value: string) => {
+		const newPageSize = Number(value);
+		setRowsPerPage(newPageSize);
+
+		if (pagination) {
+			pagination.onPageSizeChange(newPageSize);
+		}
+	};
 
 	return (
 		<Card className={cn("w-full", className)}>
-			<CardHeader className="flex flex-row items-center justify-between space-y-2 sm:space-y-0">
-				<CardTitle>{title}</CardTitle>
-				{action}
-			</CardHeader>
+			{title && (
+				<CardHeader className="flex flex-row items-center justify-between space-y-2 sm:space-y-0">
+					<CardTitle>{title}</CardTitle>
+					{action}
+				</CardHeader>
+			)}
 			<CardContent className="overflow-x-auto">
 				<div className="flex flex-col md:flex-row items-start gap-2 md:items-center py-4">
 					<Input
@@ -114,7 +152,7 @@ export function DataTable<TData, TValue>({
 					<div className="flex items-center gap-2 md:justify-end ml-auto space-x-2 flex-wrap">
 						<Select
 							value={rowsPerPage.toString()}
-							onValueChange={(value) => setRowsPerPage(Number(value))}
+							onValueChange={handlePageSizeChange}
 						>
 							<SelectTrigger className="w-[120px]">
 								<SelectValue placeholder="Rows per page" />
@@ -188,6 +226,7 @@ export function DataTable<TData, TValue>({
 									<TableRow
 										key={row.id}
 										data-state={row.getIsSelected() && "selected"}
+										className={rowClassName ? rowClassName(row) : ""}
 									>
 										{row.getVisibleCells().map((cell) => (
 											<TableCell key={cell.id}>
@@ -232,35 +271,80 @@ export function DataTable<TData, TValue>({
 				</div>
 				<div className="flex items-center justify-between space-x-2 py-4">
 					<div className="text-sm text-muted-foreground">
-						Showing{" "}
-						{table.getState().pagination.pageIndex *
-							table.getState().pagination.pageSize +
-							1}{" "}
-						to{" "}
-						{Math.min(
-							(table.getState().pagination.pageIndex + 1) *
-								table.getState().pagination.pageSize,
-							table.getFilteredRowModel().rows.length
-						)}{" "}
-						of {table.getFilteredRowModel().rows.length} results
+						{pagination ? (
+							<>
+								Showing {(pagination.currentPage - 1) * pagination.pageSize + 1}{" "}
+								to{" "}
+								{Math.min(
+									pagination.currentPage * pagination.pageSize,
+									data.length +
+										(pagination.currentPage - 1) * pagination.pageSize
+								)}{" "}
+								of{" "}
+								{data.length +
+									(pagination.currentPage - 1) * pagination.pageSize}{" "}
+								results
+							</>
+						) : (
+							<>
+								Showing{" "}
+								{table.getState().pagination.pageIndex *
+									table.getState().pagination.pageSize +
+									1}{" "}
+								to{" "}
+								{Math.min(
+									(table.getState().pagination.pageIndex + 1) *
+										table.getState().pagination.pageSize,
+									table.getFilteredRowModel().rows.length
+								)}{" "}
+								of {table.getFilteredRowModel().rows.length} results
+							</>
+						)}
 					</div>
 					<div className="flex items-center gap-2">
-						<Button
-							variant="outline"
-							size="sm"
-							onClick={() => table.previousPage()}
-							disabled={!table.getCanPreviousPage()}
-						>
-							Previous
-						</Button>
-						<Button
-							variant="outline"
-							size="sm"
-							onClick={() => table.nextPage()}
-							disabled={!table.getCanNextPage()}
-						>
-							Next
-						</Button>
+						{pagination ? (
+							<>
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() =>
+										pagination.onPageChange(pagination.currentPage - 1)
+									}
+									disabled={pagination.currentPage <= 1}
+								>
+									Previous
+								</Button>
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() =>
+										pagination.onPageChange(pagination.currentPage + 1)
+									}
+									disabled={pagination.currentPage >= pagination.totalPages}
+								>
+									Next
+								</Button>
+							</>
+						) : (
+							<>
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() => table.previousPage()}
+									disabled={!table.getCanPreviousPage()}
+								>
+									Previous
+								</Button>
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() => table.nextPage()}
+									disabled={!table.getCanNextPage()}
+								>
+									Next
+								</Button>
+							</>
+						)}
 					</div>
 				</div>
 			</CardContent>
