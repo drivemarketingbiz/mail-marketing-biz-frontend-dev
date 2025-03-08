@@ -235,6 +235,21 @@ export default function ContactDetails() {
 			cell: ({ row }) => row.original.linkedinMetadata?.country || "-",
 		},
 		{
+			accessorKey: "notes",
+			header: "Notes",
+			cell: ({ row }) => {
+				const notes = row.original.notes;
+				if (!notes) return "-";
+
+				// Truncate notes if they're too long
+				return notes.length > 50 ? (
+					<span title={notes}>{notes.substring(0, 50)}...</span>
+				) : (
+					notes
+				);
+			},
+		},
+		{
 			accessorKey: "source",
 			header: "Source",
 			cell: ({ row }) => {

@@ -2,7 +2,7 @@
 
 import { useParams, useRouter } from "next/navigation";
 import PageHeader from "@/components/pageheader";
-import { useApiQuery } from "@/hooks/useApi";
+import { useApiQuery, useApiMutation } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { Contact } from "@/interfaces/job";
 import {
@@ -25,22 +25,65 @@ import {
 	FileText,
 	Check,
 	X,
+	Save,
+	Edit,
 } from "lucide-react";
 import Link from "next/link";
 import { ContactSource } from "@/types";
+import { useState, useEffect } from "react";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
+import { useErrorToast } from "@/hooks/useErrorToast";
 
 export default function ContactView() {
 	const params = useParams();
 	const router = useRouter();
 	const contactId = params.id as string;
 	const contactDetailId = params.contactDetailId as string;
+	const [notes, setNotes] = useState<string>("");
+	const [isEditingNotes, setIsEditingNotes] = useState(false);
+	const { toast } = useToast();
+	const showErrorToast = useErrorToast();
 
-	const { data: contactData, isLoading } = useApiQuery<Response<Contact>>(
+	const {
+		data: contactData,
+		isLoading,
+		refetch,
+	} = useApiQuery<Response<Contact>>(
 		["contact-detail", contactId, contactDetailId],
 		`/contacts/${contactId}/contact/${contactDetailId}`
 	);
 
+	const { mutate: updateNotes, isPending: isUpdatingNotes } = useApiMutation<
+		Response<Contact>,
+		{ notes: string },
+		{}
+	>(() => `/contacts/contact/${contactDetailId}/notes`, "PATCH", {
+		onSuccess: () => {
+			toast({
+				title: "Notes updated",
+				description: "Contact notes have been updated successfully.",
+			});
+			setIsEditingNotes(false);
+			refetch();
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
+
 	const contact = contactData?.data;
+
+	// Initialize notes state when contact data is loaded
+	useEffect(() => {
+		if (contact?.notes) {
+			setNotes(contact.notes);
+		}
+	}, [contact]);
+
+	const handleSaveNotes = () => {
+		updateNotes({ params: {}, body: { notes } });
+	};
 
 	if (isLoading) {
 		return (
@@ -255,6 +298,70 @@ export default function ContactView() {
 							</CardContent>
 						</Card>
 					</div>
+
+					{/* Notes Section */}
+					<Card>
+						<CardHeader className="flex flex-row items-center justify-between">
+							<div>
+								<CardTitle className="text-lg">Notes</CardTitle>
+								<CardDescription>Add notes about this contact</CardDescription>
+							</div>
+							{isEditingNotes ? (
+								<div className="flex gap-2">
+									<Button
+										variant="outline"
+										size="sm"
+										onClick={() => {
+											setIsEditingNotes(false);
+											setNotes(contact?.notes || "");
+										}}
+									>
+										Cancel
+									</Button>
+									<Button
+										size="sm"
+										onClick={handleSaveNotes}
+										disabled={isUpdatingNotes}
+									>
+										{isUpdatingNotes ? "Saving..." : "Save"}
+										<Save className="ml-2 h-4 w-4" />
+									</Button>
+								</div>
+							) : (
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() => {
+										setNotes(contact?.notes || "");
+										setIsEditingNotes(true);
+									}}
+								>
+									Edit
+									<Edit className="ml-2 h-4 w-4" />
+								</Button>
+							)}
+						</CardHeader>
+						<CardContent>
+							{isEditingNotes ? (
+								<Textarea
+									value={notes}
+									onChange={(e) => setNotes(e.target.value)}
+									placeholder="Add notes about this contact..."
+									className="min-h-[150px]"
+								/>
+							) : (
+								<div className="p-3 bg-muted rounded-md min-h-[100px]">
+									{contact?.notes ? (
+										<p className="whitespace-pre-wrap">{contact.notes}</p>
+									) : (
+										<p className="text-muted-foreground italic">
+											No notes added yet. Click Edit to add notes.
+										</p>
+									)}
+								</div>
+							)}
+						</CardContent>
+					</Card>
 
 					<div className="flex justify-end gap-2 pt-4">
 						<Button variant="outline" onClick={() => router.back()}>
