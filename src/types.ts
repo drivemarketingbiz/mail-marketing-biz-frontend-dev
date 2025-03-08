@@ -9,4 +9,6 @@ export enum ContactSource {
    CSV_IMPORT = 'csv_import',
    LINKEDIN = 'linkedin',
    INSTAGRAM = 'instagram',
+   WEBHOOK = 'webhook',
+   FORM_SUBMISSION = 'form_submission'
 }

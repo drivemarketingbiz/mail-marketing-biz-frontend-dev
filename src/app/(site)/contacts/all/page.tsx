@@ -8,7 +8,7 @@ import { DataTable } from "@/components/dataTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Mail, MessageSquare, MoreHorizontal } from "lucide-react";
+import { Eye, Mail, MessageSquare, MoreHorizontal } from "lucide-react";
 import {
 	Select,
 	SelectContent,
@@ -22,11 +22,13 @@ import {
 	DropdownMenuItem,
 	DropdownMenuLabel,
 	DropdownMenuTrigger,
+	DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 
 // Import the dialog components
 import EmailDialog from "../_components/email-dialog";
 import SmsDialog from "../_components/sms-dialog";
+import Link from "next/link";
 
 interface Contact {
 	id: string;
@@ -82,7 +84,15 @@ export default function AllContacts() {
 			accessorKey: "name",
 			header: "Name",
 			cell: ({ row }) => {
-				return <span>{row.original.name}</span>;
+				const contact = row.original;
+				return (
+					<Link
+						href={`/contacts/${contact.contactList.id}/contact-view/${contact.id}`}
+						className="hover:underline text-primary"
+					>
+						{contact.name || "No Name"}
+					</Link>
+				);
 			},
 		},
 		{
@@ -132,6 +142,16 @@ export default function AllContacts() {
 						</DropdownMenuTrigger>
 						<DropdownMenuContent align="end">
 							<DropdownMenuLabel>Actions</DropdownMenuLabel>
+							<Link
+								href={`/contacts/${contact.contactList.id}/contact-view/${contact.id}`}
+								className="w-full"
+							>
+								<DropdownMenuItem className="flex items-center gap-2">
+									<Eye className="h-4 w-4" />
+									View Contact Details
+								</DropdownMenuItem>
+							</Link>
+							<DropdownMenuSeparator />
 							<DropdownMenuItem
 								onClick={() => {
 									setSelectedContact(contact);

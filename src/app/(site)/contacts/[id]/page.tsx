@@ -203,6 +203,17 @@ export default function ContactDetails() {
 		{
 			accessorKey: "name",
 			header: "Name",
+			cell: ({ row }) => {
+				const contact = row.original;
+				return (
+					<Link
+						href={`/contacts/${contactId}/contact-view/${contact.id}`}
+						className="hover:underline text-primary"
+					>
+						{contact.name || "No Name"}
+					</Link>
+				);
+			},
 		},
 		{
 			accessorKey: "email",
@@ -259,6 +270,13 @@ export default function ContactDetails() {
 							>
 								Copy Email
 							</DropdownMenuItem>
+							<DropdownMenuSeparator />
+							<Link
+								href={`/contacts/${contactId}/contact-view/${contact.id}`}
+								className="w-full"
+							>
+								<DropdownMenuItem>View Contact Details</DropdownMenuItem>
+							</Link>
 							{contact.linkedinMetadata?.linkedin && (
 								<>
 									<DropdownMenuSeparator />

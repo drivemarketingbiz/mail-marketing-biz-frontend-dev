@@ -41,6 +41,7 @@ export interface Contact {
       country?: string;
       linkedin?: string;
    };
+   metadata?: Record<string, any>;
 }
 
 export interface ScrapingJob {
