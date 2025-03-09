@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import {
 	Card,
 	CardContent,
@@ -36,7 +36,8 @@ type SettingsTab = {
 	description: string;
 };
 
-export default function SettingsTabs() {
+// Create a separate component that uses useSearchParams
+function SettingsTabsContent() {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const tabParam = searchParams.get("tab");
@@ -251,5 +252,16 @@ export default function SettingsTabs() {
 				)}
 			</div>
 		</div>
+	);
+}
+
+// Main component that wraps the content with Suspense
+export default function SettingsTabs() {
+	return (
+		<Suspense
+			fallback={<div className="w-full space-y-6">Loading settings...</div>}
+		>
+			<SettingsTabsContent />
+		</Suspense>
 	);
 }
