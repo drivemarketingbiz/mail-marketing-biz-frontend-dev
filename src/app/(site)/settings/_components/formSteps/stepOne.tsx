@@ -17,6 +17,12 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Info, ArrowRight, Building2, DollarSign } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface StepOneProps {
 	form: UseFormReturn<z.infer<typeof formSchema>>;
@@ -34,7 +40,8 @@ export default function StepOne({ form, handleNextStep }: StepOneProps) {
 			<div className="space-y-2">
 				<h2 className="text-xl font-semibold">Business Information</h2>
 				<p className="text-muted-foreground">
-					Let's start with some basic information about your business.
+					Let's start with some basic information about your business. This
+					information is required for A2P 10DLC registration.
 				</p>
 			</div>
 
@@ -47,10 +54,24 @@ export default function StepOne({ form, handleNextStep }: StepOneProps) {
 							<div className="bg-primary/10 p-2 rounded-full mt-0.5">
 								<Building2 className="h-5 w-5 text-primary" />
 							</div>
-							<div>
-								<FormLabel className="text-base">Business Location</FormLabel>
+							<div className="flex-1">
+								<div className="flex items-center gap-2">
+									<FormLabel className="text-base">Business Location</FormLabel>
+									<TooltipProvider>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<Info className="h-4 w-4 text-muted-foreground cursor-help" />
+											</TooltipTrigger>
+											<TooltipContent className="max-w-80">
+												Your business location determines the registration
+												requirements. US/Canada businesses follow a specific
+												registration process.
+											</TooltipContent>
+										</Tooltip>
+									</TooltipProvider>
+								</div>
 								<FormDescription>
-									Tell us where your business is primarily located
+									Select where your business is primarily located
 								</FormDescription>
 							</div>
 						</div>
@@ -66,7 +87,7 @@ export default function StepOne({ form, handleNextStep }: StepOneProps) {
 									</FormControl>
 									<div className="space-y-1">
 										<FormLabel className="font-medium cursor-pointer">
-											Yes, located in US/Canada
+											US/Canada Business
 										</FormLabel>
 										<FormDescription className="text-xs">
 											My business is primarily based in the United States or
@@ -80,7 +101,7 @@ export default function StepOne({ form, handleNextStep }: StepOneProps) {
 									</FormControl>
 									<div className="space-y-1">
 										<FormLabel className="font-medium cursor-pointer">
-											No, located elsewhere
+											International Business
 										</FormLabel>
 										<FormDescription className="text-xs">
 											My business is primarily based outside the US/Canada
@@ -103,10 +124,27 @@ export default function StepOne({ form, handleNextStep }: StepOneProps) {
 							<div className="bg-primary/10 p-2 rounded-full mt-0.5">
 								<DollarSign className="h-5 w-5 text-primary" />
 							</div>
-							<div>
-								<FormLabel className="text-base">Tax Identification</FormLabel>
+							<div className="flex-1">
+								<div className="flex items-center gap-2">
+									<FormLabel className="text-base">
+										Tax Identification
+									</FormLabel>
+									<TooltipProvider>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<Info className="h-4 w-4 text-muted-foreground cursor-help" />
+											</TooltipTrigger>
+											<TooltipContent className="max-w-80">
+												An Employer Identification Number (EIN) is a unique
+												identifier assigned by the IRS to businesses operating
+												in the US. This is required for A2P 10DLC registration
+												for US businesses.
+											</TooltipContent>
+										</Tooltip>
+									</TooltipProvider>
+								</div>
 								<FormDescription>
-									Employer Identification Number (EIN) information
+									Do you have an Employer Identification Number (EIN)?
 								</FormDescription>
 							</div>
 						</div>
@@ -126,7 +164,7 @@ export default function StepOne({ form, handleNextStep }: StepOneProps) {
 										</FormLabel>
 										<FormDescription className="text-xs">
 											My business has been assigned an Employer Identification
-											Number
+											Number by the IRS
 										</FormDescription>
 									</div>
 								</FormItem>
@@ -166,8 +204,21 @@ export default function StepOne({ form, handleNextStep }: StepOneProps) {
 									<div className="bg-primary/10 p-2 rounded-full mt-0.5">
 										<Info className="h-5 w-5 text-primary" />
 									</div>
-									<div>
-										<FormLabel className="text-base">EIN Details</FormLabel>
+									<div className="flex-1">
+										<div className="flex items-center gap-2">
+											<FormLabel className="text-base">EIN Details</FormLabel>
+											<TooltipProvider>
+												<Tooltip>
+													<TooltipTrigger asChild>
+														<Info className="h-4 w-4 text-muted-foreground cursor-help" />
+													</TooltipTrigger>
+													<TooltipContent className="max-w-80">
+														Your EIN is a 9-digit number assigned by the IRS.
+														It's typically formatted as XX-XXXXXXX.
+													</TooltipContent>
+												</Tooltip>
+											</TooltipProvider>
+										</div>
 										<FormDescription>
 											Enter your 9-digit Employer Identification Number
 										</FormDescription>
@@ -181,7 +232,8 @@ export default function StepOne({ form, handleNextStep }: StepOneProps) {
 									/>
 								</FormControl>
 								<FormDescription className="mt-2 text-xs">
-									Format: XX-XXXXXXX (e.g., 12-3456789)
+									Format: XX-XXXXXXX (e.g., 12-3456789). This information is
+									kept secure and only used for registration purposes.
 								</FormDescription>
 								<FormMessage className="mt-1" />
 							</FormItem>
@@ -190,7 +242,10 @@ export default function StepOne({ form, handleNextStep }: StepOneProps) {
 				</motion.div>
 			)}
 
-			<div className="flex justify-end pt-4">
+			<div className="flex justify-between pt-4">
+				<div className="text-sm text-muted-foreground">
+					Step 1 of 3: Business Information
+				</div>
 				<Button
 					type="button"
 					onClick={handleNextStep}

@@ -24,9 +24,23 @@ import {
 	Briefcase,
 	ArrowRight,
 	ArrowLeft,
+	Info,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
 
 interface StepTwoProps {
 	form: UseFormReturn<z.infer<typeof formSchema>>;
@@ -39,6 +53,31 @@ export default function StepTwo({
 	handleNextStep,
 	handlePreviousStep,
 }: StepTwoProps) {
+	// Common business types for dropdown
+	const businessTypes = [
+		{ value: "LLC", label: "Limited Liability Company (LLC)" },
+		{ value: "Corporation", label: "Corporation" },
+		{ value: "Sole Proprietorship", label: "Sole Proprietorship" },
+		{ value: "Partnership", label: "Partnership" },
+		{ value: "Non-Profit", label: "Non-Profit Organization" },
+		{ value: "Government", label: "Government Entity" },
+	];
+
+	// Common industries for dropdown
+	const industries = [
+		{ value: "Technology", label: "Technology" },
+		{ value: "Healthcare", label: "Healthcare" },
+		{ value: "Finance", label: "Finance & Banking" },
+		{ value: "Retail", label: "Retail & E-commerce" },
+		{ value: "Education", label: "Education" },
+		{ value: "Manufacturing", label: "Manufacturing" },
+		{ value: "Real Estate", label: "Real Estate" },
+		{ value: "Transportation", label: "Transportation & Logistics" },
+		{ value: "Hospitality", label: "Hospitality & Tourism" },
+		{ value: "Media", label: "Media & Entertainment" },
+		{ value: "Other", label: "Other" },
+	];
+
 	return (
 		<motion.div
 			className="space-y-8"
@@ -50,7 +89,8 @@ export default function StepTwo({
 				<h2 className="text-xl font-semibold">Business Details</h2>
 				<p className="text-muted-foreground">
 					Provide detailed information about your business and authorized
-					representative.
+					representative. This information is required for A2P 10DLC
+					registration.
 				</p>
 			</div>
 
@@ -59,10 +99,24 @@ export default function StepTwo({
 					<div className="bg-primary/10 p-2 rounded-full mt-0.5">
 						<Building2 className="h-5 w-5 text-primary" />
 					</div>
-					<div>
-						<h3 className="text-base font-medium">Company Information</h3>
+					<div className="flex-1">
+						<div className="flex items-center gap-2">
+							<h3 className="text-base font-medium">Company Information</h3>
+							<TooltipProvider>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<Info className="h-4 w-4 text-muted-foreground cursor-help" />
+									</TooltipTrigger>
+									<TooltipContent className="max-w-80">
+										This information must match your official business records.
+										Accuracy is important for successful registration.
+									</TooltipContent>
+								</Tooltip>
+							</TooltipProvider>
+						</div>
 						<p className="text-sm text-muted-foreground">
-							Enter your official business details
+							Enter your official business details as they appear on legal
+							documents
 						</p>
 					</div>
 				</div>
@@ -73,7 +127,20 @@ export default function StepTwo({
 						name="businessDetails.legalBusinessName"
 						render={({ field }) => (
 							<FormItem className="flex flex-col space-y-1.5">
-								<FormLabel>Legal Business Name</FormLabel>
+								<div className="flex items-center gap-2">
+									<FormLabel>Legal Business Name</FormLabel>
+									<TooltipProvider>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<Info className="h-4 w-4 text-muted-foreground cursor-help" />
+											</TooltipTrigger>
+											<TooltipContent>
+												Enter the full legal name of your business as it appears
+												on official documents
+											</TooltipContent>
+										</Tooltip>
+									</TooltipProvider>
+								</div>
 								<FormControl>
 									<Input placeholder="Enter legal business name" {...field} />
 								</FormControl>
@@ -88,12 +155,23 @@ export default function StepTwo({
 						render={({ field }) => (
 							<FormItem className="flex flex-col space-y-1.5">
 								<FormLabel>Business Type</FormLabel>
-								<FormControl>
-									<Input
-										placeholder="e.g. LLC, Corporation, Partnership"
-										{...field}
-									/>
-								</FormControl>
+								<Select
+									onValueChange={field.onChange}
+									defaultValue={field.value}
+								>
+									<FormControl>
+										<SelectTrigger>
+											<SelectValue placeholder="Select business type" />
+										</SelectTrigger>
+									</FormControl>
+									<SelectContent>
+										{businessTypes.map((type) => (
+											<SelectItem key={type.value} value={type.value}>
+												{type.label}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
 								<FormMessage />
 							</FormItem>
 						)}
@@ -105,9 +183,23 @@ export default function StepTwo({
 						render={({ field }) => (
 							<FormItem className="flex flex-col space-y-1.5">
 								<FormLabel>Industry</FormLabel>
-								<FormControl>
-									<Input placeholder="e.g. Technology, Healthcare" {...field} />
-								</FormControl>
+								<Select
+									onValueChange={field.onChange}
+									defaultValue={field.value}
+								>
+									<FormControl>
+										<SelectTrigger>
+											<SelectValue placeholder="Select your industry" />
+										</SelectTrigger>
+									</FormControl>
+									<SelectContent>
+										{industries.map((industry) => (
+											<SelectItem key={industry.value} value={industry.value}>
+												{industry.label}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
 								<FormMessage />
 							</FormItem>
 						)}
@@ -125,6 +217,9 @@ export default function StepTwo({
 								<FormControl>
 									<Input placeholder="https://example.com" {...field} />
 								</FormControl>
+								<FormDescription className="text-xs">
+									Must include https:// or http:// (e.g., https://example.com)
+								</FormDescription>
 								<FormMessage />
 							</FormItem>
 						)}
@@ -142,6 +237,9 @@ export default function StepTwo({
 								<FormControl>
 									<Input placeholder="e.g. North America, Europe" {...field} />
 								</FormControl>
+								<FormDescription className="text-xs">
+									List the geographic regions where your business operates
+								</FormDescription>
 								<FormMessage />
 							</FormItem>
 						)}
@@ -152,7 +250,20 @@ export default function StepTwo({
 						name="businessDetails.businessAddress"
 						render={({ field }) => (
 							<FormItem className="md:col-span-2 flex flex-col space-y-1.5">
-								<FormLabel>Business Address</FormLabel>
+								<div className="flex items-center gap-2">
+									<FormLabel>Business Address</FormLabel>
+									<TooltipProvider>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<Info className="h-4 w-4 text-muted-foreground cursor-help" />
+											</TooltipTrigger>
+											<TooltipContent>
+												Enter your complete business address including street,
+												city, state/province, postal code, and country
+											</TooltipContent>
+										</Tooltip>
+									</TooltipProvider>
+								</div>
 								<FormControl>
 									<Textarea
 										placeholder="Enter complete business address"
@@ -160,6 +271,10 @@ export default function StepTwo({
 										{...field}
 									/>
 								</FormControl>
+								<FormDescription className="text-xs">
+									Format: Street Address, City, State/Province, Postal Code,
+									Country
+								</FormDescription>
 								<FormMessage />
 							</FormItem>
 						)}
@@ -172,8 +287,24 @@ export default function StepTwo({
 					<div className="bg-primary/10 p-2 rounded-full mt-0.5">
 						<User className="h-5 w-5 text-primary" />
 					</div>
-					<div>
-						<h3 className="text-base font-medium">Authorized Representative</h3>
+					<div className="flex-1">
+						<div className="flex items-center gap-2">
+							<h3 className="text-base font-medium">
+								Authorized Representative
+							</h3>
+							<TooltipProvider>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<Info className="h-4 w-4 text-muted-foreground cursor-help" />
+									</TooltipTrigger>
+									<TooltipContent className="max-w-80">
+										This should be a person with legal authority to register on
+										behalf of your business. Typically an owner, executive, or
+										authorized manager.
+									</TooltipContent>
+								</Tooltip>
+							</TooltipProvider>
+						</div>
 						<p className="text-sm text-muted-foreground">
 							Person authorized to register on behalf of the business
 						</p>
@@ -190,6 +321,9 @@ export default function StepTwo({
 								<FormControl>
 									<Input placeholder="Enter full name" {...field} />
 								</FormControl>
+								<FormDescription className="text-xs">
+									Legal name of the authorized representative
+								</FormDescription>
 								<FormMessage />
 							</FormItem>
 						)}
@@ -207,6 +341,9 @@ export default function StepTwo({
 								<FormControl>
 									<Input placeholder="e.g. CEO, Director" {...field} />
 								</FormControl>
+								<FormDescription className="text-xs">
+									Official position within the company
+								</FormDescription>
 								<FormMessage />
 							</FormItem>
 						)}
@@ -228,6 +365,9 @@ export default function StepTwo({
 										{...field}
 									/>
 								</FormControl>
+								<FormDescription className="text-xs">
+									Business email of the authorized representative
+								</FormDescription>
 								<FormMessage />
 							</FormItem>
 						)}
@@ -245,6 +385,9 @@ export default function StepTwo({
 								<FormControl>
 									<Input placeholder="+1 (555) 123-4567" {...field} />
 								</FormControl>
+								<FormDescription className="text-xs">
+									Include country code (e.g., +1 for US/Canada)
+								</FormDescription>
 								<FormMessage />
 							</FormItem>
 						)}
@@ -255,20 +398,24 @@ export default function StepTwo({
 			<div className="flex justify-between pt-4">
 				<Button
 					type="button"
-					variant="outline"
 					onClick={handlePreviousStep}
-					className="gap-2"
+					variant="outline"
+					size="lg"
+					className="gap-2 px-6"
 				>
 					<ArrowLeft className="h-4 w-4" />
-					Back to Business Information
+					Back
 				</Button>
+				<div className="text-sm text-muted-foreground self-center">
+					Step 2 of 3: Business Details
+				</div>
 				<Button
 					type="button"
 					onClick={handleNextStep}
 					size="lg"
 					className="gap-2 px-6"
 				>
-					Continue to Campaign Information
+					Continue to Campaign Info
 					<ArrowRight className="h-4 w-4" />
 				</Button>
 			</div>

@@ -4,7 +4,7 @@ import * as z from "zod";
 export const formSchema = z
    .object({
       // Step 1: Business Information
-      businessType: z.string().min(1, "Business type is required"),
+      businessType: z.string().min(1, "Please select your business location"),
       hasEIN: z.boolean(),
       ein: z.string().optional(),
       hasSecondaryProfile: z.boolean().default(true),
@@ -24,41 +24,45 @@ export const formSchema = z
       authorizedRepresentative: z
          .object({
             name: z.string().min(1, "Name is required"),
-            email: z.string().email("Must be a valid email"),
+            email: z.string().email("Must be a valid email address"),
             phone: z.string().min(10, "Phone number must be at least 10 digits"),
             title: z.string().min(1, "Title is required"),
          }),
 
       // Step 3: Campaign Information
-      companyType: z.string().min(1, "Company type is required"),
-      brandType: z.string().min(1, "Brand type is required"),
-      campaignUseCase: z.string().min(1, "Campaign use case is required"),
+      companyType: z.string().min(1, "Please select your company type"),
+      brandType: z.string().min(1, "Please select your brand type"),
+      campaignUseCase: z.string().min(1, "Please select your campaign use case"),
       messagingService: z.string().min(1, "Messaging service is required"),
       campaignDescription: z
          .string()
-         .min(20, "Campaign description must be at least 20 characters"),
+         .min(20, "Please provide a detailed description (at least 20 characters)"),
       sampleMessages: z
-         .array(z.string().min(1, "Sample message is required"))
-         .min(3, "At least 3 sample messages are required"),
+         .array(z.string().min(1, "Please provide a sample message"))
+         .length(3, "Please provide all 3 sample messages"),
       messageContents: z.object({
          includesPhoneNumbers: z.boolean(),
          includesLinks: z.boolean(),
       }),
       endUserConsent: z
          .string()
-         .min(1, "End user consent information is required"),
-      optInMessage: z.string().min(1, "Opt-in message is required"),
+         .min(10, "Please describe how you obtain user consent (at least 10 characters)"),
+      optInMessage: z
+         .string()
+         .min(10, "Please provide your opt-in message (at least 10 characters)"),
    })
    .refine(
       (data) => {
          // Validate EIN only if hasEIN is true
          if (data.hasEIN) {
-            return !!data.ein && data.ein.length > 0;
+            // Basic EIN format validation (XX-XXXXXXX)
+            const einPattern = /^\d{2}-\d{7}$|^\d{9}$/;
+            return !!data.ein && einPattern.test(data.ein.replace(/\s/g, ''));
          }
          return true;
       },
       {
-         message: "EIN is required when you have an EIN",
+         message: "Please enter a valid EIN in the format XX-XXXXXXX or XXXXXXXXX",
          path: ["ein"],
       }
    )
@@ -76,7 +80,22 @@ export const formSchema = z
          }
       },
       {
-         message: "Must be a valid URL",
+         message: "Please enter a valid URL (e.g., https://example.com)",
          path: ["businessDetails", "websiteUrl"],
+      }
+   )
+   .refine(
+      (data) => {
+         // Validate phone number format
+         if (!data.authorizedRepresentative || !data.authorizedRepresentative.phone) {
+            return false;
+         }
+         // Allow various phone formats with country code
+         const phonePattern = /^[+]?[(]?[0-9]{1,4}[)]?[-\s.]?[0-9]{1,4}[-\s.]?[0-9]{1,9}$/;
+         return phonePattern.test(data.authorizedRepresentative.phone);
+      },
+      {
+         message: "Please enter a valid phone number with country code (e.g., +1 555-123-4567)",
+         path: ["authorizedRepresentative", "phone"],
       }
    ); 
