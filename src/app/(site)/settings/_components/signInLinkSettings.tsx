@@ -1,13 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import {
-	Card,
-	CardHeader,
-	CardTitle,
-	CardDescription,
-	CardContent,
-} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useApiMutation, useApiQuery } from "@/hooks/useApi";
 import { useToast } from "@/components/ui/use-toast";
@@ -16,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { CopyIcon, LinkIcon, RefreshCw } from "lucide-react";
 import { Response } from "@/interfaces/response";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function SignInLinkSettings() {
 	const { toast } = useToast();
@@ -48,8 +42,8 @@ export default function SignInLinkSettings() {
 		if (!signInLinkData?.data.signinLink) return;
 		navigator.clipboard.writeText(signInLinkData.data.signinLink);
 		toast({
-			title: "Copied!",
-			description: "Sign-in link copied to clipboard",
+			title: "Copied to Clipboard",
+			description: "Sign-in link has been copied to clipboard.",
 		});
 	};
 
@@ -57,68 +51,62 @@ export default function SignInLinkSettings() {
 		generateLink({ params: {}, body: {} });
 	};
 
+	// Format expiration date
+	const formatExpirationDate = (dateString: string) => {
+		const date = new Date(dateString);
+		return date.toLocaleString();
+	};
+
 	return (
-		<Card className="w-full">
-			<CardHeader>
-				<div className="flex items-center justify-between">
-					<div className="space-y-1">
-						<CardTitle className="text-2xl">Sign-in Link</CardTitle>
-						<CardDescription>
-							Generate a secure link that you can use to sign in without a
-							password
-						</CardDescription>
-					</div>
-					<div className="flex items-center gap-2">
-						<Badge
-							variant={
-								signInLinkData?.data.hasActiveLink ? "default" : "secondary"
-							}
-						>
-							{signInLinkData?.data.hasActiveLink
-								? "Link Generated"
-								: "No Active Link"}
-						</Badge>
-					</div>
-				</div>
-			</CardHeader>
-			<CardContent>
+		<div className="space-y-4">
+			<h3 className="text-lg font-medium">Magic Sign-in Link</h3>
+
+			{signInLinkData?.data.hasActiveLink ? (
 				<div className="space-y-4">
-					{signInLinkData?.data.hasActiveLink && (
-						<div className="flex gap-2">
-							<Input
-								value={signInLinkData.data.signinLink}
-								readOnly
-								className="font-mono text-sm"
-							/>
-							<Button
-								variant="outline"
-								size="icon"
-								onClick={handleCopy}
-								className="shrink-0"
-							>
-								<CopyIcon className="h-4 w-4" />
-							</Button>
-						</div>
-					)}
-					<Button
-						onClick={handleGenerate}
-						className="w-full sm:w-auto"
-						loading={isPending}
-					>
-						{signInLinkData?.data.hasActiveLink ? (
-							<>
-								<RefreshCw className="mr-2 h-4 w-4" />
-								Regenerate Link
-							</>
-						) : (
-							<>
-								<LinkIcon className="mr-2 h-4 w-4" />
-								Generate Sign-in Link
-							</>
-						)}
-					</Button>
+					<div className="flex items-center gap-2">
+						<Input
+							value={signInLinkData.data.signinLink}
+							readOnly
+							className="font-mono text-xs"
+						/>
+						<Button
+							variant="outline"
+							size="icon"
+							onClick={handleCopy}
+							title="Copy to clipboard"
+						>
+							<CopyIcon className="h-4 w-4" />
+						</Button>
+					</div>
+					<div className="flex items-center justify-between">
+						<p className="text-sm text-muted-foreground">
+							Expires: {formatExpirationDate(signInLinkData.data.expiresAt)}
+						</p>
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={handleGenerate}
+							loading={isPending}
+							className="flex items-center gap-1"
+						>
+							<RefreshCw className="h-3 w-3" />
+							Regenerate
+						</Button>
+					</div>
 				</div>
-			</CardContent>
-		</Card>
+			) : (
+				<Alert>
+					<LinkIcon className="h-4 w-4" />
+					<AlertTitle>No Active Sign-in Link</AlertTitle>
+					<AlertDescription>
+						Generate a temporary link that allows you to sign in without a
+						password.
+					</AlertDescription>
+					<Button onClick={handleGenerate} loading={isPending} className="mt-2">
+						Generate Sign-in Link
+					</Button>
+				</Alert>
+			)}
+		</div>
 	);
 }

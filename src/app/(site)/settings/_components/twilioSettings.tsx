@@ -31,6 +31,7 @@ import { Badge } from "@/components/ui/badge";
 import { useEffect, useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
+import A2PRegistrationForm from "./a2pRegistration";
 
 const twilioSchema = z.object({
 	phoneNumber: z.string().optional(),
@@ -118,199 +119,72 @@ export default function TwilioSettings() {
 		generatePhoneNumber({ params: {}, body: {} });
 	};
 
+	const handleA2PRegistrationComplete = () => {
+		refetch();
+	};
+
 	// Check if user has a phone number, regardless of active status
 	const hasPhoneNumber = !!twilioSettings?.data?.phoneNumber;
 
 	// Show loading state while fetching data
 	if (isLoadingSettings) {
 		return (
-			<Card className="w-full">
-				<CardHeader>
-					<div className="flex items-center justify-between">
-						<div className="space-y-1">
-							<Skeleton className="h-8 w-48" />
-							<Skeleton className="h-4 w-64" />
-						</div>
-					</div>
-				</CardHeader>
-				<CardContent>
-					<div className="space-y-6">
-						<Skeleton className="h-24 w-full" />
-						<div className="flex justify-center">
-							<Skeleton className="h-10 w-[250px]" />
-						</div>
-					</div>
-				</CardContent>
-			</Card>
+			<div className="w-full space-y-4">
+				<Skeleton className="h-32 w-full" />
+			</div>
 		);
 	}
 
 	return (
-		<Card className="w-full">
-			<CardHeader>
-				<div className="flex items-center justify-between">
-					<div className="space-y-1">
-						<CardTitle className="text-2xl">SMS Settings</CardTitle>
-						<CardDescription>
-							Configure your Twilio credentials for SMS capabilities
-						</CardDescription>
+		<>
+			<div className="space-y-4">
+				{hasPhoneNumber && (
+					<div className="flex justify-end">
+						<Badge
+							variant={twilioSettings?.data?.isActive ? "default" : "secondary"}
+						>
+							{twilioSettings?.data?.isActive ? "Active" : "Inactive"}
+						</Badge>
 					</div>
-					<div className="flex items-center gap-2">
-						{hasPhoneNumber && (
-							<Badge
-								variant={
-									twilioSettings?.data?.isActive ? "default" : "secondary"
-								}
-							>
-								{twilioSettings?.data?.isActive ? "Active" : "Inactive"}
-							</Badge>
-						)}
-					</div>
-				</div>
-			</CardHeader>
-			<CardContent>
+				)}
+
 				{!hasPhoneNumber ? (
-					<div className="space-y-6">
-						<Alert>
-							<AlertTitle>No phone number configured</AlertTitle>
-							<AlertDescription>
-								You need a Twilio phone number to send and receive SMS messages.
-								Click the button below to automatically generate a phone number.
-								Note: Each account is limited to one phone number.
-							</AlertDescription>
-						</Alert>
-						<div className="flex justify-center">
-							<Button
-								onClick={handleGeneratePhoneNumber}
-								className="w-[250px]"
-								loading={isGenerating}
-								disabled={isGenerating}
-							>
-								<Plus className="mr-2 h-4 w-4" />
-								Generate Phone Number
-							</Button>
-						</div>
-						<div className="text-center mt-2">
-							<Button
-								variant="link"
-								onClick={() => setShowManualSetup(!showManualSetup)}
-							>
-								{showManualSetup ? "Hide manual setup" : "Manual setup"}
-							</Button>
-						</div>
-						{showManualSetup && (
-							<div className="mt-4 p-4 border rounded-md">
-								<h3 className="text-lg font-medium mb-4">
-									Manual Twilio Setup
-								</h3>
-								<p className="text-sm text-muted-foreground mb-4">
-									If you already have a Twilio account, you can manually enter
-									your credentials below.
-								</p>
-								<form
-									onSubmit={(e) => {
-										e.preventDefault();
-										const formData = new FormData(e.currentTarget);
-										const accountSid = formData.get("accountSid") as string;
-										const authToken = formData.get("authToken") as string;
-										const phoneNumber = formData.get(
-											"manualPhoneNumber"
-										) as string;
-
-										if (!accountSid || !authToken || !phoneNumber) {
-											toast({
-												variant: "destructive",
-												title: "Missing fields",
-												description: "Please fill in all required fields",
-											});
-											return;
-										}
-
-										// Use any type to bypass the type checking for this specific case
-										// since we're adding fields that aren't in the schema
-										saveTwilioSettings({
-											params: {},
-											body: {
-												accountSid,
-												authToken,
-												phoneNumber,
-												isActive: true,
-											} as any,
-										});
-									}}
-									className="space-y-4"
-								>
-									<div className="space-y-2">
-										<label className="text-sm font-medium" htmlFor="accountSid">
-											Account SID
-										</label>
-										<Input
-											id="accountSid"
-											name="accountSid"
-											placeholder="Enter your Twilio Account SID"
-											className="font-mono"
-										/>
-									</div>
-									<div className="space-y-2">
-										<label className="text-sm font-medium" htmlFor="authToken">
-											Auth Token
-										</label>
-										<Input
-											id="authToken"
-											name="authToken"
-											type="password"
-											placeholder="Enter your Twilio Auth Token"
-											className="font-mono"
-										/>
-									</div>
-									<div className="space-y-2">
-										<label
-											className="text-sm font-medium"
-											htmlFor="manualPhoneNumber"
-										>
-											Phone Number
-										</label>
-										<Input
-											id="manualPhoneNumber"
-											name="manualPhoneNumber"
-											placeholder="Enter your Twilio Phone Number (e.g., +1234567890)"
-										/>
-										<p className="text-xs text-muted-foreground">
-											Include country code (e.g., +1234567890)
-										</p>
-									</div>
-									<Button type="submit" className="w-full" loading={isSaving}>
-										Save Manual Settings
-									</Button>
-								</form>
-							</div>
-						)}
-					</div>
+					<Alert>
+						<Phone className="h-4 w-4" />
+						<AlertTitle>No Phone Number</AlertTitle>
+						<AlertDescription>
+							You need to generate a phone number to send SMS messages.
+						</AlertDescription>
+						<Button
+							className="mt-2"
+							onClick={handleGeneratePhoneNumber}
+							loading={isGenerating}
+						>
+							Generate Phone Number
+						</Button>
+					</Alert>
 				) : (
 					<Form {...form}>
-						<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-							<div className="grid gap-6">
+						<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+							<div className="grid gap-4">
 								<FormField
 									control={form.control}
 									name="phoneNumber"
 									render={({ field }) => (
 										<FormItem>
-											<FormLabel className="flex items-center gap-2">
-												<Phone className="h-4 w-4" />
-												Phone Number
-											</FormLabel>
+											<FormLabel>Your Twilio Phone Number</FormLabel>
 											<FormControl>
 												<Input
-													placeholder="Your Twilio Phone Number"
 													{...field}
 													disabled
+													value={twilioSettings?.data?.phoneNumber || ""}
 												/>
 											</FormControl>
 											<FormDescription>
-												This is your assigned Twilio phone number for sending
-												and receiving SMS. Each account is limited to one phone
-												number.
+												This is the phone number that will be used to send SMS
+												messages.
 											</FormDescription>
+											<FormMessage />
 										</FormItem>
 									)}
 								/>
@@ -319,17 +193,14 @@ export default function TwilioSettings() {
 									control={form.control}
 									name="isActive"
 									render={({ field }) => (
-										<FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 shadow-sm">
+										<FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
 											<div className="space-y-0.5">
-												<div className="flex items-center gap-2">
-													<MessageSquareText className="h-4 w-4" />
-													<FormLabel className="text-base">
-														Enable SMS Capabilities
-													</FormLabel>
-												</div>
+												<FormLabel className="text-base">
+													Enable SMS Messaging
+												</FormLabel>
 												<FormDescription>
-													Enable or disable SMS functionality using Twilio. When
-													disabled, SMS features will be unavailable.
+													When enabled, your app can send SMS messages to your
+													contacts.
 												</FormDescription>
 											</div>
 											<FormControl>
@@ -351,7 +222,19 @@ export default function TwilioSettings() {
 						</form>
 					</Form>
 				)}
-			</CardContent>
-		</Card>
+			</div>
+
+			{/* A2P 10DLC Registration Form */}
+			{hasPhoneNumber && (
+				<div className="mt-8">
+					<h3 className="text-lg font-medium mb-4">A2P 10DLC Registration</h3>
+					<A2PRegistrationForm
+						phoneNumber={twilioSettings?.data?.phoneNumber || ""}
+						a2pRegistration={twilioSettings?.data?.a2pRegistration}
+						onRegistrationComplete={handleA2PRegistrationComplete}
+					/>
+				</div>
+			)}
+		</>
 	);
 }

@@ -1,13 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import {
-	Card,
-	CardHeader,
-	CardTitle,
-	CardDescription,
-	CardContent,
-} from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useGoogleLogin } from "@react-oauth/google";
 import axios from "axios";
 import { useApiMutation, useApiQuery } from "@/hooks/useApi";
@@ -15,6 +9,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { CalendarDays, Unlink } from "lucide-react";
 import { Response } from "@/interfaces/response";
+import { Badge } from "@/components/ui/badge";
 
 interface GoogleCalendarConnection {
 	createdAt: string;
@@ -69,74 +64,83 @@ export default function GoogleCalendarSettings() {
 		});
 
 	const login = useGoogleLogin({
-		scope: "https://www.googleapis.com/auth/calendar",
-		onSuccess: async (tokenResponse) => {
+		onSuccess: async (codeResponse) => {
 			try {
-				const userInfo = await axios.get(
-					"https://www.googleapis.com/oauth2/v3/userinfo",
-					{
-						headers: {
-							Authorization: `Bearer ${tokenResponse.access_token}`,
-						},
-					}
-				);
+				const tokens = await axios.post("https://oauth2.googleapis.com/token", {
+					code: codeResponse.code,
+					client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+					client_secret: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_SECRET,
+					redirect_uri: window.location.origin,
+					grant_type: "authorization_code",
+				});
 
 				connectCalendar({
 					params: {},
 					body: {
-						...userInfo.data,
-						accessToken: tokenResponse.access_token,
+						access_token: tokens.data.access_token,
+						refresh_token: tokens.data.refresh_token,
 					},
 				});
-			} catch (error: any) {
-				showErrorToast(error);
+			} catch (error) {
+				console.error("Error exchanging code for tokens:", error);
+				showErrorToast(error as any);
 			}
 		},
-		onError: (error) => showErrorToast(error),
+		flow: "auth-code",
+		scope: "https://www.googleapis.com/auth/calendar",
 	});
 
+	const isConnected = !!calendarConnection?.data;
+
 	return (
-		<Card>
-			<CardHeader>
-				<div className="flex items-center justify-between">
-					<div className="space-y-2">
-						<CardTitle>Google Calendar</CardTitle>
-						<CardDescription>
-							Connect your Google Calendar to sync appointments
-						</CardDescription>
-					</div>
-					<div className="h-12 w-12 bg-primary/10 rounded-full flex items-center justify-center">
-						<CalendarDays className="h-6 w-6 text-primary" />
-					</div>
-				</div>
-			</CardHeader>
-			<CardContent>
-				{calendarConnection?.data?.isActive ? (
-					<div className="space-y-4">
-						<div className="flex items-center justify-between">
-							<div className="space-y-1">
-								<p className="text-sm font-medium">Connected Account</p>
+		<div className="space-y-4">
+			<h3 className="text-lg font-medium">Google Calendar</h3>
+
+			{isConnected ? (
+				<div className="space-y-4">
+					<div className="flex items-center justify-between">
+						<div className="flex items-center gap-3">
+							<CalendarDays className="h-5 w-5" />
+							<div>
+								<p className="font-medium">{calendarConnection.data.email}</p>
 								<p className="text-sm text-muted-foreground">
-									{calendarConnection.data.email}
+									Connected on{" "}
+									{new Date(
+										calendarConnection.data.createdAt
+									).toLocaleDateString()}
 								</p>
 							</div>
-							<Button
-								variant="destructive"
-								onClick={() => disconnectCalendar({ params: {}, body: {} })}
-								loading={disconnecting}
-							>
-								<Unlink className="mr-2 h-4 w-4" />
-								Disconnect
-							</Button>
 						</div>
+						<Badge
+							variant={
+								calendarConnection.data.isActive ? "default" : "secondary"
+							}
+						>
+							{calendarConnection.data.isActive ? "Active" : "Inactive"}
+						</Badge>
 					</div>
-				) : (
-					<Button onClick={() => login()} loading={connecting}>
-						<CalendarDays className="mr-2 h-4 w-4" />
+					<Button
+						variant="destructive"
+						onClick={() => disconnectCalendar({ params: {}, body: {} })}
+						loading={disconnecting}
+						className="flex items-center gap-2"
+					>
+						<Unlink className="h-4 w-4" />
+						Disconnect Calendar
+					</Button>
+				</div>
+			) : (
+				<Alert>
+					<CalendarDays className="h-4 w-4" />
+					<AlertTitle>Connect Google Calendar</AlertTitle>
+					<AlertDescription>
+						Connect your Google Calendar to sync appointments and events.
+					</AlertDescription>
+					<Button onClick={() => login()} loading={connecting} className="mt-2">
 						Connect Google Calendar
 					</Button>
-				)}
-			</CardContent>
-		</Card>
+				</Alert>
+			)}
+		</div>
 	);
 }
