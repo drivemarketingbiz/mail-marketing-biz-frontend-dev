@@ -167,11 +167,46 @@ export default function A2PRegistrationPage() {
 				<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 					{/* Main content area */}
 					<div className="md:col-span-2">
-						<A2PRegistrationForm
-							phoneNumber={twilioSettings?.data?.phoneNumber || ""}
-							a2pRegistration={twilioSettings?.data?.a2pRegistration}
-							onRegistrationComplete={handleRegistrationComplete}
-						/>
+						<Card>
+							<CardHeader className="pb-3 border-b">
+								<div className="flex items-center justify-between">
+									<CardTitle>A2P 10DLC Registration Form</CardTitle>
+									{hasA2PRegistration && (
+										<TooltipProvider>
+											<Tooltip>
+												<TooltipTrigger asChild>
+													<Badge
+														variant={
+															registrationStatus === "approved"
+																? "default"
+																: "secondary"
+														}
+														className="cursor-help"
+													>
+														{registrationStatus.charAt(0).toUpperCase() +
+															registrationStatus.slice(1)}
+													</Badge>
+												</TooltipTrigger>
+												<TooltipContent>
+													<p>Your registration is {registrationStatus}</p>
+												</TooltipContent>
+											</Tooltip>
+										</TooltipProvider>
+									)}
+								</div>
+								<CardDescription>
+									Complete all required information to register your phone
+									number
+								</CardDescription>
+							</CardHeader>
+							<CardContent className="pt-6">
+								<A2PRegistrationForm
+									phoneNumber={twilioSettings?.data?.phoneNumber || ""}
+									a2pRegistration={twilioSettings?.data?.a2pRegistration}
+									onRegistrationComplete={handleRegistrationComplete}
+								/>
+							</CardContent>
+						</Card>
 					</div>
 					{/* Sidebar with information */}
 					<div className="md:col-span-1 space-y-4">
