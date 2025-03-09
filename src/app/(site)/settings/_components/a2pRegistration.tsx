@@ -8,13 +8,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { useApiMutation } from "@/hooks/useApi";
 import { A2PRegistration } from "@/interfaces/twilio";
 
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
 	Form,
 	FormControl,
@@ -38,7 +32,14 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Building2, CheckCircle, Info, User, RefreshCw } from "lucide-react";
+import {
+	Building2,
+	CheckCircle,
+	Info,
+	User,
+	RefreshCw,
+	AlertCircle,
+} from "lucide-react";
 
 // Define the form schema
 const formSchema = z.object({
@@ -100,7 +101,6 @@ interface A2PRegistrationProps {
 }
 
 export default function A2PRegistrationForm({
-	phoneNumber,
 	a2pRegistration,
 	onRegistrationComplete,
 }: A2PRegistrationProps) {
@@ -236,7 +236,7 @@ export default function A2PRegistrationForm({
 				];
 			} else {
 				// Skip validation if secondary profile is not needed
-				setCurrentStep(currentStep + 1);
+				setCurrentStep(3);
 				return;
 			}
 		} else if (currentStep === 3) {
@@ -277,15 +277,17 @@ export default function A2PRegistrationForm({
 				description:
 					"Please fix the errors before proceeding to the next step.",
 			});
-
-			// Log the errors for debugging
-			console.log("Form errors:", form.formState.errors);
 		}
 	};
 
 	// Handle previous step
 	const handlePreviousStep = () => {
-		setCurrentStep(currentStep - 1);
+		// If we're on step 3 and hasSecondaryProfile is false, go back to step 1
+		if (currentStep === 3 && !form.watch("hasSecondaryProfile")) {
+			setCurrentStep(1);
+		} else {
+			setCurrentStep(currentStep - 1);
+		}
 	};
 
 	// Handle checking the status
@@ -303,666 +305,786 @@ export default function A2PRegistrationForm({
 		}
 	}, [a2pRegistration]);
 
-	// Get registration status badge
-	const getStatusBadge = () => {
-		if (!a2pRegistration?.status) return null;
+	// Calculate progress percentage
+	const calculateProgress = () => {
+		if (a2pRegistration?.isRegistered) return 100;
 
-		const variants: Record<
-			string,
-			"default" | "destructive" | "secondary" | "outline"
-		> = {
-			pending: "secondary",
-			approved: "default",
-			rejected: "destructive",
-			incomplete: "outline",
-		};
+		// If user doesn't need a secondary profile, we only have 2 steps (step 1 and step 3)
+		const totalSteps = form.watch("hasSecondaryProfile") ? 3 : 2;
 
-		return (
-			<Badge variant={variants[a2pRegistration.status]}>
-				{a2pRegistration.status.charAt(0).toUpperCase() +
-					a2pRegistration.status.slice(1)}
-			</Badge>
-		);
-	};
-
-	// Function to display form errors
-	const displayFormErrors = () => {
-		const errors = form.formState.errors;
-		if (Object.keys(errors).length === 0) return null;
-
-		// Collect all error messages
-		const errorMessages: string[] = [];
-
-		// Process errors
-		Object.entries(errors).forEach(([field, error]) => {
-			// Handle nested errors (like businessDetails.*)
-			if (field.includes(".")) {
-				// Skip if we're not on the relevant step
-				const parentField = field.split(".")[0];
-				if (
-					(currentStep === 1 &&
-						parentField !== "businessDetails" &&
-						parentField !== "authorizedRepresentative") ||
-					(currentStep === 2 &&
-						parentField !== "businessDetails" &&
-						parentField !== "authorizedRepresentative") ||
-					(currentStep === 3 &&
-						parentField !== "messageContents" &&
-						parentField !== "sampleMessages")
-				) {
-					return;
-				}
-
-				const nestedError = error as Record<string, { message: string }>;
-				if (nestedError.message) {
-					errorMessages.push(
-						`${field.split(".").join(" ")}: ${nestedError.message}`
-					);
-				}
-			}
-			// Handle array field errors (like sampleMessages[0])
-			else if (field === "sampleMessages") {
-				const arrayErrors = error as Record<string, any>;
-				if (arrayErrors.message) {
-					errorMessages.push(`Sample Messages: ${arrayErrors.message}`);
-				} else if (arrayErrors.types) {
-					// Handle array validation errors
-					errorMessages.push(
-						`Sample Messages: Please provide at least 3 sample messages`
-					);
-				}
-			}
-			// Handle regular errors
-			else {
-				// Skip if we're not on the relevant step
-				if (
-					(currentStep === 1 &&
-						!["businessType", "hasEIN", "ein", "hasSecondaryProfile"].includes(
-							field
-						)) ||
-					(currentStep === 2 &&
-						!["businessDetails", "authorizedRepresentative"].includes(field)) ||
-					(currentStep === 3 &&
-						![
-							"companyType",
-							"campaignDescription",
-							"sampleMessages",
-							"messageContents",
-							"endUserConsent",
-							"optInMessage",
-						].includes(field))
-				) {
-					return;
-				}
-
-				const fieldError = error as { message?: string };
-				if (fieldError.message) {
-					// Format field name for display (e.g., "businessType" -> "Business Type")
-					const formattedField = field
-						.replace(/([A-Z])/g, " $1")
-						.replace(/^./, (str) => str.toUpperCase());
-					errorMessages.push(`${formattedField}: ${fieldError.message}`);
-				}
-			}
-		});
-
-		if (errorMessages.length === 0) return null;
-
-		return (
-			<Alert variant="destructive" className="mb-4">
-				<AlertTitle>Please fix the following errors:</AlertTitle>
-				<AlertDescription>
-					<ul className="list-disc pl-5 mt-2">
-						{errorMessages.map((message, index) => (
-							<li key={index}>{message}</li>
-						))}
-					</ul>
-				</AlertDescription>
-			</Alert>
-		);
-	};
-
-	// Step 2: Business Details and Authorized Representative
-	const renderStep2 = () => {
-		// If hasSecondaryProfile is false, this step should be skipped
-		// This is a fallback in case the user navigates back to this step
-		if (!form.watch("hasSecondaryProfile")) {
-			return (
-				<div className="space-y-4">
-					<div className="flex items-center justify-between">
-						<h3 className="text-lg font-medium">
-							Secondary Profile Not Required
-						</h3>
-					</div>
-					<p className="text-sm text-muted-foreground">
-						You have chosen not to create a secondary customer profile. You can
-						go back to change this option or continue to the next step.
-					</p>
-					<div className="flex justify-between mt-6">
-						<Button
-							type="button"
-							variant="outline"
-							onClick={handlePreviousStep}
-						>
-							Previous Step
-						</Button>
-						<Button type="button" onClick={() => setCurrentStep(3)}>
-							Next Step
-						</Button>
-					</div>
-				</div>
-			);
+		// If we're on step 3 but there's no secondary profile, we're actually on the 2nd step of 2
+		if (currentStep === 3 && !form.watch("hasSecondaryProfile")) {
+			return Math.round((2 / totalSteps) * 100);
 		}
 
+		return Math.round((currentStep / totalSteps) * 100);
+	};
+
+	// Get step title
+	const getStepTitle = (step: number) => {
+		// If we're on step 3 but there's no secondary profile, adjust the display
+		if (step === 3 && !form.watch("hasSecondaryProfile")) {
+			return "Campaign Information";
+		}
+
+		switch (step) {
+			case 1:
+				return "Business Information";
+			case 2:
+				return "Business Details";
+			case 3:
+				return "Campaign Information";
+			default:
+				return "";
+		}
+	};
+
+	// Get step icon
+	const getStepIcon = (step: number) => {
+		switch (step) {
+			case 1:
+				return <Building2 className="h-5 w-5" />;
+			case 2:
+				return <Building2 className="h-5 w-5" />;
+			case 3:
+				return <User className="h-5 w-5" />;
+			default:
+				return null;
+		}
+	};
+
+	// If already registered, show status
+	if (a2pRegistration?.isRegistered) {
 		return (
-			<div className="space-y-4">
-				{displayFormErrors()}
-				<div className="flex items-center gap-2 mb-4">
-					<h3 className="text-lg font-medium">Business Details</h3>
+			<div className="space-y-6">
+				<div className="flex items-center justify-between">
+					<div className="flex items-center gap-2">
+						<Badge
+							variant={
+								a2pRegistration.status === "approved" ? "default" : "secondary"
+							}
+						>
+							{a2pRegistration.status
+								? a2pRegistration.status.charAt(0).toUpperCase() +
+								  a2pRegistration.status.slice(1)
+								: "Pending"}
+						</Badge>
+						<h3 className="text-lg font-medium">Registration Status</h3>
+					</div>
+					<Button
+						variant="outline"
+						size="sm"
+						onClick={handleCheckStatus}
+						className="gap-2"
+					>
+						<RefreshCw className="h-4 w-4" />
+						Check Status
+					</Button>
 				</div>
 
-				{/* Business Details Fields */}
-				<FormField
-					control={form.control}
-					name="businessDetails.legalBusinessName"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>Legal Business Name</FormLabel>
-							<FormControl>
-								<Input placeholder="Enter legal business name" {...field} />
-							</FormControl>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
+				{statusDetails && (
+					<Card className="bg-muted/50">
+						<CardHeader className="pb-2">
+							<CardTitle className="text-base">Registration Details</CardTitle>
+						</CardHeader>
+						<CardContent>
+							<div className="space-y-2">
+								{Object.entries(statusDetails).map(([key, value]) => (
+									<div key={key} className="flex justify-between">
+										<span className="font-medium">{key}:</span>
+										<span>{String(value)}</span>
+									</div>
+								))}
+							</div>
+						</CardContent>
+					</Card>
+				)}
 
-				{/* Rest of business details fields */}
-				<FormField
-					control={form.control}
-					name="businessDetails.businessType"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>Business Type</FormLabel>
-							<Select onValueChange={field.onChange} defaultValue={field.value}>
-								<FormControl>
-									<SelectTrigger>
-										<SelectValue placeholder="Select business type" />
-									</SelectTrigger>
-								</FormControl>
-								<SelectContent>
-									<SelectItem value="Corporation">Corporation</SelectItem>
-									<SelectItem value="LLC">LLC</SelectItem>
-									<SelectItem value="Partnership">Partnership</SelectItem>
-									<SelectItem value="Sole Proprietorship">
-										Sole Proprietorship
-									</SelectItem>
-									<SelectItem value="Non-Profit">Non-Profit</SelectItem>
-									<SelectItem value="Government">Government</SelectItem>
-								</SelectContent>
-							</Select>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
+				<Alert
+					className={
+						a2pRegistration.status === "approved"
+							? "bg-green-50 border-green-200"
+							: ""
+					}
+				>
+					<div className="flex items-center gap-2">
+						{a2pRegistration.status === "approved" ? (
+							<CheckCircle className="h-5 w-5 text-green-500" />
+						) : (
+							<Info className="h-5 w-5" />
+						)}
+						<AlertTitle>
+							{a2pRegistration.status === "approved"
+								? "Registration Approved"
+								: a2pRegistration.status === "pending"
+								? "Registration Pending"
+								: "Registration Status"}
+						</AlertTitle>
+					</div>
+					<AlertDescription className="mt-2">
+						{a2pRegistration.status === "approved" ? (
+							<p>
+								Your A2P 10DLC registration has been approved. You can now send
+								SMS messages with improved deliverability.
+							</p>
+						) : a2pRegistration.status === "pending" ? (
+							<p>
+								Your registration is being processed. This typically takes 1-3
+								business days. You can check back later for updates.
+							</p>
+						) : a2pRegistration.status === "rejected" ? (
+							<p>
+								Your registration was rejected. Please review the details and
+								try again with corrected information.
+							</p>
+						) : (
+							<p>
+								Your registration status is{" "}
+								{a2pRegistration.status || "unknown"}. Please check back later
+								for updates.
+							</p>
+						)}
+					</AlertDescription>
+				</Alert>
 
-				<FormField
-					control={form.control}
-					name="businessDetails.industry"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>Industry</FormLabel>
-							<Select onValueChange={field.onChange} defaultValue={field.value}>
-								<FormControl>
-									<SelectTrigger>
-										<SelectValue placeholder="Select industry" />
-									</SelectTrigger>
-								</FormControl>
-								<SelectContent>
-									<SelectItem value="Technology">Technology</SelectItem>
-									<SelectItem value="Healthcare">Healthcare</SelectItem>
-									<SelectItem value="Finance">Finance</SelectItem>
-									<SelectItem value="Retail">Retail</SelectItem>
-									<SelectItem value="Education">Education</SelectItem>
-									<SelectItem value="Manufacturing">Manufacturing</SelectItem>
-									<SelectItem value="Services">Services</SelectItem>
-									<SelectItem value="Other">Other</SelectItem>
-								</SelectContent>
-							</Select>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
-
-				<FormField
-					control={form.control}
-					name="businessDetails.websiteUrl"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>Website URL</FormLabel>
-							<FormControl>
-								<Input placeholder="https://example.com" {...field} />
-							</FormControl>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
-
-				<FormField
-					control={form.control}
-					name="businessDetails.regionsOfOperation"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>Regions of Operations</FormLabel>
-							<FormControl>
-								<Input placeholder="e.g., United States, Canada" {...field} />
-							</FormControl>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
-
-				<FormField
-					control={form.control}
-					name="businessDetails.businessAddress"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>Business Address</FormLabel>
-							<FormControl>
-								<Textarea
-									placeholder="Enter complete business address"
-									className="resize-none"
-									{...field}
-								/>
-							</FormControl>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
-
-				<div className="flex items-center gap-2 mb-4 mt-8">
-					<h3 className="text-lg font-medium">Authorized Representative</h3>
-				</div>
-
-				{/* Authorized Representative Fields */}
-				<FormField
-					control={form.control}
-					name="authorizedRepresentative.name"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>Name</FormLabel>
-							<FormControl>
-								<Input placeholder="Enter full name" {...field} />
-							</FormControl>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
-
-				<FormField
-					control={form.control}
-					name="authorizedRepresentative.email"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>Email</FormLabel>
-							<FormControl>
-								<Input placeholder="Enter email address" {...field} />
-							</FormControl>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
-
-				<FormField
-					control={form.control}
-					name="authorizedRepresentative.phone"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>Phone</FormLabel>
-							<FormControl>
-								<Input placeholder="Enter phone number" {...field} />
-							</FormControl>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
-
-				<FormField
-					control={form.control}
-					name="authorizedRepresentative.title"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>Title</FormLabel>
-							<FormControl>
-								<Input placeholder="Enter job title" {...field} />
-							</FormControl>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
-
-				<div className="flex justify-between mt-6">
-					<Button type="button" variant="outline" onClick={handlePreviousStep}>
-						Previous Step
-					</Button>
-					<Button type="button" onClick={handleNextStep}>
-						Next Step
-					</Button>
+				<div className="space-y-4">
+					<h4 className="font-medium">Registration Summary</h4>
+					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+						<div className="space-y-2">
+							<div className="flex justify-between">
+								<span className="text-sm font-medium">Business Type:</span>
+								<span className="text-sm">{a2pRegistration.businessType}</span>
+							</div>
+							<div className="flex justify-between">
+								<span className="text-sm font-medium">EIN Provided:</span>
+								<span className="text-sm">
+									{a2pRegistration.hasEIN ? "Yes" : "No"}
+								</span>
+							</div>
+							<div className="flex justify-between">
+								<span className="text-sm font-medium">Secondary Profile:</span>
+								<span className="text-sm">
+									{a2pRegistration.hasSecondaryProfile ? "Yes" : "No"}
+								</span>
+							</div>
+						</div>
+						<div className="space-y-2">
+							<div className="flex justify-between">
+								<span className="text-sm font-medium">Company Type:</span>
+								<span className="text-sm">{a2pRegistration.companyType}</span>
+							</div>
+							<div className="flex justify-between">
+								<span className="text-sm font-medium">Includes Links:</span>
+								<span className="text-sm">
+									{a2pRegistration.messageContents?.includesLinks
+										? "Yes"
+										: "No"}
+								</span>
+							</div>
+							<div className="flex justify-between">
+								<span className="text-sm font-medium">
+									Includes Phone Numbers:
+								</span>
+								<span className="text-sm">
+									{a2pRegistration.messageContents?.includesPhoneNumbers
+										? "Yes"
+										: "No"}
+								</span>
+							</div>
+						</div>
+					</div>
 				</div>
 			</div>
 		);
-	};
-
-	// Step 3: Campaign Information
-	const renderStep3 = () => (
-		<div className="space-y-4">
-			{displayFormErrors()}
-
-			<FormField
-				control={form.control}
-				name="companyType"
-				render={({ field }) => (
-					<FormItem>
-						<FormLabel>Company Type</FormLabel>
-						<Select onValueChange={field.onChange} defaultValue={field.value}>
-							<FormControl>
-								<SelectTrigger>
-									<SelectValue placeholder="Select company type" />
-								</SelectTrigger>
-							</FormControl>
-							<SelectContent>
-								<SelectItem value="forProfit">For Profit</SelectItem>
-								<SelectItem value="nonProfit">Non-Profit</SelectItem>
-								<SelectItem value="government">Government</SelectItem>
-								<SelectItem value="publicCompany">Public Company</SelectItem>
-								<SelectItem value="privateCompany">Private Company</SelectItem>
-							</SelectContent>
-						</Select>
-						<FormMessage />
-					</FormItem>
-				)}
-			/>
-
-			<FormField
-				control={form.control}
-				name="campaignDescription"
-				render={({ field }) => (
-					<FormItem>
-						<FormLabel>Campaign Description</FormLabel>
-						<FormControl>
-							<Textarea
-								placeholder="Describe your messaging campaign"
-								{...field}
-							/>
-						</FormControl>
-						<FormDescription>
-							Provide a detailed description of your messaging campaign.
-						</FormDescription>
-						<FormMessage />
-					</FormItem>
-				)}
-			/>
-
-			<div className="space-y-2">
-				<FormLabel>Sample Messages (at least 3)</FormLabel>
-				<FormDescription>
-					Provide at least 3 sample messages that will be sent through this
-					campaign.
-				</FormDescription>
-
-				{[0, 1, 2].map((index) => (
-					<FormField
-						key={index}
-						control={form.control}
-						name={`sampleMessages.${index}`}
-						render={({ field }) => (
-							<FormItem>
-								<FormControl>
-									<Textarea
-										placeholder={`Sample message ${index + 1}`}
-										{...field}
-									/>
-								</FormControl>
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
-				))}
-			</div>
-
-			<FormField
-				control={form.control}
-				name="messageContents.includesPhoneNumbers"
-				render={({ field }) => (
-					<FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-						<FormControl>
-							<Checkbox
-								checked={field.value}
-								onCheckedChange={field.onChange}
-							/>
-						</FormControl>
-						<div className="space-y-1 leading-none">
-							<FormLabel>Messages will include phone numbers</FormLabel>
-						</div>
-					</FormItem>
-				)}
-			/>
-
-			<FormField
-				control={form.control}
-				name="messageContents.includesLinks"
-				render={({ field }) => (
-					<FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-						<FormControl>
-							<Checkbox
-								checked={field.value}
-								onCheckedChange={field.onChange}
-							/>
-						</FormControl>
-						<div className="space-y-1 leading-none">
-							<FormLabel>Messages will include links</FormLabel>
-						</div>
-					</FormItem>
-				)}
-			/>
-
-			<FormField
-				control={form.control}
-				name="endUserConsent"
-				render={({ field }) => (
-					<FormItem>
-						<FormLabel>How End User Consent is Obtained</FormLabel>
-						<FormControl>
-							<Textarea
-								placeholder="Describe how you obtain user consent"
-								className="resize-none"
-								{...field}
-							/>
-						</FormControl>
-						<FormDescription>
-							Explain how users opt-in to receive messages from you
-						</FormDescription>
-						<FormMessage />
-					</FormItem>
-				)}
-			/>
-
-			<FormField
-				control={form.control}
-				name="optInMessage"
-				render={({ field }) => (
-					<FormItem>
-						<FormLabel>Opt-In Message</FormLabel>
-						<FormControl>
-							<Textarea
-								placeholder="Enter your opt-in message"
-								className="resize-none"
-								{...field}
-							/>
-						</FormControl>
-						<FormDescription>
-							Message sent to users when they opt-in to receive messages
-						</FormDescription>
-						<FormMessage />
-					</FormItem>
-				)}
-			/>
-
-			<div className="flex justify-between">
-				<Button type="button" variant="outline" onClick={handlePreviousStep}>
-					Previous Step
-				</Button>
-				<Button type="submit" loading={isSubmitting}>
-					Submit Registration
-				</Button>
-			</div>
-		</div>
-	);
+	}
 
 	return (
-		<Card className="w-full mt-6">
-			<CardHeader>
-				<div className="flex items-center justify-between">
-					<div className="space-y-1">
-						<CardTitle className="text-2xl">A2P 10DLC Registration</CardTitle>
-						<CardDescription>
-							Register your phone number ({phoneNumber}) for A2P 10DLC to ensure
-							compliance with carrier requirements
-						</CardDescription>
+		<Card className="border-0 shadow-none">
+			<CardContent className="p-0">
+				{/* Progress indicator */}
+				<div className="mb-8">
+					<div className="flex items-center justify-between mb-2">
+						<div className="flex items-center gap-2">
+							<div className="bg-primary/10 p-2 rounded-full">
+								{getStepIcon(currentStep)}
+							</div>
+							<h3 className="font-medium">
+								{form.watch("hasSecondaryProfile") || currentStep !== 3 ? (
+									<>
+										Step {currentStep}: {getStepTitle(currentStep)}
+									</>
+								) : (
+									<>Step 2 of 2: {getStepTitle(currentStep)}</>
+								)}
+							</h3>
+						</div>
+						<Badge variant="outline">{calculateProgress()}% Complete</Badge>
 					</div>
-					{getStatusBadge()}
+					<div className="w-full bg-muted rounded-full h-2 mb-1">
+						<div
+							className="bg-primary h-2 rounded-full transition-all duration-300 ease-in-out"
+							style={{ width: `${calculateProgress()}%` }}
+						></div>
+					</div>
+					<div className="flex justify-between text-xs text-muted-foreground">
+						{form.watch("hasSecondaryProfile") ? (
+							<>
+								<span>Step 1: Business Info</span>
+								<span>Step 2: Business Details</span>
+								<span>Step 3: Campaign Info</span>
+							</>
+						) : (
+							<>
+								<span>Step 1: Business Info</span>
+								<span>Step 2: Campaign Info</span>
+							</>
+						)}
+					</div>
 				</div>
-			</CardHeader>
-			<CardContent>
-				{a2pRegistration?.status === "approved" ? (
-					<Alert className="mb-4">
-						<CheckCircle className="h-4 w-4" />
-						<AlertTitle>Registration Approved</AlertTitle>
-						<AlertDescription>
-							Your A2P 10DLC registration has been approved. Your phone number
-							is now ready to send messages.
-						</AlertDescription>
-					</Alert>
-				) : a2pRegistration?.status === "rejected" ? (
-					<Alert className="mb-4" variant="destructive">
-						<AlertTitle>Registration Rejected</AlertTitle>
-						<AlertDescription>
-							Your A2P 10DLC registration has been rejected. Please review the
-							details and try again.
-							{statusDetails && (
-								<div className="mt-2">
-									<p>
-										<strong>Brand Status:</strong> {statusDetails.brandStatus}
-									</p>
-									<p>
-										<strong>Campaign Status:</strong>{" "}
-										{statusDetails.campaignStatus}
-									</p>
-								</div>
-							)}
-						</AlertDescription>
-					</Alert>
-				) : a2pRegistration?.status === "pending" ? (
-					<Alert className="mb-4">
-						<AlertTitle>Registration Pending</AlertTitle>
-						<AlertDescription>
-							Your A2P 10DLC registration is pending approval. This process can
-							take 1-3 business days.
-							{statusDetails && (
-								<div className="mt-2">
-									<p>
-										<strong>Brand Status:</strong> {statusDetails.brandStatus}
-									</p>
-									<p>
-										<strong>Campaign Status:</strong>{" "}
-										{statusDetails.campaignStatus}
-									</p>
-								</div>
-							)}
-							<Button
-								variant="outline"
-								size="sm"
-								className="mt-2"
-								onClick={handleCheckStatus}
-								disabled={isStatusPending}
-								loading={isStatusPending}
-							>
-								<RefreshCw className="mr-2 h-4 w-4" />
-								Check Status
-							</Button>
-						</AlertDescription>
-					</Alert>
-				) : a2pRegistration?.isRegistered ? (
-					<Alert className="mb-4">
-						<AlertTitle>Registration Status Unknown</AlertTitle>
-						<AlertDescription>
-							We couldn't determine the current status of your A2P 10DLC
-							registration.
-							<Button
-								variant="outline"
-								size="sm"
-								className="mt-2"
-								onClick={handleCheckStatus}
-								disabled={isStatusPending}
-								loading={isStatusPending}
-							>
-								<RefreshCw className="mr-2 h-4 w-4" />
-								Check Status
-							</Button>
-						</AlertDescription>
-					</Alert>
-				) : (
-					<Form {...form}>
-						<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-							{currentStep === 1 && (
-								<div className="space-y-6">
-									{displayFormErrors()}
-									<Alert>
-										<Info className="h-4 w-4" />
-										<AlertTitle>A2P 10DLC Registration Required</AlertTitle>
-										<AlertDescription>
-											To comply with carrier requirements, you need to register
-											your phone number for A2P 10DLC. This registration is
-											required to send SMS messages to US phone numbers.
-										</AlertDescription>
-									</Alert>
 
+				<Form {...form}>
+					<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+						{currentStep === 1 && (
+							<div className="space-y-6">
+								<div className="bg-muted/50 p-4 rounded-lg mb-6">
+									<h4 className="font-medium mb-2 flex items-center gap-2">
+										<Info className="h-4 w-4 text-primary" />
+										Business Information
+									</h4>
+									<p className="text-sm text-muted-foreground">
+										This information is required for A2P 10DLC registration.
+										Please provide accurate details about your business.
+									</p>
+								</div>
+
+								<FormField
+									control={form.control}
+									name="businessType"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>
+												Is your business located in the US/Canada?
+											</FormLabel>
+											<FormControl>
+												<RadioGroup
+													onValueChange={field.onChange}
+													defaultValue={field.value}
+													className="flex flex-col space-y-1"
+												>
+													<FormItem className="flex items-center space-x-3 space-y-0">
+														<FormControl>
+															<RadioGroupItem value="US/Canada" />
+														</FormControl>
+														<FormLabel className="font-normal">Yes</FormLabel>
+													</FormItem>
+													<FormItem className="flex items-center space-x-3 space-y-0">
+														<FormControl>
+															<RadioGroupItem value="Other" />
+														</FormControl>
+														<FormLabel className="font-normal">No</FormLabel>
+													</FormItem>
+												</RadioGroup>
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+
+								<FormField
+									control={form.control}
+									name="hasEIN"
+									render={({ field }) => (
+										<FormItem className="space-y-3">
+											<FormLabel>
+												Do you have an Employer Identification Number (EIN)?
+											</FormLabel>
+											<FormControl>
+												<RadioGroup
+													onValueChange={(value) =>
+														field.onChange(value === "true")
+													}
+													defaultValue={field.value ? "true" : "false"}
+													className="flex flex-col space-y-1"
+												>
+													<FormItem className="flex items-center space-x-3 space-y-0">
+														<FormControl>
+															<RadioGroupItem value="true" />
+														</FormControl>
+														<FormLabel className="font-normal">Yes</FormLabel>
+													</FormItem>
+													<FormItem className="flex items-center space-x-3 space-y-0">
+														<FormControl>
+															<RadioGroupItem value="false" />
+														</FormControl>
+														<FormLabel className="font-normal">No</FormLabel>
+													</FormItem>
+												</RadioGroup>
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+
+								{form.watch("hasEIN") && (
 									<FormField
 										control={form.control}
-										name="businessType"
+										name="ein"
 										render={({ field }) => (
 											<FormItem>
 												<FormLabel>
-													Is your business located in the US/Canada?
+													Employer Identification Number (EIN)
 												</FormLabel>
 												<FormControl>
-													<RadioGroup
-														onValueChange={field.onChange}
-														defaultValue={field.value}
-														className="flex flex-col space-y-1"
-													>
-														<FormItem className="flex items-center space-x-3 space-y-0">
-															<FormControl>
-																<RadioGroupItem value="US/Canada" />
-															</FormControl>
-															<FormLabel className="font-normal">Yes</FormLabel>
-														</FormItem>
-														<FormItem className="flex items-center space-x-3 space-y-0">
-															<FormControl>
-																<RadioGroupItem value="Other" />
-															</FormControl>
-															<FormLabel className="font-normal">No</FormLabel>
-														</FormItem>
-													</RadioGroup>
+													<Input placeholder="XX-XXXXXXX" {...field} />
 												</FormControl>
+												<FormDescription>
+													Enter your 9-digit EIN in the format XX-XXXXXXX
+												</FormDescription>
 												<FormMessage />
 											</FormItem>
 										)}
 									/>
+								)}
 
-									{form.watch("businessType") === "US/Canada" && (
+								<FormField
+									control={form.control}
+									name="hasSecondaryProfile"
+									render={({ field }) => (
+										<FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+											<FormControl>
+												<Checkbox
+													checked={field.value}
+													onCheckedChange={field.onChange}
+												/>
+											</FormControl>
+											<div className="space-y-1 leading-none">
+												<FormLabel>
+													Create a secondary customer profile
+												</FormLabel>
+												<FormDescription>
+													Required for A2P 10DLC registration
+												</FormDescription>
+											</div>
+										</FormItem>
+									)}
+								/>
+
+								<div className="flex justify-end">
+									<Button type="button" onClick={handleNextStep}>
+										Next Step
+									</Button>
+								</div>
+							</div>
+						)}
+
+						{currentStep === 2 && (
+							<div className="space-y-6">
+								{!form.watch("hasSecondaryProfile") ? (
+									// If user doesn't need a secondary profile but somehow ended up on step 2
+									<div className="space-y-6">
+										<div className="bg-muted/50 p-4 rounded-lg mb-6">
+											<h4 className="font-medium mb-2 flex items-center gap-2">
+												<Info className="h-4 w-4 text-primary" />
+												Secondary Profile Not Required
+											</h4>
+											<p className="text-sm text-muted-foreground">
+												You've chosen not to create a secondary customer
+												profile. You can proceed to the next step or go back to
+												change your selection.
+											</p>
+										</div>
+
+										<div className="flex justify-between mt-6">
+											<Button
+												type="button"
+												variant="outline"
+												onClick={handlePreviousStep}
+											>
+												Previous Step
+											</Button>
+											<Button type="button" onClick={() => setCurrentStep(3)}>
+												Next Step
+											</Button>
+										</div>
+									</div>
+								) : (
+									// Normal step 2 content for users who need a secondary profile
+									<>
+										<div className="bg-muted/50 p-4 rounded-lg mb-6">
+											<h4 className="font-medium mb-2 flex items-center gap-2">
+												<Building2 className="h-4 w-4 text-primary" />
+												Business Details
+											</h4>
+											<p className="text-sm text-muted-foreground">
+												Provide detailed information about your business and an
+												authorized representative.
+											</p>
+										</div>
+
+										<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+											<div className="space-y-6 md:col-span-2">
+												<h4 className="font-medium text-sm border-b pb-2">
+													Business Information
+												</h4>
+
+												<FormField
+													control={form.control}
+													name="businessDetails.legalBusinessName"
+													render={({ field }) => (
+														<FormItem>
+															<FormLabel>Legal Business Name</FormLabel>
+															<FormControl>
+																<Input
+																	placeholder="Enter legal business name"
+																	{...field}
+																/>
+															</FormControl>
+															<FormMessage />
+														</FormItem>
+													)}
+												/>
+
+												<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+													<FormField
+														control={form.control}
+														name="businessDetails.businessType"
+														render={({ field }) => (
+															<FormItem>
+																<FormLabel>Business Type</FormLabel>
+																<Select
+																	onValueChange={field.onChange}
+																	defaultValue={field.value}
+																>
+																	<FormControl>
+																		<SelectTrigger>
+																			<SelectValue placeholder="Select business type" />
+																		</SelectTrigger>
+																	</FormControl>
+																	<SelectContent>
+																		<SelectItem value="Corporation">
+																			Corporation
+																		</SelectItem>
+																		<SelectItem value="LLC">LLC</SelectItem>
+																		<SelectItem value="Partnership">
+																			Partnership
+																		</SelectItem>
+																		<SelectItem value="Sole Proprietorship">
+																			Sole Proprietorship
+																		</SelectItem>
+																		<SelectItem value="Non-Profit">
+																			Non-Profit
+																		</SelectItem>
+																		<SelectItem value="Government">
+																			Government
+																		</SelectItem>
+																	</SelectContent>
+																</Select>
+																<FormMessage />
+															</FormItem>
+														)}
+													/>
+
+													<FormField
+														control={form.control}
+														name="businessDetails.industry"
+														render={({ field }) => (
+															<FormItem>
+																<FormLabel>Industry</FormLabel>
+																<Select
+																	onValueChange={field.onChange}
+																	defaultValue={field.value}
+																>
+																	<FormControl>
+																		<SelectTrigger>
+																			<SelectValue placeholder="Select industry" />
+																		</SelectTrigger>
+																	</FormControl>
+																	<SelectContent>
+																		<SelectItem value="Technology">
+																			Technology
+																		</SelectItem>
+																		<SelectItem value="Healthcare">
+																			Healthcare
+																		</SelectItem>
+																		<SelectItem value="Finance">
+																			Finance
+																		</SelectItem>
+																		<SelectItem value="Retail">
+																			Retail
+																		</SelectItem>
+																		<SelectItem value="Education">
+																			Education
+																		</SelectItem>
+																		<SelectItem value="Manufacturing">
+																			Manufacturing
+																		</SelectItem>
+																		<SelectItem value="Services">
+																			Services
+																		</SelectItem>
+																		<SelectItem value="Other">Other</SelectItem>
+																	</SelectContent>
+																</Select>
+																<FormMessage />
+															</FormItem>
+														)}
+													/>
+												</div>
+
+												<FormField
+													control={form.control}
+													name="businessDetails.websiteUrl"
+													render={({ field }) => (
+														<FormItem>
+															<FormLabel>Website URL</FormLabel>
+															<FormControl>
+																<Input
+																	placeholder="https://example.com"
+																	{...field}
+																/>
+															</FormControl>
+															<FormMessage />
+														</FormItem>
+													)}
+												/>
+
+												<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+													<FormField
+														control={form.control}
+														name="businessDetails.regionsOfOperation"
+														render={({ field }) => (
+															<FormItem>
+																<FormLabel>Regions of Operations</FormLabel>
+																<FormControl>
+																	<Input
+																		placeholder="e.g., United States, Canada"
+																		{...field}
+																	/>
+																</FormControl>
+																<FormMessage />
+															</FormItem>
+														)}
+													/>
+
+													<FormField
+														control={form.control}
+														name="businessDetails.businessAddress"
+														render={({ field }) => (
+															<FormItem>
+																<FormLabel>Business Address</FormLabel>
+																<FormControl>
+																	<Input
+																		placeholder="Enter business address"
+																		{...field}
+																	/>
+																</FormControl>
+																<FormMessage />
+															</FormItem>
+														)}
+													/>
+												</div>
+											</div>
+
+											<div className="space-y-6 md:col-span-2">
+												<h4 className="font-medium text-sm border-b pb-2">
+													Authorized Representative
+												</h4>
+
+												<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+													<FormField
+														control={form.control}
+														name="authorizedRepresentative.name"
+														render={({ field }) => (
+															<FormItem>
+																<FormLabel>Full Name</FormLabel>
+																<FormControl>
+																	<Input
+																		placeholder="Enter full name"
+																		{...field}
+																	/>
+																</FormControl>
+																<FormMessage />
+															</FormItem>
+														)}
+													/>
+
+													<FormField
+														control={form.control}
+														name="authorizedRepresentative.title"
+														render={({ field }) => (
+															<FormItem>
+																<FormLabel>Job Title</FormLabel>
+																<FormControl>
+																	<Input
+																		placeholder="e.g., CEO, Director"
+																		{...field}
+																	/>
+																</FormControl>
+																<FormMessage />
+															</FormItem>
+														)}
+													/>
+												</div>
+
+												<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+													<FormField
+														control={form.control}
+														name="authorizedRepresentative.email"
+														render={({ field }) => (
+															<FormItem>
+																<FormLabel>Email Address</FormLabel>
+																<FormControl>
+																	<Input
+																		placeholder="email@example.com"
+																		{...field}
+																	/>
+																</FormControl>
+																<FormMessage />
+															</FormItem>
+														)}
+													/>
+
+													<FormField
+														control={form.control}
+														name="authorizedRepresentative.phone"
+														render={({ field }) => (
+															<FormItem>
+																<FormLabel>Phone Number</FormLabel>
+																<FormControl>
+																	<Input
+																		placeholder="+1 (555) 123-4567"
+																		{...field}
+																	/>
+																</FormControl>
+																<FormMessage />
+															</FormItem>
+														)}
+													/>
+												</div>
+											</div>
+										</div>
+
+										<div className="flex justify-between mt-6">
+											<Button
+												type="button"
+												variant="outline"
+												onClick={handlePreviousStep}
+											>
+												Previous Step
+											</Button>
+											<Button type="button" onClick={handleNextStep}>
+												Next Step
+											</Button>
+										</div>
+									</>
+								)}
+							</div>
+						)}
+
+						{currentStep === 3 && (
+							<div className="space-y-6">
+								<div className="bg-muted/50 p-4 rounded-lg mb-6">
+									<h4 className="font-medium mb-2 flex items-center gap-2">
+										<User className="h-4 w-4 text-primary" />
+										Campaign Information
+									</h4>
+									<p className="text-sm text-muted-foreground">
+										Provide details about your messaging campaign, including
+										sample messages and consent practices.
+									</p>
+								</div>
+
+								<FormField
+									control={form.control}
+									name="companyType"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>Company Type</FormLabel>
+											<Select
+												onValueChange={field.onChange}
+												defaultValue={field.value}
+											>
+												<FormControl>
+													<SelectTrigger>
+														<SelectValue placeholder="Select company type" />
+													</SelectTrigger>
+												</FormControl>
+												<SelectContent>
+													<SelectItem value="forProfit">For Profit</SelectItem>
+													<SelectItem value="nonProfit">Non-Profit</SelectItem>
+													<SelectItem value="government">Government</SelectItem>
+													<SelectItem value="publicCompany">
+														Public Company
+													</SelectItem>
+													<SelectItem value="privateCompany">
+														Private Company
+													</SelectItem>
+												</SelectContent>
+											</Select>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+
+								<FormField
+									control={form.control}
+									name="campaignDescription"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>Campaign Description</FormLabel>
+											<FormControl>
+												<Textarea
+													placeholder="Describe your messaging campaign"
+													{...field}
+													className="min-h-[100px]"
+												/>
+											</FormControl>
+											<FormDescription>
+												Provide a detailed description of your messaging
+												campaign.
+											</FormDescription>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+
+								<div className="space-y-4">
+									<FormLabel>Sample Messages</FormLabel>
+									<FormDescription>
+										Provide at least 3 sample messages that you plan to send.
+									</FormDescription>
+
+									{form.watch("sampleMessages").map((_, index) => (
+										<FormField
+											key={index}
+											control={form.control}
+											name={`sampleMessages.${index}`}
+											render={({ field }) => (
+												<FormItem>
+													<FormLabel>Sample Message {index + 1}</FormLabel>
+													<FormControl>
+														<Textarea
+															placeholder={`Enter sample message ${index + 1}`}
+															{...field}
+															className="min-h-[80px]"
+														/>
+													</FormControl>
+													<FormMessage />
+												</FormItem>
+											)}
+										/>
+									))}
+								</div>
+
+								<div className="space-y-4">
+									<FormLabel>Message Content</FormLabel>
+									<FormDescription>
+										Indicate if your messages will include the following:
+									</FormDescription>
+
+									<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 										<FormField
 											control={form.control}
-											name="hasEIN"
+											name="messageContents.includesPhoneNumbers"
 											render={({ field }) => (
 												<FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
 													<FormControl>
@@ -972,81 +1094,111 @@ export default function A2PRegistrationForm({
 														/>
 													</FormControl>
 													<div className="space-y-1 leading-none">
-														<FormLabel>
-															Does your business have an EIN (Employer
-															Identification Number)?
-														</FormLabel>
+														<FormLabel>Includes Phone Numbers</FormLabel>
 														<FormDescription>
-															If not, you'll be registered as a Sole
-															Proprietorship
+															Messages will contain phone numbers
 														</FormDescription>
 													</div>
 												</FormItem>
 											)}
 										/>
-									)}
 
-									{form.watch("hasEIN") && (
 										<FormField
 											control={form.control}
-											name="ein"
+											name="messageContents.includesLinks"
 											render={({ field }) => (
-												<FormItem>
-													<FormLabel>
-														EIN (Employer Identification Number)
-													</FormLabel>
+												<FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
 													<FormControl>
-														<Input
-															placeholder="Enter your 9-digit EIN"
-															{...field}
+														<Checkbox
+															checked={field.value}
+															onCheckedChange={field.onChange}
 														/>
 													</FormControl>
-													<FormDescription>
-														Enter your 9-digit EIN without dashes
-													</FormDescription>
-													<FormMessage />
+													<div className="space-y-1 leading-none">
+														<FormLabel>Includes Links</FormLabel>
+														<FormDescription>
+															Messages will contain URLs or links
+														</FormDescription>
+													</div>
 												</FormItem>
 											)}
 										/>
-									)}
-
-									<FormField
-										control={form.control}
-										name="hasSecondaryProfile"
-										render={({ field }) => (
-											<FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-												<FormControl>
-													<Checkbox
-														checked={field.value}
-														onCheckedChange={field.onChange}
-													/>
-												</FormControl>
-												<div className="space-y-1 leading-none">
-													<FormLabel>
-														Create a secondary customer profile
-													</FormLabel>
-													<FormDescription>
-														Required for A2P 10DLC registration
-													</FormDescription>
-												</div>
-											</FormItem>
-										)}
-									/>
-
-									<div className="flex justify-end">
-										<Button type="button" onClick={handleNextStep}>
-											Next Step
-										</Button>
 									</div>
 								</div>
-							)}
 
-							{currentStep === 2 && renderStep2()}
+								<FormField
+									control={form.control}
+									name="endUserConsent"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>How End User Consent is Obtained</FormLabel>
+											<FormControl>
+												<Textarea
+													placeholder="Describe how you obtain user consent"
+													className="min-h-[100px]"
+													{...field}
+												/>
+											</FormControl>
+											<FormDescription>
+												Explain how users opt-in to receive messages from you
+											</FormDescription>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
 
-							{currentStep === 3 && renderStep3()}
-						</form>
-					</Form>
-				)}
+								<FormField
+									control={form.control}
+									name="optInMessage"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>Opt-In Message</FormLabel>
+											<FormControl>
+												<Textarea
+													placeholder="Enter your opt-in message"
+													className="min-h-[100px]"
+													{...field}
+												/>
+											</FormControl>
+											<FormDescription>
+												Message sent to users when they opt-in to receive
+												messages
+											</FormDescription>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+
+								<Alert className="bg-amber-50 border-amber-200">
+									<AlertCircle className="h-4 w-4 text-amber-600" />
+									<AlertTitle className="text-amber-800">
+										Before You Submit
+									</AlertTitle>
+									<AlertDescription className="text-amber-700">
+										<p className="mb-2">
+											Please review all information carefully before submitting.
+											Registration approval typically takes 1-3 business days.
+										</p>
+										<p>All information must be accurate to avoid rejection.</p>
+									</AlertDescription>
+								</Alert>
+
+								<div className="flex justify-between">
+									<Button
+										type="button"
+										variant="outline"
+										onClick={handlePreviousStep}
+									>
+										Previous Step
+									</Button>
+									<Button type="submit" loading={isSubmitting}>
+										Submit Registration
+									</Button>
+								</div>
+							</div>
+						)}
+					</form>
+				</Form>
 			</CardContent>
 		</Card>
 	);
