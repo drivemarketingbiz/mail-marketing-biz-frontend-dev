@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
 	Card,
 	CardContent,
@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
+import { useRouter, useSearchParams } from "next/navigation";
 
 type SettingsTab = {
 	id: string;
@@ -36,7 +37,23 @@ type SettingsTab = {
 };
 
 export default function SettingsTabs() {
-	const [activeTab, setActiveTab] = useState<string>("account");
+	const router = useRouter();
+	const searchParams = useSearchParams();
+	const tabParam = searchParams.get("tab");
+	const [activeTab, setActiveTab] = useState<string>(tabParam || "account");
+
+	// Update the URL when the active tab changes
+	const handleTabChange = (tabId: string) => {
+		setActiveTab(tabId);
+		router.push(`/settings?tab=${tabId}`, { scroll: false });
+	};
+
+	// Sync the active tab with the URL parameter when it changes
+	useEffect(() => {
+		if (tabParam && tabParam !== activeTab) {
+			setActiveTab(tabParam);
+		}
+	}, [tabParam, activeTab]);
 
 	const tabs: SettingsTab[] = [
 		{
@@ -68,7 +85,7 @@ export default function SettingsTabs() {
 						<Button
 							key={tab.id}
 							variant={activeTab === tab.id ? "default" : "outline"}
-							onClick={() => setActiveTab(tab.id)}
+							onClick={() => handleTabChange(tab.id)}
 							className={cn(
 								"flex items-center gap-2 px-4 py-2 h-10 transition-all",
 								activeTab === tab.id ? "shadow-sm" : "hover:bg-muted/60"
