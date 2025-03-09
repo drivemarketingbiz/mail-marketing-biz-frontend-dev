@@ -89,7 +89,7 @@ export default function StepOne({ form, handleNextStep }: StepOneProps) {
 								</FormItem>
 							</RadioGroup>
 						</FormControl>
-						<FormMessage />
+						<FormMessage className="mt-2" />
 					</FormItem>
 				)}
 			/>
@@ -146,7 +146,7 @@ export default function StepOne({ form, handleNextStep }: StepOneProps) {
 								</FormItem>
 							</RadioGroup>
 						</FormControl>
-						<FormMessage />
+						<FormMessage className="mt-2" />
 					</FormItem>
 				)}
 			/>
@@ -177,13 +177,13 @@ export default function StepOne({ form, handleNextStep }: StepOneProps) {
 									<Input
 										placeholder="XX-XXXXXXX"
 										{...field}
-										className="mt-2 font-mono"
+										className="mt-2 font-mono h-10"
 									/>
 								</FormControl>
 								<FormDescription className="mt-2 text-xs">
 									Format: XX-XXXXXXX (e.g., 12-3456789)
 								</FormDescription>
-								<FormMessage />
+								<FormMessage className="mt-1" />
 							</FormItem>
 						)}
 					/>

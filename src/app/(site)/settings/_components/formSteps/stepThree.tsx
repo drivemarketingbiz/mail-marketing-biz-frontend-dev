@@ -12,7 +12,6 @@ import {
 	FormDescription,
 	FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -80,14 +79,14 @@ export default function StepThree({
 						control={form.control}
 						name="companyType"
 						render={({ field }) => (
-							<FormItem>
+							<FormItem className="flex flex-col space-y-1.5">
 								<FormLabel>Company Type</FormLabel>
 								<Select
 									onValueChange={field.onChange}
 									defaultValue={field.value}
 								>
 									<FormControl>
-										<SelectTrigger className="w-full">
+										<SelectTrigger className="w-full h-10">
 											<SelectValue placeholder="Select company type" />
 										</SelectTrigger>
 									</FormControl>
@@ -107,14 +106,14 @@ export default function StepThree({
 						control={form.control}
 						name="brandType"
 						render={({ field }) => (
-							<FormItem>
+							<FormItem className="flex flex-col space-y-1.5">
 								<FormLabel>Brand Type</FormLabel>
 								<Select
 									onValueChange={field.onChange}
 									defaultValue={field.value}
 								>
 									<FormControl>
-										<SelectTrigger className="w-full">
+										<SelectTrigger className="w-full h-10">
 											<SelectValue placeholder="Select brand type" />
 										</SelectTrigger>
 									</FormControl>
@@ -150,14 +149,14 @@ export default function StepThree({
 							control={form.control}
 							name="campaignUseCase"
 							render={({ field }) => (
-								<FormItem>
+								<FormItem className="flex flex-col space-y-1.5">
 									<FormLabel>Campaign Use Case</FormLabel>
 									<Select
 										onValueChange={field.onChange}
 										defaultValue={field.value}
 									>
 										<FormControl>
-											<SelectTrigger className="w-full">
+											<SelectTrigger className="w-full h-10">
 												<SelectValue placeholder="Select use case" />
 											</SelectTrigger>
 										</FormControl>
@@ -178,14 +177,14 @@ export default function StepThree({
 							control={form.control}
 							name="messagingService"
 							render={({ field }) => (
-								<FormItem>
+								<FormItem className="flex flex-col space-y-1.5">
 									<FormLabel>Messaging Service</FormLabel>
 									<Select
 										onValueChange={field.onChange}
 										defaultValue={field.value}
 									>
 										<FormControl>
-											<SelectTrigger className="w-full">
+											<SelectTrigger className="w-full h-10">
 												<SelectValue placeholder="Select messaging service" />
 											</SelectTrigger>
 										</FormControl>
@@ -203,7 +202,7 @@ export default function StepThree({
 						control={form.control}
 						name="campaignDescription"
 						render={({ field }) => (
-							<FormItem>
+							<FormItem className="flex flex-col space-y-1.5">
 								<FormLabel>Campaign Description</FormLabel>
 								<FormControl>
 									<Textarea
@@ -234,8 +233,8 @@ export default function StepThree({
 									control={form.control}
 									name={`sampleMessages.${index}` as any}
 									render={({ field }) => (
-										<FormItem>
-											<div className="flex items-center gap-2 mb-2">
+										<FormItem className="flex flex-col space-y-1.5">
+											<div className="flex items-center gap-2">
 												<div className="bg-primary/5 rounded-full w-6 h-6 flex items-center justify-center text-sm font-medium text-primary">
 													{index + 1}
 												</div>
@@ -406,7 +405,7 @@ export default function StepThree({
 						control={form.control}
 						name="optInMessage"
 						render={({ field }) => (
-							<FormItem>
+							<FormItem className="flex flex-col space-y-1.5">
 								<FormLabel>Opt-in Message</FormLabel>
 								<FormControl>
 									<Textarea

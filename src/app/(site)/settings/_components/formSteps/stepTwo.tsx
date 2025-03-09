@@ -72,7 +72,7 @@ export default function StepTwo({
 						control={form.control}
 						name="businessDetails.legalBusinessName"
 						render={({ field }) => (
-							<FormItem>
+							<FormItem className="flex flex-col space-y-1.5">
 								<FormLabel>Legal Business Name</FormLabel>
 								<FormControl>
 									<Input placeholder="Enter legal business name" {...field} />
@@ -86,7 +86,7 @@ export default function StepTwo({
 						control={form.control}
 						name="businessDetails.businessType"
 						render={({ field }) => (
-							<FormItem>
+							<FormItem className="flex flex-col space-y-1.5">
 								<FormLabel>Business Type</FormLabel>
 								<FormControl>
 									<Input
@@ -103,7 +103,7 @@ export default function StepTwo({
 						control={form.control}
 						name="businessDetails.industry"
 						render={({ field }) => (
-							<FormItem>
+							<FormItem className="flex flex-col space-y-1.5">
 								<FormLabel>Industry</FormLabel>
 								<FormControl>
 									<Input placeholder="e.g. Technology, Healthcare" {...field} />
@@ -117,7 +117,7 @@ export default function StepTwo({
 						control={form.control}
 						name="businessDetails.websiteUrl"
 						render={({ field }) => (
-							<FormItem className="flex flex-col">
+							<FormItem className="flex flex-col space-y-1.5">
 								<div className="flex items-center gap-1.5">
 									<FormLabel>Website URL</FormLabel>
 									<Globe className="h-3.5 w-3.5 text-muted-foreground" />
@@ -134,7 +134,7 @@ export default function StepTwo({
 						control={form.control}
 						name="businessDetails.regionsOfOperation"
 						render={({ field }) => (
-							<FormItem className="flex flex-col">
+							<FormItem className="flex flex-col space-y-1.5">
 								<div className="flex items-center gap-1.5">
 									<FormLabel>Regions of Operation</FormLabel>
 									<MapPin className="h-3.5 w-3.5 text-muted-foreground" />
@@ -151,7 +151,7 @@ export default function StepTwo({
 						control={form.control}
 						name="businessDetails.businessAddress"
 						render={({ field }) => (
-							<FormItem className="md:col-span-2">
+							<FormItem className="md:col-span-2 flex flex-col space-y-1.5">
 								<FormLabel>Business Address</FormLabel>
 								<FormControl>
 									<Textarea
@@ -185,7 +185,7 @@ export default function StepTwo({
 						control={form.control}
 						name="authorizedRepresentative.name"
 						render={({ field }) => (
-							<FormItem>
+							<FormItem className="flex flex-col space-y-1.5">
 								<FormLabel>Full Name</FormLabel>
 								<FormControl>
 									<Input placeholder="Enter full name" {...field} />
@@ -199,7 +199,7 @@ export default function StepTwo({
 						control={form.control}
 						name="authorizedRepresentative.title"
 						render={({ field }) => (
-							<FormItem className="flex flex-col">
+							<FormItem className="flex flex-col space-y-1.5">
 								<div className="flex items-center gap-1.5">
 									<FormLabel>Job Title</FormLabel>
 									<Briefcase className="h-3.5 w-3.5 text-muted-foreground" />
@@ -216,7 +216,7 @@ export default function StepTwo({
 						control={form.control}
 						name="authorizedRepresentative.email"
 						render={({ field }) => (
-							<FormItem className="flex flex-col">
+							<FormItem className="flex flex-col space-y-1.5">
 								<div className="flex items-center gap-1.5">
 									<FormLabel>Email Address</FormLabel>
 									<Mail className="h-3.5 w-3.5 text-muted-foreground" />
@@ -237,7 +237,7 @@ export default function StepTwo({
 						control={form.control}
 						name="authorizedRepresentative.phone"
 						render={({ field }) => (
-							<FormItem className="flex flex-col">
+							<FormItem className="flex flex-col space-y-1.5">
 								<div className="flex items-center gap-1.5">
 									<FormLabel>Phone Number</FormLabel>
 									<Phone className="h-3.5 w-3.5 text-muted-foreground" />
