@@ -42,57 +42,247 @@ import {
 } from "lucide-react";
 
 // Define the form schema
-const formSchema = z.object({
-	// Step 1: Business Information
-	businessType: z.string().min(1, "Business type is required"),
-	hasEIN: z.boolean(),
-	ein: z
-		.string()
-		.optional()
-		.refine((val) => val !== undefined && val.length > 0, {
-			message: "EIN is required when you have an EIN",
+const formSchema = z
+	.object({
+		// Step 1: Business Information
+		businessType: z.string().min(1, "Business type is required"),
+		hasEIN: z.boolean(),
+		ein: z.string().optional(),
+		hasSecondaryProfile: z.boolean(),
+
+		// Step 2: Business Details (only required if hasSecondaryProfile is true)
+		businessDetails: z
+			.object({
+				legalBusinessName: z.string(),
+				businessType: z.string(),
+				industry: z.string(),
+				websiteUrl: z.string(),
+				regionsOfOperation: z.string(),
+				businessAddress: z.string(),
+			})
+			.optional(),
+
+		// Authorized Representative (only required if hasSecondaryProfile is true)
+		authorizedRepresentative: z
+			.object({
+				name: z.string(),
+				email: z.string(),
+				phone: z.string(),
+				title: z.string(),
+			})
+			.optional(),
+
+		// Step 3: Campaign Information
+		companyType: z.string().min(1, "Company type is required"),
+		brandType: z.string().min(1, "Brand type is required"),
+		campaignUseCase: z.string().min(1, "Campaign use case is required"),
+		messagingService: z.string().min(1, "Messaging service is required"),
+		campaignDescription: z
+			.string()
+			.min(20, "Campaign description must be at least 20 characters"),
+		sampleMessages: z
+			.array(z.string().min(1, "Sample message is required"))
+			.min(3, "At least 3 sample messages are required"),
+		messageContents: z.object({
+			includesPhoneNumbers: z.boolean(),
+			includesLinks: z.boolean(),
 		}),
-	hasSecondaryProfile: z.boolean(),
-
-	// Step 2: Business Details (only required if hasSecondaryProfile is true)
-	businessDetails: z
-		.object({
-			legalBusinessName: z.string().min(1, "Legal business name is required"),
-			businessType: z.string().min(1, "Business type is required"),
-			industry: z.string().min(1, "Industry is required"),
-			websiteUrl: z.string().url("Must be a valid URL"),
-			regionsOfOperation: z
-				.string()
-				.min(1, "Regions of operation are required"),
-			businessAddress: z.string().min(1, "Business address is required"),
-		})
-		.optional(),
-
-	// Authorized Representative (only required if hasSecondaryProfile is true)
-	authorizedRepresentative: z
-		.object({
-			name: z.string().min(1, "Name is required"),
-			email: z.string().email("Must be a valid email"),
-			phone: z.string().min(10, "Phone number must be at least 10 digits"),
-			title: z.string().min(1, "Title is required"),
-		})
-		.optional(),
-
-	// Step 3: Campaign Information
-	companyType: z.string().min(1, "Company type is required"),
-	campaignDescription: z
-		.string()
-		.min(20, "Campaign description must be at least 20 characters"),
-	sampleMessages: z
-		.array(z.string().min(1, "Sample message is required"))
-		.min(3, "At least 3 sample messages are required"),
-	messageContents: z.object({
-		includesPhoneNumbers: z.boolean(),
-		includesLinks: z.boolean(),
-	}),
-	endUserConsent: z.string().min(1, "End user consent information is required"),
-	optInMessage: z.string().min(1, "Opt-in message is required"),
-});
+		endUserConsent: z
+			.string()
+			.min(1, "End user consent information is required"),
+		optInMessage: z.string().min(1, "Opt-in message is required"),
+	})
+	.refine(
+		(data) => {
+			// Validate EIN only if hasEIN is true
+			if (data.hasEIN) {
+				return !!data.ein && data.ein.length > 0;
+			}
+			return true;
+		},
+		{
+			message: "EIN is required when you have an EIN",
+			path: ["ein"],
+		}
+	)
+	.refine(
+		(data) => {
+			// Validate businessDetails only if hasSecondaryProfile is true
+			if (data.hasSecondaryProfile) {
+				return (
+					!!data.businessDetails &&
+					!!data.businessDetails.legalBusinessName &&
+					data.businessDetails.legalBusinessName.length > 0
+				);
+			}
+			return true;
+		},
+		{
+			message: "Legal business name is required",
+			path: ["businessDetails", "legalBusinessName"],
+		}
+	)
+	.refine(
+		(data) => {
+			// Validate businessDetails only if hasSecondaryProfile is true
+			if (data.hasSecondaryProfile) {
+				return (
+					!!data.businessDetails &&
+					!!data.businessDetails.businessType &&
+					data.businessDetails.businessType.length > 0
+				);
+			}
+			return true;
+		},
+		{
+			message: "Business type is required",
+			path: ["businessDetails", "businessType"],
+		}
+	)
+	.refine(
+		(data) => {
+			// Validate businessDetails only if hasSecondaryProfile is true
+			if (data.hasSecondaryProfile) {
+				return (
+					!!data.businessDetails &&
+					!!data.businessDetails.industry &&
+					data.businessDetails.industry.length > 0
+				);
+			}
+			return true;
+		},
+		{
+			message: "Industry is required",
+			path: ["businessDetails", "industry"],
+		}
+	)
+	.refine(
+		(data) => {
+			// Validate businessDetails only if hasSecondaryProfile is true
+			if (data.hasSecondaryProfile) {
+				if (!data.businessDetails || !data.businessDetails.websiteUrl) {
+					return false;
+				}
+				try {
+					new URL(data.businessDetails.websiteUrl);
+					return true;
+				} catch (e) {
+					return false;
+				}
+			}
+			return true;
+		},
+		{
+			message: "Must be a valid URL",
+			path: ["businessDetails", "websiteUrl"],
+		}
+	)
+	.refine(
+		(data) => {
+			// Validate businessDetails only if hasSecondaryProfile is true
+			if (data.hasSecondaryProfile) {
+				return (
+					!!data.businessDetails &&
+					!!data.businessDetails.regionsOfOperation &&
+					data.businessDetails.regionsOfOperation.length > 0
+				);
+			}
+			return true;
+		},
+		{
+			message: "Regions of operation are required",
+			path: ["businessDetails", "regionsOfOperation"],
+		}
+	)
+	.refine(
+		(data) => {
+			// Validate businessDetails only if hasSecondaryProfile is true
+			if (data.hasSecondaryProfile) {
+				return (
+					!!data.businessDetails &&
+					!!data.businessDetails.businessAddress &&
+					data.businessDetails.businessAddress.length > 0
+				);
+			}
+			return true;
+		},
+		{
+			message: "Business address is required",
+			path: ["businessDetails", "businessAddress"],
+		}
+	)
+	.refine(
+		(data) => {
+			// Validate authorizedRepresentative only if hasSecondaryProfile is true
+			if (data.hasSecondaryProfile) {
+				return (
+					!!data.authorizedRepresentative &&
+					!!data.authorizedRepresentative.name &&
+					data.authorizedRepresentative.name.length > 0
+				);
+			}
+			return true;
+		},
+		{
+			message: "Name is required",
+			path: ["authorizedRepresentative", "name"],
+		}
+	)
+	.refine(
+		(data) => {
+			// Validate authorizedRepresentative only if hasSecondaryProfile is true
+			if (data.hasSecondaryProfile) {
+				if (
+					!data.authorizedRepresentative ||
+					!data.authorizedRepresentative.email
+				) {
+					return false;
+				}
+				return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+					data.authorizedRepresentative.email
+				);
+			}
+			return true;
+		},
+		{
+			message: "Must be a valid email",
+			path: ["authorizedRepresentative", "email"],
+		}
+	)
+	.refine(
+		(data) => {
+			// Validate authorizedRepresentative only if hasSecondaryProfile is true
+			if (data.hasSecondaryProfile) {
+				return (
+					!!data.authorizedRepresentative &&
+					!!data.authorizedRepresentative.phone &&
+					data.authorizedRepresentative.phone.length >= 10
+				);
+			}
+			return true;
+		},
+		{
+			message: "Phone number must be at least 10 digits",
+			path: ["authorizedRepresentative", "phone"],
+		}
+	)
+	.refine(
+		(data) => {
+			// Validate authorizedRepresentative only if hasSecondaryProfile is true
+			if (data.hasSecondaryProfile) {
+				return (
+					!!data.authorizedRepresentative &&
+					!!data.authorizedRepresentative.title &&
+					data.authorizedRepresentative.title.length > 0
+				);
+			}
+			return true;
+		},
+		{
+			message: "Title is required",
+			path: ["authorizedRepresentative", "title"],
+		}
+	);
 
 interface A2PRegistrationProps {
 	phoneNumber: string;
@@ -137,6 +327,9 @@ export default function A2PRegistrationForm({
 				title: a2pRegistration?.authorizedRepresentative?.title || "",
 			},
 			companyType: a2pRegistration?.companyType || "",
+			brandType: a2pRegistration?.brandType || "",
+			campaignUseCase: a2pRegistration?.campaignUseCase || "",
+			messagingService: a2pRegistration?.messagingService || "",
 			campaignDescription: a2pRegistration?.campaignDescription || "",
 			sampleMessages: a2pRegistration?.sampleMessages || ["", "", ""],
 			messageContents: {
@@ -201,6 +394,43 @@ export default function A2PRegistrationForm({
 
 	// Handle form submission
 	const onSubmit = (values: z.infer<typeof formSchema>) => {
+		// If hasEIN is false, we don't need to validate the EIN field
+		if (!values.hasEIN) {
+			values.ein = ""; // Clear the EIN field
+		}
+
+		// If hasSecondaryProfile is false, we don't need to validate the businessDetails and authorizedRepresentative fields
+		if (!values.hasSecondaryProfile) {
+			// Set default empty values for businessDetails and authorizedRepresentative
+			values.businessDetails = {
+				legalBusinessName: "",
+				businessType: "",
+				industry: "",
+				websiteUrl: "",
+				regionsOfOperation: "",
+				businessAddress: "",
+			};
+			values.authorizedRepresentative = {
+				name: "",
+				email: "",
+				phone: "",
+				title: "",
+			};
+		}
+
+		// Ensure all required fields are set
+		if (!values.brandType) {
+			values.brandType = "Consumer"; // Default value
+		}
+
+		if (!values.campaignUseCase) {
+			values.campaignUseCase = "Transactional"; // Default value
+		}
+
+		if (!values.messagingService) {
+			values.messagingService = "Twilio"; // Default value
+		}
+
 		setIsSubmitting(true);
 		saveA2PRegistration({ params: {}, body: values });
 	};
@@ -211,14 +441,12 @@ export default function A2PRegistrationForm({
 
 		// Determine which fields to validate based on the current step
 		if (currentStep === 1) {
-			fieldsToValidate = ["businessType", "hasEIN"];
+			fieldsToValidate = ["businessType", "hasEIN", "hasSecondaryProfile"];
 
 			// Only validate EIN if hasEIN is true
 			if (form.watch("hasEIN")) {
 				fieldsToValidate.push("ein");
 			}
-
-			fieldsToValidate.push("hasSecondaryProfile");
 		} else if (currentStep === 2) {
 			// Only validate business details and authorized representative if hasSecondaryProfile is true
 			if (form.watch("hasSecondaryProfile")) {
@@ -242,6 +470,9 @@ export default function A2PRegistrationForm({
 		} else if (currentStep === 3) {
 			fieldsToValidate = [
 				"companyType",
+				"brandType",
+				"campaignUseCase",
+				"messagingService",
 				"campaignDescription",
 				"sampleMessages.0",
 				"sampleMessages.1",
@@ -253,12 +484,23 @@ export default function A2PRegistrationForm({
 			];
 		}
 
-		// Validate each field individually to ensure all errors are shown
+		// Validate only the fields that are required based on user selections
 		let hasErrors = false;
-		for (const field of fieldsToValidate) {
-			const fieldValid = await form.trigger(field as any);
-			if (!fieldValid) {
+
+		// Special handling for form submission
+		if (currentStep === 3) {
+			// For the final step, we'll validate the entire form
+			const result = await form.trigger();
+			if (!result) {
 				hasErrors = true;
+			}
+		} else {
+			// For earlier steps, validate only the relevant fields
+			for (const field of fieldsToValidate) {
+				const fieldValid = await form.trigger(field as any);
+				if (!fieldValid) {
+					hasErrors = true;
+				}
 			}
 		}
 
@@ -472,6 +714,22 @@ export default function A2PRegistrationForm({
 							<div className="flex justify-between">
 								<span className="text-sm font-medium">Company Type:</span>
 								<span className="text-sm">{a2pRegistration.companyType}</span>
+							</div>
+							<div className="flex justify-between">
+								<span className="text-sm font-medium">Brand Type:</span>
+								<span className="text-sm">{a2pRegistration.brandType}</span>
+							</div>
+							<div className="flex justify-between">
+								<span className="text-sm font-medium">Campaign Use Case:</span>
+								<span className="text-sm">
+									{a2pRegistration.campaignUseCase}
+								</span>
+							</div>
+							<div className="flex justify-between">
+								<span className="text-sm font-medium">Messaging Service:</span>
+								<span className="text-sm">
+									{a2pRegistration.messagingService}
+								</span>
 							</div>
 							<div className="flex justify-between">
 								<span className="text-sm font-medium">Includes Links:</span>
@@ -1018,6 +1276,92 @@ export default function A2PRegistrationForm({
 													<SelectItem value="privateCompany">
 														Private Company
 													</SelectItem>
+												</SelectContent>
+											</Select>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+
+								<FormField
+									control={form.control}
+									name="brandType"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>Brand Type</FormLabel>
+											<Select
+												onValueChange={field.onChange}
+												defaultValue={field.value}
+											>
+												<FormControl>
+													<SelectTrigger>
+														<SelectValue placeholder="Select brand type" />
+													</SelectTrigger>
+												</FormControl>
+												<SelectContent>
+													<SelectItem value="Consumer">Consumer</SelectItem>
+													<SelectItem value="Business">Business</SelectItem>
+													<SelectItem value="Government">Government</SelectItem>
+													<SelectItem value="Non-Profit">Non-Profit</SelectItem>
+												</SelectContent>
+											</Select>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+
+								<FormField
+									control={form.control}
+									name="campaignUseCase"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>Campaign Use Case</FormLabel>
+											<Select
+												onValueChange={field.onChange}
+												defaultValue={field.value}
+											>
+												<FormControl>
+													<SelectTrigger>
+														<SelectValue placeholder="Select campaign use case" />
+													</SelectTrigger>
+												</FormControl>
+												<SelectContent>
+													<SelectItem value="Marketing">Marketing</SelectItem>
+													<SelectItem value="Transactional">
+														Transactional
+													</SelectItem>
+													<SelectItem value="Promotional">
+														Promotional
+													</SelectItem>
+													<SelectItem value="Educational">
+														Educational
+													</SelectItem>
+													<SelectItem value="Government">Government</SelectItem>
+												</SelectContent>
+											</Select>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+
+								<FormField
+									control={form.control}
+									name="messagingService"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>Messaging Service</FormLabel>
+											<Select
+												onValueChange={field.onChange}
+												defaultValue={field.value}
+											>
+												<FormControl>
+													<SelectTrigger>
+														<SelectValue placeholder="Select messaging service" />
+													</SelectTrigger>
+												</FormControl>
+												<SelectContent>
+													<SelectItem value="Twilio">Twilio</SelectItem>
+													<SelectItem value="Other">Other</SelectItem>
 												</SelectContent>
 											</Select>
 											<FormMessage />
