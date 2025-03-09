@@ -7,9 +7,18 @@ import axios from "axios";
 import { useApiMutation, useApiQuery } from "@/hooks/useApi";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
-import { CalendarDays, Unlink } from "lucide-react";
+import { CalendarDays, Unlink, Check, ExternalLink } from "lucide-react";
 import { Response } from "@/interfaces/response";
 import { Badge } from "@/components/ui/badge";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 interface GoogleCalendarConnection {
 	createdAt: string;
@@ -93,24 +102,28 @@ export default function GoogleCalendarSettings() {
 	const isConnected = !!calendarConnection?.data;
 
 	return (
-		<div className="space-y-4">
-			<h3 className="text-lg font-medium">Google Calendar</h3>
-
-			{isConnected ? (
-				<div className="space-y-4">
-					<div className="flex items-center justify-between">
-						<div className="flex items-center gap-3">
-							<CalendarDays className="h-5 w-5" />
-							<div>
-								<p className="font-medium">{calendarConnection.data.email}</p>
-								<p className="text-sm text-muted-foreground">
-									Connected on{" "}
-									{new Date(
-										calendarConnection.data.createdAt
-									).toLocaleDateString()}
-								</p>
-							</div>
-						</div>
+		<Card
+			className={cn(
+				"border transition-all overflow-hidden",
+				isConnected ? "border-primary/20 bg-primary/5" : "border-dashed"
+			)}
+		>
+			<CardHeader className="pb-2">
+				<div className="flex justify-between items-start">
+					<div
+						className={cn(
+							"p-2 rounded-lg",
+							isConnected ? "bg-primary/10" : "bg-muted"
+						)}
+					>
+						<CalendarDays
+							className={cn(
+								"h-5 w-5",
+								isConnected ? "text-primary" : "text-muted-foreground"
+							)}
+						/>
+					</div>
+					{isConnected && (
 						<Badge
 							variant={
 								calendarConnection.data.isActive ? "default" : "secondary"
@@ -118,29 +131,74 @@ export default function GoogleCalendarSettings() {
 						>
 							{calendarConnection.data.isActive ? "Active" : "Inactive"}
 						</Badge>
+					)}
+				</div>
+				<CardTitle className="text-base mt-3">Google Calendar</CardTitle>
+				<CardDescription>
+					{isConnected
+						? "Sync appointments and events with Google Calendar"
+						: "Connect your Google Calendar to sync appointments and events"}
+				</CardDescription>
+			</CardHeader>
+
+			<CardContent className="pb-2">
+				{isConnected ? (
+					<div className="flex items-center gap-3 p-3 bg-background/80 rounded-lg">
+						<img
+							src={calendarConnection.data.picture}
+							alt={calendarConnection.data.name}
+							className="h-8 w-8 rounded-full"
+						/>
+						<div className="flex-grow min-w-0">
+							<p className="font-medium text-sm truncate">
+								{calendarConnection.data.email}
+							</p>
+							<p className="text-xs text-muted-foreground">
+								Connected on{" "}
+								{new Date(
+									calendarConnection.data.createdAt
+								).toLocaleDateString()}
+							</p>
+						</div>
+						<Check className="h-4 w-4 text-green-500 flex-shrink-0" />
 					</div>
+				) : (
+					<p className="text-sm text-muted-foreground">
+						Connect to schedule appointments, manage availability, and sync
+						events between your calendar and marketing campaigns.
+					</p>
+				)}
+			</CardContent>
+
+			<CardFooter
+				className={cn(
+					"flex justify-end",
+					isConnected ? "bg-background/50" : ""
+				)}
+			>
+				{isConnected ? (
 					<Button
 						variant="destructive"
+						size="sm"
 						onClick={() => disconnectCalendar({ params: {}, body: {} })}
 						loading={disconnecting}
 						className="flex items-center gap-2"
 					>
 						<Unlink className="h-4 w-4" />
-						Disconnect Calendar
+						Disconnect
 					</Button>
-				</div>
-			) : (
-				<Alert>
-					<CalendarDays className="h-4 w-4" />
-					<AlertTitle>Connect Google Calendar</AlertTitle>
-					<AlertDescription>
-						Connect your Google Calendar to sync appointments and events.
-					</AlertDescription>
-					<Button onClick={() => login()} loading={connecting} className="mt-2">
-						Connect Google Calendar
+				) : (
+					<Button
+						onClick={() => login()}
+						loading={connecting}
+						size="sm"
+						className="gap-2"
+					>
+						Connect
+						<ExternalLink className="h-3.5 w-3.5" />
 					</Button>
-				</Alert>
-			)}
-		</div>
+				)}
+			</CardFooter>
+		</Card>
 	);
 }

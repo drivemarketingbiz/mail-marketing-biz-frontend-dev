@@ -10,6 +10,7 @@ import {
 	FormItem,
 	FormLabel,
 	FormMessage,
+	FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { User } from "@/lib/getCurrentUser";
 import { Response } from "@/interfaces/response";
 import { useEffect } from "react";
+import { SaveIcon } from "lucide-react";
 
 const settingsFormSchema = z.object({
 	firstName: z.string().min(2, {
@@ -77,55 +79,49 @@ export default function SettingsForm() {
 	}, [userData]);
 
 	return (
-		<div className="space-y-8 w-full mt-4">
+		<div className="w-full">
 			<Form {...settingsForm}>
 				<form
 					onSubmit={settingsForm.handleSubmit(onSettingsSubmit)}
-					className="space-y-8"
+					className="space-y-6"
 				>
-					<FormField
-						control={settingsForm.control}
-						name="firstName"
-						render={({ field }) => (
-							<FormItem className="w-full grid grid-cols-2 gap-4">
-								<div className="w-full flex justify-center flex-col">
+					<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+						<FormField
+							control={settingsForm.control}
+							name="firstName"
+							render={({ field }) => (
+								<FormItem>
 									<FormLabel>First Name</FormLabel>
-								</div>
-								<div className="w-full">
 									<FormControl>
 										<Input placeholder="Enter your first name" {...field} />
 									</FormControl>
 									<FormMessage />
-								</div>
-							</FormItem>
-						)}
-					/>
-					<FormField
-						control={settingsForm.control}
-						name="lastName"
-						render={({ field }) => (
-							<FormItem className="w-full grid grid-cols-2 gap-4">
-								<div className="w-full flex justify-center flex-col">
+								</FormItem>
+							)}
+						/>
+						<FormField
+							control={settingsForm.control}
+							name="lastName"
+							render={({ field }) => (
+								<FormItem>
 									<FormLabel>Last Name</FormLabel>
-								</div>
-								<div className="w-full">
 									<FormControl>
 										<Input placeholder="Enter your last name" {...field} />
 									</FormControl>
 									<FormMessage />
-								</div>
-							</FormItem>
-						)}
-					/>
-					<div className="w-full flex items-center justify-end">
+								</FormItem>
+							)}
+						/>
+					</div>
+					<div className="flex items-center justify-end">
 						<Button
 							type="submit"
-							variant="outline"
-							className="flex items-center justify-center gap-2"
+							className="flex items-center gap-2"
 							disabled={updatingUser}
+							loading={updatingUser}
 						>
-							Update Profile
-							{updatingUser && <ClipLoader size={13} color="#000" />}
+							<SaveIcon className="h-4 w-4" />
+							Save Changes
 						</Button>
 					</div>
 				</form>

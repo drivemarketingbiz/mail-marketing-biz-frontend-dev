@@ -1,15 +1,32 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
 import SettingsForm from "../form";
 import TwilioSettings from "./twilioSettings";
 import GoogleCalendarSettings from "./googleCalendarSettings";
 import SignInLinkSettings from "./signInLinkSettings";
-import { UserCog, MessageSquare, Link as LinkIcon } from "lucide-react";
+import {
+	UserCog,
+	MessageSquare,
+	Link as LinkIcon,
+	Calendar,
+	Mail,
+	FileSpreadsheet,
+	Sparkles,
+	ExternalLink,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
 
 type SettingsTab = {
 	id: string;
@@ -87,11 +104,47 @@ export default function SettingsTabs() {
 			<div className="pt-2">
 				{activeTab === "account" && (
 					<div className="space-y-8">
-						<SettingsForm />
+						<div className="flex flex-col gap-4">
+							<h3 className="text-lg font-medium">Personal Information</h3>
+							<Card className="border">
+								<CardHeader className="pb-3">
+									<div className="flex items-center gap-2">
+										<div className="bg-primary/10 p-2 rounded-full">
+											<UserCog className="h-5 w-5 text-primary" />
+										</div>
+										<CardTitle className="text-base">Profile Details</CardTitle>
+									</div>
+									<CardDescription>
+										Update your personal information
+									</CardDescription>
+								</CardHeader>
+								<CardContent>
+									<SettingsForm />
+								</CardContent>
+							</Card>
+						</div>
 
-						<Separator />
-
-						<SignInLinkSettings />
+						<div className="flex flex-col gap-4">
+							<h3 className="text-lg font-medium">Security & Access</h3>
+							<Card className="border">
+								<CardHeader className="pb-3">
+									<div className="flex items-center gap-2">
+										<div className="bg-amber-100 p-2 rounded-full">
+											<LinkIcon className="h-5 w-5 text-amber-600" />
+										</div>
+										<CardTitle className="text-base">
+											Magic Sign-in Link
+										</CardTitle>
+									</div>
+									<CardDescription>
+										Sign in quickly without a password on any device
+									</CardDescription>
+								</CardHeader>
+								<CardContent>
+									<SignInLinkSettings hideTitle={true} hideDescription={true} />
+								</CardContent>
+							</Card>
+						</div>
 					</div>
 				)}
 
@@ -99,21 +152,83 @@ export default function SettingsTabs() {
 
 				{activeTab === "integrations" && (
 					<div className="space-y-8">
-						<GoogleCalendarSettings />
+						<div className="flex flex-col gap-4">
+							<h3 className="text-lg font-medium">Connected Integrations</h3>
+							<div className="grid grid-cols-1 gap-4">
+								<GoogleCalendarSettings />
+							</div>
+						</div>
 
 						<Separator />
 
-						<div>
-							<h3 className="text-lg font-medium mb-4">
-								Available Integrations
-							</h3>
-							<Card className="bg-muted/50 border-dashed">
-								<CardContent className="flex flex-col items-center justify-center py-8">
-									<p className="text-muted-foreground text-center">
-										More integrations coming soon!
-									</p>
-								</CardContent>
-							</Card>
+						<div className="flex flex-col gap-4">
+							<h3 className="text-lg font-medium">Available Integrations</h3>
+							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+								{/* Outlook Integration */}
+								<Card className="border border-dashed hover:border-primary/50 transition-all group">
+									<CardHeader className="pb-2">
+										<div className="flex justify-between items-start">
+											<div className="bg-blue-100 p-2 rounded-lg">
+												<Calendar className="h-5 w-5 text-blue-600" />
+											</div>
+											<Badge variant="outline" className="text-xs">
+												Coming Soon
+											</Badge>
+										</div>
+										<CardTitle className="text-base mt-3">
+											Microsoft Outlook
+										</CardTitle>
+										<CardDescription>
+											Connect with Microsoft Outlook calendar and email
+										</CardDescription>
+									</CardHeader>
+									<CardContent className="pb-2 text-sm text-muted-foreground">
+										<p>
+											Sync appointments, events, and contacts with Microsoft
+											Outlook. Schedule meetings and manage your availability
+											across platforms.
+										</p>
+									</CardContent>
+									<CardFooter>
+										<Button
+											variant="outline"
+											className="w-full text-sm"
+											disabled
+										>
+											<Sparkles className="h-3.5 w-3.5 mr-2" />
+											Coming Soon
+										</Button>
+									</CardFooter>
+								</Card>
+
+								{/* Integration Request Card */}
+								<Card className="border bg-muted/30 hover:bg-muted/40 transition-all">
+									<CardHeader className="pb-2">
+										<div className="flex justify-between items-start">
+											<div className="bg-muted p-2 rounded-lg">
+												<ExternalLink className="h-5 w-5 text-muted-foreground" />
+											</div>
+										</div>
+										<CardTitle className="text-base mt-3">
+											Request Integration
+										</CardTitle>
+										<CardDescription>Don't see what you need?</CardDescription>
+									</CardHeader>
+									<CardContent className="pb-2 text-sm text-muted-foreground">
+										<p>
+											Let us know which integrations would help your business
+											the most. We're constantly adding new integrations based
+											on user feedback.
+										</p>
+									</CardContent>
+									<CardFooter>
+										<Button variant="outline" className="w-full text-sm gap-2">
+											Request Integration
+											<ExternalLink className="h-3.5 w-3.5" />
+										</Button>
+									</CardFooter>
+								</Card>
+							</div>
 						</div>
 					</div>
 				)}
