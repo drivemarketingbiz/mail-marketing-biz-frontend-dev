@@ -318,18 +318,7 @@ export default function TwilioSettings() {
 								/>
 							</div>
 
-							<div className="flex justify-between items-center">
-								<Button
-									type="button"
-									variant="outline"
-									onClick={navigateToA2PRegistration}
-									className="gap-2"
-								>
-									{hasA2PRegistration
-										? "Manage A2P Registration"
-										: "Complete A2P 10DLC Registration"}
-									<ExternalLink className="h-4 w-4" />
-								</Button>
+							<div className="flex justify-end items-center">
 								<Button type="submit" className="w-[200px]" loading={isSaving}>
 									Save Settings
 								</Button>
