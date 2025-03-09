@@ -32,34 +32,6 @@ export default function StepTwo({
 	handleNextStep,
 	handlePreviousStep,
 }: StepTwoProps) {
-	// If user doesn't need a secondary profile but somehow ended up on step 2
-	if (!form.watch("hasSecondaryProfile")) {
-		return (
-			<div className="space-y-6">
-				<div className="bg-muted/50 p-4 rounded-lg mb-6">
-					<h4 className="font-medium mb-2 flex items-center gap-2">
-						<Info className="h-4 w-4 text-primary" />
-						Secondary Profile Not Required
-					</h4>
-					<p className="text-sm text-muted-foreground">
-						You've chosen not to create a secondary customer profile. You can
-						proceed to the next step or go back to change your selection.
-					</p>
-				</div>
-
-				<div className="flex justify-between mt-6">
-					<Button type="button" variant="outline" onClick={handlePreviousStep}>
-						Previous Step
-					</Button>
-					<Button type="button" onClick={handleNextStep}>
-						Next Step
-					</Button>
-				</div>
-			</div>
-		);
-	}
-
-	// Normal step 2 content for users who need a secondary profile
 	return (
 		<div className="space-y-6">
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -263,7 +235,7 @@ export default function StepTwo({
 				</div>
 			</div>
 
-			<div className="flex justify-between mt-6">
+			<div className="flex justify-between">
 				<Button type="button" variant="outline" onClick={handlePreviousStep}>
 					Previous Step
 				</Button>

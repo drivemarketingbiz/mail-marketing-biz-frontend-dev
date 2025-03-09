@@ -40,7 +40,7 @@ export default function RegistrationForm({
 			businessType: a2pRegistration?.businessType || "US/Canada",
 			hasEIN: a2pRegistration?.hasEIN || false,
 			ein: a2pRegistration?.ein || "",
-			hasSecondaryProfile: a2pRegistration?.hasSecondaryProfile || false,
+			hasSecondaryProfile: true,
 			businessDetails: {
 				legalBusinessName:
 					a2pRegistration?.businessDetails?.legalBusinessName || "",
@@ -105,24 +105,8 @@ export default function RegistrationForm({
 			values.ein = ""; // Clear the EIN field
 		}
 
-		// If hasSecondaryProfile is false, we don't need to validate the businessDetails and authorizedRepresentative fields
-		if (!values.hasSecondaryProfile) {
-			// Set default empty values for businessDetails and authorizedRepresentative
-			values.businessDetails = {
-				legalBusinessName: "",
-				businessType: "",
-				industry: "",
-				websiteUrl: "",
-				regionsOfOperation: "",
-				businessAddress: "",
-			};
-			values.authorizedRepresentative = {
-				name: "",
-				email: "",
-				phone: "",
-				title: "",
-			};
-		}
+		// Always ensure hasSecondaryProfile is true
+		values.hasSecondaryProfile = true;
 
 		// Ensure all required fields are set
 		if (!values.brandType) {
@@ -147,32 +131,26 @@ export default function RegistrationForm({
 
 		// Determine which fields to validate based on the current step
 		if (currentStep === 1) {
-			fieldsToValidate = ["businessType", "hasEIN", "hasSecondaryProfile"];
+			fieldsToValidate = ["businessType", "hasEIN"];
 
 			// Only validate EIN if hasEIN is true
 			if (form.watch("hasEIN")) {
 				fieldsToValidate.push("ein");
 			}
 		} else if (currentStep === 2) {
-			// Only validate business details and authorized representative if hasSecondaryProfile is true
-			if (form.watch("hasSecondaryProfile")) {
-				fieldsToValidate = [
-					"businessDetails.legalBusinessName",
-					"businessDetails.businessType",
-					"businessDetails.industry",
-					"businessDetails.websiteUrl",
-					"businessDetails.regionsOfOperation",
-					"businessDetails.businessAddress",
-					"authorizedRepresentative.name",
-					"authorizedRepresentative.email",
-					"authorizedRepresentative.phone",
-					"authorizedRepresentative.title",
-				];
-			} else {
-				// Skip validation if secondary profile is not needed
-				setCurrentStep(3);
-				return;
-			}
+			// Always validate business details and authorized representative
+			fieldsToValidate = [
+				"businessDetails.legalBusinessName",
+				"businessDetails.businessType",
+				"businessDetails.industry",
+				"businessDetails.websiteUrl",
+				"businessDetails.regionsOfOperation",
+				"businessDetails.businessAddress",
+				"authorizedRepresentative.name",
+				"authorizedRepresentative.email",
+				"authorizedRepresentative.phone",
+				"authorizedRepresentative.title",
+			];
 		} else if (currentStep === 3) {
 			fieldsToValidate = [
 				"companyType",
@@ -211,12 +189,7 @@ export default function RegistrationForm({
 		}
 
 		if (!hasErrors) {
-			// If we're on step 1 and hasSecondaryProfile is false, skip step 2
-			if (currentStep === 1 && !form.watch("hasSecondaryProfile")) {
-				setCurrentStep(3); // Skip to step 3
-			} else {
-				setCurrentStep(currentStep + 1);
-			}
+			setCurrentStep(currentStep + 1);
 		} else {
 			// Show a toast with error message
 			toast({
@@ -230,34 +203,17 @@ export default function RegistrationForm({
 
 	// Handle previous step
 	const handlePreviousStep = () => {
-		// If we're on step 3 and hasSecondaryProfile is false, go back to step 1
-		if (currentStep === 3 && !form.watch("hasSecondaryProfile")) {
-			setCurrentStep(1);
-		} else {
-			setCurrentStep(currentStep - 1);
-		}
+		setCurrentStep(currentStep - 1);
 	};
 
 	// Calculate progress percentage
 	const calculateProgress = () => {
-		// If user doesn't need a secondary profile, we only have 2 steps (step 1 and step 3)
-		const totalSteps = form.watch("hasSecondaryProfile") ? 3 : 2;
-
-		// If we're on step 3 but there's no secondary profile, we're actually on the 2nd step of 2
-		if (currentStep === 3 && !form.watch("hasSecondaryProfile")) {
-			return Math.round((2 / totalSteps) * 100);
-		}
-
-		return Math.round((currentStep / totalSteps) * 100);
+		// Always 3 steps total
+		return Math.round((currentStep / 3) * 100);
 	};
 
 	// Get step title
 	const getStepTitle = (step: number) => {
-		// If we're on step 3 but there's no secondary profile, adjust the display
-		if (step === 3 && !form.watch("hasSecondaryProfile")) {
-			return "Campaign Information";
-		}
-
 		switch (step) {
 			case 1:
 				return "Business Information";
@@ -295,13 +251,7 @@ export default function RegistrationForm({
 								{getStepIcon(currentStep)}
 							</div>
 							<h3 className="font-medium">
-								{form.watch("hasSecondaryProfile") || currentStep !== 3 ? (
-									<>
-										Step {currentStep}: {getStepTitle(currentStep)}
-									</>
-								) : (
-									<>Step 2 of 2: {getStepTitle(currentStep)}</>
-								)}
+								Step {currentStep}: {getStepTitle(currentStep)}
 							</h3>
 						</div>
 						<Badge variant="outline">{calculateProgress()}% Complete</Badge>
@@ -313,18 +263,9 @@ export default function RegistrationForm({
 						></div>
 					</div>
 					<div className="flex justify-between text-xs text-muted-foreground">
-						{form.watch("hasSecondaryProfile") ? (
-							<>
-								<span>Step 1: Business Info</span>
-								<span>Step 2: Business Details</span>
-								<span>Step 3: Campaign Info</span>
-							</>
-						) : (
-							<>
-								<span>Step 1: Business Info</span>
-								<span>Step 2: Campaign Info</span>
-							</>
-						)}
+						<span>Step 1: Business Info</span>
+						<span>Step 2: Business Details</span>
+						<span>Step 3: Campaign Info</span>
 					</div>
 				</div>
 

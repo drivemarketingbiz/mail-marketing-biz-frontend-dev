@@ -4,7 +4,6 @@ import { UseFormReturn } from "react-hook-form";
 import * as z from "zod";
 import { formSchema } from "../formSchema";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
 	FormField,
 	FormItem,
@@ -107,27 +106,6 @@ export default function StepOne({ form, handleNextStep }: StepOneProps) {
 					)}
 				/>
 			)}
-
-			<FormField
-				control={form.control}
-				name="hasSecondaryProfile"
-				render={({ field }) => (
-					<FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-						<FormControl>
-							<Checkbox
-								checked={field.value}
-								onCheckedChange={field.onChange}
-							/>
-						</FormControl>
-						<div className="space-y-1 leading-none">
-							<FormLabel>Create a secondary customer profile</FormLabel>
-							<FormDescription>
-								Required for A2P 10DLC registration
-							</FormDescription>
-						</div>
-					</FormItem>
-				)}
-			/>
 
 			<div className="flex justify-end">
 				<Button type="button" onClick={handleNextStep}>

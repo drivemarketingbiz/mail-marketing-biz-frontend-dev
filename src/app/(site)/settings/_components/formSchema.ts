@@ -7,29 +7,27 @@ export const formSchema = z
       businessType: z.string().min(1, "Business type is required"),
       hasEIN: z.boolean(),
       ein: z.string().optional(),
-      hasSecondaryProfile: z.boolean(),
+      hasSecondaryProfile: z.boolean().default(true),
 
-      // Step 2: Business Details (only required if hasSecondaryProfile is true)
+      // Step 2: Business Details (always required)
       businessDetails: z
          .object({
-            legalBusinessName: z.string(),
-            businessType: z.string(),
-            industry: z.string(),
-            websiteUrl: z.string(),
-            regionsOfOperation: z.string(),
-            businessAddress: z.string(),
-         })
-         .optional(),
+            legalBusinessName: z.string().min(1, "Legal business name is required"),
+            businessType: z.string().min(1, "Business type is required"),
+            industry: z.string().min(1, "Industry is required"),
+            websiteUrl: z.string().min(1, "Website URL is required"),
+            regionsOfOperation: z.string().min(1, "Regions of operation is required"),
+            businessAddress: z.string().min(1, "Business address is required"),
+         }),
 
-      // Authorized Representative (only required if hasSecondaryProfile is true)
+      // Authorized Representative (always required now)
       authorizedRepresentative: z
          .object({
-            name: z.string(),
-            email: z.string(),
-            phone: z.string(),
-            title: z.string(),
-         })
-         .optional(),
+            name: z.string().min(1, "Name is required"),
+            email: z.string().email("Must be a valid email"),
+            phone: z.string().min(10, "Phone number must be at least 10 digits"),
+            title: z.string().min(1, "Title is required"),
+         }),
 
       // Step 3: Campaign Information
       companyType: z.string().min(1, "Company type is required"),
@@ -66,179 +64,19 @@ export const formSchema = z
    )
    .refine(
       (data) => {
-         // Validate businessDetails only if hasSecondaryProfile is true
-         if (data.hasSecondaryProfile) {
-            return (
-               !!data.businessDetails &&
-               !!data.businessDetails.legalBusinessName &&
-               data.businessDetails.legalBusinessName.length > 0
-            );
+         // Validate website URL format
+         if (!data.businessDetails || !data.businessDetails.websiteUrl) {
+            return false;
          }
-         return true;
-      },
-      {
-         message: "Legal business name is required",
-         path: ["businessDetails", "legalBusinessName"],
-      }
-   )
-   .refine(
-      (data) => {
-         // Validate businessDetails only if hasSecondaryProfile is true
-         if (data.hasSecondaryProfile) {
-            return (
-               !!data.businessDetails &&
-               !!data.businessDetails.businessType &&
-               data.businessDetails.businessType.length > 0
-            );
+         try {
+            new URL(data.businessDetails.websiteUrl);
+            return true;
+         } catch (e) {
+            return false;
          }
-         return true;
-      },
-      {
-         message: "Business type is required",
-         path: ["businessDetails", "businessType"],
-      }
-   )
-   .refine(
-      (data) => {
-         // Validate businessDetails only if hasSecondaryProfile is true
-         if (data.hasSecondaryProfile) {
-            return (
-               !!data.businessDetails &&
-               !!data.businessDetails.industry &&
-               data.businessDetails.industry.length > 0
-            );
-         }
-         return true;
-      },
-      {
-         message: "Industry is required",
-         path: ["businessDetails", "industry"],
-      }
-   )
-   .refine(
-      (data) => {
-         // Validate businessDetails only if hasSecondaryProfile is true
-         if (data.hasSecondaryProfile) {
-            if (!data.businessDetails || !data.businessDetails.websiteUrl) {
-               return false;
-            }
-            try {
-               new URL(data.businessDetails.websiteUrl);
-               return true;
-            } catch (e) {
-               return false;
-            }
-         }
-         return true;
       },
       {
          message: "Must be a valid URL",
          path: ["businessDetails", "websiteUrl"],
-      }
-   )
-   .refine(
-      (data) => {
-         // Validate businessDetails only if hasSecondaryProfile is true
-         if (data.hasSecondaryProfile) {
-            return (
-               !!data.businessDetails &&
-               !!data.businessDetails.regionsOfOperation &&
-               data.businessDetails.regionsOfOperation.length > 0
-            );
-         }
-         return true;
-      },
-      {
-         message: "Regions of operation are required",
-         path: ["businessDetails", "regionsOfOperation"],
-      }
-   )
-   .refine(
-      (data) => {
-         // Validate businessDetails only if hasSecondaryProfile is true
-         if (data.hasSecondaryProfile) {
-            return (
-               !!data.businessDetails &&
-               !!data.businessDetails.businessAddress &&
-               data.businessDetails.businessAddress.length > 0
-            );
-         }
-         return true;
-      },
-      {
-         message: "Business address is required",
-         path: ["businessDetails", "businessAddress"],
-      }
-   )
-   .refine(
-      (data) => {
-         // Validate authorizedRepresentative only if hasSecondaryProfile is true
-         if (data.hasSecondaryProfile) {
-            return (
-               !!data.authorizedRepresentative &&
-               !!data.authorizedRepresentative.name &&
-               data.authorizedRepresentative.name.length > 0
-            );
-         }
-         return true;
-      },
-      {
-         message: "Name is required",
-         path: ["authorizedRepresentative", "name"],
-      }
-   )
-   .refine(
-      (data) => {
-         // Validate authorizedRepresentative only if hasSecondaryProfile is true
-         if (data.hasSecondaryProfile) {
-            if (
-               !data.authorizedRepresentative ||
-               !data.authorizedRepresentative.email
-            ) {
-               return false;
-            }
-            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-               data.authorizedRepresentative.email
-            );
-         }
-         return true;
-      },
-      {
-         message: "Must be a valid email",
-         path: ["authorizedRepresentative", "email"],
-      }
-   )
-   .refine(
-      (data) => {
-         // Validate authorizedRepresentative only if hasSecondaryProfile is true
-         if (data.hasSecondaryProfile) {
-            return (
-               !!data.authorizedRepresentative &&
-               !!data.authorizedRepresentative.phone &&
-               data.authorizedRepresentative.phone.length >= 10
-            );
-         }
-         return true;
-      },
-      {
-         message: "Phone number must be at least 10 digits",
-         path: ["authorizedRepresentative", "phone"],
-      }
-   )
-   .refine(
-      (data) => {
-         // Validate authorizedRepresentative only if hasSecondaryProfile is true
-         if (data.hasSecondaryProfile) {
-            return (
-               !!data.authorizedRepresentative &&
-               !!data.authorizedRepresentative.title &&
-               data.authorizedRepresentative.title.length > 0
-            );
-         }
-         return true;
-      },
-      {
-         message: "Title is required",
-         path: ["authorizedRepresentative", "title"],
       }
    ); 
