@@ -9,17 +9,24 @@ import {
 	FormItem,
 	FormLabel,
 	FormControl,
+	FormDescription,
 	FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
-import { Building2, Info } from "lucide-react";
+	Building2,
+	User,
+	Globe,
+	MapPin,
+	Mail,
+	Phone,
+	Briefcase,
+	ArrowRight,
+	ArrowLeft,
+} from "lucide-react";
+import { motion } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 interface StepTwoProps {
 	form: UseFormReturn<z.infer<typeof formSchema>>;
@@ -33,13 +40,34 @@ export default function StepTwo({
 	handlePreviousStep,
 }: StepTwoProps) {
 	return (
-		<div className="space-y-6">
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-				<div className="space-y-6 md:col-span-2">
-					<h4 className="font-medium text-sm border-b pb-2">
-						Business Information
-					</h4>
+		<motion.div
+			className="space-y-8"
+			initial={{ opacity: 0 }}
+			animate={{ opacity: 1 }}
+			transition={{ duration: 0.4 }}
+		>
+			<div className="space-y-2">
+				<h2 className="text-xl font-semibold">Business Details</h2>
+				<p className="text-muted-foreground">
+					Provide detailed information about your business and authorized
+					representative.
+				</p>
+			</div>
 
+			<div className="bg-card rounded-lg p-5 border shadow-sm">
+				<div className="flex items-start gap-3 mb-5">
+					<div className="bg-primary/10 p-2 rounded-full mt-0.5">
+						<Building2 className="h-5 w-5 text-primary" />
+					</div>
+					<div>
+						<h3 className="text-base font-medium">Company Information</h3>
+						<p className="text-sm text-muted-foreground">
+							Enter your official business details
+						</p>
+					</div>
+				</div>
+
+				<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 					<FormField
 						control={form.control}
 						name="businessDetails.legalBusinessName"
@@ -54,78 +82,46 @@ export default function StepTwo({
 						)}
 					/>
 
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-						<FormField
-							control={form.control}
-							name="businessDetails.businessType"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Business Type</FormLabel>
-									<Select
-										onValueChange={field.onChange}
-										defaultValue={field.value}
-									>
-										<FormControl>
-											<SelectTrigger>
-												<SelectValue placeholder="Select business type" />
-											</SelectTrigger>
-										</FormControl>
-										<SelectContent>
-											<SelectItem value="Corporation">Corporation</SelectItem>
-											<SelectItem value="LLC">LLC</SelectItem>
-											<SelectItem value="Partnership">Partnership</SelectItem>
-											<SelectItem value="Sole Proprietorship">
-												Sole Proprietorship
-											</SelectItem>
-											<SelectItem value="Non-Profit">Non-Profit</SelectItem>
-											<SelectItem value="Government">Government</SelectItem>
-										</SelectContent>
-									</Select>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
+					<FormField
+						control={form.control}
+						name="businessDetails.businessType"
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel>Business Type</FormLabel>
+								<FormControl>
+									<Input
+										placeholder="e.g. LLC, Corporation, Partnership"
+										{...field}
+									/>
+								</FormControl>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
 
-						<FormField
-							control={form.control}
-							name="businessDetails.industry"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Industry</FormLabel>
-									<Select
-										onValueChange={field.onChange}
-										defaultValue={field.value}
-									>
-										<FormControl>
-											<SelectTrigger>
-												<SelectValue placeholder="Select industry" />
-											</SelectTrigger>
-										</FormControl>
-										<SelectContent>
-											<SelectItem value="Technology">Technology</SelectItem>
-											<SelectItem value="Healthcare">Healthcare</SelectItem>
-											<SelectItem value="Finance">Finance</SelectItem>
-											<SelectItem value="Retail">Retail</SelectItem>
-											<SelectItem value="Education">Education</SelectItem>
-											<SelectItem value="Manufacturing">
-												Manufacturing
-											</SelectItem>
-											<SelectItem value="Services">Services</SelectItem>
-											<SelectItem value="Other">Other</SelectItem>
-										</SelectContent>
-									</Select>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-					</div>
+					<FormField
+						control={form.control}
+						name="businessDetails.industry"
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel>Industry</FormLabel>
+								<FormControl>
+									<Input placeholder="e.g. Technology, Healthcare" {...field} />
+								</FormControl>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
 
 					<FormField
 						control={form.control}
 						name="businessDetails.websiteUrl"
 						render={({ field }) => (
-							<FormItem>
-								<FormLabel>Website URL</FormLabel>
+							<FormItem className="flex flex-col">
+								<div className="flex items-center gap-1.5">
+									<FormLabel>Website URL</FormLabel>
+									<Globe className="h-3.5 w-3.5 text-muted-foreground" />
+								</div>
 								<FormControl>
 									<Input placeholder="https://example.com" {...field} />
 								</FormControl>
@@ -134,115 +130,148 @@ export default function StepTwo({
 						)}
 					/>
 
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-						<FormField
-							control={form.control}
-							name="businessDetails.regionsOfOperation"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Regions of Operations</FormLabel>
-									<FormControl>
-										<Input
-											placeholder="e.g., United States, Canada"
-											{...field}
-										/>
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
+					<FormField
+						control={form.control}
+						name="businessDetails.regionsOfOperation"
+						render={({ field }) => (
+							<FormItem className="flex flex-col">
+								<div className="flex items-center gap-1.5">
+									<FormLabel>Regions of Operation</FormLabel>
+									<MapPin className="h-3.5 w-3.5 text-muted-foreground" />
+								</div>
+								<FormControl>
+									<Input placeholder="e.g. North America, Europe" {...field} />
+								</FormControl>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
 
-						<FormField
-							control={form.control}
-							name="businessDetails.businessAddress"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Business Address</FormLabel>
-									<FormControl>
-										<Input placeholder="Enter business address" {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
+					<FormField
+						control={form.control}
+						name="businessDetails.businessAddress"
+						render={({ field }) => (
+							<FormItem className="md:col-span-2">
+								<FormLabel>Business Address</FormLabel>
+								<FormControl>
+									<Textarea
+										placeholder="Enter complete business address"
+										className="min-h-24 resize-none"
+										{...field}
+									/>
+								</FormControl>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+				</div>
+			</div>
+
+			<div className="bg-card rounded-lg p-5 border shadow-sm">
+				<div className="flex items-start gap-3 mb-5">
+					<div className="bg-primary/10 p-2 rounded-full mt-0.5">
+						<User className="h-5 w-5 text-primary" />
+					</div>
+					<div>
+						<h3 className="text-base font-medium">Authorized Representative</h3>
+						<p className="text-sm text-muted-foreground">
+							Person authorized to register on behalf of the business
+						</p>
 					</div>
 				</div>
 
-				<div className="space-y-6 md:col-span-2">
-					<h4 className="font-medium text-sm border-b pb-2">
-						Authorized Representative
-					</h4>
+				<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+					<FormField
+						control={form.control}
+						name="authorizedRepresentative.name"
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel>Full Name</FormLabel>
+								<FormControl>
+									<Input placeholder="Enter full name" {...field} />
+								</FormControl>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
 
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-						<FormField
-							control={form.control}
-							name="authorizedRepresentative.name"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Full Name</FormLabel>
-									<FormControl>
-										<Input placeholder="Enter full name" {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-
-						<FormField
-							control={form.control}
-							name="authorizedRepresentative.title"
-							render={({ field }) => (
-								<FormItem>
+					<FormField
+						control={form.control}
+						name="authorizedRepresentative.title"
+						render={({ field }) => (
+							<FormItem className="flex flex-col">
+								<div className="flex items-center gap-1.5">
 									<FormLabel>Job Title</FormLabel>
-									<FormControl>
-										<Input placeholder="e.g., CEO, Director" {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-					</div>
+									<Briefcase className="h-3.5 w-3.5 text-muted-foreground" />
+								</div>
+								<FormControl>
+									<Input placeholder="e.g. CEO, Director" {...field} />
+								</FormControl>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
 
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-						<FormField
-							control={form.control}
-							name="authorizedRepresentative.email"
-							render={({ field }) => (
-								<FormItem>
+					<FormField
+						control={form.control}
+						name="authorizedRepresentative.email"
+						render={({ field }) => (
+							<FormItem className="flex flex-col">
+								<div className="flex items-center gap-1.5">
 									<FormLabel>Email Address</FormLabel>
-									<FormControl>
-										<Input placeholder="email@example.com" {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
+									<Mail className="h-3.5 w-3.5 text-muted-foreground" />
+								</div>
+								<FormControl>
+									<Input
+										type="email"
+										placeholder="name@example.com"
+										{...field}
+									/>
+								</FormControl>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
 
-						<FormField
-							control={form.control}
-							name="authorizedRepresentative.phone"
-							render={({ field }) => (
-								<FormItem>
+					<FormField
+						control={form.control}
+						name="authorizedRepresentative.phone"
+						render={({ field }) => (
+							<FormItem className="flex flex-col">
+								<div className="flex items-center gap-1.5">
 									<FormLabel>Phone Number</FormLabel>
-									<FormControl>
-										<Input placeholder="+1 (555) 123-4567" {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-					</div>
+									<Phone className="h-3.5 w-3.5 text-muted-foreground" />
+								</div>
+								<FormControl>
+									<Input placeholder="+1 (555) 123-4567" {...field} />
+								</FormControl>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
 				</div>
 			</div>
 
-			<div className="flex justify-between">
-				<Button type="button" variant="outline" onClick={handlePreviousStep}>
-					Previous Step
+			<div className="flex justify-between pt-4">
+				<Button
+					type="button"
+					variant="outline"
+					onClick={handlePreviousStep}
+					className="gap-2"
+				>
+					<ArrowLeft className="h-4 w-4" />
+					Back to Business Information
 				</Button>
-				<Button type="button" onClick={handleNextStep}>
-					Next Step
+				<Button
+					type="button"
+					onClick={handleNextStep}
+					size="lg"
+					className="gap-2 px-6"
+				>
+					Continue to Campaign Information
+					<ArrowRight className="h-4 w-4" />
 				</Button>
 			</div>
-		</div>
+		</motion.div>
 	);
 }

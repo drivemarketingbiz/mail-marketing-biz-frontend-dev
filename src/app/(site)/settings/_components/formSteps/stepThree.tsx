@@ -12,7 +12,9 @@ import {
 	FormDescription,
 	FormMessage,
 } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
 	Select,
@@ -21,8 +23,18 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle } from "lucide-react";
+import {
+	MessageSquare,
+	Building2,
+	CheckCircle2,
+	Link,
+	Phone as PhoneIcon,
+	ArrowLeft,
+	Send,
+	AlertTriangle,
+} from "lucide-react";
+import { motion } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 interface StepThreeProps {
 	form: UseFormReturn<z.infer<typeof formSchema>>;
@@ -36,265 +48,423 @@ export default function StepThree({
 	isSubmitting,
 }: StepThreeProps) {
 	return (
-		<div className="space-y-6">
-			<FormField
-				control={form.control}
-				name="companyType"
-				render={({ field }) => (
-					<FormItem>
-						<FormLabel>Company Type</FormLabel>
-						<Select onValueChange={field.onChange} defaultValue={field.value}>
-							<FormControl>
-								<SelectTrigger>
-									<SelectValue placeholder="Select company type" />
-								</SelectTrigger>
-							</FormControl>
-							<SelectContent>
-								<SelectItem value="forProfit">For Profit</SelectItem>
-								<SelectItem value="nonProfit">Non-Profit</SelectItem>
-								<SelectItem value="government">Government</SelectItem>
-								<SelectItem value="publicCompany">Public Company</SelectItem>
-								<SelectItem value="privateCompany">Private Company</SelectItem>
-							</SelectContent>
-						</Select>
-						<FormMessage />
-					</FormItem>
-				)}
-			/>
+		<motion.div
+			className="space-y-8"
+			initial={{ opacity: 0 }}
+			animate={{ opacity: 1 }}
+			transition={{ duration: 0.4 }}
+		>
+			<div className="space-y-2">
+				<h2 className="text-xl font-semibold">Campaign Information</h2>
+				<p className="text-muted-foreground">
+					Provide details about your messaging campaign and how you'll use the
+					service.
+				</p>
+			</div>
 
-			<FormField
-				control={form.control}
-				name="brandType"
-				render={({ field }) => (
-					<FormItem>
-						<FormLabel>Brand Type</FormLabel>
-						<Select onValueChange={field.onChange} defaultValue={field.value}>
-							<FormControl>
-								<SelectTrigger>
-									<SelectValue placeholder="Select brand type" />
-								</SelectTrigger>
-							</FormControl>
-							<SelectContent>
-								<SelectItem value="Consumer">Consumer</SelectItem>
-								<SelectItem value="Business">Business</SelectItem>
-								<SelectItem value="Government">Government</SelectItem>
-								<SelectItem value="Non-Profit">Non-Profit</SelectItem>
-							</SelectContent>
-						</Select>
-						<FormMessage />
-					</FormItem>
-				)}
-			/>
+			<div className="bg-card rounded-lg p-5 border shadow-sm">
+				<div className="flex items-start gap-3 mb-5">
+					<div className="bg-primary/10 p-2 rounded-full mt-0.5">
+						<Building2 className="h-5 w-5 text-primary" />
+					</div>
+					<div>
+						<h3 className="text-base font-medium">Company & Brand Details</h3>
+						<p className="text-sm text-muted-foreground">
+							Information about your company and brand type
+						</p>
+					</div>
+				</div>
 
-			<FormField
-				control={form.control}
-				name="campaignUseCase"
-				render={({ field }) => (
-					<FormItem>
-						<FormLabel>Campaign Use Case</FormLabel>
-						<Select onValueChange={field.onChange} defaultValue={field.value}>
-							<FormControl>
-								<SelectTrigger>
-									<SelectValue placeholder="Select campaign use case" />
-								</SelectTrigger>
-							</FormControl>
-							<SelectContent>
-								<SelectItem value="Marketing">Marketing</SelectItem>
-								<SelectItem value="Transactional">Transactional</SelectItem>
-								<SelectItem value="Promotional">Promotional</SelectItem>
-								<SelectItem value="Educational">Educational</SelectItem>
-								<SelectItem value="Government">Government</SelectItem>
-							</SelectContent>
-						</Select>
-						<FormMessage />
-					</FormItem>
-				)}
-			/>
-
-			<FormField
-				control={form.control}
-				name="messagingService"
-				render={({ field }) => (
-					<FormItem>
-						<FormLabel>Messaging Service</FormLabel>
-						<Select onValueChange={field.onChange} defaultValue={field.value}>
-							<FormControl>
-								<SelectTrigger>
-									<SelectValue placeholder="Select messaging service" />
-								</SelectTrigger>
-							</FormControl>
-							<SelectContent>
-								<SelectItem value="Twilio">Twilio</SelectItem>
-								<SelectItem value="Other">Other</SelectItem>
-							</SelectContent>
-						</Select>
-						<FormMessage />
-					</FormItem>
-				)}
-			/>
-
-			<FormField
-				control={form.control}
-				name="campaignDescription"
-				render={({ field }) => (
-					<FormItem>
-						<FormLabel>Campaign Description</FormLabel>
-						<FormControl>
-							<Textarea
-								placeholder="Describe your messaging campaign"
-								{...field}
-								className="min-h-[100px]"
-							/>
-						</FormControl>
-						<FormDescription>
-							Provide a detailed description of your messaging campaign.
-						</FormDescription>
-						<FormMessage />
-					</FormItem>
-				)}
-			/>
-
-			<div className="space-y-4">
-				<FormLabel>Sample Messages</FormLabel>
-				<FormDescription>
-					Provide at least 3 sample messages that you plan to send.
-				</FormDescription>
-
-				{form.watch("sampleMessages").map((_, index) => (
+				<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 					<FormField
-						key={index}
 						control={form.control}
-						name={`sampleMessages.${index}`}
+						name="companyType"
 						render={({ field }) => (
 							<FormItem>
-								<FormLabel>Sample Message {index + 1}</FormLabel>
-								<FormControl>
-									<Textarea
-										placeholder={`Enter sample message ${index + 1}`}
-										{...field}
-										className="min-h-[80px]"
-									/>
-								</FormControl>
+								<FormLabel>Company Type</FormLabel>
+								<Select
+									onValueChange={field.onChange}
+									defaultValue={field.value}
+								>
+									<FormControl>
+										<SelectTrigger className="w-full">
+											<SelectValue placeholder="Select company type" />
+										</SelectTrigger>
+									</FormControl>
+									<SelectContent>
+										<SelectItem value="Private">Private</SelectItem>
+										<SelectItem value="Public">Public</SelectItem>
+										<SelectItem value="Non-Profit">Non-Profit</SelectItem>
+										<SelectItem value="Government">Government</SelectItem>
+									</SelectContent>
+								</Select>
 								<FormMessage />
 							</FormItem>
 						)}
 					/>
-				))}
-			</div>
-
-			<div className="space-y-4">
-				<FormLabel>Message Content</FormLabel>
-				<FormDescription>
-					Indicate if your messages will include the following:
-				</FormDescription>
-
-				<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-					<FormField
-						control={form.control}
-						name="messageContents.includesPhoneNumbers"
-						render={({ field }) => (
-							<FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-								<FormControl>
-									<Checkbox
-										checked={field.value}
-										onCheckedChange={field.onChange}
-									/>
-								</FormControl>
-								<div className="space-y-1 leading-none">
-									<FormLabel>Includes Phone Numbers</FormLabel>
-									<FormDescription>
-										Messages will contain phone numbers
-									</FormDescription>
-								</div>
-							</FormItem>
-						)}
-					/>
 
 					<FormField
 						control={form.control}
-						name="messageContents.includesLinks"
+						name="brandType"
 						render={({ field }) => (
-							<FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-								<FormControl>
-									<Checkbox
-										checked={field.value}
-										onCheckedChange={field.onChange}
-									/>
-								</FormControl>
-								<div className="space-y-1 leading-none">
-									<FormLabel>Includes Links</FormLabel>
-									<FormDescription>
-										Messages will contain URLs or links
-									</FormDescription>
-								</div>
+							<FormItem>
+								<FormLabel>Brand Type</FormLabel>
+								<Select
+									onValueChange={field.onChange}
+									defaultValue={field.value}
+								>
+									<FormControl>
+										<SelectTrigger className="w-full">
+											<SelectValue placeholder="Select brand type" />
+										</SelectTrigger>
+									</FormControl>
+									<SelectContent>
+										<SelectItem value="Consumer">Consumer</SelectItem>
+										<SelectItem value="Business">Business</SelectItem>
+										<SelectItem value="Mixed">Mixed</SelectItem>
+									</SelectContent>
+								</Select>
+								<FormMessage />
 							</FormItem>
 						)}
 					/>
 				</div>
 			</div>
 
-			<FormField
-				control={form.control}
-				name="endUserConsent"
-				render={({ field }) => (
-					<FormItem>
-						<FormLabel>How End User Consent is Obtained</FormLabel>
-						<FormControl>
-							<Textarea
-								placeholder="Describe how you obtain user consent"
-								className="min-h-[100px]"
-								{...field}
-							/>
-						</FormControl>
-						<FormDescription>
-							Explain how users opt-in to receive messages from you
-						</FormDescription>
-						<FormMessage />
-					</FormItem>
-				)}
-			/>
+			<div className="bg-card rounded-lg p-5 border shadow-sm">
+				<div className="flex items-start gap-3 mb-5">
+					<div className="bg-primary/10 p-2 rounded-full mt-0.5">
+						<MessageSquare className="h-5 w-5 text-primary" />
+					</div>
+					<div>
+						<h3 className="text-base font-medium">Messaging Campaign</h3>
+						<p className="text-sm text-muted-foreground">
+							Details about your messaging campaign and content
+						</p>
+					</div>
+				</div>
 
-			<FormField
-				control={form.control}
-				name="optInMessage"
-				render={({ field }) => (
-					<FormItem>
-						<FormLabel>Opt-In Message</FormLabel>
-						<FormControl>
-							<Textarea
-								placeholder="Enter your opt-in message"
-								className="min-h-[100px]"
-								{...field}
-							/>
-						</FormControl>
-						<FormDescription>
-							Message sent to users when they opt-in to receive messages
-						</FormDescription>
-						<FormMessage />
-					</FormItem>
-				)}
-			/>
+				<div className="space-y-6">
+					<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+						<FormField
+							control={form.control}
+							name="campaignUseCase"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel>Campaign Use Case</FormLabel>
+									<Select
+										onValueChange={field.onChange}
+										defaultValue={field.value}
+									>
+										<FormControl>
+											<SelectTrigger className="w-full">
+												<SelectValue placeholder="Select use case" />
+											</SelectTrigger>
+										</FormControl>
+										<SelectContent>
+											<SelectItem value="Transactional">
+												Transactional
+											</SelectItem>
+											<SelectItem value="Marketing">Marketing</SelectItem>
+											<SelectItem value="Mixed">Mixed</SelectItem>
+										</SelectContent>
+									</Select>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
 
-			<Alert className="bg-amber-50 border-amber-200">
-				<AlertCircle className="h-4 w-4 text-amber-600" />
-				<AlertTitle className="text-amber-800">Before You Submit</AlertTitle>
-				<AlertDescription className="text-amber-700">
-					<p className="mb-2">
-						Please review all information carefully before submitting.
-						Registration approval typically takes 1-3 business days.
+						<FormField
+							control={form.control}
+							name="messagingService"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel>Messaging Service</FormLabel>
+									<Select
+										onValueChange={field.onChange}
+										defaultValue={field.value}
+									>
+										<FormControl>
+											<SelectTrigger className="w-full">
+												<SelectValue placeholder="Select messaging service" />
+											</SelectTrigger>
+										</FormControl>
+										<SelectContent>
+											<SelectItem value="Twilio">Twilio</SelectItem>
+										</SelectContent>
+									</Select>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
+					</div>
+
+					<FormField
+						control={form.control}
+						name="campaignDescription"
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel>Campaign Description</FormLabel>
+								<FormControl>
+									<Textarea
+										placeholder="Describe your messaging campaign in detail"
+										className="min-h-24 resize-none"
+										{...field}
+									/>
+								</FormControl>
+								<FormDescription>
+									Provide a clear description of how you plan to use SMS
+									messaging
+								</FormDescription>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+
+					<div className="space-y-4">
+						<FormLabel>Sample Messages</FormLabel>
+						<FormDescription>
+							Provide three sample messages that represent your typical content
+						</FormDescription>
+
+						<div className="space-y-4">
+							{[0, 1, 2].map((index) => (
+								<FormField
+									key={index}
+									control={form.control}
+									name={`sampleMessages.${index}` as any}
+									render={({ field }) => (
+										<FormItem>
+											<div className="flex items-center gap-2 mb-2">
+												<div className="bg-primary/5 rounded-full w-6 h-6 flex items-center justify-center text-sm font-medium text-primary">
+													{index + 1}
+												</div>
+												<FormLabel className="text-sm font-normal">
+													Sample Message {index + 1}
+												</FormLabel>
+											</div>
+											<FormControl>
+												<Textarea
+													placeholder={`Enter sample message ${index + 1}`}
+													className="resize-none"
+													{...field}
+												/>
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+							))}
+						</div>
+					</div>
+
+					<div className="space-y-4 bg-muted/30 p-4 rounded-lg">
+						<FormLabel>Message Content Includes</FormLabel>
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+							<FormField
+								control={form.control}
+								name="messageContents.includesPhoneNumbers"
+								render={({ field }) => (
+									<FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+										<FormControl>
+											<Checkbox
+												checked={field.value}
+												onCheckedChange={field.onChange}
+											/>
+										</FormControl>
+										<div className="space-y-1 leading-none">
+											<div className="flex items-center">
+												<FormLabel className="font-medium cursor-pointer">
+													Phone Numbers
+												</FormLabel>
+												<PhoneIcon className="h-3.5 w-3.5 ml-1.5 text-muted-foreground" />
+											</div>
+											<FormDescription className="text-xs">
+												Messages will include phone numbers
+											</FormDescription>
+										</div>
+									</FormItem>
+								)}
+							/>
+
+							<FormField
+								control={form.control}
+								name="messageContents.includesLinks"
+								render={({ field }) => (
+									<FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+										<FormControl>
+											<Checkbox
+												checked={field.value}
+												onCheckedChange={field.onChange}
+											/>
+										</FormControl>
+										<div className="space-y-1 leading-none">
+											<div className="flex items-center">
+												<FormLabel className="font-medium cursor-pointer">
+													URLs/Links
+												</FormLabel>
+												<Link className="h-3.5 w-3.5 ml-1.5 text-muted-foreground" />
+											</div>
+											<FormDescription className="text-xs">
+												Messages will include URLs or links
+											</FormDescription>
+										</div>
+									</FormItem>
+								)}
+							/>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div className="bg-card rounded-lg p-5 border shadow-sm">
+				<div className="flex items-start gap-3 mb-5">
+					<div className="bg-primary/10 p-2 rounded-full mt-0.5">
+						<CheckCircle2 className="h-5 w-5 text-primary" />
+					</div>
+					<div>
+						<h3 className="text-base font-medium">Consent Information</h3>
+						<p className="text-sm text-muted-foreground">
+							How you obtain consent from users to send them messages
+						</p>
+					</div>
+				</div>
+
+				<div className="space-y-6">
+					<FormField
+						control={form.control}
+						name="endUserConsent"
+						render={({ field }) => (
+							<FormItem className="space-y-3">
+								<FormLabel>How do you obtain consent?</FormLabel>
+								<FormControl>
+									<RadioGroup
+										onValueChange={field.onChange}
+										defaultValue={field.value}
+										className="flex flex-col space-y-3"
+									>
+										<FormItem className="flex items-center space-x-3 space-y-0 rounded-md border p-4 cursor-pointer data-[state=checked]:border-primary data-[state=checked]:bg-primary/5">
+											<FormControl>
+												<RadioGroupItem value="Website Opt-in" />
+											</FormControl>
+											<div className="space-y-1">
+												<FormLabel className="font-medium cursor-pointer">
+													Website Opt-in
+												</FormLabel>
+												<FormDescription className="text-xs">
+													Users opt-in through a form on our website
+												</FormDescription>
+											</div>
+										</FormItem>
+										<FormItem className="flex items-center space-x-3 space-y-0 rounded-md border p-4 cursor-pointer data-[state=checked]:border-primary data-[state=checked]:bg-primary/5">
+											<FormControl>
+												<RadioGroupItem value="Keyword Opt-in" />
+											</FormControl>
+											<div className="space-y-1">
+												<FormLabel className="font-medium cursor-pointer">
+													Keyword Opt-in
+												</FormLabel>
+												<FormDescription className="text-xs">
+													Users text a keyword to opt-in
+												</FormDescription>
+											</div>
+										</FormItem>
+										<FormItem className="flex items-center space-x-3 space-y-0 rounded-md border p-4 cursor-pointer data-[state=checked]:border-primary data-[state=checked]:bg-primary/5">
+											<FormControl>
+												<RadioGroupItem value="Verbal" />
+											</FormControl>
+											<div className="space-y-1">
+												<FormLabel className="font-medium cursor-pointer">
+													Verbal Consent
+												</FormLabel>
+												<FormDescription className="text-xs">
+													Users provide verbal consent
+												</FormDescription>
+											</div>
+										</FormItem>
+										<FormItem className="flex items-center space-x-3 space-y-0 rounded-md border p-4 cursor-pointer data-[state=checked]:border-primary data-[state=checked]:bg-primary/5">
+											<FormControl>
+												<RadioGroupItem value="Written" />
+											</FormControl>
+											<div className="space-y-1">
+												<FormLabel className="font-medium cursor-pointer">
+													Written Consent
+												</FormLabel>
+												<FormDescription className="text-xs">
+													Users provide written consent
+												</FormDescription>
+											</div>
+										</FormItem>
+									</RadioGroup>
+								</FormControl>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+
+					<FormField
+						control={form.control}
+						name="optInMessage"
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel>Opt-in Message</FormLabel>
+								<FormControl>
+									<Textarea
+										placeholder="Enter the message users see when opting in"
+										className="resize-none"
+										{...field}
+									/>
+								</FormControl>
+								<FormDescription>
+									The exact text users see when they opt-in to receive messages
+								</FormDescription>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+				</div>
+			</div>
+
+			<div className="bg-amber-50 border border-amber-200 rounded-lg p-4 flex items-start gap-3">
+				<AlertTriangle className="h-5 w-5 text-amber-500 mt-0.5 flex-shrink-0" />
+				<div className="space-y-1">
+					<p className="text-sm font-medium text-amber-800">
+						Important Registration Information
 					</p>
-					<p>All information must be accurate to avoid rejection.</p>
-				</AlertDescription>
-			</Alert>
+					<p className="text-xs text-amber-700">
+						By submitting this registration, you confirm that all information
+						provided is accurate and complete. Inaccurate information may result
+						in registration rejection or future compliance issues.
+					</p>
+				</div>
+			</div>
 
-			<div className="flex justify-between">
-				<Button type="button" variant="outline" onClick={handlePreviousStep}>
-					Previous Step
+			<div className="flex justify-between pt-4">
+				<Button
+					type="button"
+					variant="outline"
+					onClick={handlePreviousStep}
+					className="gap-2"
+				>
+					<ArrowLeft className="h-4 w-4" />
+					Back to Business Details
 				</Button>
-				<Button type="submit" disabled={isSubmitting}>
-					Submit Registration
+				<Button
+					type="submit"
+					size="lg"
+					className="gap-2 px-6"
+					disabled={isSubmitting}
+				>
+					{isSubmitting ? (
+						<>Submitting Registration...</>
+					) : (
+						<>
+							Submit Registration
+							<Send className="h-4 w-4" />
+						</>
+					)}
 				</Button>
 			</div>
-		</div>
+		</motion.div>
 	);
 }

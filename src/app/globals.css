@@ -19,33 +19,39 @@
 		--accent: -8 30% 90%;
 		--accent-foreground: 30 5% 15%;
 		--destructive: 0 100% 50%;
-		--destructive-foreground: 30 5% 100%;
-		--border: 30 30% 82%;
-		--input: 30 30% 50%;
+		--destructive-foreground: 0 0% 100%;
+		--border: 30 5% 90%;
+		--input: 30 5% 90%;
 		--ring: 30 0% 0%;
 		--radius: 0.5rem;
 	}
 	.dark {
-		--background: 30 50% 10%;
-		--foreground: 30 5% 100%;
-		--card: 30 50% 10%;
-		--card-foreground: 30 5% 100%;
-		--popover: 30 50% 5%;
-		--popover-foreground: 30 5% 100%;
-		--primary: 30 0% 0%;
-		--primary-foreground: 0 0% 100%;
-		--secondary: 30 30% 20%;
-		--secondary-foreground: 0 0% 100%;
-		--muted: -8 30% 25%;
-		--muted-foreground: 30 5% 65%;
-		--accent: -8 30% 25%;
+		--background: 30 5% 10%;
+		--foreground: 30 5% 95%;
+		--card: 30 5% 15%;
+		--card-foreground: 30 5% 95%;
+		--popover: 30 5% 15%;
+		--popover-foreground: 30 5% 95%;
+		--primary: 30 5% 95%;
+		--primary-foreground: 30 5% 10%;
+		--secondary: 30 5% 20%;
+		--secondary-foreground: 30 5% 95%;
+		--muted: 30 5% 20%;
+		--muted-foreground: 30 5% 60%;
+		--accent: 30 5% 20%;
 		--accent-foreground: 30 5% 95%;
 		--destructive: 0 100% 50%;
-		--destructive-foreground: 30 5% 100%;
-		--border: 30 30% 50%;
-		--input: 30 30% 50%;
-		--ring: 30 0% 0%;
+		--destructive-foreground: 30 5% 95%;
+		--border: 30 5% 20%;
+		--input: 30 5% 20%;
+		--ring: 30 5% 90%;
 		--radius: 0.5rem;
+	}
+	* {
+		@apply border-border;
+	}
+	body {
+		@apply bg-background text-foreground;
 	}
 }
 
@@ -75,24 +81,112 @@ video::-webkit-media-controls-enclosure {
 		transform: translateX(0);
 	}
 	100% {
-		transform: translateX(-50%);
+		transform: translateX(-100%);
 	}
 }
 
 .animate-marquee {
-	animation: marquee 20s linear infinite;
+	animation: marquee 25s linear infinite;
 }
 
 @keyframes float {
-	0%,
-	100% {
-		transform: translateY(0);
+	0% {
+		transform: translateY(0px);
 	}
 	50% {
-		transform: translateY(-6px);
+		transform: translateY(-20px);
+	}
+	100% {
+		transform: translateY(0px);
 	}
 }
 
 .animate-float {
-	animation: float 4s ease-in-out infinite;
+	animation: float 6s ease-in-out infinite;
+}
+
+/* A2P Registration Form Animations */
+@keyframes pulse-border {
+	0% {
+		box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.1);
+	}
+	70% {
+		box-shadow: 0 0 0 6px rgba(0, 0, 0, 0);
+	}
+	100% {
+		box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+	}
+}
+
+.pulse-border {
+	animation: pulse-border 2s infinite;
+}
+
+@keyframes slide-in-right {
+	0% {
+		transform: translateX(20px);
+		opacity: 0;
+	}
+	100% {
+		transform: translateX(0);
+		opacity: 1;
+	}
+}
+
+.slide-in-right {
+	animation: slide-in-right 0.3s ease-out forwards;
+}
+
+@keyframes slide-in-left {
+	0% {
+		transform: translateX(-20px);
+		opacity: 0;
+	}
+	100% {
+		transform: translateX(0);
+		opacity: 1;
+	}
+}
+
+.slide-in-left {
+	animation: slide-in-left 0.3s ease-out forwards;
+}
+
+@keyframes fade-in-up {
+	0% {
+		transform: translateY(10px);
+		opacity: 0;
+	}
+	100% {
+		transform: translateY(0);
+		opacity: 1;
+	}
+}
+
+.fade-in-up {
+	animation: fade-in-up 0.4s ease-out forwards;
+}
+
+/* Form field focus effects */
+.form-field-focus-effect:focus-within {
+	@apply ring-2 ring-primary/20 transition-all duration-300;
+}
+
+/* Radio and checkbox animations */
+@keyframes check-animation {
+	0% {
+		transform: scale(0.8);
+		opacity: 0;
+	}
+	50% {
+		transform: scale(1.1);
+	}
+	100% {
+		transform: scale(1);
+		opacity: 1;
+	}
+}
+
+.check-animation {
+	animation: check-animation 0.3s ease-out forwards;
 }

@@ -14,7 +14,9 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Info } from "lucide-react";
+import { Info, ArrowRight, Building2, DollarSign } from "lucide-react";
+import { motion } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 interface StepOneProps {
 	form: UseFormReturn<z.infer<typeof formSchema>>;
@@ -23,30 +25,67 @@ interface StepOneProps {
 
 export default function StepOne({ form, handleNextStep }: StepOneProps) {
 	return (
-		<div className="space-y-6">
+		<motion.div
+			className="space-y-8"
+			initial={{ opacity: 0 }}
+			animate={{ opacity: 1 }}
+			transition={{ duration: 0.4 }}
+		>
+			<div className="space-y-2">
+				<h2 className="text-xl font-semibold">Business Information</h2>
+				<p className="text-muted-foreground">
+					Let's start with some basic information about your business.
+				</p>
+			</div>
+
 			<FormField
 				control={form.control}
 				name="businessType"
 				render={({ field }) => (
-					<FormItem>
-						<FormLabel>Is your business located in the US/Canada?</FormLabel>
+					<FormItem className="bg-card rounded-lg p-5 border shadow-sm">
+						<div className="flex items-start gap-3 mb-3">
+							<div className="bg-primary/10 p-2 rounded-full mt-0.5">
+								<Building2 className="h-5 w-5 text-primary" />
+							</div>
+							<div>
+								<FormLabel className="text-base">Business Location</FormLabel>
+								<FormDescription>
+									Tell us where your business is primarily located
+								</FormDescription>
+							</div>
+						</div>
 						<FormControl>
 							<RadioGroup
 								onValueChange={field.onChange}
 								defaultValue={field.value}
-								className="flex flex-col space-y-1"
+								className="flex flex-col space-y-3 mt-2"
 							>
-								<FormItem className="flex items-center space-x-3 space-y-0">
+								<FormItem className="flex items-center space-x-3 space-y-0 rounded-md border p-4 cursor-pointer data-[state=checked]:border-primary data-[state=checked]:bg-primary/5">
 									<FormControl>
 										<RadioGroupItem value="US/Canada" />
 									</FormControl>
-									<FormLabel className="font-normal">Yes</FormLabel>
+									<div className="space-y-1">
+										<FormLabel className="font-medium cursor-pointer">
+											Yes, located in US/Canada
+										</FormLabel>
+										<FormDescription className="text-xs">
+											My business is primarily based in the United States or
+											Canada
+										</FormDescription>
+									</div>
 								</FormItem>
-								<FormItem className="flex items-center space-x-3 space-y-0">
+								<FormItem className="flex items-center space-x-3 space-y-0 rounded-md border p-4 cursor-pointer data-[state=checked]:border-primary data-[state=checked]:bg-primary/5">
 									<FormControl>
 										<RadioGroupItem value="Other" />
 									</FormControl>
-									<FormLabel className="font-normal">No</FormLabel>
+									<div className="space-y-1">
+										<FormLabel className="font-medium cursor-pointer">
+											No, located elsewhere
+										</FormLabel>
+										<FormDescription className="text-xs">
+											My business is primarily based outside the US/Canada
+										</FormDescription>
+									</div>
 								</FormItem>
 							</RadioGroup>
 						</FormControl>
@@ -59,27 +98,51 @@ export default function StepOne({ form, handleNextStep }: StepOneProps) {
 				control={form.control}
 				name="hasEIN"
 				render={({ field }) => (
-					<FormItem className="space-y-3">
-						<FormLabel>
-							Do you have an Employer Identification Number (EIN)?
-						</FormLabel>
+					<FormItem className="bg-card rounded-lg p-5 border shadow-sm">
+						<div className="flex items-start gap-3 mb-3">
+							<div className="bg-primary/10 p-2 rounded-full mt-0.5">
+								<DollarSign className="h-5 w-5 text-primary" />
+							</div>
+							<div>
+								<FormLabel className="text-base">Tax Identification</FormLabel>
+								<FormDescription>
+									Employer Identification Number (EIN) information
+								</FormDescription>
+							</div>
+						</div>
 						<FormControl>
 							<RadioGroup
 								onValueChange={(value) => field.onChange(value === "true")}
 								defaultValue={field.value ? "true" : "false"}
-								className="flex flex-col space-y-1"
+								className="flex flex-col space-y-3 mt-2"
 							>
-								<FormItem className="flex items-center space-x-3 space-y-0">
+								<FormItem className="flex items-center space-x-3 space-y-0 rounded-md border p-4 cursor-pointer data-[state=checked]:border-primary data-[state=checked]:bg-primary/5">
 									<FormControl>
 										<RadioGroupItem value="true" />
 									</FormControl>
-									<FormLabel className="font-normal">Yes</FormLabel>
+									<div className="space-y-1">
+										<FormLabel className="font-medium cursor-pointer">
+											Yes, I have an EIN
+										</FormLabel>
+										<FormDescription className="text-xs">
+											My business has been assigned an Employer Identification
+											Number
+										</FormDescription>
+									</div>
 								</FormItem>
-								<FormItem className="flex items-center space-x-3 space-y-0">
+								<FormItem className="flex items-center space-x-3 space-y-0 rounded-md border p-4 cursor-pointer data-[state=checked]:border-primary data-[state=checked]:bg-primary/5">
 									<FormControl>
 										<RadioGroupItem value="false" />
 									</FormControl>
-									<FormLabel className="font-normal">No</FormLabel>
+									<div className="space-y-1">
+										<FormLabel className="font-medium cursor-pointer">
+											No, I don't have an EIN
+										</FormLabel>
+										<FormDescription className="text-xs">
+											My business does not have an Employer Identification
+											Number
+										</FormDescription>
+									</div>
 								</FormItem>
 							</RadioGroup>
 						</FormControl>
@@ -89,29 +152,55 @@ export default function StepOne({ form, handleNextStep }: StepOneProps) {
 			/>
 
 			{form.watch("hasEIN") && (
-				<FormField
-					control={form.control}
-					name="ein"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>Employer Identification Number (EIN)</FormLabel>
-							<FormControl>
-								<Input placeholder="XX-XXXXXXX" {...field} />
-							</FormControl>
-							<FormDescription>
-								Enter your 9-digit EIN in the format XX-XXXXXXX
-							</FormDescription>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
+				<motion.div
+					initial={{ opacity: 0, y: 10 }}
+					animate={{ opacity: 1, y: 0 }}
+					transition={{ duration: 0.3 }}
+				>
+					<FormField
+						control={form.control}
+						name="ein"
+						render={({ field }) => (
+							<FormItem className="bg-card rounded-lg p-5 border shadow-sm">
+								<div className="flex items-start gap-3 mb-3">
+									<div className="bg-primary/10 p-2 rounded-full mt-0.5">
+										<Info className="h-5 w-5 text-primary" />
+									</div>
+									<div>
+										<FormLabel className="text-base">EIN Details</FormLabel>
+										<FormDescription>
+											Enter your 9-digit Employer Identification Number
+										</FormDescription>
+									</div>
+								</div>
+								<FormControl>
+									<Input
+										placeholder="XX-XXXXXXX"
+										{...field}
+										className="mt-2 font-mono"
+									/>
+								</FormControl>
+								<FormDescription className="mt-2 text-xs">
+									Format: XX-XXXXXXX (e.g., 12-3456789)
+								</FormDescription>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+				</motion.div>
 			)}
 
-			<div className="flex justify-end">
-				<Button type="button" onClick={handleNextStep}>
-					Next Step
+			<div className="flex justify-end pt-4">
+				<Button
+					type="button"
+					onClick={handleNextStep}
+					size="lg"
+					className="gap-2 px-6"
+				>
+					Continue to Business Details
+					<ArrowRight className="h-4 w-4" />
 				</Button>
 			</div>
-		</div>
+		</motion.div>
 	);
 }
