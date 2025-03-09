@@ -7,6 +7,7 @@ import {
 	CardDescription,
 	CardHeader,
 	CardTitle,
+	CardFooter,
 } from "@/components/ui/card";
 import {
 	Form,
@@ -26,10 +27,9 @@ import * as z from "zod";
 import { Switch } from "@/components/ui/switch";
 import { Response } from "@/interfaces/response";
 import { TwilioCredentials } from "@/interfaces/twilio";
-import { MessageSquareText, KeyRound, Phone, Plus } from "lucide-react";
+import { Phone, CheckCircle2, AlertCircle, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { useEffect, useState } from "react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import A2PRegistrationForm from "./a2pRegistration";
 
@@ -40,7 +40,6 @@ const twilioSchema = z.object({
 
 export default function TwilioSettings() {
 	const { toast } = useToast();
-	const [showManualSetup, setShowManualSetup] = useState(false);
 
 	const {
 		data: twilioSettings,
@@ -149,20 +148,93 @@ export default function TwilioSettings() {
 				)}
 
 				{!hasPhoneNumber ? (
-					<Alert>
-						<Phone className="h-4 w-4" />
-						<AlertTitle>No Phone Number</AlertTitle>
-						<AlertDescription>
-							You need to generate a phone number to send SMS messages.
-						</AlertDescription>
-						<Button
-							className="mt-2"
-							onClick={handleGeneratePhoneNumber}
-							loading={isGenerating}
-						>
-							Generate Phone Number
-						</Button>
-					</Alert>
+					<Card className="border-2 border-dashed">
+						<CardHeader className="pb-3">
+							<div className="flex items-center gap-2">
+								<div className="bg-primary/10 p-2 rounded-full">
+									<Phone className="h-5 w-5 text-primary" />
+								</div>
+								<CardTitle>Set Up SMS Messaging</CardTitle>
+							</div>
+							<CardDescription className="pt-2">
+								Generate a phone number to start sending SMS messages to your
+								contacts
+							</CardDescription>
+						</CardHeader>
+						<CardContent className="pb-2">
+							<div className="space-y-4">
+								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+									<div className="flex items-start gap-2 p-3 rounded-lg bg-muted/50">
+										<CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+										<div>
+											<h4 className="font-medium text-sm">
+												Automated SMS Responses
+											</h4>
+											<p className="text-sm text-muted-foreground">
+												Send automatic responses to form submissions
+											</p>
+										</div>
+									</div>
+									<div className="flex items-start gap-2 p-3 rounded-lg bg-muted/50">
+										<CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+										<div>
+											<h4 className="font-medium text-sm">
+												Two-Way Conversations
+											</h4>
+											<p className="text-sm text-muted-foreground">
+												Engage with leads through text messaging
+											</p>
+										</div>
+									</div>
+									<div className="flex items-start gap-2 p-3 rounded-lg bg-muted/50">
+										<CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+										<div>
+											<h4 className="font-medium text-sm">
+												SMS Follow-up Sequences
+											</h4>
+											<p className="text-sm text-muted-foreground">
+												Create automated follow-up sequences
+											</p>
+										</div>
+									</div>
+									<div className="flex items-start gap-2 p-3 rounded-lg bg-muted/50">
+										<CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+										<div>
+											<h4 className="font-medium text-sm">US-Based Number</h4>
+											<p className="text-sm text-muted-foreground">
+												Get a dedicated US phone number for your business
+											</p>
+										</div>
+									</div>
+								</div>
+
+								<div className="bg-amber-50 border border-amber-200 rounded-lg p-3 flex items-start gap-2">
+									<AlertCircle className="h-5 w-5 text-amber-600 mt-0.5 flex-shrink-0" />
+									<div>
+										<p className="text-sm font-medium text-amber-800">
+											What happens when you generate a number?
+										</p>
+										<p className="text-sm text-amber-700">
+											We'll create a Twilio subaccount and purchase a phone
+											number for you. This is a one-time setup that enables all
+											SMS features in your account.
+										</p>
+									</div>
+								</div>
+							</div>
+						</CardContent>
+						<CardFooter className="flex justify-end pt-2">
+							<Button
+								onClick={handleGeneratePhoneNumber}
+								loading={isGenerating}
+								className="gap-2"
+								size="lg"
+							>
+								Generate Phone Number
+								<ArrowRight className="h-4 w-4" />
+							</Button>
+						</CardFooter>
+					</Card>
 				) : (
 					<Form {...form}>
 						<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
