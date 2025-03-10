@@ -163,6 +163,14 @@ export default function StatusList({
 	const handleDeleteStatus = () => {
 		if (!deleteStatusId) return;
 
+		// Show a confirmation toast with more details
+		toast({
+			title: "Deleting status",
+			description:
+				"Any contacts using this status will have their status removed.",
+			variant: "default",
+		});
+
 		deleteStatus.mutate({
 			params: { id: deleteStatusId },
 			body: undefined,
@@ -411,7 +419,11 @@ export default function StatusList({
 						<AlertDialogTitle>Are you sure?</AlertDialogTitle>
 						<AlertDialogDescription>
 							This action cannot be undone. This will permanently delete the
-							status and remove it from all contacts that are using it.
+							status.
+							<p className="mt-2 font-medium text-destructive">
+								Important: Any contacts currently using this status will have
+								their status removed.
+							</p>
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
