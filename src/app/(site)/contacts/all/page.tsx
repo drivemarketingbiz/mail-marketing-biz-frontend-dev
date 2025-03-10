@@ -8,7 +8,13 @@ import { DataTable } from "@/components/dataTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Eye, Mail, MessageSquare, MoreHorizontal } from "lucide-react";
+import {
+	Eye,
+	Mail,
+	MessageSquare,
+	MoreHorizontal,
+	TagIcon,
+} from "lucide-react";
 import {
 	Select,
 	SelectContent,
@@ -291,7 +297,19 @@ export default function AllContacts() {
 
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
-			<PageHeader title="All Contacts" backButton />
+			<div className="w-full flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+				<PageHeader title="All Contacts" backButton className="mb-0" />
+				<Link href="/contacts/status-management">
+					<Button
+						variant="outline"
+						size="sm"
+						className="flex items-center gap-2"
+					>
+						<TagIcon className="h-4 w-4" />
+						Status Management
+					</Button>
+				</Link>
+			</div>
 
 			<DataTable
 				title={`Total Contacts: ${totalContacts}`}
