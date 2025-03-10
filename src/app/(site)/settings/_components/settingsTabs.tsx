@@ -13,6 +13,7 @@ import SettingsForm from "../form";
 import TwilioSettings from "./twilioSettings";
 import GoogleCalendarSettings from "./googleCalendarSettings";
 import SignInLinkSettings from "./signInLinkSettings";
+import NotificationSettings from "./notificationSettings";
 import {
 	UserCog,
 	MessageSquare,
@@ -22,6 +23,7 @@ import {
 	FileSpreadsheet,
 	Sparkles,
 	ExternalLink,
+	Bell,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -68,6 +70,12 @@ function SettingsTabsContent() {
 			label: "SMS",
 			icon: <MessageSquare className="h-4 w-4" />,
 			description: "Configure SMS settings and A2P 10DLC registration",
+		},
+		{
+			id: "notifications",
+			label: "Notifications",
+			icon: <Bell className="h-4 w-4" />,
+			description: "Manage your notification preferences",
 		},
 		{
 			id: "integrations",
@@ -167,6 +175,8 @@ function SettingsTabsContent() {
 				)}
 
 				{activeTab === "sms" && <TwilioSettings />}
+
+				{activeTab === "notifications" && <NotificationSettings />}
 
 				{activeTab === "integrations" && (
 					<div className="space-y-8">

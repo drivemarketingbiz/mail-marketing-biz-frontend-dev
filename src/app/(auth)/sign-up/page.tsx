@@ -38,6 +38,7 @@ const signUpSchema = z.object({
 	fullName: z.string().min(2, "Full name must be at least 2 characters"),
 	email: z.string().email("Invalid email address"),
 	password: z.string().min(8, "Password must be at least 8 characters"),
+	phoneNumber: z.string().optional(),
 	agreeTerms: z.boolean().refine((val) => val === true, {
 		message: "You must agree to the terms and conditions",
 	}),
@@ -53,6 +54,7 @@ export default function SignUp() {
 			fullName: "",
 			email: "",
 			password: "",
+			phoneNumber: "",
 			agreeTerms: false,
 		},
 	});
@@ -122,6 +124,7 @@ export default function SignUp() {
 				...values,
 				firstName: values.fullName.split(" ")[0],
 				lastName: values.fullName.split(" ")[1],
+				phoneNumber: values.phoneNumber,
 			},
 		});
 	}
@@ -167,6 +170,19 @@ export default function SignUp() {
 									<FormLabel>Email</FormLabel>
 									<FormControl>
 										<Input placeholder="john@example.com" {...field} />
+									</FormControl>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
+						<FormField
+							control={form.control}
+							name="phoneNumber"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel>Phone Number (optional)</FormLabel>
+									<FormControl>
+										<Input placeholder="+1 (555) 123-4567" {...field} />
 									</FormControl>
 									<FormMessage />
 								</FormItem>

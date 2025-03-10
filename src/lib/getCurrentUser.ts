@@ -5,6 +5,8 @@ export interface User {
    firstName: string;
    lastName: string;
    picture: string;
+   phoneNumber?: string;
+   receiveLeadSmsNotifications: boolean;
    activeSubscriptionId: string | null;
    lastLoginAt: string;
    emailVerifiedAt: string;
