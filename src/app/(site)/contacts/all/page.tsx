@@ -300,11 +300,7 @@ export default function AllContacts() {
 			<div className="w-full flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
 				<PageHeader title="All Contacts" backButton className="mb-0" />
 				<Link href="/contacts/status-management">
-					<Button
-						variant="outline"
-						size="sm"
-						className="flex items-center gap-2"
-					>
+					<Button size="sm" className="flex items-center gap-2">
 						<TagIcon className="h-4 w-4" />
 						Status Management
 					</Button>
