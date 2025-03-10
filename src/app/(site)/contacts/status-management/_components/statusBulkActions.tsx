@@ -64,10 +64,22 @@ export default function StatusBulkActions({
 			toast({
 				title: "Bulk update successful",
 				description: `Updated status for ${data.data.updatedCount} contacts.`,
+				variant: "default",
 			});
 			setSelectedContactLists([]);
+			setSourceStatus(null);
+			setTargetStatus(null);
 		},
 		onError: (error) => {
+			const errorMessage =
+				error.response?.data?.meta?.errors?.[0] ||
+				"Failed to update contacts. Please try again.";
+
+			toast({
+				title: "Bulk update failed",
+				description: errorMessage,
+				variant: "destructive",
+			});
 			showErrorToast(error);
 		},
 	});
@@ -82,7 +94,7 @@ export default function StatusBulkActions({
 			return;
 		}
 
-		if (!targetStatus || targetStatus === "placeholder") {
+		if (!targetStatus) {
 			toast({
 				title: "No target status selected",
 				description: "Please select a target status.",
@@ -90,6 +102,12 @@ export default function StatusBulkActions({
 			});
 			return;
 		}
+
+		// Show confirmation toast
+		toast({
+			title: "Processing bulk update",
+			description: "Updating contacts status. This may take a moment...",
+		});
 
 		bulkUpdateStatus.mutate({
 			params: {},
