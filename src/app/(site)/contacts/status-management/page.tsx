@@ -18,7 +18,13 @@ import StatusList from "./_components/statusList";
 import StatusStats from "./_components/statusStats";
 import StatusUsage from "./_components/statusUsage";
 import StatusBulkActions from "./_components/statusBulkActions";
-import { RefreshCw } from "lucide-react";
+import {
+	RefreshCw,
+	BarChart3,
+	PieChart,
+	ListChecks,
+	Settings,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function StatusManagement() {
@@ -80,12 +86,15 @@ export default function StatusManagement() {
 				</Button>
 			</div>
 
-			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
+			<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full">
 				{/* Left column - Status Management */}
-				<div className="lg:col-span-1 space-y-6">
+				<div className="lg:col-span-4 space-y-6">
 					<Card>
 						<CardHeader>
-							<CardTitle>Status Management</CardTitle>
+							<CardTitle className="flex items-center gap-2">
+								<Settings className="h-5 w-5" />
+								Status Management
+							</CardTitle>
 							<CardDescription>
 								Create, edit, and manage contact statuses
 							</CardDescription>
@@ -101,45 +110,56 @@ export default function StatusManagement() {
 				</div>
 
 				{/* Right column - Statistics and Bulk Actions */}
-				<div className="lg:col-span-2 space-y-6">
-					{/* Status Statistics */}
-					<Card>
-						<CardHeader>
-							<CardTitle>Status Statistics</CardTitle>
-							<CardDescription>
-								View usage statistics for each status across your contacts
-							</CardDescription>
-						</CardHeader>
-						<CardContent className="space-y-6">
-							<StatusStats
-								statuses={statusesResponse?.data || []}
-								stats={statusStatsResponse?.data || []}
-								isLoading={isLoadingStatuses || isLoadingStats}
-							/>
-						</CardContent>
-					</Card>
+				<div className="lg:col-span-8 space-y-6">
+					<div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+						{/* Status Statistics */}
+						<Card className="overflow-hidden">
+							<CardHeader className="pb-2">
+								<CardTitle className="flex items-center gap-2">
+									<BarChart3 className="h-5 w-5" />
+									Status Statistics
+								</CardTitle>
+								<CardDescription>
+									View usage statistics for each status across your contacts
+								</CardDescription>
+							</CardHeader>
+							<CardContent className="overflow-auto max-h-[500px] pb-6">
+								<StatusStats
+									statuses={statusesResponse?.data || []}
+									stats={statusStatsResponse?.data || []}
+									isLoading={isLoadingStatuses || isLoadingStats}
+								/>
+							</CardContent>
+						</Card>
 
-					{/* Status Distribution */}
-					<Card>
-						<CardHeader>
-							<CardTitle>Status Distribution</CardTitle>
-							<CardDescription>
-								Visual breakdown of your contacts by status
-							</CardDescription>
-						</CardHeader>
-						<CardContent>
-							<StatusUsage
-								statuses={statusesResponse?.data || []}
-								stats={statusStatsResponse?.data || []}
-								isLoading={isLoadingStatuses || isLoadingStats}
-							/>
-						</CardContent>
-					</Card>
+						{/* Status Distribution */}
+						<Card className="overflow-hidden">
+							<CardHeader className="pb-2">
+								<CardTitle className="flex items-center gap-2">
+									<PieChart className="h-5 w-5" />
+									Status Distribution
+								</CardTitle>
+								<CardDescription>
+									Visual breakdown of your contacts by status
+								</CardDescription>
+							</CardHeader>
+							<CardContent className="overflow-auto max-h-[500px] pb-6">
+								<StatusUsage
+									statuses={statusesResponse?.data || []}
+									stats={statusStatsResponse?.data || []}
+									isLoading={isLoadingStatuses || isLoadingStats}
+								/>
+							</CardContent>
+						</Card>
+					</div>
 
 					{/* Bulk Actions */}
 					<Card>
 						<CardHeader>
-							<CardTitle>Bulk Status Actions</CardTitle>
+							<CardTitle className="flex items-center gap-2">
+								<ListChecks className="h-5 w-5" />
+								Bulk Status Actions
+							</CardTitle>
 							<CardDescription>
 								Apply status changes to multiple contacts at once
 							</CardDescription>

@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { ContactStatus } from "@/interfaces/contact";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
-import { cn } from "@/lib/utils";
+import { ArrowUpIcon, ArrowDownIcon, MinusIcon } from "lucide-react";
 
 interface StatusStatsProps {
 	statuses: ContactStatus[];
@@ -92,39 +92,80 @@ export default function StatusStats({
 		);
 	}
 
-	return (
-		<div className="space-y-4">
-			{statusData.map((status) => (
-				<div key={status.id} className="space-y-1.5">
-					<div className="flex items-center justify-between">
-						<div className="flex items-center gap-2">
-							<div
-								className="w-3 h-3 rounded-full"
-								style={{ backgroundColor: status.color }}
-							/>
-							<h4 className="text-sm font-medium">{status.name}</h4>
-						</div>
-						<div className="flex items-center gap-2">
-							<span className="text-xs text-muted-foreground">
-								{status.count} contacts
-							</span>
-							<span className="text-xs font-medium bg-muted px-1.5 py-0.5 rounded-full">
-								{status.percentage}%
-							</span>
-						</div>
-					</div>
+	// Calculate the highest count for visual comparison
+	const highestCount = Math.max(...statusData.map((status) => status.count));
 
-					<Progress
-						value={status.percentage}
-						className="h-2"
-						style={
-							{
-								"--progress-foreground": status.color,
-							} as React.CSSProperties
-						}
-					/>
-				</div>
-			))}
+	return (
+		<div className="space-y-6">
+			{/* Total contacts summary */}
+			<div className="bg-muted/50 rounded-lg p-4 text-center">
+				<h3 className="text-lg font-medium">Total Contacts</h3>
+				<p className="text-3xl font-bold mt-1">
+					{totalContacts.toLocaleString()}
+				</p>
+			</div>
+
+			{/* Status breakdown */}
+			<div className="space-y-4">
+				{statusData.map((status) => (
+					<div
+						key={status.id}
+						className="bg-background border rounded-lg p-4 transition-all hover:shadow-md"
+					>
+						<div className="flex items-center justify-between mb-2">
+							<div className="flex items-center gap-2">
+								<div
+									className="w-4 h-4 rounded-full"
+									style={{ backgroundColor: status.color }}
+								/>
+								<h4 className="font-medium">{status.name}</h4>
+							</div>
+							<div className="flex items-center gap-2">
+								<span className="text-sm font-medium bg-muted px-2 py-1 rounded-full">
+									{status.percentage}%
+								</span>
+							</div>
+						</div>
+
+						<div className="flex items-center gap-4 mb-2">
+							<span className="text-2xl font-bold">
+								{status.count.toLocaleString()}
+							</span>
+							<div className="text-xs text-muted-foreground">contacts</div>
+
+							{/* Visual indicator of proportion compared to highest */}
+							<div className="ml-auto flex items-center gap-1">
+								{status.count === highestCount ? (
+									<span className="text-xs text-primary font-medium flex items-center">
+										<ArrowUpIcon className="h-3 w-3 mr-1" />
+										Highest
+									</span>
+								) : status.count < highestCount * 0.1 ? (
+									<span className="text-xs text-muted-foreground flex items-center">
+										<ArrowDownIcon className="h-3 w-3 mr-1" />
+										Low
+									</span>
+								) : (
+									<span className="text-xs text-muted-foreground flex items-center">
+										<MinusIcon className="h-3 w-3 mr-1" />
+										Medium
+									</span>
+								)}
+							</div>
+						</div>
+
+						<Progress
+							value={status.percentage}
+							className="h-2"
+							style={
+								{
+									"--progress-foreground": status.color,
+								} as React.CSSProperties
+							}
+						/>
+					</div>
+				))}
+			</div>
 		</div>
 	);
 }
