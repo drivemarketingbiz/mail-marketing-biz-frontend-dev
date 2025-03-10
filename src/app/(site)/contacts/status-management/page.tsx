@@ -109,47 +109,45 @@ export default function StatusManagement() {
 
 				{/* Right column - Statistics and Bulk Actions */}
 				<div className="lg:col-span-8 space-y-6">
-					<div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-						{/* Status Statistics */}
-						<Card className="overflow-hidden">
-							<CardHeader className="pb-2">
-								<CardTitle className="flex items-center gap-2">
-									<BarChart3 className="h-5 w-5" />
-									Status Statistics
-								</CardTitle>
-								<CardDescription>
-									View usage statistics for each status across your contacts
-								</CardDescription>
-							</CardHeader>
-							<CardContent className="overflow-auto max-h-[500px] pb-6">
-								<StatusStats
-									statuses={statusesResponse?.data || []}
-									stats={statusStatsResponse?.data || []}
-									isLoading={isLoadingStatuses || isLoadingStats}
-								/>
-							</CardContent>
-						</Card>
+					{/* Status Distribution */}
+					<Card className="overflow-hidden">
+						<CardHeader className="pb-2">
+							<CardTitle className="flex items-center gap-2">
+								<PieChart className="h-5 w-5" />
+								Status Distribution
+							</CardTitle>
+							<CardDescription>
+								Visual breakdown of your contacts by status
+							</CardDescription>
+						</CardHeader>
+						<CardContent className="overflow-auto max-h-[500px] pb-6">
+							<StatusUsage
+								statuses={statusesResponse?.data || []}
+								stats={statusStatsResponse?.data || []}
+								isLoading={isLoadingStatuses || isLoadingStats}
+							/>
+						</CardContent>
+					</Card>
 
-						{/* Status Distribution */}
-						<Card className="overflow-hidden">
-							<CardHeader className="pb-2">
-								<CardTitle className="flex items-center gap-2">
-									<PieChart className="h-5 w-5" />
-									Status Distribution
-								</CardTitle>
-								<CardDescription>
-									Visual breakdown of your contacts by status
-								</CardDescription>
-							</CardHeader>
-							<CardContent className="overflow-auto max-h-[500px] pb-6">
-								<StatusUsage
-									statuses={statusesResponse?.data || []}
-									stats={statusStatsResponse?.data || []}
-									isLoading={isLoadingStatuses || isLoadingStats}
-								/>
-							</CardContent>
-						</Card>
-					</div>
+					{/* Status Statistics */}
+					<Card className="overflow-hidden">
+						<CardHeader className="pb-2">
+							<CardTitle className="flex items-center gap-2">
+								<BarChart3 className="h-5 w-5" />
+								Status Statistics
+							</CardTitle>
+							<CardDescription>
+								View usage statistics for each status across your contacts
+							</CardDescription>
+						</CardHeader>
+						<CardContent className="overflow-auto max-h-[500px] pb-6">
+							<StatusStats
+								statuses={statusesResponse?.data || []}
+								stats={statusStatsResponse?.data || []}
+								isLoading={isLoadingStatuses || isLoadingStats}
+							/>
+						</CardContent>
+					</Card>
 
 					{/* Bulk Actions */}
 					<Card>
