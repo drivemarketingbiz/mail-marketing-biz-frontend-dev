@@ -36,6 +36,57 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { Check, Edit, Loader2, Plus, RefreshCw, Trash2, X } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import {
+	Form,
+	FormControl,
+	FormDescription,
+	FormField,
+	FormItem,
+	FormLabel,
+	FormMessage,
+} from "@/components/ui/form";
+import {
+	Popover,
+	PopoverContent,
+	PopoverTrigger,
+} from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+
+// Define the form schema with Zod
+const statusFormSchema = z.object({
+	name: z
+		.string()
+		.min(1, "Status name is required")
+		.max(50, "Status name must be less than 50 characters"),
+	color: z
+		.string()
+		.regex(
+			/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/,
+			"Please provide a valid hex color code"
+		),
+});
+
+// Type for the form values
+type StatusFormValues = z.infer<typeof statusFormSchema>;
+
+// Predefined colors for quick selection
+const predefinedColors = [
+	"#ef4444", // Red
+	"#f97316", // Orange
+	"#f59e0b", // Amber
+	"#84cc16", // Lime
+	"#10b981", // Emerald
+	"#06b6d4", // Cyan
+	"#3b82f6", // Blue
+	"#8b5cf6", // Violet
+	"#d946ef", // Fuchsia
+	"#ec4899", // Pink
+	"#6b7280", // Gray
+	"#000000", // Black
+];
 
 interface StatusListProps {
 	statuses: ContactStatus[];
@@ -51,14 +102,28 @@ export default function StatusList({
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 	const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-	const [newStatusName, setNewStatusName] = useState("");
-	const [newStatusColor, setNewStatusColor] = useState("#3498db");
 	const [editStatusId, setEditStatusId] = useState<string | null>(null);
-	const [editStatusName, setEditStatusName] = useState("");
-	const [editStatusColor, setEditStatusColor] = useState("");
 	const [deleteStatusId, setDeleteStatusId] = useState<string | null>(null);
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
+
+	// Initialize React Hook Form
+	const form = useForm<StatusFormValues>({
+		resolver: zodResolver(statusFormSchema),
+		defaultValues: {
+			name: "",
+			color: "#3b82f6", // Default blue color
+		},
+	});
+
+	// Initialize edit form
+	const editForm = useForm<StatusFormValues>({
+		resolver: zodResolver(statusFormSchema),
+		defaultValues: {
+			name: "",
+			color: "",
+		},
+	});
 
 	// Create new status
 	const createStatus = useApiMutation<
@@ -71,8 +136,7 @@ export default function StatusList({
 				description: "New status has been created successfully.",
 			});
 			setIsAddDialogOpen(false);
-			setNewStatusName("");
-			setNewStatusColor("#3498db");
+			form.reset();
 			onRefresh();
 		},
 		onError: (error) => {
@@ -93,8 +157,6 @@ export default function StatusList({
 			});
 			setIsEditDialogOpen(false);
 			setEditStatusId(null);
-			setEditStatusName("");
-			setEditStatusColor("");
 			onRefresh();
 		},
 		onError: (error) => {
@@ -122,40 +184,24 @@ export default function StatusList({
 		}
 	);
 
-	const handleAddStatus = () => {
-		if (!newStatusName.trim()) {
-			toast({
-				title: "Invalid name",
-				description: "Please enter a valid name for the status.",
-				variant: "destructive",
-			});
-			return;
-		}
-
+	const handleAddStatus = (values: StatusFormValues) => {
 		createStatus.mutate({
 			params: {},
 			body: {
-				name: newStatusName.trim(),
-				color: newStatusColor,
+				name: values.name.trim(),
+				color: values.color,
 			},
 		});
 	};
 
-	const handleEditStatus = () => {
-		if (!editStatusId || !editStatusName.trim()) {
-			toast({
-				title: "Invalid data",
-				description: "Please enter a valid name for the status.",
-				variant: "destructive",
-			});
-			return;
-		}
+	const handleEditStatus = (values: StatusFormValues) => {
+		if (!editStatusId) return;
 
 		updateStatus.mutate({
 			params: { id: editStatusId },
 			body: {
-				name: editStatusName.trim(),
-				color: editStatusColor,
+				name: values.name.trim(),
+				color: values.color,
 			},
 		});
 	};
@@ -179,8 +225,10 @@ export default function StatusList({
 
 	const openEditDialog = (status: ContactStatus) => {
 		setEditStatusId(status.id);
-		setEditStatusName(status.name);
-		setEditStatusColor(status.color);
+		editForm.reset({
+			name: status.name,
+			color: status.color,
+		});
 		setIsEditDialogOpen(true);
 	};
 
@@ -281,131 +329,274 @@ export default function StatusList({
 
 			{/* Add Status Dialog */}
 			<Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-				<DialogContent>
-					<DialogHeader>
+				<DialogContent className="sm:max-w-[425px]">
+					<DialogHeader className="pb-0">
 						<DialogTitle>Add New Status</DialogTitle>
 						<DialogDescription>
 							Create a new status for your contacts. Statuses help you track the
 							progress of your contacts.
 						</DialogDescription>
 					</DialogHeader>
-					<div className="grid gap-4 py-4">
-						<div className="grid gap-2">
-							<label htmlFor="name" className="text-sm font-medium">
-								Status Name
-							</label>
-							<Input
-								id="name"
-								value={newStatusName}
-								onChange={(e) => setNewStatusName(e.target.value)}
-								placeholder="e.g., Lead, Customer, Prospect"
-								disabled={createStatus.isPending}
-							/>
-						</div>
-						<div className="grid gap-2">
-							<label htmlFor="color" className="text-sm font-medium">
-								Status Color
-							</label>
-							<div className="flex items-center gap-3">
-								<input
-									type="color"
-									id="color"
-									value={newStatusColor}
-									onChange={(e) => setNewStatusColor(e.target.value)}
-									className="w-10 h-10 p-0 border-0 rounded"
-									disabled={createStatus.isPending}
-								/>
-								<span className="text-sm text-muted-foreground">
-									Choose a color to represent this status
-								</span>
-							</div>
-						</div>
-					</div>
-					<DialogFooter>
-						<Button
-							variant="outline"
-							onClick={() => setIsAddDialogOpen(false)}
-							disabled={createStatus.isPending}
+
+					<Form {...form}>
+						<form
+							onSubmit={form.handleSubmit(handleAddStatus)}
+							className="space-y-6"
 						>
-							Cancel
-						</Button>
-						<Button onClick={handleAddStatus} disabled={createStatus.isPending}>
-							{createStatus.isPending ? (
-								<>
-									<Loader2 className="mr-2 h-4 w-4 animate-spin" />
-									Creating...
-								</>
-							) : (
-								<>Create Status</>
-							)}
-						</Button>
-					</DialogFooter>
+							<FormField
+								control={form.control}
+								name="name"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Status Name</FormLabel>
+										<FormControl>
+											<Input
+												placeholder="e.g., Lead, Customer, Prospect"
+												{...field}
+												disabled={createStatus.isPending}
+											/>
+										</FormControl>
+										<FormDescription>
+											Enter a descriptive name for this status.
+										</FormDescription>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+
+							<FormField
+								control={form.control}
+								name="color"
+								render={({ field }) => (
+									<FormItem className="flex flex-col">
+										<FormLabel>Status Color</FormLabel>
+										<div className="flex items-center gap-2">
+											<Popover>
+												<PopoverTrigger asChild>
+													<Button
+														type="button"
+														variant="outline"
+														className={cn(
+															"w-[40px] h-[40px] p-0 rounded-md",
+															!field.value && "text-muted-foreground"
+														)}
+														style={{ backgroundColor: field.value }}
+														disabled={createStatus.isPending}
+													>
+														<span className="sr-only">Open color picker</span>
+													</Button>
+												</PopoverTrigger>
+												<PopoverContent className="w-64">
+													<div className="grid grid-cols-6 gap-2">
+														{predefinedColors.map((color) => (
+															<div
+																key={color}
+																className="w-8 h-8 rounded-md cursor-pointer border border-muted hover:scale-110 transition-transform"
+																style={{ backgroundColor: color }}
+																onClick={() =>
+																	form.setValue("color", color, {
+																		shouldValidate: true,
+																	})
+																}
+															/>
+														))}
+													</div>
+													<div className="flex items-center gap-2 mt-4">
+														<FormControl>
+															<Input
+																{...field}
+																type="text"
+																placeholder="#000000"
+																className="flex-1"
+															/>
+														</FormControl>
+														<FormControl>
+															<Input
+																type="color"
+																value={field.value}
+																onChange={(e) =>
+																	form.setValue("color", e.target.value, {
+																		shouldValidate: true,
+																	})
+																}
+																className="w-10 h-10 p-0 border-0"
+															/>
+														</FormControl>
+													</div>
+												</PopoverContent>
+											</Popover>
+											<FormControl>
+												<Input
+													{...field}
+													placeholder="#000000"
+													className="flex-1"
+													disabled={createStatus.isPending}
+												/>
+											</FormControl>
+										</div>
+										<FormDescription>
+											Choose a color to represent this status.
+										</FormDescription>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+
+							<DialogFooter>
+								<Button
+									variant="outline"
+									type="button"
+									onClick={() => setIsAddDialogOpen(false)}
+									disabled={createStatus.isPending}
+								>
+									Cancel
+								</Button>
+								<Button type="submit" disabled={createStatus.isPending}>
+									{createStatus.isPending ? (
+										<>
+											<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+											Creating...
+										</>
+									) : (
+										"Create Status"
+									)}
+								</Button>
+							</DialogFooter>
+						</form>
+					</Form>
 				</DialogContent>
 			</Dialog>
 
 			{/* Edit Status Dialog */}
 			<Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-				<DialogContent>
+				<DialogContent className="sm:max-w-[425px]">
 					<DialogHeader>
 						<DialogTitle>Edit Status</DialogTitle>
 						<DialogDescription>
 							Update the name and color of this status.
 						</DialogDescription>
 					</DialogHeader>
-					<div className="grid gap-4 py-4">
-						<div className="grid gap-2">
-							<label htmlFor="edit-name" className="text-sm font-medium">
-								Status Name
-							</label>
-							<Input
-								id="edit-name"
-								value={editStatusName}
-								onChange={(e) => setEditStatusName(e.target.value)}
-								placeholder="Status name"
-								disabled={updateStatus.isPending}
+
+					<Form {...editForm}>
+						<form
+							onSubmit={editForm.handleSubmit(handleEditStatus)}
+							className="space-y-6"
+						>
+							<FormField
+								control={editForm.control}
+								name="name"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Status Name</FormLabel>
+										<FormControl>
+											<Input
+												placeholder="Status name"
+												{...field}
+												disabled={updateStatus.isPending}
+											/>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
 							/>
-						</div>
-						<div className="grid gap-2">
-							<label htmlFor="edit-color" className="text-sm font-medium">
-								Status Color
-							</label>
-							<div className="flex items-center gap-3">
-								<input
-									type="color"
-									id="edit-color"
-									value={editStatusColor}
-									onChange={(e) => setEditStatusColor(e.target.value)}
-									className="w-10 h-10 p-0 border-0 rounded"
+
+							<FormField
+								control={editForm.control}
+								name="color"
+								render={({ field }) => (
+									<FormItem className="flex flex-col">
+										<FormLabel>Status Color</FormLabel>
+										<div className="flex items-center gap-2">
+											<Popover>
+												<PopoverTrigger asChild>
+													<Button
+														type="button"
+														variant="outline"
+														className={cn(
+															"w-[40px] h-[40px] p-0 rounded-md",
+															!field.value && "text-muted-foreground"
+														)}
+														style={{ backgroundColor: field.value }}
+														disabled={updateStatus.isPending}
+													>
+														<span className="sr-only">Open color picker</span>
+													</Button>
+												</PopoverTrigger>
+												<PopoverContent className="w-64">
+													<div className="grid grid-cols-6 gap-2">
+														{predefinedColors.map((color) => (
+															<div
+																key={color}
+																className="w-8 h-8 rounded-md cursor-pointer border border-muted hover:scale-110 transition-transform"
+																style={{ backgroundColor: color }}
+																onClick={() =>
+																	editForm.setValue("color", color, {
+																		shouldValidate: true,
+																	})
+																}
+															/>
+														))}
+													</div>
+													<div className="flex items-center gap-2 mt-4">
+														<FormControl>
+															<Input
+																{...field}
+																type="text"
+																placeholder="#000000"
+																className="flex-1"
+															/>
+														</FormControl>
+														<FormControl>
+															<Input
+																type="color"
+																value={field.value}
+																onChange={(e) =>
+																	editForm.setValue("color", e.target.value, {
+																		shouldValidate: true,
+																	})
+																}
+																className="w-10 h-10 p-0 border-0"
+															/>
+														</FormControl>
+													</div>
+												</PopoverContent>
+											</Popover>
+											<FormControl>
+												<Input
+													{...field}
+													placeholder="#000000"
+													className="flex-1"
+													disabled={updateStatus.isPending}
+												/>
+											</FormControl>
+										</div>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+
+							<DialogFooter>
+								<Button
+									variant="outline"
+									type="button"
+									onClick={() => setIsEditDialogOpen(false)}
 									disabled={updateStatus.isPending}
-								/>
-								<span className="text-sm text-muted-foreground">
-									Choose a color to represent this status
-								</span>
-							</div>
-						</div>
-					</div>
-					<DialogFooter>
-						<Button
-							variant="outline"
-							onClick={() => setIsEditDialogOpen(false)}
-							disabled={updateStatus.isPending}
-						>
-							Cancel
-						</Button>
-						<Button
-							onClick={handleEditStatus}
-							disabled={updateStatus.isPending}
-						>
-							{updateStatus.isPending ? (
-								<>
-									<Loader2 className="mr-2 h-4 w-4 animate-spin" />
-									Updating...
-								</>
-							) : (
-								<>Update Status</>
-							)}
-						</Button>
-					</DialogFooter>
+								>
+									Cancel
+								</Button>
+								<Button type="submit" disabled={updateStatus.isPending}>
+									{updateStatus.isPending ? (
+										<>
+											<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+											Updating...
+										</>
+									) : (
+										"Update Status"
+									)}
+								</Button>
+							</DialogFooter>
+						</form>
+					</Form>
 				</DialogContent>
 			</Dialog>
 

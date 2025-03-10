@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useApiQuery, useApiMutation } from "@/hooks/useApi";
+import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { ContactStatus } from "@/interfaces/contact";
 import PageHeader from "@/components/pageheader";
@@ -29,7 +28,6 @@ import { Button } from "@/components/ui/button";
 
 export default function StatusManagement() {
 	const { toast } = useToast();
-	const showErrorToast = useErrorToast();
 
 	// Fetch all statuses
 	const {
