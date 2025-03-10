@@ -44,7 +44,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import CSVUploadDialog from "../_components/csvUploadDialog";
 import { IoCloudUploadOutline, IoCloudDownloadOutline } from "react-icons/io5";
 import Link from "next/link";
@@ -52,6 +52,8 @@ import { formatDate, convertUsernamesToCsv } from "@/lib/utils";
 import EmailDialog from "../_components/email-dialog";
 import SmsDialog from "../_components/sms-dialog";
 import { Contact as ContactDialogType } from "@/interfaces/contact";
+import { StatusDropdown } from "../_components/status-dropdown";
+import { ContactStatus } from "@/interfaces/contact";
 
 // Add new interface for contact list details
 interface ContactList {
@@ -277,6 +279,23 @@ export default function ContactDetails() {
 		window.URL.revokeObjectURL(url);
 	};
 
+	const handleStatusChange = useCallback(
+		(contactId: string, newStatus: ContactStatus | null) => {
+			// Update the contact in the UI
+			if (contact?.data) {
+				const updatedContacts = contact.data.contacts.map((c) =>
+					c.id === contactId
+						? ({ ...c, status: newStatus || undefined } as any)
+						: c
+				);
+
+				// Update the contact list data
+				contact.data.contacts = updatedContacts;
+			}
+		},
+		[contact]
+	);
+
 	const columns: ColumnDef<Contact>[] = [
 		{
 			accessorKey: "name",
@@ -336,8 +355,26 @@ export default function ContactDetails() {
 			},
 		},
 		{
-			accessorKey: "isVerified",
+			accessorKey: "status",
 			header: "Status",
+			cell: ({ row }) => {
+				const contact = row.original;
+				return (
+					<div className="w-[150px]">
+						<StatusDropdown
+							contactId={contact.id}
+							currentStatus={(contact as any).status}
+							onStatusChange={(newStatus) =>
+								handleStatusChange(contact.id, newStatus)
+							}
+						/>
+					</div>
+				);
+			},
+		},
+		{
+			accessorKey: "isVerified",
+			header: "Verification",
 			cell: ({ row }) => (
 				<Badge variant={row.original.isVerified ? "default" : "secondary"}>
 					{row.original.isVerified ? "Verified" : "Not Verified"}
