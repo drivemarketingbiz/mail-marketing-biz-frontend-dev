@@ -90,7 +90,7 @@ export default function ResetPassword() {
 
 	if (!token) {
 		return (
-			<div className="min-h-screen bg-[#EFFDE0] flex items-center justify-center">
+			<div className="min-h-screen bg-primary/5 flex items-center justify-center">
 				<div className="bg-white p-8 rounded-lg shadow-sm max-w-md w-full">
 					<h1 className="text-2xl font-bold text-red-500 mb-4">
 						Invalid Reset Link
@@ -108,7 +108,7 @@ export default function ResetPassword() {
 	}
 
 	return (
-		<div className="min-h-screen bg-[#EFFDE0] flex flex-col lg:flex-row">
+		<div className="min-h-screen bg-primary/5 flex flex-col lg:flex-row">
 			<div className="lg:w-1/3 p-8 lg:p-16 flex flex-col justify-center items-center">
 				<div className="w-full max-w-md">
 					<Link href="/" className="block mb-4">
@@ -204,7 +204,7 @@ export default function ResetPassword() {
 					</Link>
 				</p>
 			</div>
-			<div className="lg:w-2/3 bg-[#DEF4C6] p-8 lg:p-16 flex flex-col justify-center items-center relative">
+			<div className="lg:w-2/3 bg-primary/10 p-8 lg:p-16 flex flex-col justify-center items-center relative">
 				<Image
 					src="/images/logo.png"
 					height={400}

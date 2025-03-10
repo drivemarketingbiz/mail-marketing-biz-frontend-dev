@@ -251,7 +251,7 @@ export default function SignUp() {
 					</Link>
 				</p>
 			</div>
-			<div className="lg:w-2/3 bg-orange-200 p-8 lg:p-16 flex flex-col justify-center items-center">
+			<div className="lg:w-2/3 bg-primary/10 p-8 lg:p-16 flex flex-col justify-center items-center">
 				<div className="max-w-md">
 					<h2 className="text-3xl font-semibold mb-8 text-primary">
 						Why choose {siteConfig.name}?
@@ -259,7 +259,7 @@ export default function SignUp() {
 					{features.map((feature, index) => (
 						<div key={index} className="flex items-start space-x-3 mb-6">
 							<div className="mt-1">
-								<CheckIcon className="h-5 w-5 text-orange-600" />
+								<CheckIcon className="h-5 w-5 text-primary" />
 							</div>
 							<div>
 								<h3 className="font-semibold text-lg">{feature.title}</h3>

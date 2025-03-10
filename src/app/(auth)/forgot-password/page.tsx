@@ -94,7 +94,7 @@ export default function ForgotPassword() {
 					</form>
 				</Form>
 			</div>
-			<div className="lg:w-2/3 bg-orange-200 p-8 lg:p-16 flex flex-col justify-center items-center relative">
+			<div className="lg:w-2/3 bg-primary/10 p-8 lg:p-16 flex flex-col justify-center items-center relative">
 				<Image
 					src="/images/logo.png"
 					height={400}
