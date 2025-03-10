@@ -4,11 +4,28 @@ import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Send, MessageSquare } from "lucide-react";
+import {
+	Send,
+	MessageSquare,
+	Archive,
+	ArchiveRestore,
+	Loader2,
+} from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Message } from "../types";
 import { ClipLoader } from "react-spinners";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+	AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface ChatInterfaceProps {
 	messages: Message[];
@@ -17,6 +34,9 @@ interface ChatInterfaceProps {
 	submitterEmail: string | undefined;
 	isSending?: boolean;
 	isLoadingMessages?: boolean;
+	onArchive?: () => void;
+	isArchived?: boolean;
+	isArchiving?: boolean;
 }
 
 export function ChatInterface({
@@ -26,8 +46,12 @@ export function ChatInterface({
 	submitterEmail,
 	isSending = false,
 	isLoadingMessages = false,
+	onArchive,
+	isArchived = false,
+	isArchiving = false,
 }: ChatInterfaceProps) {
 	const [newMessage, setNewMessage] = useState("");
+	const [isAlertOpen, setIsAlertOpen] = useState(false);
 
 	const handleSendMessage = () => {
 		if (newMessage.trim() && !isSending) {
@@ -43,19 +67,81 @@ export function ChatInterface({
 		}
 	};
 
+	const handleArchiveAction = () => {
+		if (onArchive) {
+			onArchive();
+			setIsAlertOpen(false);
+		}
+	};
+
 	return (
 		<Card className="flex h-full w-full flex-col">
 			<div className="border-b p-4">
-				<div className="flex items-center gap-2">
-					<Avatar className="h-8 w-8">
-						<AvatarFallback>{submitterName?.slice(0, 2)}</AvatarFallback>
-					</Avatar>
-					<div>
-						<h2 className="font-semibold">{submitterName}</h2>
-						{submitterEmail && (
-							<p className="text-sm text-muted-foreground">{submitterEmail}</p>
-						)}
+				<div className="flex items-center justify-between">
+					<div className="flex items-center gap-2">
+						<Avatar className="h-8 w-8">
+							<AvatarFallback>{submitterName?.slice(0, 2)}</AvatarFallback>
+						</Avatar>
+						<div>
+							<h2 className="font-semibold">{submitterName}</h2>
+							{submitterEmail && (
+								<p className="text-sm text-muted-foreground">
+									{submitterEmail}
+								</p>
+							)}
+						</div>
 					</div>
+					{onArchive && (
+						<AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+							<AlertDialogTrigger asChild>
+								<Button
+									variant="outline"
+									size="sm"
+									className="flex items-center"
+									disabled={isArchiving}
+								>
+									{isArchiving ? (
+										<>
+											<Loader2 className="h-4 w-4 mr-2 animate-spin" />
+											<span>
+												{isArchived ? "Unarchiving..." : "Archiving..."}
+											</span>
+										</>
+									) : isArchived ? (
+										<>
+											<ArchiveRestore className="h-4 w-4 mr-2" />
+											<span>Unarchive</span>
+										</>
+									) : (
+										<>
+											<Archive className="h-4 w-4 mr-2" />
+											<span>Archive</span>
+										</>
+									)}
+								</Button>
+							</AlertDialogTrigger>
+							<AlertDialogContent>
+								<AlertDialogHeader>
+									<AlertDialogTitle>
+										{isArchived
+											? "Unarchive Conversation"
+											: "Archive Conversation"}
+									</AlertDialogTitle>
+									<AlertDialogDescription>
+										{isArchived
+											? "Are you sure you want to unarchive this conversation? It will be moved back to your active conversations list."
+											: "Are you sure you want to archive this conversation? It will be removed from your active conversations list."}
+									</AlertDialogDescription>
+								</AlertDialogHeader>
+								<AlertDialogFooter>
+									<AlertDialogCancel>Cancel</AlertDialogCancel>
+									<AlertDialogAction onClick={handleArchiveAction}>
+										{isArchived ? "Unarchive" : "Archive"}
+									</AlertDialogAction>
+								</AlertDialogFooter>
+							</AlertDialogContent>
+						</AlertDialog>
+					)}
 				</div>
 			</div>
 			<div className="flex-1 overflow-y-auto p-4">

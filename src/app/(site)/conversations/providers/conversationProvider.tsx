@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useReducer, useEffect } from "react";
-import { ConversationState, Message, Conversation } from "../types";
+import { Message, Conversation } from "../types";
 import { useApiQuery, useApiMutation } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { useErrorToast } from "@/hooks/useErrorToast";
@@ -12,12 +12,29 @@ interface ConversationProviderProps {
 	initialConversationId?: string;
 }
 
+export interface ConversationState {
+	conversations: Conversation[];
+	archivedConversations: Conversation[];
+	activeConversation: string | null;
+	messages: Record<string, Message[]>;
+	isLoading: boolean;
+	isLoadingArchived: boolean;
+	isLoadingMessages: boolean;
+	isArchiving: boolean;
+	isUnarchiving: boolean;
+	error: string | null;
+}
+
 const initialState: ConversationState = {
 	conversations: [],
+	archivedConversations: [],
 	activeConversation: null,
 	messages: {},
 	isLoading: false,
+	isLoadingArchived: false,
 	isLoadingMessages: false,
+	isArchiving: false,
+	isUnarchiving: false,
 	error: null,
 };
 
@@ -28,13 +45,19 @@ type Action =
 			payload: { conversationId: string; message: Message };
 	  }
 	| { type: "SET_LOADING"; payload: boolean }
+	| { type: "SET_LOADING_ARCHIVED"; payload: boolean }
 	| { type: "SET_LOADING_MESSAGES"; payload: boolean }
+	| { type: "SET_ARCHIVING"; payload: boolean }
+	| { type: "SET_UNARCHIVING"; payload: boolean }
 	| { type: "SET_ERROR"; payload: string | null }
 	| { type: "SET_CONVERSATIONS"; payload: Conversation[] }
+	| { type: "SET_ARCHIVED_CONVERSATIONS"; payload: Conversation[] }
 	| {
 			type: "SET_MESSAGES";
 			payload: { conversationId: string; messages: Message[] };
-	  };
+	  }
+	| { type: "ARCHIVE_CONVERSATION"; payload: string }
+	| { type: "UNARCHIVE_CONVERSATION"; payload: string };
 
 function conversationReducer(
 	state: ConversationState,
@@ -67,12 +90,20 @@ function conversationReducer(
 			};
 		case "SET_LOADING":
 			return { ...state, isLoading: action.payload };
+		case "SET_LOADING_ARCHIVED":
+			return { ...state, isLoadingArchived: action.payload };
 		case "SET_LOADING_MESSAGES":
 			return { ...state, isLoadingMessages: action.payload };
+		case "SET_ARCHIVING":
+			return { ...state, isArchiving: action.payload };
+		case "SET_UNARCHIVING":
+			return { ...state, isUnarchiving: action.payload };
 		case "SET_ERROR":
 			return { ...state, error: action.payload };
 		case "SET_CONVERSATIONS":
 			return { ...state, conversations: action.payload };
+		case "SET_ARCHIVED_CONVERSATIONS":
+			return { ...state, archivedConversations: action.payload };
 		case "SET_MESSAGES":
 			return {
 				...state,
@@ -91,6 +122,57 @@ function conversationReducer(
 						),
 				},
 			};
+		case "ARCHIVE_CONVERSATION":
+			// If the archived conversation is the active one, clear the active conversation
+			const newActiveConversation =
+				state.activeConversation === action.payload
+					? null
+					: state.activeConversation;
+
+			// Find the conversation being archived
+			const conversationToArchive = state.conversations.find(
+				(conv) => conv.id === action.payload
+			);
+
+			if (!conversationToArchive) {
+				return state;
+			}
+
+			// Filter out the archived conversation from the active list
+			return {
+				...state,
+				activeConversation: newActiveConversation,
+				conversations: state.conversations.filter(
+					(conv) => conv.id !== action.payload
+				),
+				// Add the archived conversation to the archived list
+				archivedConversations: [
+					...state.archivedConversations,
+					{ ...conversationToArchive, isActive: false },
+				],
+			};
+		case "UNARCHIVE_CONVERSATION":
+			// Find the conversation being unarchived
+			const conversationToUnarchive = state.archivedConversations.find(
+				(conv) => conv.id === action.payload
+			);
+
+			if (!conversationToUnarchive) {
+				return state;
+			}
+
+			// Filter out the unarchived conversation from the archived list
+			return {
+				...state,
+				archivedConversations: state.archivedConversations.filter(
+					(conv) => conv.id !== action.payload
+				),
+				// Add the unarchived conversation to the active list
+				conversations: [
+					...state.conversations,
+					{ ...conversationToUnarchive, isActive: true },
+				],
+			};
 		default:
 			return state;
 	}
@@ -101,6 +183,15 @@ const ConversationContext = createContext<
 			state: ConversationState;
 			dispatch: React.Dispatch<Action>;
 			sendMessage: (message: string) => void;
+			archiveConversation: (
+				conversationId: string,
+				onSuccess?: () => void
+			) => Promise<void>;
+			unarchiveConversation: (
+				conversationId: string,
+				onSuccess?: () => void
+			) => Promise<void>;
+			loadArchivedConversations: () => void;
 			isSendingMessage: boolean;
 	  }
 	| undefined
@@ -122,11 +213,26 @@ export function ConversationProvider({
 		subscribeToUserConversations,
 	} = useWebSocket();
 
-	const { data: conversations, isFetching: isFetchingConversations } =
-		useApiQuery<Response<Conversation[]>>(
-			["conversations"],
-			"/sms/conversations"
-		);
+	const {
+		data: conversations,
+		isFetching: isFetchingConversations,
+		refetch: refetchConversations,
+	} = useApiQuery<Response<Conversation[]>>(
+		["conversations"],
+		"/sms/conversations"
+	);
+
+	const {
+		data: archivedConversations,
+		isFetching: isFetchingArchivedConversations,
+		refetch: refetchArchivedConversations,
+	} = useApiQuery<Response<Conversation[]>>(
+		["archivedConversations"],
+		"/sms/conversations/archived",
+		{
+			enabled: !!initialConversationId, // Enable fetching archived conversations if we have an initialConversationId
+		}
+	);
 
 	const {
 		data: conversationMessages,
@@ -163,6 +269,40 @@ export function ConversationProvider({
 				},
 			}
 		);
+
+	const { mutate: archiveConversationMutation } = useApiMutation<
+		Response<any>,
+		null,
+		{ id: string }
+	>((params) => `/sms/conversations/${params.id}/archive`, "POST", {
+		onSuccess: () => {
+			// Refetch both active and archived conversations to ensure lists are up to date
+			refetchConversations();
+			refetchArchivedConversations();
+			dispatch({ type: "SET_ARCHIVING", payload: false });
+		},
+		onError: (error) => {
+			dispatch({ type: "SET_ARCHIVING", payload: false });
+			showErrorToast(error);
+		},
+	});
+
+	const { mutate: unarchiveConversationMutation } = useApiMutation<
+		Response<any>,
+		null,
+		{ id: string }
+	>((params) => `/sms/conversations/${params.id}/unarchive`, "POST", {
+		onSuccess: () => {
+			// Refetch both active and archived conversations to ensure lists are up to date
+			refetchConversations();
+			refetchArchivedConversations();
+			dispatch({ type: "SET_UNARCHIVING", payload: false });
+		},
+		onError: (error) => {
+			dispatch({ type: "SET_UNARCHIVING", payload: false });
+			showErrorToast(error);
+		},
+	});
 
 	// Subscribe to WebSocket events
 	useEffect(() => {
@@ -233,18 +373,46 @@ export function ConversationProvider({
 		if (conversations?.data) {
 			dispatch({ type: "SET_CONVERSATIONS", payload: conversations.data });
 
-			// If we have an initialConversationId, validate it exists
+			// If we have an initialConversationId, check if it exists in active conversations
 			if (
 				initialConversationId &&
-				!conversations.data.find((c) => c.id === initialConversationId)
+				conversations.data.find((c) => c.id === initialConversationId)
 			) {
+				// Conversation found in active conversations, no need to check archived
+				dispatch({ type: "SET_ERROR", payload: null });
+			}
+		}
+	}, [conversations, initialConversationId]);
+
+	useEffect(() => {
+		if (archivedConversations?.data) {
+			dispatch({
+				type: "SET_ARCHIVED_CONVERSATIONS",
+				payload: archivedConversations.data,
+			});
+
+			// If we have an initialConversationId and it wasn't found in active conversations,
+			// check if it exists in archived conversations
+			if (
+				initialConversationId &&
+				!conversations?.data?.find((c) => c.id === initialConversationId) &&
+				archivedConversations.data.find((c) => c.id === initialConversationId)
+			) {
+				// Conversation found in archived conversations
+				dispatch({ type: "SET_ERROR", payload: null });
+			} else if (
+				initialConversationId &&
+				!conversations?.data?.find((c) => c.id === initialConversationId) &&
+				!archivedConversations.data.find((c) => c.id === initialConversationId)
+			) {
+				// Conversation not found in either active or archived conversations
 				dispatch({
 					type: "SET_ERROR",
 					payload: "Conversation not found",
 				});
 			}
 		}
-	}, [conversations, initialConversationId]);
+	}, [archivedConversations, initialConversationId, conversations?.data]);
 
 	useEffect(() => {
 		if (conversationMessages?.data && state.activeConversation) {
@@ -297,9 +465,91 @@ export function ConversationProvider({
 		});
 	};
 
+	const archiveConversation = async (
+		conversationId: string,
+		onSuccess?: () => void
+	): Promise<void> => {
+		// Set loading state
+		dispatch({ type: "SET_ARCHIVING", payload: true });
+
+		try {
+			// Call the API to archive the conversation
+			await new Promise<void>((resolve, reject) => {
+				archiveConversationMutation(
+					{
+						params: { id: conversationId },
+						body: null,
+					},
+					{
+						onSuccess: () => resolve(),
+						onError: (error) => reject(error),
+					}
+				);
+			});
+
+			// Clear active conversation if it's the one being archived
+			if (state.activeConversation === conversationId) {
+				dispatch({ type: "SET_ACTIVE_CONVERSATION", payload: null });
+			}
+
+			// Call the onSuccess callback if provided
+			if (onSuccess) {
+				onSuccess();
+			}
+		} catch (error) {
+			console.error("Error archiving conversation:", error);
+		}
+	};
+
+	const unarchiveConversation = async (
+		conversationId: string,
+		onSuccess?: () => void
+	): Promise<void> => {
+		// Set loading state
+		dispatch({ type: "SET_UNARCHIVING", payload: true });
+
+		try {
+			// Call the API to unarchive the conversation
+			await new Promise<void>((resolve, reject) => {
+				unarchiveConversationMutation(
+					{
+						params: { id: conversationId },
+						body: null,
+					},
+					{
+						onSuccess: () => resolve(),
+						onError: (error) => reject(error),
+					}
+				);
+			});
+
+			// Call the onSuccess callback if provided
+			if (onSuccess) {
+				onSuccess();
+			}
+		} catch (error) {
+			console.error("Error unarchiving conversation:", error);
+		}
+	};
+
+	const loadArchivedConversations = () => {
+		dispatch({ type: "SET_LOADING_ARCHIVED", payload: true });
+		refetchArchivedConversations().finally(() => {
+			dispatch({ type: "SET_LOADING_ARCHIVED", payload: false });
+		});
+	};
+
 	return (
 		<ConversationContext.Provider
-			value={{ state, dispatch, sendMessage, isSendingMessage }}
+			value={{
+				state,
+				dispatch,
+				sendMessage,
+				archiveConversation,
+				unarchiveConversation,
+				loadArchivedConversations,
+				isSendingMessage,
+			}}
 		>
 			{children}
 		</ConversationContext.Provider>

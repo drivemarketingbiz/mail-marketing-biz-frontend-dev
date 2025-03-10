@@ -3,10 +3,12 @@
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
-import { Search, MessageSquare } from "lucide-react";
+import { Search, MessageSquare, Archive } from "lucide-react";
 import { useState, useMemo } from "react";
 import { Conversation } from "../types";
 import { extractNameFromFields, extractEmailFromFields } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 interface ConversationsListProps {
 	conversations: Conversation[];
@@ -48,6 +50,17 @@ export function ConversationsList({
 						value={searchQuery}
 						onChange={(e) => setSearchQuery(e.target.value)}
 					/>
+				</div>
+				<div className="mt-3">
+					<Link href="/conversations/archived" className="w-full">
+						<Button
+							variant="outline"
+							className="w-full flex items-center justify-center"
+						>
+							<Archive className="h-4 w-4 mr-2" />
+							<span>View Archived</span>
+						</Button>
+					</Link>
 				</div>
 			</div>
 			<div className="flex-1 overflow-y-auto p-4">

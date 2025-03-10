@@ -11,7 +11,8 @@ import { extractNameFromFields, extractEmailFromFields } from "@/lib/utils";
 
 export default function ConversationsContent() {
 	const router = useRouter();
-	const { state, sendMessage, isSendingMessage } = useConversation();
+	const { state, sendMessage, isSendingMessage, archiveConversation } =
+		useConversation();
 	const activeConversation = state.activeConversation
 		? state.conversations.find((conv) => conv.id === state.activeConversation)
 		: null;
@@ -48,6 +49,14 @@ export default function ConversationsContent() {
 		router.push(`/conversations/${id}`);
 	};
 
+	const handleArchiveConversation = async () => {
+		if (state.activeConversation) {
+			await archiveConversation(state.activeConversation, () => {
+				router.push("/conversations");
+			});
+		}
+	};
+
 	return (
 		<div className="grid h-[calc(100vh-12rem)] grid-cols-12 gap-4 w-full">
 			<div className="col-span-3 overflow-y-auto">
@@ -70,6 +79,8 @@ export default function ConversationsContent() {
 						)}
 						isSending={isSendingMessage}
 						isLoadingMessages={state.isLoadingMessages}
+						onArchive={handleArchiveConversation}
+						isArchiving={state.isArchiving}
 					/>
 				) : (
 					<div className="flex flex-col items-center justify-center h-full">
