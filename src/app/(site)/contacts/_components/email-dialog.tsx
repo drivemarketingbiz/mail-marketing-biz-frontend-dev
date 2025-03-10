@@ -178,7 +178,7 @@ export default function EmailDialog({
 						Send an email to {contact?.email || "this contact"}.
 					</DialogDescription>
 				</DialogHeader>
-				<div className="space-y-4 py-4">
+				<div className="space-y-4">
 					{emailConnectionsResponse?.data &&
 					emailConnectionsResponse.data.length > 0 ? (
 						<div className="grid grid-cols-1 gap-2">

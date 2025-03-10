@@ -27,7 +27,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Divide, MoreHorizontal, Mail, MessageSquare } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -40,10 +40,8 @@ import { Input } from "@/components/ui/input";
 import { IoCloudUploadOutline } from "react-icons/io5";
 import CSVUploadDialog from "./csvUploadDialog";
 import { FaListUl } from "react-icons/fa";
-import EmailDialog from "./email-dialog";
-import SmsDialog from "./sms-dialog";
 
-interface Contact {
+interface ContactList {
 	id: string;
 	name: string;
 	totalCount: number;
@@ -54,13 +52,14 @@ interface Contact {
 
 export function ContactsTable() {
 	const [status, setStatus] = useState("all");
-	const [contactToDelete, setContactToDelete] = useState<Contact | null>(null);
-	const [editingContact, setEditingContact] = useState<Contact | null>(null);
+	const [contactToDelete, setContactToDelete] = useState<ContactList | null>(
+		null
+	);
+	const [editingContact, setEditingContact] = useState<ContactList | null>(
+		null
+	);
 	const [newName, setNewName] = useState("");
 	const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
-	const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
-	const [isSmsDialogOpen, setIsSmsDialogOpen] = useState(false);
-	const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
@@ -68,14 +67,14 @@ export function ContactsTable() {
 		data: contactsSummary,
 		isFetching,
 		refetch,
-	} = useApiQuery<Response<Contact[]>>(
+	} = useApiQuery<Response<ContactList[]>>(
 		["contacts-summary"],
 		"/contacts/summary"
 	);
 
-	const { mutate: deleteContact, isPending: isDeleting } = useApiMutation<
-		unknown,
-		{},
+	const { mutate: deleteContactMutate, isPending: isDeleting } = useApiMutation<
+		Response<void>,
+		void,
 		{ id: string }
 	>((params) => `/contacts/${params.id}`, "DELETE", {
 		onSuccess: () => {
@@ -83,6 +82,7 @@ export function ContactsTable() {
 				title: "Contact list deleted",
 				description: "The contact list has been deleted successfully.",
 			});
+			setContactToDelete(null);
 			refetch();
 		},
 		onError: (error) => {
@@ -90,8 +90,8 @@ export function ContactsTable() {
 		},
 	});
 
-	const { mutate: updateContact, isPending: isUpdating } = useApiMutation<
-		unknown,
+	const { mutate: updateContactMutate, isPending: isUpdating } = useApiMutation<
+		Response<ContactList>,
 		{ name: string },
 		{ id: string }
 	>((params) => `/contacts/${params.id}`, "PATCH", {
@@ -101,6 +101,7 @@ export function ContactsTable() {
 				description: "The contact list has been updated successfully.",
 			});
 			setEditingContact(null);
+			setNewName("");
 			refetch();
 		},
 		onError: (error) => {
@@ -109,13 +110,15 @@ export function ContactsTable() {
 	});
 
 	const handleDeleteConfirm = () => {
-		if (contactToDelete) {
-			deleteContact({ params: { id: contactToDelete.id }, body: {} });
-			setContactToDelete(null);
-		}
+		if (!contactToDelete) return;
+
+		deleteContactMutate({
+			params: { id: contactToDelete.id },
+			body: undefined,
+		});
 	};
 
-	const handleUpdateName = (contact: Contact) => {
+	const handleUpdateName = (contact: ContactList) => {
 		if (!newName.trim()) {
 			toast({
 				title: "Invalid name",
@@ -125,7 +128,7 @@ export function ContactsTable() {
 			return;
 		}
 
-		updateContact({
+		updateContactMutate({
 			params: { id: contact.id },
 			body: { name: newName.trim() },
 		});
@@ -136,7 +139,7 @@ export function ContactsTable() {
 		return text.slice(0, maxLength) + "...";
 	};
 
-	const columns: ColumnDef<Contact>[] = [
+	const columns: ColumnDef<ContactList>[] = [
 		{
 			accessorKey: "name",
 			header: "Name",
@@ -242,28 +245,6 @@ export function ContactsTable() {
 							</Link>
 							<DropdownMenuSeparator />
 							<DropdownMenuItem
-								onClick={() => {
-									setSelectedContact(contact);
-									setIsEmailDialogOpen(true);
-								}}
-								className="flex items-center gap-2"
-							>
-								<Mail className="h-4 w-4" />
-								Send Email
-							</DropdownMenuItem>
-							<DropdownMenuItem
-								onClick={() => {
-									setSelectedContact(contact);
-									setIsSmsDialogOpen(true);
-								}}
-								className="flex items-center gap-2"
-								disabled={!contact.phoneNumber}
-							>
-								<MessageSquare className="h-4 w-4" />
-								Send SMS
-							</DropdownMenuItem>
-							<DropdownMenuSeparator />
-							<DropdownMenuItem
 								onClick={() => setContactToDelete(contact)}
 								className="text-destructive"
 							>
@@ -276,7 +257,7 @@ export function ContactsTable() {
 		},
 	];
 
-	const filteredData = contactsSummary?.data.filter((contact: Contact) =>
+	const filteredData = contactsSummary?.data.filter((contact: ContactList) =>
 		status.toLowerCase() === "all"
 			? true
 			: contact.status.toLowerCase() === status.toLowerCase()
@@ -347,6 +328,7 @@ export function ContactsTable() {
 					<AlertDialogFooter>
 						<AlertDialogCancel>Cancel</AlertDialogCancel>
 						<AlertDialogAction
+							className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
 							onClick={handleDeleteConfirm}
 							disabled={isDeleting}
 						>
@@ -355,16 +337,6 @@ export function ContactsTable() {
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
-			<EmailDialog
-				isOpen={isEmailDialogOpen}
-				onClose={() => setIsEmailDialogOpen(false)}
-				contact={selectedContact}
-			/>
-			<SmsDialog
-				isOpen={isSmsDialogOpen}
-				onClose={() => setIsSmsDialogOpen(false)}
-				contact={selectedContact}
-			/>
 		</>
 	);
 }
