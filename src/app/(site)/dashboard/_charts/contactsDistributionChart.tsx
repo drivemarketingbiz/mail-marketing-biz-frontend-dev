@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { PlusIcon } from "lucide-react";
 
-const COLORS = ["#1C7C54", "#B1CF5F"];
+const COLORS = ["#1d8fff", "#90c4ff"];
 
 interface Distribution {
 	verified: number;

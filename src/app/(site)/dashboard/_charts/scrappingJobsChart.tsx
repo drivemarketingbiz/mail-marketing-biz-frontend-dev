@@ -129,7 +129,7 @@ const ScrapingJobsChart = () => {
 									yAxisId="right"
 									orientation="right"
 									tick={{ fontSize: 12 }}
-									stroke="#72BF78"
+									stroke="hsl(var(--primary))"
 								/>
 								<Tooltip
 									contentStyle={{

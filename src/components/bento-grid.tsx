@@ -32,7 +32,7 @@ export const BentoGridItem = ({
 	return (
 		<div
 			className={cn(
-				"group/bento flex flex-col justify-between space-y-4 rounded-lg border text-primary bg-[#DEF4C6] p-4 shadow-none shadow-input transition duration-200",
+				"group/bento flex flex-col justify-between space-y-4 rounded-lg border text-primary bg-secondary p-4 shadow-none shadow-input transition duration-200",
 				className
 			)}
 		>

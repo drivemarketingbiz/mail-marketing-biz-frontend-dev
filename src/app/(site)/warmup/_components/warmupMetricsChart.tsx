@@ -40,7 +40,7 @@ export default function WarmupMetricsChart({ data }: WarmupMetricsChartProps) {
 					<YAxis
 						yAxisId="right"
 						orientation="right"
-						stroke="#72BF78"
+						stroke="hsl(var(--primary))"
 						domain={[0, 10]}
 						tickFormatter={(value) => `${value}`}
 					/>
@@ -68,7 +68,7 @@ export default function WarmupMetricsChart({ data }: WarmupMetricsChartProps) {
 						type="monotone"
 						dataKey="emailsOpened"
 						name="Emails Opened"
-						stroke="#72BF78"
+						stroke="#90c4ff"
 						strokeWidth={2}
 						dot={false}
 					/>

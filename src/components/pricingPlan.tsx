@@ -53,11 +53,11 @@ const PricingPlan: React.FC<PricingPlanProps> = ({
 		<div className="w-full flex flex-col items-start gap-6">
 			<div
 				className={`flex flex-col items-start gap-4 p-5 border rounded-lg w-full min-h-[350px] ${
-					popular ? "bg-primary text-white" : "bg-[#DEF4C6]"
+					popular ? "bg-primary text-primary-foreground" : "bg-secondary"
 				}`}
 			>
-				<div className="w-10 h-10 rounded-md bg-[#C3FF93] flex items-center justify-center">
-					<LightningBoltIcon className="text-black w-4 h-4" />
+				<div className="w-10 h-10 rounded-md bg-accent flex items-center justify-center">
+					<LightningBoltIcon className="text-accent-foreground w-4 h-4" />
 				</div>
 				<p className="text-lg font-medium">{name}</p>
 				<div className="flex items-center gap-2">
@@ -71,8 +71,8 @@ const PricingPlan: React.FC<PricingPlanProps> = ({
 				<button
 					className={`px-4 py-2 rounded-full border w-full font-semibold mt-auto flex items-center justify-center gap-2 transition-all duration-300 ${
 						popular
-							? "bg-[#C3FF93] text-black hover:bg-white hover:text-primary"
-							: "hover:bg-primary hover:text-white"
+							? "bg-accent text-accent-foreground hover:bg-white hover:text-primary"
+							: "hover:bg-primary hover:text-primary-foreground"
 					}`}
 					onClick={handleCheckout}
 				>
@@ -88,7 +88,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({
 							key={index}
 							className="text-base font-medium flex items-center justify-start gap-2"
 						>
-							<CheckCircledIcon />
+							<CheckCircledIcon className="text-primary" />
 							{feature}
 						</p>
 					))}

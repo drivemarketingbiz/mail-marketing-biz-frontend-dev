@@ -76,8 +76,8 @@ export default function DistributionChart({
 								<Radar
 									name="Distribution"
 									dataKey="total"
-									stroke="#1C7C54"
-									fill="#1C7C54"
+									stroke="#1d8fff"
+									fill="#1d8fff"
 									fillOpacity={0.6}
 								/>
 							</RadarChart>

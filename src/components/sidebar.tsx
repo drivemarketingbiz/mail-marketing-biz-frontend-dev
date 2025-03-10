@@ -148,7 +148,7 @@ const Sidebar = () => {
 						variant="ghost"
 						size="icon"
 						onClick={toggleSidebar}
-						className="hover:bg-secondary hover:text-primary"
+						className="hover:bg-secondary/90 hover:text-primary"
 					>
 						{isCollapsed ? (
 							<FiCornerUpRight className="h-4 w-4" />
@@ -176,8 +176,8 @@ const Sidebar = () => {
 											className={cn(
 												"w-full justify-start px-2",
 												isActiveRoute(item.href)
-													? `font-medium hover:bg-secondary/70 bg-secondary/70`
-													: "hover:bg-secondary/70"
+													? `font-medium hover:bg-secondary bg-secondary`
+													: "hover:bg-secondary/90"
 											)}
 										>
 											<item.icon
@@ -216,9 +216,7 @@ const Sidebar = () => {
 			<div className="px-3 py-4 border-t">
 				<Button
 					variant="ghost"
-					className={cn(
-						"w-full justify-start text-primary hover:bg-secondary/70"
-					)}
+					className={cn("w-full justify-start hover:bg-secondary/90")}
 					onClick={handleLogout}
 				>
 					<RiLogoutCircleLine
@@ -250,7 +248,7 @@ const Sidebar = () => {
 				</SheetTrigger>
 				<SheetContent
 					side="left"
-					className="p-0 bg-primary text-primary bg-white w-64"
+					className="p-0 bg-background text-foreground w-64"
 				>
 					<SidebarContent isMobile={true} />
 				</SheetContent>
@@ -259,7 +257,7 @@ const Sidebar = () => {
 			{/* Desktop Sidebar */}
 			<motion.div
 				className={cn(
-					"fixed md:relative inset-y-0 h-full left-0 z-40 hidden md:flex flex-col bg-white text-primary border-r",
+					"fixed md:relative inset-y-0 h-full left-0 z-40 hidden md:flex flex-col bg-background text-foreground border-r",
 					isCollapsed ? "w-16" : "w-[300px]"
 				)}
 				animate={{ width: isCollapsed ? 64 : 300 }}

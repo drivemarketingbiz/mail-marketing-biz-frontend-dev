@@ -147,8 +147,8 @@ function SettingsTabsContent() {
 							<Card className="border">
 								<CardHeader className="pb-3">
 									<div className="flex items-center gap-2">
-										<div className="bg-amber-100 p-2 rounded-full">
-											<LinkIcon className="h-5 w-5 text-amber-600" />
+										<div className="bg-primary/10 p-2 rounded-full">
+											<LinkIcon className="h-5 w-5 text-primary/60" />
 										</div>
 										<CardTitle className="text-base">
 											Magic Sign-in Link

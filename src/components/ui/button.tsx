@@ -10,7 +10,7 @@ const buttonVariants = cva(
 	{
 		variants: {
 			variant: {
-				default: "bg-orange-200 text-orange-700 hover:bg-orange-300",
+				default: "bg-primary text-primary-foreground hover:bg-primary/90",
 				destructive:
 					"bg-destructive text-destructive-foreground hover:bg-destructive/90",
 				outline:
@@ -62,11 +62,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 				<ClipLoader
 					size={12}
 					color={
-						variant === "default"
-							? "!#fff"
-							: variant === "destructive"
-							? "!#fff"
-							: "!#000"
+						variant === "default" || variant === "destructive"
+							? "#ffffff"
+							: "#000000"
 					}
 					loading={loading}
 				/>

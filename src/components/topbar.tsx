@@ -54,11 +54,11 @@ const Topbar = () => {
 	}, [userData, fetchingUser]);
 
 	return (
-		<div className="w-full bg-white p-2 sm:p-4 flex items-center justify-between border-b">
+		<div className="w-full bg-background p-2 sm:p-4 flex items-center justify-between border-b">
 			<div className="flex-1 max-w-xl pl-14 md:pl-0">
 				<Button
-					variant="default"
-					className="justify-start text-left font-normal bg-gray-100 hover:bg-gray-200 text-primary w-full max-w-[300px]"
+					variant="outline"
+					className="justify-start text-left font-normal w-full max-w-[300px]"
 					onClick={() => setOpen(true)}
 				>
 					<TbBasketSearch className="mr-2 h-4 w-4" />
