@@ -15,7 +15,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-	ArrowLeft,
 	Mail,
 	Phone,
 	Linkedin,
@@ -27,6 +26,7 @@ import {
 	X,
 	Save,
 	Edit,
+	Tag,
 } from "lucide-react";
 import Link from "next/link";
 import { ContactSource } from "@/types";
@@ -34,6 +34,8 @@ import { useState, useEffect } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
+import { StatusDropdown } from "../../../_components/status-dropdown";
+import { ContactStatus } from "@/interfaces/contact";
 
 export default function ContactView() {
 	const params = useParams();
@@ -83,6 +85,10 @@ export default function ContactView() {
 
 	const handleSaveNotes = () => {
 		updateNotes({ params: {}, body: { notes } });
+	};
+
+	const handleStatusChange = (newStatus: ContactStatus | null) => {
+		refetch();
 	};
 
 	if (isLoading) {
@@ -151,9 +157,21 @@ export default function ContactView() {
 							</CardTitle>
 							<CardDescription>Contact ID: {contactDetailId}</CardDescription>
 						</div>
-						<Badge variant={contact.isVerified ? "default" : "secondary"}>
-							{contact.isVerified ? "Verified" : "Not Verified"}
-						</Badge>
+						<div className="flex items-center gap-4">
+							<Badge variant={contact.isVerified ? "default" : "secondary"}>
+								{contact.isVerified ? "Verified" : "Not Verified"}
+							</Badge>
+							<div className="flex items-center gap-2">
+								<Tag className="h-4 w-4 text-muted-foreground" />
+								<div className="w-[200px]">
+									<StatusDropdown
+										contactId={contactDetailId}
+										currentStatus={(contact as any).status}
+										onStatusChange={handleStatusChange}
+									/>
+								</div>
+							</div>
+						</div>
 					</div>
 				</CardHeader>
 				<CardContent className="space-y-6">
