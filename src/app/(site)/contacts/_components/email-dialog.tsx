@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useApiQuery, useApiMutation } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
+import { Contact } from "@/interfaces/contact";
 import { useToast } from "@/components/ui/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import {
@@ -30,16 +31,6 @@ interface EmailConnection {
 	senderEmail: string;
 	isDefault: boolean;
 	isActive: boolean;
-}
-
-interface Contact {
-	id: string;
-	name: string;
-	email?: string;
-	totalCount?: number;
-	status?: "active" | "processing";
-	type?: "scraped" | "manual";
-	phoneNumber?: string;
 }
 
 interface EmailDialogProps {

@@ -41,6 +41,7 @@ import {
 } from "@/components/ui/select";
 import { ClipLoader } from "react-spinners";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface PaginationProps {
 	currentPage: number;
@@ -132,6 +133,26 @@ export function DataTable<TData, TValue>({
 		}
 	};
 
+	// Generate skeleton rows for loading state
+	const renderSkeletonRows = () => {
+		const skeletonRows = [];
+		const numRows = rowsPerPage;
+
+		for (let i = 0; i < numRows; i++) {
+			skeletonRows.push(
+				<TableRow key={`skeleton-${i}`}>
+					{columns.map((_, colIndex) => (
+						<TableCell key={`skeleton-cell-${i}-${colIndex}`}>
+							<Skeleton className="h-8 w-full" />
+						</TableCell>
+					))}
+				</TableRow>
+			);
+		}
+
+		return skeletonRows;
+	};
+
 	return (
 		<Card className={cn("w-full", className)}>
 			{title && (
@@ -147,12 +168,14 @@ export function DataTable<TData, TValue>({
 						value={globalFilter ?? ""}
 						onChange={(event) => setGlobalFilter(String(event.target.value))}
 						className="w-[250px]"
+						disabled={loading}
 					/>
 					{filterComponent}
 					<div className="flex items-center gap-2 md:justify-end ml-auto space-x-2 flex-wrap">
 						<Select
 							value={rowsPerPage.toString()}
 							onValueChange={handlePageSizeChange}
+							disabled={loading}
 						>
 							<SelectTrigger className="w-[120px]">
 								<SelectValue placeholder="Rows per page" />
@@ -165,15 +188,24 @@ export function DataTable<TData, TValue>({
 						</Select>
 						<Button
 							variant="outline"
-							icon={<RefreshCwIcon className="w-3 h-3" />}
+							icon={
+								<RefreshCwIcon
+									className={cn("w-3 h-3", loading && "animate-spin")}
+								/>
+							}
 							onClick={refresh}
 							loading={loading}
+							disabled={loading}
 						>
 							Refresh
 						</Button>
 						<DropdownMenu>
 							<DropdownMenuTrigger asChild>
-								<Button variant="outline" className="ml-auto">
+								<Button
+									variant="outline"
+									className="ml-auto"
+									disabled={loading}
+								>
 									Columns
 									<ChevronDown className="ml-2 h-4 w-4" />
 								</Button>
@@ -200,7 +232,7 @@ export function DataTable<TData, TValue>({
 						</DropdownMenu>
 					</div>
 				</div>
-				<div className=" border">
+				<div className="border">
 					<Table>
 						<TableHeader>
 							{table.getHeaderGroups().map((headerGroup) => (
@@ -221,7 +253,9 @@ export function DataTable<TData, TValue>({
 							))}
 						</TableHeader>
 						<TableBody>
-							{table.getRowModel().rows?.length ? (
+							{loading ? (
+								renderSkeletonRows()
+							) : table.getRowModel().rows?.length ? (
 								table.getRowModel().rows.map((row) => (
 									<TableRow
 										key={row.id}
@@ -244,12 +278,7 @@ export function DataTable<TData, TValue>({
 										colSpan={columns.length}
 										className="h-24 text-center"
 									>
-										{loading ? (
-											<div className="flex items-center justify-center">
-												<ClipLoader size={14} className="mr-2" />
-												Loading data...
-											</div>
-										) : globalFilter ? (
+										{globalFilter ? (
 											<div className="flex flex-col items-center justify-center text-muted-foreground">
 												<p>
 													No results found for <b>{globalFilter}</b>
@@ -271,7 +300,9 @@ export function DataTable<TData, TValue>({
 				</div>
 				<div className="flex items-center justify-between space-x-2 py-4">
 					<div className="text-sm text-muted-foreground">
-						{pagination ? (
+						{loading ? (
+							<Skeleton className="h-5 w-40" />
+						) : pagination ? (
 							<>
 								Showing {(pagination.currentPage - 1) * pagination.pageSize + 1}{" "}
 								to{" "}
@@ -310,7 +341,7 @@ export function DataTable<TData, TValue>({
 									onClick={() =>
 										pagination.onPageChange(pagination.currentPage - 1)
 									}
-									disabled={pagination.currentPage <= 1}
+									disabled={loading || pagination.currentPage <= 1}
 								>
 									Previous
 								</Button>
@@ -320,7 +351,9 @@ export function DataTable<TData, TValue>({
 									onClick={() =>
 										pagination.onPageChange(pagination.currentPage + 1)
 									}
-									disabled={pagination.currentPage >= pagination.totalPages}
+									disabled={
+										loading || pagination.currentPage >= pagination.totalPages
+									}
 								>
 									Next
 								</Button>
@@ -331,7 +364,7 @@ export function DataTable<TData, TValue>({
 									variant="outline"
 									size="sm"
 									onClick={() => table.previousPage()}
-									disabled={!table.getCanPreviousPage()}
+									disabled={loading || !table.getCanPreviousPage()}
 								>
 									Previous
 								</Button>
@@ -339,7 +372,7 @@ export function DataTable<TData, TValue>({
 									variant="outline"
 									size="sm"
 									onClick={() => table.nextPage()}
-									disabled={!table.getCanNextPage()}
+									disabled={loading || !table.getCanNextPage()}
 								>
 									Next
 								</Button>

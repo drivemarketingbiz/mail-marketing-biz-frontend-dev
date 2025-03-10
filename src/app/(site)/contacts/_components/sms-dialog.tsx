@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useApiMutation } from "@/hooks/useApi";
+import { Contact } from "@/interfaces/contact";
 import { useToast } from "@/components/ui/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import {
@@ -14,16 +15,6 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-
-interface Contact {
-	id: string;
-	name: string;
-	email?: string;
-	totalCount?: number;
-	status?: "active" | "processing";
-	type?: "scraped" | "manual";
-	phoneNumber?: string;
-}
 
 interface SmsDialogProps {
 	isOpen: boolean;

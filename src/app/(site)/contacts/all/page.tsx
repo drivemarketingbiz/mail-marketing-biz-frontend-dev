@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import PageHeader from "@/components/pageheader";
@@ -28,20 +28,10 @@ import {
 // Import the dialog components
 import EmailDialog from "../_components/email-dialog";
 import SmsDialog from "../_components/sms-dialog";
+import { StatusDropdown } from "../_components/status-dropdown";
 import Link from "next/link";
-
-interface Contact {
-	id: string;
-	name: string;
-	email: string;
-	isVerified: boolean;
-	contactList: {
-		id: string;
-		name: string;
-	};
-	createdAt: string;
-	phoneNumber?: string;
-}
+import { Contact, ContactStatus } from "@/interfaces/contact";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface PaginatedResponse {
 	data: Contact[];
@@ -55,6 +45,7 @@ interface PaginatedResponse {
 
 export default function AllContacts() {
 	const [verificationStatus, setVerificationStatus] = useState("all");
+	const [statusFilter, setStatusFilter] = useState<string | null>(null);
 	const [page, setPage] = useState(1);
 	const [limit, setLimit] = useState(10);
 	const [totalContacts, setTotalContacts] = useState(0);
@@ -62,22 +53,56 @@ export default function AllContacts() {
 	const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
 	const [isSmsDialogOpen, setIsSmsDialogOpen] = useState(false);
 	const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
+	const [contacts, setContacts] = useState<Contact[]>([]);
+
+	// Construct the query string
+	const queryString = `/contacts/all-contacts?page=${page}&limit=${limit}&verificationStatus=${verificationStatus}${
+		statusFilter ? `&statusId=${statusFilter}` : ""
+	}`;
 
 	const {
 		data: allContactsResponse,
 		isFetching,
 		refetch,
 	} = useApiQuery<Response<PaginatedResponse>>(
-		["all-contacts", page.toString(), limit.toString(), verificationStatus],
-		`/contacts/all-contacts?page=${page}&limit=${limit}&verificationStatus=${verificationStatus}`
+		[
+			"all-contacts",
+			page.toString(),
+			limit.toString(),
+			verificationStatus,
+			statusFilter || "null",
+		],
+		queryString
 	);
 
+	const { data: statusesResponse, isFetching: isLoadingStatuses } = useApiQuery<
+		Response<ContactStatus[]>
+	>(["contact-statuses"], "/contacts/statuses");
+
 	useEffect(() => {
-		if (allContactsResponse?.data?.meta) {
-			setTotalContacts(allContactsResponse.data.meta.total);
-			setTotalPages(allContactsResponse.data.meta.totalPages);
+		if (allContactsResponse?.data) {
+			setContacts(allContactsResponse.data.data);
+
+			if (allContactsResponse.data.meta) {
+				setTotalContacts(allContactsResponse.data.meta.total);
+				setTotalPages(allContactsResponse.data.meta.totalPages);
+			}
 		}
 	}, [allContactsResponse]);
+
+	// Handle status change for a contact
+	const handleStatusChange = useCallback(
+		(contactId: string, newStatus: ContactStatus | null) => {
+			setContacts((prevContacts) =>
+				prevContacts.map((contact) =>
+					contact.id === contactId
+						? { ...contact, status: newStatus || undefined }
+						: contact
+				)
+			);
+		},
+		[]
+	);
 
 	const columns: ColumnDef<Contact>[] = [
 		{
@@ -104,6 +129,24 @@ export default function AllContacts() {
 			header: "Contact List",
 			cell: ({ row }) => {
 				return <span>{row.original.contactList?.name || "N/A"}</span>;
+			},
+		},
+		{
+			accessorKey: "status",
+			header: "Status",
+			cell: ({ row }) => {
+				const contact = row.original;
+				return (
+					<div className="w-[150px]">
+						<StatusDropdown
+							contactId={contact.id}
+							currentStatus={contact.status}
+							onStatusChange={(newStatus) =>
+								handleStatusChange(contact.id, newStatus)
+							}
+						/>
+					</div>
+				);
 			},
 		},
 		{
@@ -194,11 +237,17 @@ export default function AllContacts() {
 		setPage(1); // Reset to first page when changing filter
 	};
 
+	const handleStatusFilterChange = (newStatus: string) => {
+		setStatusFilter(newStatus === "all" ? null : newStatus);
+		setPage(1); // Reset to first page when changing filter
+	};
+
 	const filterComponent = (
-		<div className="flex space-x-2">
+		<div className="flex flex-col sm:flex-row gap-2">
 			<Select
 				value={verificationStatus}
 				onValueChange={handleVerificationStatusChange}
+				disabled={isFetching}
 			>
 				<SelectTrigger className="w-[180px]">
 					<SelectValue placeholder="Verification Status" />
@@ -207,6 +256,34 @@ export default function AllContacts() {
 					<SelectItem value="all">All</SelectItem>
 					<SelectItem value="verified">Verified</SelectItem>
 					<SelectItem value="unverified">Unverified</SelectItem>
+				</SelectContent>
+			</Select>
+
+			<Select
+				value={statusFilter || "all"}
+				onValueChange={handleStatusFilterChange}
+				disabled={isLoadingStatuses || isFetching}
+			>
+				<SelectTrigger className="w-[180px]">
+					{isLoadingStatuses ? (
+						<Skeleton className="h-4 w-full" />
+					) : (
+						<SelectValue placeholder="Status" />
+					)}
+				</SelectTrigger>
+				<SelectContent>
+					<SelectItem value="all">All Statuses</SelectItem>
+					{statusesResponse?.data?.map((status) => (
+						<SelectItem key={status.id} value={status.id}>
+							<div className="flex items-center gap-2">
+								<div
+									className="w-2 h-2 rounded-full"
+									style={{ backgroundColor: status.color }}
+								/>
+								{status.name}
+							</div>
+						</SelectItem>
+					))}
 				</SelectContent>
 			</Select>
 		</div>
@@ -219,7 +296,7 @@ export default function AllContacts() {
 			<DataTable
 				title={`Total Contacts: ${totalContacts}`}
 				columns={columns}
-				data={allContactsResponse?.data?.data ?? []}
+				data={contacts}
 				filterComponent={filterComponent}
 				refresh={refetch}
 				loading={isFetching}
