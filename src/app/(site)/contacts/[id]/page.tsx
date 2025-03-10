@@ -14,10 +14,16 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Download, WebhookIcon } from "lucide-react";
+import {
+	ArrowLeft,
+	Download,
+	WebhookIcon,
+	MoreHorizontal,
+	Mail,
+	MessageSquare,
+} from "lucide-react";
 import { DataTable } from "@/components/dataTable";
 import { ColumnDef } from "@tanstack/react-table";
-import { MoreHorizontal } from "lucide-react";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -43,6 +49,9 @@ import CSVUploadDialog from "../_components/csvUploadDialog";
 import { IoCloudUploadOutline, IoCloudDownloadOutline } from "react-icons/io5";
 import Link from "next/link";
 import { formatDate, convertUsernamesToCsv } from "@/lib/utils";
+import EmailDialog from "../_components/email-dialog";
+import SmsDialog from "../_components/sms-dialog";
+import { Contact as ContactDialogType } from "@/interfaces/contact";
 
 // Add new interface for contact list details
 interface ContactList {
@@ -88,6 +97,72 @@ function convertToCSV(contacts: Contact[]) {
 	].join("\n");
 }
 
+const EmailDialogWrapper = ({
+	isOpen,
+	onClose,
+	contact,
+	contactListId,
+}: {
+	isOpen: boolean;
+	onClose: () => void;
+	contact: Contact | null;
+	contactListId: string;
+}) => {
+	if (!contact)
+		return <EmailDialog isOpen={isOpen} onClose={onClose} contact={null} />;
+
+	// Convert Contact from job interface to Contact from contact interface
+	const convertedContact: ContactDialogType = {
+		id: contact.id,
+		name: contact.name,
+		email: contact.email,
+		phoneNumber: contact.phoneNumber || undefined,
+		isVerified: contact.isVerified,
+		contactList: {
+			id: contactListId,
+			name: "",
+		},
+		createdAt: new Date().toISOString(),
+	};
+
+	return (
+		<EmailDialog isOpen={isOpen} onClose={onClose} contact={convertedContact} />
+	);
+};
+
+const SmsDialogWrapper = ({
+	isOpen,
+	onClose,
+	contact,
+	contactListId,
+}: {
+	isOpen: boolean;
+	onClose: () => void;
+	contact: Contact | null;
+	contactListId: string;
+}) => {
+	if (!contact)
+		return <SmsDialog isOpen={isOpen} onClose={onClose} contact={null} />;
+
+	// Convert Contact from job interface to Contact from contact interface
+	const convertedContact: ContactDialogType = {
+		id: contact.id,
+		name: contact.name,
+		email: contact.email,
+		phoneNumber: contact.phoneNumber || undefined,
+		isVerified: contact.isVerified,
+		contactList: {
+			id: contactListId,
+			name: "",
+		},
+		createdAt: new Date().toISOString(),
+	};
+
+	return (
+		<SmsDialog isOpen={isOpen} onClose={onClose} contact={convertedContact} />
+	);
+};
+
 export default function ContactDetails() {
 	const params = useParams();
 	const router = useRouter();
@@ -97,6 +172,9 @@ export default function ContactDetails() {
 	const showErrorToast = useErrorToast();
 	const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
 	const [contactToDelete, setContactToDelete] = useState<Contact | null>(null);
+	const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
+	const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
+	const [isSmsDialogOpen, setIsSmsDialogOpen] = useState(false);
 
 	const {
 		data: contact,
@@ -309,6 +387,28 @@ export default function ContactDetails() {
 							)}
 							<DropdownMenuSeparator />
 							<DropdownMenuItem
+								onClick={() => {
+									setSelectedContact(contact);
+									setIsEmailDialogOpen(true);
+								}}
+								className="flex items-center gap-2"
+							>
+								<Mail className="h-4 w-4" />
+								Send Email
+							</DropdownMenuItem>
+							<DropdownMenuItem
+								onClick={() => {
+									setSelectedContact(contact);
+									setIsSmsDialogOpen(true);
+								}}
+								className="flex items-center gap-2"
+								disabled={!contact.phoneNumber}
+							>
+								<MessageSquare className="h-4 w-4" />
+								Send SMS
+							</DropdownMenuItem>
+							<DropdownMenuSeparator />
+							<DropdownMenuItem
 								onClick={() => setContactToDelete(contact)}
 								className="text-destructive"
 							>
@@ -505,7 +605,7 @@ export default function ContactDetails() {
 
 			<AlertDialog
 				open={!!contactToDelete}
-				onOpenChange={() => setContactToDelete(null)}
+				onOpenChange={(open) => !open && setContactToDelete(null)}
 			>
 				<AlertDialogContent>
 					<AlertDialogHeader>
@@ -534,14 +634,24 @@ export default function ContactDetails() {
 				isOpen={isUploadDialogOpen}
 				onClose={() => setIsUploadDialogOpen(false)}
 				onSuccess={() => {
-					toast({
-						title: "Success",
-						description: "Contacts imported successfully.",
-					});
 					refetch();
 				}}
 				mode="import"
 				existingListId={contactId}
+			/>
+
+			<EmailDialogWrapper
+				isOpen={isEmailDialogOpen}
+				onClose={() => setIsEmailDialogOpen(false)}
+				contact={selectedContact}
+				contactListId={contactId}
+			/>
+
+			<SmsDialogWrapper
+				isOpen={isSmsDialogOpen}
+				onClose={() => setIsSmsDialogOpen(false)}
+				contact={selectedContact}
+				contactListId={contactId}
 			/>
 		</div>
 	);
