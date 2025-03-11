@@ -56,21 +56,7 @@ export default function Contacts() {
 
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
-			<div className="w-full flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-				<PageHeader title="Contacts" className="mb-0" />
-				<div className="flex gap-2">
-					<Link href="/contacts/status-management">
-						<Button
-							variant="outline"
-							size="sm"
-							className="flex items-center gap-2"
-						>
-							<TagIcon className="h-4 w-4" />
-							Status Management
-						</Button>
-					</Link>
-				</div>
-			</div>
+			<PageHeader title="Contacts" />
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
 				{KPIs.map((kpi, index) => (

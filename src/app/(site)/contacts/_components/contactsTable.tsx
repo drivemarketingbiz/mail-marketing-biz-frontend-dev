@@ -27,7 +27,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { MoreHorizontal } from "lucide-react";
+import { MoreHorizontal, TagIcon } from "lucide-react";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -293,6 +293,16 @@ export function ContactsTable() {
 							<Button variant="outline" className="flex items-center gap-2">
 								<FaListUl className="h-4 w-4" />
 								View All Contacts
+							</Button>
+						</Link>
+						<Link href="/contacts/status-management">
+							<Button
+								variant="outline"
+								size="sm"
+								className="flex items-center gap-2"
+							>
+								<TagIcon className="h-4 w-4" />
+								Status Management
 							</Button>
 						</Link>
 						<Button
