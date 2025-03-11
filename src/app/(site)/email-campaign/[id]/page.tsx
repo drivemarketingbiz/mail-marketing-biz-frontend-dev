@@ -9,7 +9,14 @@ import {
 	EmailCampaignStatus,
 } from "@/interfaces/email-campaign";
 import { Button } from "@/components/ui/button";
-import { Mail, Users, CheckCircle2, XCircle, Clock } from "lucide-react";
+import {
+	Mail,
+	Users,
+	CheckCircle2,
+	XCircle,
+	Clock,
+	PhoneOff,
+} from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/components/ui/use-toast";
@@ -53,6 +60,11 @@ interface CampaignStats {
 	totalClicks: number;
 	uniqueClicks: number;
 	totalReplies: number;
+	smsSent?: number;
+	smsFailed?: number;
+	smsDeliveryRate?: number;
+	smsSkipped?: number;
+	isSmsOnly?: boolean;
 }
 
 interface DeliveryStatusCardProps {
@@ -134,7 +146,10 @@ const DeliveryStatusCard = ({
 	icon: Icon,
 	variant = "default",
 }: DeliveryStatusCardProps) => {
-	const percentage = total ? Math.round((value / total) * 100) : 0;
+	// Calculate percentage and cap it at 100%
+	const percentage = total
+		? Math.min(100, Math.round((value / total) * 100))
+		: 0;
 	const variants = {
 		default: "text-sky-500",
 		success: "text-green-500",
@@ -158,20 +173,34 @@ const DeliveryStatusCard = ({
 
 const DeliveryStatistics = ({ campaign, stats }: DeliveryStatisticsProps) => {
 	const totalRecipients = stats?.data?.totalRecipients || 0;
+	const isSmsOnly = campaign.data.smsOnly;
+
+	// For SMS-only campaigns, we need to calculate stats differently
 	const deliveryStats = {
-		sent: stats?.data?.emailsSent || 0,
-		failed: stats?.data?.emailsFailed || 0,
+		sent: isSmsOnly ? stats?.data?.smsSent || 0 : stats?.data?.emailsSent || 0,
+		failed: isSmsOnly
+			? stats?.data?.smsFailed || 0
+			: stats?.data?.emailsFailed || 0,
 		opened: stats?.data?.uniqueOpens || 0,
 		replied: stats?.data?.totalReplies || 0,
-		pending: totalRecipients - (stats?.data?.emailsSent || 0),
+		// For SMS-only campaigns, pending should be max(0, totalRecipients - sent - failed)
+		pending: isSmsOnly
+			? Math.max(
+					0,
+					totalRecipients -
+						(stats?.data?.smsSent || 0) -
+						(stats?.data?.smsFailed || 0)
+			  )
+			: Math.max(0, totalRecipients - (stats?.data?.emailsSent || 0)),
+		// Count of skipped deliveries (contacts without phone numbers in SMS-only campaigns)
+		skipped: isSmsOnly ? stats?.data?.smsSkipped || 0 : 0,
 	};
 
 	const calculatePercentage = (value: number, total: number) => {
 		if (total === 0) return 0;
-		return ((value / total) * 100).toFixed(1);
+		// Cap percentage at 100% for display purposes
+		return Math.min(100, (value / total) * 100).toFixed(1);
 	};
-
-	const isSmsOnly = campaign.data.smsOnly;
 
 	return (
 		<Card className="p-6 w-full">
@@ -179,7 +208,7 @@ const DeliveryStatistics = ({ campaign, stats }: DeliveryStatisticsProps) => {
 				<div>
 					<h3 className="text-lg font-semibold">Delivery Statistics</h3>
 					<p className="text-sm text-muted-foreground">
-						Detailed breakdown of {isSmsOnly ? "message" : "email"} delivery
+						Detailed breakdown of {isSmsOnly ? "SMS message" : "email"} delivery
 						status
 					</p>
 				</div>
@@ -187,26 +216,36 @@ const DeliveryStatistics = ({ campaign, stats }: DeliveryStatisticsProps) => {
 
 			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
 				<DeliveryStatusCard
-					title="Successfully Sent"
+					title={`Successfully Sent ${isSmsOnly ? "SMS" : "Emails"}`}
 					value={deliveryStats.sent}
 					total={totalRecipients}
 					icon={CheckCircle2}
 					variant="success"
 				/>
 				<DeliveryStatusCard
-					title="Failed Deliveries"
+					title={`Failed ${isSmsOnly ? "SMS" : "Deliveries"}`}
 					value={deliveryStats.failed}
 					total={totalRecipients}
 					icon={XCircle}
 					variant="error"
 				/>
-				<DeliveryStatusCard
-					title="Pending Delivery"
-					value={deliveryStats.pending}
-					total={totalRecipients}
-					icon={Clock}
-					variant="warning"
-				/>
+				{isSmsOnly && deliveryStats.skipped > 0 ? (
+					<DeliveryStatusCard
+						title="Skipped (No Phone)"
+						value={deliveryStats.skipped}
+						total={totalRecipients + deliveryStats.skipped}
+						icon={PhoneOff}
+						variant="default"
+					/>
+				) : (
+					<DeliveryStatusCard
+						title="Pending Delivery"
+						value={deliveryStats.pending}
+						total={totalRecipients}
+						icon={Clock}
+						variant="warning"
+					/>
+				)}
 			</div>
 
 			<div className="space-y-6">
@@ -216,14 +255,17 @@ const DeliveryStatistics = ({ campaign, stats }: DeliveryStatisticsProps) => {
 						<div className="flex justify-between text-sm">
 							<span className="text-muted-foreground">Overall Progress</span>
 							<span className="font-medium">
-								{deliveryStats.sent} / {totalRecipients}
+								{calculatePercentage(deliveryStats.sent, totalRecipients)}%
 							</span>
 						</div>
 						<div className="w-full h-2 bg-secondary rounded-full overflow-hidden">
 							<div
 								className="h-full bg-primary transition-all duration-300 ease-in-out"
 								style={{
-									width: `${(deliveryStats.sent / totalRecipients) * 100}%`,
+									width: `${Math.min(
+										100,
+										(deliveryStats.sent / Math.max(1, totalRecipients)) * 100
+									)}%`,
 								}}
 							/>
 						</div>
@@ -271,42 +313,62 @@ const DeliveryStatistics = ({ campaign, stats }: DeliveryStatisticsProps) => {
 						<h4 className="font-medium">Recent Deliveries</h4>
 					</div>
 					<div className="divide-y">
-						{campaign.data.deliveries?.slice(0, 5).map((delivery) => (
-							<div
-								key={delivery.id}
-								className="p-4 flex items-center justify-between"
-							>
-								<div className="space-y-1">
-									<p className="font-medium">{delivery.recipientEmail}</p>
-									<p className="text-sm text-muted-foreground">
-										{delivery.sentAt
-											? format(
-													new Date(delivery.sentAt),
-													"MMM d, yyyy 'at' h:mm a"
-											  )
-											: "Not sent yet"}
-									</p>
+						{campaign.data.deliveries
+							?.filter(
+								(delivery) =>
+									// For SMS-only campaigns, only show deliveries with phone numbers
+									!campaign.data.smsOnly || delivery.recipient?.phoneNumber
+							)
+							.slice(0, 5)
+							.map((delivery) => (
+								<div
+									key={delivery.id}
+									className="p-4 flex items-center justify-between"
+								>
+									<div className="space-y-1">
+										{campaign.data.smsOnly ? (
+											<div className="flex items-center gap-2">
+												<p className="font-medium">
+													{delivery.recipient?.phoneNumber}
+												</p>
+												<Badge variant="outline">SMS</Badge>
+											</div>
+										) : (
+											<p className="font-medium">{delivery.recipientEmail}</p>
+										)}
+										<p className="text-sm text-muted-foreground">
+											{delivery.sentAt
+												? format(
+														new Date(delivery.sentAt),
+														"MMM d, yyyy 'at' h:mm a"
+												  )
+												: "Not sent yet"}
+										</p>
+									</div>
+									<div className="flex items-center gap-2">
+										<Badge
+											variant={
+												delivery.status === "sent"
+													? "default"
+													: delivery.status === "failed"
+													? "destructive"
+													: delivery.status === "skipped"
+													? "outline"
+													: "secondary"
+											}
+										>
+											{delivery.status}
+										</Badge>
+										{!campaign.data.smsOnly && (
+											<Badge
+												variant={delivery.hasReplied ? "default" : "secondary"}
+											>
+												{delivery.hasReplied ? "Replied" : "Not Replied"}
+											</Badge>
+										)}
+									</div>
 								</div>
-								<div className="flex items-center gap-2">
-									<Badge
-										variant={
-											delivery.status === "sent"
-												? "default"
-												: delivery.status === "failed"
-												? "destructive"
-												: "secondary"
-										}
-									>
-										{delivery.status}
-									</Badge>
-									<Badge
-										variant={delivery.hasReplied ? "default" : "secondary"}
-									>
-										{delivery.hasReplied ? "Replied" : "Not Replied"}
-									</Badge>
-								</div>
-							</div>
-						))}
+							))}
 					</div>
 				</div>
 			</div>

@@ -39,6 +39,13 @@ export interface EmailDelivery {
    messageId: string | null;
    repliedAt: string | null;
    replyMessageId: string | null;
+   recipient?: {
+      id: string;
+      email: string;
+      phoneNumber: string | null;
+      firstName: string | null;
+      lastName: string | null;
+   };
 }
 
 export interface EmailCampaign {

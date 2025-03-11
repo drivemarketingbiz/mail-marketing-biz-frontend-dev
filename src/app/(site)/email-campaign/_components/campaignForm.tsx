@@ -20,7 +20,6 @@ import { CampaignDetails } from "./campaignDetails";
 import { RecipientSelector } from "./recipientSelector";
 import { EmailSequence } from "./emailSequence";
 import { ScheduleSettings } from "./scheduleSettings";
-import { FormActions } from "./formActions";
 import { Button } from "@/components/ui/button";
 
 // Define the campaign form schema
@@ -51,8 +50,8 @@ const campaignFormSchema = z
 		steps: z
 			.array(
 				z.object({
-					subject: z.string().min(1, "Subject is required"),
-					body: z.string().min(10, "Body must be at least 10 characters"),
+					subject: z.string().optional(),
+					body: z.string().optional(),
 					waitDuration: z.number().min(0, "Wait duration must be 0 or greater"),
 					order: z.number(),
 					smsEnabled: z.boolean().default(false),
@@ -111,7 +110,35 @@ const campaignFormSchema = z
 				"All steps must have SMS enabled and at least one SMS message for SMS-only campaigns",
 			path: ["steps"],
 		}
-	);
+	)
+	.superRefine((data, ctx) => {
+		// Only validate email fields if not in SMS-only mode
+		if (!data.smsOnly) {
+			data.steps.forEach((step, index) => {
+				if (!step.subject || step.subject.length < 1) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.too_small,
+						minimum: 1,
+						type: "string",
+						inclusive: true,
+						message: "Subject is required",
+						path: [`steps.${index}.subject`],
+					});
+				}
+
+				if (!step.body || step.body.length < 10) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.too_small,
+						minimum: 10,
+						type: "string",
+						inclusive: true,
+						message: "Body must be at least 10 characters",
+						path: [`steps.${index}.body`],
+					});
+				}
+			});
+		}
+	});
 
 interface CampaignFormProps {
 	initialData?: any;
@@ -323,24 +350,6 @@ export function CampaignForm({
 			},
 		});
 
-	const { mutate: updateCampaign, isPending: isUpdatingCampaign } =
-		useApiMutation(
-			initialData ? `/email-campaigns/${initialData.id}` : "",
-			"PUT",
-			{
-				onSuccess: () => {
-					toast({
-						title: "Campaign updated successfully",
-						description: "The campaign has been updated successfully",
-					});
-					router.push("/email-campaign");
-				},
-				onError: (error) => {
-					showErrorToast(error);
-				},
-			}
-		);
-
 	const { mutate: saveDraft, isPending: isSavingDraft } = useApiMutation(
 		"/email-campaigns/draft",
 		"POST",
@@ -470,17 +479,10 @@ export function CampaignForm({
 			payload.startImmediately = true;
 		}
 
-		if (isEdit && initialData) {
-			updateCampaign({
-				params: {},
-				body: payload,
-			});
-		} else {
-			createCampaign({
-				params: {},
-				body: payload,
-			});
-		}
+		createCampaign({
+			params: {},
+			body: payload,
+		});
 	};
 
 	// Save draft handler
@@ -540,6 +542,9 @@ export function CampaignForm({
 			});
 		}
 	};
+
+	// log form errors
+	console.log(form.formState.errors);
 
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6">
@@ -631,7 +636,9 @@ export function CampaignForm({
 														Immediate start
 														{form.watch("dailyLimit") && (
 															<p className="text-sm text-muted-foreground mt-1">
-																{form.watch("dailyLimit")} emails per day
+																{form.watch("dailyLimit")}{" "}
+																{form.watch("smsOnly") ? "messages" : "emails"}{" "}
+																per day
 															</p>
 														)}
 													</>
@@ -641,7 +648,10 @@ export function CampaignForm({
 										<Separator />
 										<div>
 											<p className="text-sm text-muted-foreground">Sequence</p>
-											<p className="font-medium">{emailSteps.length} emails</p>
+											<p className="font-medium">
+												{emailSteps.length}{" "}
+												{form.watch("smsOnly") ? "messages" : "emails"}
+											</p>
 										</div>
 									</div>
 								</div>
@@ -783,14 +793,10 @@ export function CampaignForm({
 									</Button>
 									<Button
 										type="submit"
-										disabled={
-											isCreatingCampaign ||
-											isUpdatingCampaign ||
-											!form.formState.isDirty
-										}
+										disabled={isCreatingCampaign || !form.formState.isDirty}
 										className="flex-1 bg-blue-500 hover:bg-blue-600 rounded-full"
 									>
-										{isCreatingCampaign || isUpdatingCampaign ? (
+										{isCreatingCampaign ? (
 											<>
 												<span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-r-transparent" />
 												Submitting...

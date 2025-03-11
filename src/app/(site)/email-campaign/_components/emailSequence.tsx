@@ -107,9 +107,11 @@ export function EmailSequence({
 			<Card className="p-6 rounded-xl">
 				<div className="flex items-center justify-between mb-6">
 					<div>
-						<h3 className="text-lg font-semibold">Email Sequence</h3>
+						<h3 className="text-lg font-semibold">
+							{smsOnly ? "SMS Sequence" : "Email Sequence"}
+						</h3>
 						<p className="text-sm text-muted-foreground">
-							Design your email flow
+							{smsOnly ? "Design your SMS flow" : "Design your email flow"}
 						</p>
 					</div>
 					<Button
@@ -118,7 +120,8 @@ export function EmailSequence({
 						className="gap-2 rounded-full"
 						onClick={addStep}
 					>
-						<PlusIcon className="h-4 w-4" /> Add Email
+						<PlusIcon className="h-4 w-4" />{" "}
+						{smsOnly ? "Add Step" : "Add Email"}
 					</Button>
 				</div>
 
@@ -138,8 +141,8 @@ export function EmailSequence({
 									Stop sequence if recipient replies
 								</FormLabel>
 								<p className="text-xs text-muted-foreground mt-1">
-									Automatically stop sending follow-up emails when a recipient
-									responds
+									Automatically stop sending follow-up{" "}
+									{smsOnly ? "messages" : "emails"} when a recipient responds
 								</p>
 							</div>
 						</FormItem>
@@ -175,7 +178,13 @@ export function EmailSequence({
 											{index + 1}
 										</div>
 										<h4 className="font-medium">
-											{index === 0 ? "Initial Email" : `Follow-up ${index}`}
+											{index === 0
+												? smsOnly
+													? "Initial Message"
+													: "Initial Email"
+												: smsOnly
+												? `Follow-up Message ${index}`
+												: `Follow-up ${index}`}
 										</h4>
 									</div>
 									<div className="flex items-center gap-2">
@@ -442,7 +451,9 @@ export function EmailSequence({
 						onClick={addStep}
 					>
 						<PlusIcon className="mr-2 h-4 w-4" />
-						Add Another Email to Sequence
+						{smsOnly
+							? "Add Another Step to Sequence"
+							: "Add Another Email to Sequence"}
 					</Button>
 				</div>
 			</Card>
