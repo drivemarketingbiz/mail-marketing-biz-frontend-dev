@@ -99,7 +99,7 @@ export function ScheduleSettings({ form }: ScheduleSettingsProps) {
 	}, [form.watch("scheduleDate.time")]);
 
 	return (
-		<Card className="p-6 rounded-xl">
+		<Card className="p-6 rounded-2xl">
 			<div className="flex items-center justify-between mb-6">
 				<div>
 					<h3 className="text-lg font-semibold">Schedule Settings</h3>

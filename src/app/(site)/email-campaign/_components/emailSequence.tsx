@@ -104,7 +104,7 @@ export function EmailSequence({
 
 	return (
 		<div className="space-y-6">
-			<Card className="p-6 rounded-xl">
+			<Card className="p-6 rounded-2xl">
 				<div className="flex items-center justify-between mb-6">
 					<div>
 						<h3 className="text-lg font-semibold">
