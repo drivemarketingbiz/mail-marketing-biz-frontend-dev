@@ -145,7 +145,12 @@ export default function StepThree({
 									</TooltipProvider>
 								</div>
 								<Select
-									onValueChange={field.onChange}
+									onValueChange={(value) => {
+										field.onChange(value);
+										// Trigger validation after selection
+										form.trigger("companyType");
+									}}
+									value={field.value}
 									defaultValue={field.value}
 								>
 									<FormControl>
@@ -190,7 +195,12 @@ export default function StepThree({
 									</TooltipProvider>
 								</div>
 								<Select
-									onValueChange={field.onChange}
+									onValueChange={(value) => {
+										field.onChange(value);
+										// Trigger validation after selection
+										form.trigger("brandType");
+									}}
+									value={field.value}
 									defaultValue={field.value || "Consumer"}
 								>
 									<FormControl>
@@ -259,20 +269,8 @@ export default function StepThree({
 												<TooltipTrigger asChild>
 													<Info className="h-4 w-4 text-muted-foreground cursor-help" />
 												</TooltipTrigger>
-												<TooltipContent className="max-w-80">
-													<p>
-														<strong>Transactional:</strong> Messages related to
-														specific transactions or account activities
-														(confirmations, alerts, etc.)
-													</p>
-													<p>
-														<strong>Marketing:</strong> Promotional messages,
-														offers, and campaigns
-													</p>
-													<p>
-														<strong>Mixed:</strong> Both transactional and
-														marketing messages
-													</p>
+												<TooltipContent>
+													Select the primary purpose of your messaging campaigns
 												</TooltipContent>
 											</Tooltip>
 										</TooltipProvider>
@@ -280,6 +278,8 @@ export default function StepThree({
 									<Select
 										onValueChange={(value) => {
 											field.onChange(value);
+											// Trigger validation after selection
+											form.trigger("campaignUseCase");
 											// Reset sample messages when use case changes
 											if (showSampleMessages) {
 												const examples = getSampleMessageExamples();
@@ -288,6 +288,7 @@ export default function StepThree({
 												});
 											}
 										}}
+										value={field.value}
 										defaultValue={field.value || "Transactional"}
 									>
 										<FormControl>
@@ -319,7 +320,12 @@ export default function StepThree({
 								<FormItem className="flex flex-col space-y-1.5">
 									<FormLabel>Messaging Service</FormLabel>
 									<Select
-										onValueChange={field.onChange}
+										onValueChange={(value) => {
+											field.onChange(value);
+											// Trigger validation after selection
+											form.trigger("messagingService");
+										}}
+										value={field.value}
 										defaultValue={field.value || "Twilio"}
 									>
 										<FormControl>

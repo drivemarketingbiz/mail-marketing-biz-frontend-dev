@@ -122,15 +122,15 @@ export default function RegistrationForm({
 		values.hasSecondaryProfile = true;
 
 		// Ensure all required fields are set
-		if (!values.brandType) {
+		if (!values.brandType || values.brandType === "") {
 			values.brandType = "Consumer"; // Default value
 		}
 
-		if (!values.campaignUseCase) {
+		if (!values.campaignUseCase || values.campaignUseCase === "") {
 			values.campaignUseCase = "Transactional"; // Default value
 		}
 
-		if (!values.messagingService) {
+		if (!values.messagingService || values.messagingService === "") {
 			values.messagingService = "Twilio"; // Default value
 		}
 
@@ -141,6 +141,7 @@ export default function RegistrationForm({
 	// Handle next step
 	const handleNextStep = async () => {
 		let fieldsToValidate: string[] = [];
+		let hasErrors = false;
 
 		// Determine which fields to validate based on the current step
 		if (currentStep === 1) {
@@ -165,7 +166,8 @@ export default function RegistrationForm({
 				"authorizedRepresentative.title",
 			];
 		} else if (currentStep === 3) {
-			fieldsToValidate = [
+			// For the final step, validate specific fields first
+			const fieldsToValidate = [
 				"companyType",
 				"brandType",
 				"campaignUseCase",
@@ -179,17 +181,21 @@ export default function RegistrationForm({
 				"endUserConsent",
 				"optInMessage",
 			];
-		}
 
-		// Validate only the fields that are required based on user selections
-		let hasErrors = false;
+			// Validate each field individually first
+			for (const field of fieldsToValidate) {
+				const fieldValid = await form.trigger(field as any);
+				if (!fieldValid) {
+					hasErrors = true;
+				}
+			}
 
-		// Special handling for form submission
-		if (currentStep === 3) {
-			// For the final step, we'll validate the entire form
-			const result = await form.trigger();
-			if (!result) {
-				hasErrors = true;
+			// Then validate the entire form if no errors so far
+			if (!hasErrors) {
+				const result = await form.trigger();
+				if (!result) {
+					hasErrors = true;
+				}
 			}
 		} else {
 			// For earlier steps, validate only the relevant fields
