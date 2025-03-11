@@ -70,6 +70,7 @@ import { EmailPreviewDialog } from "@/components/email-preview-dialog";
 import { EyeIcon } from "lucide-react";
 import { EmailCampaignStatus } from "@/interfaces/email-campaign";
 import { Label } from "@/components/ui/label";
+import { v4 as uuidv4 } from "uuid";
 
 const campaignFormSchema = z
 	.object({
@@ -84,6 +85,7 @@ const campaignFormSchema = z
 		replyToEmail: z.string().email("Invalid reply-to email address"),
 		senderName: z.string().min(2, "Sender name must be at least 2 characters"),
 		stopOnReply: z.boolean().default(true),
+		smsOnly: z.boolean().default(false),
 		scheduleType: z.enum(["scheduled", "immediate"]),
 		scheduleDate: z
 			.object({
@@ -138,7 +140,21 @@ const campaignFormSchema = z
 			message: "Daily limit is required for immediate campaigns",
 			path: ["dailyLimit"],
 		}
-	);
+	)
+	.superRefine((data, ctx) => {
+		// For SMS-only campaigns, ensure each step has at least one SMS message
+		if (data.smsOnly) {
+			data.steps.forEach((step, index) => {
+				if (!step.smsEnabled || step.smsMessages.length === 0) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: "SMS messages are required for SMS-only campaigns",
+						path: [`steps.${index}.smsMessages`],
+					});
+				}
+			});
+		}
+	});
 
 type StepStatus = "pending" | "in_progress" | "completed";
 
@@ -221,6 +237,7 @@ export default function NewCampaignPage() {
 			replyToEmail: "",
 			senderName: "",
 			stopOnReply: true,
+			smsOnly: false,
 			scheduleType: "immediate",
 			dailyLimit: 10,
 			steps: [
@@ -235,6 +252,34 @@ export default function NewCampaignPage() {
 			],
 		},
 	});
+
+	// Watch for smsOnly changes to automatically enable SMS for all steps
+	useEffect(() => {
+		const subscription = form.watch((value, { name }) => {
+			if (name === "smsOnly" && value.smsOnly) {
+				// Get current steps
+				const currentSteps = form.getValues("steps");
+
+				// Update each step to enable SMS
+				currentSteps.forEach((step, index) => {
+					form.setValue(`steps.${index}.smsEnabled`, true);
+
+					// If no SMS messages exist, add an empty one
+					if (!step.smsMessages || step.smsMessages.length === 0) {
+						form.setValue(`steps.${index}.smsMessages`, [
+							{
+								id: uuidv4(),
+								body: "",
+								order: 0,
+							},
+						]);
+					}
+				});
+			}
+		});
+
+		return () => subscription.unsubscribe();
+	}, [form]);
 
 	const showErrorToast = useErrorToast();
 
@@ -841,6 +886,30 @@ export default function NewCampaignPage() {
 											)}
 										/>
 									</div>
+
+									<FormField
+										control={form.control}
+										name="smsOnly"
+										render={({ field }) => (
+											<FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+												<div className="space-y-0.5">
+													<FormLabel className="text-base">
+														SMS Only Campaign
+													</FormLabel>
+													<FormDescription>
+														Only send SMS messages and disable email sending for
+														this campaign
+													</FormDescription>
+												</div>
+												<FormControl>
+													<Switch
+														checked={field.value}
+														onCheckedChange={field.onChange}
+													/>
+												</FormControl>
+											</FormItem>
+										)}
+									/>
 								</div>
 							</Card>
 

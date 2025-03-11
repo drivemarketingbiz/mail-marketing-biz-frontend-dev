@@ -171,13 +171,16 @@ const DeliveryStatistics = ({ campaign, stats }: DeliveryStatisticsProps) => {
 		return ((value / total) * 100).toFixed(1);
 	};
 
+	const isSmsOnly = campaign.data.smsOnly;
+
 	return (
 		<Card className="p-6 w-full">
 			<div className="flex items-center justify-between mb-6">
 				<div>
 					<h3 className="text-lg font-semibold">Delivery Statistics</h3>
 					<p className="text-sm text-muted-foreground">
-						Detailed breakdown of email delivery status
+						Detailed breakdown of {isSmsOnly ? "message" : "email"} delivery
+						status
 					</p>
 				</div>
 			</div>
@@ -227,39 +230,41 @@ const DeliveryStatistics = ({ campaign, stats }: DeliveryStatisticsProps) => {
 					</div>
 				</div>
 
-				<div className="border rounded-lg p-4">
-					<h4 className="text-sm font-medium mb-4">Recipient Engagement</h4>
-					<div className="space-y-4">
-						<div className="grid grid-cols-2 gap-4">
-							<div className="space-y-1">
-								<p className="text-sm text-muted-foreground">Opened</p>
-								<p className="text-2xl font-bold">
-									{calculatePercentage(
-										deliveryStats.opened,
-										deliveryStats.sent
-									)}
-									%
-								</p>
-								<p className="text-sm text-muted-foreground">
-									{deliveryStats.opened} recipients
-								</p>
-							</div>
-							<div className="space-y-1">
-								<p className="text-sm text-muted-foreground">Replied</p>
-								<p className="text-2xl font-bold">
-									{calculatePercentage(
-										deliveryStats.replied,
-										deliveryStats.sent
-									)}
-									%
-								</p>
-								<p className="text-sm text-muted-foreground">
-									{deliveryStats.replied} recipients
-								</p>
+				{!isSmsOnly && (
+					<div className="border rounded-lg p-4">
+						<h4 className="text-sm font-medium mb-4">Recipient Engagement</h4>
+						<div className="space-y-4">
+							<div className="grid grid-cols-2 gap-4">
+								<div className="space-y-1">
+									<p className="text-sm text-muted-foreground">Opened</p>
+									<p className="text-2xl font-bold">
+										{calculatePercentage(
+											deliveryStats.opened,
+											deliveryStats.sent
+										)}
+										%
+									</p>
+									<p className="text-sm text-muted-foreground">
+										{deliveryStats.opened} recipients
+									</p>
+								</div>
+								<div className="space-y-1">
+									<p className="text-sm text-muted-foreground">Replied</p>
+									<p className="text-2xl font-bold">
+										{calculatePercentage(
+											deliveryStats.replied,
+											deliveryStats.sent
+										)}
+										%
+									</p>
+									<p className="text-sm text-muted-foreground">
+										{deliveryStats.replied} recipients
+									</p>
+								</div>
 							</div>
 						</div>
 					</div>
-				</div>
+				)}
 
 				<div className="rounded-lg border">
 					<div className="p-4 border-b">
@@ -427,6 +432,11 @@ export default function CampaignDetails() {
 						: ""
 				}`}
 			>
+				{campaign.data.smsOnly && (
+					<Badge variant="secondary" className="mr-2">
+						SMS Only
+					</Badge>
+				)}
 				<Button
 					variant="destructive"
 					onClick={() => setShowDeleteDialog(true)}
@@ -444,12 +454,16 @@ export default function CampaignDetails() {
 					description="Target audience size"
 				/>
 				<StatCard
-					title="Emails Sent"
+					title={campaign.data.smsOnly ? "Messages Sent" : "Emails Sent"}
 					value={stats?.data?.emailsSent || 0}
 					icon={Mail}
 					description={
 						campaign.data.status === EmailCampaignStatus.ACTIVE
-							? "Emails are being sent"
+							? campaign.data.smsOnly
+								? "Messages are being sent"
+								: "Emails are being sent"
+							: campaign.data.smsOnly
+							? "Messages have been sent"
 							: "Emails have been sent"
 					}
 				/>
@@ -494,6 +508,22 @@ export default function CampaignDetails() {
 								<p className="text-sm text-muted-foreground">Domain</p>
 								<p className="font-medium">{campaign.data.domain}</p>
 							</div>
+							{campaign.data.smsOnly && (
+								<>
+									<Separator />
+									<div>
+										<p className="text-sm text-muted-foreground">
+											Campaign Type
+										</p>
+										<div className="flex items-center gap-2 mt-1">
+											<Badge variant="secondary">SMS Only</Badge>
+											<p className="text-sm text-muted-foreground">
+												Email sending is disabled for this campaign
+											</p>
+										</div>
+									</div>
+								</>
+							)}
 						</div>
 					</Card>
 					<Card className="p-6 w-full">

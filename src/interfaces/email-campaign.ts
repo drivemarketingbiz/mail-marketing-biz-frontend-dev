@@ -64,4 +64,5 @@ export interface EmailCampaign {
    dailyLimit: number | null;
    dailyEmailsSent: number;
    lastDailyReset: string | null;
+   smsOnly: boolean;
 } 

@@ -61,6 +61,19 @@ const columns: ColumnDef<EmailCampaign>[] = [
 		},
 	},
 	{
+		accessorKey: "smsOnly",
+		header: "Type",
+		cell: ({ row }) => (
+			<div>
+				{row.original.smsOnly ? (
+					<Badge variant="secondary">SMS Only</Badge>
+				) : (
+					<span className="text-sm">Email + SMS</span>
+				)}
+			</div>
+		),
+	},
+	{
 		accessorKey: "fromEmails",
 		header: "From Emails",
 		cell: ({ row }) => (
