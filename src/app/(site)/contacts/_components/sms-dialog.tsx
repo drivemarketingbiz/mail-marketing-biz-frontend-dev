@@ -15,6 +15,9 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
+import { ExternalLink } from "lucide-react";
 
 interface SmsDialogProps {
 	isOpen: boolean;
@@ -110,10 +113,45 @@ export default function SmsDialog({
 		<Dialog open={isOpen} onOpenChange={handleClose}>
 			<DialogContent className="max-w-md">
 				<DialogHeader>
-					<DialogTitle>Send SMS to {contact?.name}</DialogTitle>
-					<DialogDescription>
-						Send a text message to {contact?.phoneNumber || "this contact"}.
-					</DialogDescription>
+					<div className="flex items-center gap-2 mb-1">
+						<DialogTitle>Send SMS to {contact?.name}</DialogTitle>
+						{contact?.status && (
+							<Badge
+								className="ml-1 text-xs font-normal"
+								style={{
+									backgroundColor: `${contact.status.color}20`,
+									color: contact.status.color,
+									border: `1px solid ${contact.status.color}`,
+								}}
+							>
+								{contact.status.name}
+							</Badge>
+						)}
+					</div>
+					<div className="flex items-center justify-between">
+						<DialogDescription className="flex-1">
+							Send a text message to {contact?.phoneNumber || "this contact"}.
+						</DialogDescription>
+						{contact && (
+							<Button
+								variant="outline"
+								size="sm"
+								className="ml-2 text-xs h-7 px-2 flex items-center gap-1"
+								onClick={() => {
+									const baseUrl = window.location.origin;
+									const contactListId = contact.contactList?.id;
+									window.open(
+										`${baseUrl}/contacts/${contactListId}/contact-view/${contact.id}`,
+										"_blank",
+										"noopener,noreferrer"
+									);
+								}}
+							>
+								View Details
+								<ExternalLink className="h-3 w-3 ml-1" />
+							</Button>
+						)}
+					</div>
 				</DialogHeader>
 				<div className="space-y-4">
 					{!contact?.phoneNumber && (
