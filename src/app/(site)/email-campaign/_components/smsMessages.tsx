@@ -27,21 +27,24 @@ interface SmsMessagesProps {
 }
 
 export function SmsMessages({ form, index, smsEnabled }: SmsMessagesProps) {
-	if (!smsEnabled) return null;
-
-	// Add a default message if none exists
+	// Add a default message if none exists and SMS is enabled
 	useEffect(() => {
-		const currentMessages = form.getValues(`steps.${index}.smsMessages`) || [];
-		if (currentMessages.length === 0) {
-			form.setValue(`steps.${index}.smsMessages`, [
-				{
-					id: uuidv4(),
-					body: "",
-					order: 0,
-				},
-			]);
+		if (smsEnabled) {
+			const currentMessages =
+				form.getValues(`steps.${index}.smsMessages`) || [];
+			if (currentMessages.length === 0) {
+				form.setValue(`steps.${index}.smsMessages`, [
+					{
+						id: uuidv4(),
+						body: "",
+						order: 0,
+					},
+				]);
+			}
 		}
 	}, [form, index, smsEnabled]);
+
+	if (!smsEnabled) return null;
 
 	return (
 		<div className="space-y-4 mt-4 border-t pt-4">
