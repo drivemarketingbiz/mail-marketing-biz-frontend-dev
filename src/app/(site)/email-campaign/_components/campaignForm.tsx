@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { Form } from "@/components/ui/form";
 import { Separator } from "@/components/ui/separator";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/use-toast";
 import { useApiMutation, useApiQuery } from "@/hooks/useApi";
@@ -126,10 +126,51 @@ export function CampaignForm({
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
-	// Initialize form with default values or initial data if editing
+	// Process initial data for form
+	const processedInitialData = useMemo(() => {
+		if (!initialData) return null;
+
+		// Create a processed copy of the initial data
+		const processed = {
+			...initialData,
+			// Ensure these are always arrays even if null in API response
+			fromEmails: initialData.fromEmails || [],
+			steps: initialData.steps || [],
+		};
+
+		// Set schedule type based on API data
+		if (initialData.scheduledFor) {
+			processed.scheduleType = "scheduled";
+
+			// Parse the scheduled date and time
+			const scheduledDate = new Date(initialData.scheduledFor);
+			processed.scheduleDate = {
+				date: scheduledDate,
+				time: `${scheduledDate
+					.getHours()
+					.toString()
+					.padStart(2, "0")}:${scheduledDate
+					.getMinutes()
+					.toString()
+					.padStart(2, "0")}`,
+			};
+		} else {
+			processed.scheduleType = "immediate";
+			processed.dailyLimit = initialData.dailyLimit || 10;
+		}
+
+		// If contact list is available, set the toEmail field
+		if (initialData.contactList && initialData.contactList.id) {
+			processed.toEmail = initialData.contactList.id;
+		}
+
+		return processed;
+	}, [initialData]);
+
+	// Initialize form with default values or processed initial data if editing
 	const form = useForm<z.infer<typeof campaignFormSchema>>({
 		resolver: zodResolver(campaignFormSchema),
-		defaultValues: initialData || {
+		defaultValues: processedInitialData || {
 			name: "",
 			domain: "",
 			fromEmails: [],
@@ -181,6 +222,92 @@ export function CampaignForm({
 		return () => subscription.unsubscribe();
 	}, [form]);
 
+	useEffect(() => {
+		updateProgressSteps(form.getValues());
+
+		const subscription = form.watch((formValues) => {
+			updateProgressSteps(formValues);
+		});
+
+		function updateProgressSteps(formValues: any) {
+			const updatedSteps = [...progressSteps];
+
+			// Check Campaign Details completion
+			const detailsComplete =
+				!!formValues.name &&
+				formValues.name.length >= 2 &&
+				!!formValues.domain &&
+				formValues.domain.length > 0 &&
+				!!formValues.fromEmails &&
+				formValues.fromEmails.length > 0 &&
+				!!formValues.replyToEmail &&
+				formValues.replyToEmail.length > 0 &&
+				!!formValues.senderName &&
+				formValues.senderName.length >= 2;
+
+			// Check Recipients completion - more explicit check
+			const recipientsComplete =
+				!!formValues.toEmail && formValues.toEmail.length > 0;
+
+			// Check Sequence completion
+			const sequenceComplete =
+				!!formValues.steps &&
+				formValues.steps.length > 0 &&
+				formValues.steps.every((step: any) => {
+					if (formValues.smsOnly) {
+						return (
+							!!step &&
+							step.smsEnabled &&
+							!!step.smsMessages &&
+							step.smsMessages.length > 0 &&
+							step.smsMessages.every(
+								(msg: any) => !!msg && !!msg.body && msg.body.trim().length > 0
+							)
+						);
+					} else {
+						return (
+							!!step &&
+							!!step.subject &&
+							step.subject.length > 0 &&
+							!!step.body &&
+							step.body.length >= 10
+						);
+					}
+				});
+
+			// Update status for each step
+			if (detailsComplete) {
+				updatedSteps[0].status = "completed";
+
+				if (recipientsComplete) {
+					updatedSteps[1].status = "completed";
+
+					if (sequenceComplete) {
+						updatedSteps[2].status = "completed";
+					} else {
+						updatedSteps[2].status = "in_progress";
+					}
+				} else {
+					updatedSteps[1].status = "in_progress";
+					updatedSteps[2].status = "pending";
+				}
+			} else {
+				updatedSteps[0].status = "in_progress";
+				updatedSteps[1].status = "pending";
+				updatedSteps[2].status = "pending";
+			}
+
+			// Only update state if there are actual changes
+			if (JSON.stringify(updatedSteps) !== JSON.stringify(progressSteps)) {
+				setProgressSteps(updatedSteps);
+			}
+		}
+
+		return () => {
+			subscription.unsubscribe();
+		};
+	}, [form]);
+
 	// API mutations
 	const { mutate: createCampaign, isPending: isCreatingCampaign } =
 		useApiMutation("/email-campaigns", "POST", {
@@ -215,7 +342,7 @@ export function CampaignForm({
 		);
 
 	const { mutate: saveDraft, isPending: isSavingDraft } = useApiMutation(
-		"/email-campaigns",
+		"/email-campaigns/draft",
 		"POST",
 		{
 			onSuccess: () => {
@@ -225,7 +352,7 @@ export function CampaignForm({
 				});
 				router.push("/email-campaign");
 			},
-			onError: (error) => {
+			onError: () => {
 				toast({
 					title: "Error saving draft",
 					description: "There was an error saving your campaign",
@@ -330,6 +457,7 @@ export function CampaignForm({
 			stopOnReply: values.stopOnReply,
 			contactListId: values.toEmail,
 			steps: cleanedSteps,
+			smsOnly: values.smsOnly,
 		};
 
 		if (values.scheduleType === "scheduled" && values.scheduleDate) {
@@ -380,6 +508,7 @@ export function CampaignForm({
 			stopOnReply: values.stopOnReply,
 			contactListId: values.toEmail,
 			steps: cleanedSteps,
+			smsOnly: values.smsOnly,
 		};
 
 		if (values.scheduleType === "scheduled" && values.scheduleDate) {
@@ -648,7 +777,7 @@ export function CampaignForm({
 													<polyline points="17 21 17 13 7 13 7 21"></polyline>
 													<polyline points="7 3 7 8 15 8"></polyline>
 												</svg>
-												Save as Draft
+												{isEdit ? "Update Draft" : "Save as Draft"}
 											</>
 										)}
 									</Button>
@@ -683,7 +812,7 @@ export function CampaignForm({
 													<path d="M5 12h14"></path>
 													<path d="M12 5l7 7-7 7"></path>
 												</svg>
-												{isEdit ? "Update Campaign" : "Create Campaign"}
+												{isEdit ? "Start Campaign" : "Create Campaign"}
 											</>
 										)}
 									</Button>
