@@ -22,7 +22,6 @@ import {
 } from "@/components/ui/select";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { formatDate } from "@/lib/utils";
 import { MdOutlineCampaign } from "react-icons/md";
 import {
 	EmailCampaign,
