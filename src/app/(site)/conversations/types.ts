@@ -9,6 +9,11 @@ export interface Conversation {
    phoneNumber: string;
    twilioConversationSid: string;
    latestMessage?: Message;
+   contactData?: {
+      name?: string;
+      email?: string;
+      contactId?: string;
+   };
 }
 
 export interface Submission {

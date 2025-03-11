@@ -106,6 +106,62 @@ export function DataTable<TData, TValue>({
 		onColumnFiltersChange: setColumnFilters,
 		getFilteredRowModel: getFilteredRowModel(),
 		onGlobalFilterChange: setGlobalFilter,
+		globalFilterFn: (row, columnId, value) => {
+			const getValue = (obj: any, path: string) => {
+				if (!path) return "";
+				const keys = path.split(".");
+				return keys.reduce((o, k) => (o || {})[k], obj) || "";
+			};
+
+			// Get all column accessors
+			const accessors = columns
+				.map((col) => {
+					const colDef = col as any;
+					return typeof colDef.accessorKey === "string"
+						? colDef.accessorKey
+						: "";
+				})
+				.filter(Boolean);
+
+			// Add phoneNumber explicitly to ensure it's checked
+			if (
+				!accessors.includes("phoneNumber") &&
+				(row.original as any).phoneNumber
+			) {
+				accessors.push("phoneNumber");
+			}
+
+			// Check if any accessor contains the filter value
+			const accessorMatch = accessors.some((accessor) => {
+				const cellValue = getValue(row.original, accessor);
+				if (cellValue === null || cellValue === undefined) return false;
+				return String(cellValue).toLowerCase().includes(value.toLowerCase());
+			});
+
+			if (accessorMatch) return true;
+
+			// If no match found in accessors, check all properties of the original object
+			const searchValue = value.toLowerCase();
+			const checkObject = (obj: any): boolean => {
+				if (!obj || typeof obj !== "object") return false;
+
+				return Object.entries(obj).some(([key, val]) => {
+					// Skip internal properties
+					if (key.startsWith("_")) return false;
+
+					// Check primitive values
+					if (val === null || val === undefined) return false;
+					if (typeof val !== "object") {
+						return String(val).toLowerCase().includes(searchValue);
+					}
+
+					// Recursively check objects
+					return checkObject(val);
+				});
+			};
+
+			return checkObject(row.original);
+		},
 		state: {
 			sorting,
 			columnFilters,

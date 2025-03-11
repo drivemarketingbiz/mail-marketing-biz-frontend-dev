@@ -131,6 +131,11 @@ export default function AllContacts() {
 			header: "Email",
 		},
 		{
+			accessorKey: "phoneNumber",
+			header: "Phone Number",
+			cell: ({ row }) => row.original.phoneNumber || "-",
+		},
+		{
 			accessorKey: "contactList.name",
 			header: "Contact List",
 			cell: ({ row }) => {

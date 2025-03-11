@@ -26,8 +26,8 @@ export function ConversationsList({
 	const filteredConversations = useMemo(() => {
 		return conversations.filter((conv) => {
 			const fields = conv.formSubmission?.data?.fields;
-			const name = extractNameFromFields(fields);
-			const email = extractEmailFromFields(fields);
+			const name = extractNameFromFields(fields, conv.contactData);
+			const email = extractEmailFromFields(fields, conv.contactData);
 
 			const searchTerms = [name, conv.phoneNumber, email]
 				.filter(Boolean)
@@ -68,7 +68,8 @@ export function ConversationsList({
 					{filteredConversations.length > 0 ? (
 						filteredConversations.map((conv) => {
 							const name = extractNameFromFields(
-								conv.formSubmission?.data?.fields
+								conv.formSubmission?.data?.fields,
+								conv.contactData
 							);
 							const initials =
 								name

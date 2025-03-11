@@ -57,7 +57,12 @@ type Action =
 			payload: { conversationId: string; messages: Message[] };
 	  }
 	| { type: "ARCHIVE_CONVERSATION"; payload: string }
-	| { type: "UNARCHIVE_CONVERSATION"; payload: string };
+	| { type: "UNARCHIVE_CONVERSATION"; payload: string }
+	| { type: "ADD_CONVERSATION"; payload: Conversation }
+	| {
+			type: "UPDATE_CONVERSATION_LATEST_MESSAGE";
+			payload: { conversationId: string; message: Message };
+	  };
 
 function conversationReducer(
 	state: ConversationState,
@@ -88,6 +93,20 @@ function conversationReducer(
 						  ),
 				},
 			};
+		case "ADD_CONVERSATION":
+			// Check if conversation already exists
+			const conversationExists = state.conversations.some(
+				(conv) => conv.id === action.payload.id
+			);
+
+			// Only add if it doesn't exist
+			if (!conversationExists) {
+				return {
+					...state,
+					conversations: [...state.conversations, action.payload],
+				};
+			}
+			return state;
 		case "SET_LOADING":
 			return { ...state, isLoading: action.payload };
 		case "SET_LOADING_ARCHIVED":
@@ -173,6 +192,15 @@ function conversationReducer(
 					{ ...conversationToUnarchive, isActive: true },
 				],
 			};
+		case "UPDATE_CONVERSATION_LATEST_MESSAGE":
+			return {
+				...state,
+				conversations: state.conversations.map((conv) =>
+					conv.id === action.payload.conversationId
+						? { ...conv, latestMessage: action.payload.message }
+						: conv
+				),
+			};
 		default:
 			return state;
 	}
@@ -238,6 +266,7 @@ export function ConversationProvider({
 		data: conversationMessages,
 		isFetching: isFetchingConversationMessages,
 		error: messagesError,
+		refetch: refetchMessages,
 	} = useApiQuery<Response<Message[]>>(
 		["conversationMessages", state.activeConversation || ""],
 		typeof state.activeConversation === "string"
@@ -313,22 +342,58 @@ export function ConversationProvider({
 
 		// Listen for new messages
 		socket.on("new_message", (message: Message) => {
-			if (state.messages[message.conversationId]) {
-				// Check if this message already exists in the conversation
-				const messageExists = state.messages[message.conversationId].some(
-					(msg) => msg.id === message.id
-				);
+			// Find the conversation this message belongs to
+			const conversation = state.conversations.find(
+				(conv) => conv.id === message.conversationId
+			);
 
-				// Only dispatch if the message doesn't already exist
-				if (!messageExists) {
+			// If the conversation exists in our active list
+			if (conversation) {
+				// If we already have messages for this conversation
+				if (state.messages[message.conversationId]) {
+					// Check if this message already exists in the conversation
+					const messageExists = state.messages[message.conversationId].some(
+						(msg) => msg.id === message.id
+					);
+
+					// Only dispatch if the message doesn't already exist
+					if (!messageExists) {
+						dispatch({
+							type: "ADD_MESSAGE",
+							payload: {
+								conversationId: message.conversationId,
+								message,
+							},
+						});
+					}
+				} else {
+					// If we don't have messages for this conversation yet, initialize with this message
 					dispatch({
-						type: "ADD_MESSAGE",
+						type: "SET_MESSAGES",
 						payload: {
 							conversationId: message.conversationId,
-							message,
+							messages: [message],
 						},
 					});
+
+					// If this is the active conversation, fetch all messages to ensure we have the complete history
+					if (state.activeConversation === message.conversationId) {
+						refetchMessages();
+					}
 				}
+
+				// Update the conversation in the list to show it has a new message
+				dispatch({
+					type: "UPDATE_CONVERSATION_LATEST_MESSAGE",
+					payload: {
+						conversationId: message.conversationId,
+						message,
+					},
+				});
+			} else {
+				// If the conversation is not in our active list, refetch conversations
+				// This handles the case where a new conversation was created or an archived one was unarchived
+				refetchConversations();
 			}
 		});
 
@@ -342,9 +407,18 @@ export function ConversationProvider({
 			});
 		});
 
+		// Listen for new conversations
+		socket.on("new_conversation", (newConversation: Conversation) => {
+			dispatch({
+				type: "ADD_CONVERSATION",
+				payload: newConversation,
+			});
+		});
+
 		return () => {
 			socket.off("new_message");
 			socket.off("conversation_update");
+			socket.off("new_conversation");
 		};
 	}, [socket, isConnected, state.conversations, state.messages]);
 

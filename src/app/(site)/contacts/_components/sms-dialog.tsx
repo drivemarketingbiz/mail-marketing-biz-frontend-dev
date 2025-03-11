@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 interface SmsDialogProps {
 	isOpen: boolean;
@@ -33,6 +34,7 @@ export default function SmsDialog({
 	const [smsMessage, setSmsMessage] = useState("");
 	const [smsError, setSmsError] = useState<string | null>(null);
 	const { toast } = useToast();
+	const router = useRouter();
 
 	const { mutate: sendSms, isPending: isSendingSms } = useApiMutation<
 		{
@@ -42,6 +44,7 @@ export default function SmsDialog({
 				contactName: string;
 				phoneNumber: string;
 				messageLength: number;
+				conversationId?: string;
 			};
 		},
 		{ message: string },
@@ -77,6 +80,42 @@ export default function SmsDialog({
 							</ToastAction>
 						) : undefined,
 				});
+
+				// If we have a conversation ID, redirect to the conversation
+				if (details.conversationId) {
+					toast({
+						title: "SMS Sent Successfully! 📱",
+						description: (
+							<div className="mt-2 space-y-2">
+								<p>
+									Your message has been sent to{" "}
+									<span className="font-medium">{details.contactName}</span>.
+								</p>
+								<p className="text-sm">
+									Redirecting you to the conversation...
+								</p>
+							</div>
+						),
+						action: (
+							<ToastAction
+								altText="View"
+								className="text-blue-600"
+								onClick={() =>
+									router.push(`/conversations/${details.conversationId}`)
+								}
+							>
+								View Conversation
+							</ToastAction>
+						),
+					});
+
+					// Short delay before redirecting to allow the toast to be seen
+					setTimeout(() => {
+						handleClose();
+						router.push(`/conversations/${details.conversationId}`);
+					}, 1500);
+					return;
+				}
 			} else {
 				toast({
 					title: "SMS Sent Successfully! 📱",
