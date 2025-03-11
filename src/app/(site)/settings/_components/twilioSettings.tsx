@@ -150,12 +150,21 @@ export default function TwilioSettings() {
 
 	// Check if user has a phone number, regardless of active status
 	const hasPhoneNumber = !!twilioSettings?.data?.phoneNumber;
+
+	// Check if a2pRegistration exists and has isRegistered set to true
 	const hasA2PRegistration =
 		!!twilioSettings?.data?.a2pRegistration?.isRegistered;
+
+	// Get registration status or default to 'pending'
 	const registrationStatus =
 		twilioSettings?.data?.a2pRegistration?.status || "pending";
+
 	const formattedStatus =
 		registrationStatus.charAt(0).toUpperCase() + registrationStatus.slice(1);
+
+	// For debugging - remove in production
+	console.log("Twilio Settings:", twilioSettings?.data);
+	console.log("A2P Registration:", twilioSettings?.data?.a2pRegistration);
 
 	// Show loading state while fetching data
 	if (isLoadingSettings) {
@@ -360,7 +369,9 @@ export default function TwilioSettings() {
 						<CardContent>
 							<p className="text-sm text-muted-foreground mb-4">
 								{hasA2PRegistration
-									? "You have registered for A2P 10DLC. You can manage your registration settings by clicking the button below."
+									? registrationStatus === "approved"
+										? "You have registered for A2P 10DLC. You can manage your registration settings by clicking the button below."
+										: "Your A2P 10DLC registration is pending approval. You can check the status or update your registration by clicking the button below."
 									: "Complete the A2P 10DLC registration process to improve message deliverability and avoid filtering."}
 							</p>
 						</CardContent>
@@ -371,7 +382,9 @@ export default function TwilioSettings() {
 								className="w-full gap-2"
 							>
 								{hasA2PRegistration
-									? "Manage Registration"
+									? registrationStatus === "approved"
+										? "Manage Registration"
+										: "View Registration Status"
 									: "Complete Registration"}
 								<ArrowRight className="h-4 w-4" />
 							</Button>

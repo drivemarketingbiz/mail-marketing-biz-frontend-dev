@@ -89,11 +89,37 @@ export default function RegistrationStatus({
 						<CardTitle className="text-base">Registration Details</CardTitle>
 					</CardHeader>
 					<CardContent>
-						<div className="space-y-2">
+						<div className="space-y-4">
 							{Object.entries(statusDetails).map(([key, value]) => (
-								<div key={key} className="flex justify-between">
-									<span className="font-medium">{key}:</span>
-									<span>{String(value)}</span>
+								<div key={key} className="space-y-1">
+									<div className="font-medium text-sm">
+										{key.charAt(0).toUpperCase() + key.slice(1)}:
+									</div>
+									{value === null ? (
+										<div className="text-muted-foreground">Not available</div>
+									) : typeof value === "object" ? (
+										<div className="pl-4 border-l-2 border-muted-foreground/20 space-y-2">
+											{Object.entries(value).map(([subKey, subValue]) => (
+												<div
+													key={`${key}-${subKey}`}
+													className="grid grid-cols-2 gap-2"
+												>
+													<span className="text-sm font-medium">
+														{subKey.charAt(0).toUpperCase() + subKey.slice(1)}:
+													</span>
+													<span className="text-sm break-all">
+														{subValue === null
+															? "Not available"
+															: typeof subValue === "object"
+															? JSON.stringify(subValue, null, 2)
+															: String(subValue)}
+													</span>
+												</div>
+											))}
+										</div>
+									) : (
+										<div>{String(value)}</div>
+									)}
 								</div>
 							))}
 						</div>
