@@ -523,6 +523,8 @@ export function ConversationProvider({
 			sentAt: new Date().toISOString(),
 			twilioMessageId: "",
 			twilioStatus: "sending",
+			campaignId: null,
+			fromCampaign: false,
 		};
 
 		dispatch({

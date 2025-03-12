@@ -20,18 +20,35 @@ export interface Conversation {
 
 export interface Submission {
    id: string;
+   formId: string;
    data: {
-      fields: Record<string, any>;
+      fields: {
+         [key: string]: {
+            type: string;
+            value: string | string[] | boolean | number;
+         }
+      }
+      raw: {
+         [key: string]: {
+            type: string;
+            value: string | string[] | boolean | number;
+         }
+      };
    };
+   submittedAt: string;
 }
 
 export interface Message {
-   id: string;
+   campaignId: null;
    content: string;
-   direction: 'inbound' | 'outbound';
-   createdAt: string;
+   conversationId: string;
+   direction: "outbound" | "inbound";
+   fromCampaign: boolean;
+   id: string;
+   senderIdentifier: string | null;
+   sentAt: string;
+   twilioMessageId: string;
    twilioStatus: string;
-   senderIdentifier?: string;
 }
 
 export interface ConversationState {

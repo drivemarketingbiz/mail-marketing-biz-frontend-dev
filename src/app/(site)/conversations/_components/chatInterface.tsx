@@ -154,8 +154,8 @@ export function ChatInterface({
 						{messages
 							.slice()
 							.sort((a, b) => {
-								const timeA = new Date(a.createdAt).valueOf();
-								const timeB = new Date(b.createdAt).valueOf();
+								const timeA = new Date(a.sentAt).valueOf();
+								const timeB = new Date(b.sentAt).valueOf();
 								return timeA - timeB;
 							})
 							.map((message) => (
@@ -176,7 +176,7 @@ export function ChatInterface({
 									>
 										<p className="text-sm">{message.content}</p>
 										<p className="mt-1 text-xs opacity-70">
-											{format(parseISO(message.createdAt), "HH:mm")}
+											{format(parseISO(message.sentAt), "HH:mm")}
 										</p>
 									</div>
 									{message.direction === "outbound" &&
