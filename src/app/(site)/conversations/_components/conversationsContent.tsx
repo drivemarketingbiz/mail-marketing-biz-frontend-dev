@@ -73,11 +73,11 @@ export default function ConversationsContent() {
 						onSendMessage={sendMessage}
 						submitterName={extractNameFromFields(
 							activeConversation.formSubmission?.data?.fields,
-							activeConversation.contactData
+							activeConversation.contact
 						)}
 						submitterEmail={extractEmailFromFields(
 							activeConversation.formSubmission?.data?.fields,
-							activeConversation.contactData
+							activeConversation.contact
 						)}
 						isSending={isSendingMessage}
 						isLoadingMessages={state.isLoadingMessages}

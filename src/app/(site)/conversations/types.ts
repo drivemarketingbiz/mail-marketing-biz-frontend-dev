@@ -9,42 +9,29 @@ export interface Conversation {
    phoneNumber: string;
    twilioConversationSid: string;
    latestMessage?: Message;
-   contactData?: {
-      name?: string;
-      email?: string;
-      contactId?: string;
+   contactId?: string;
+   contact?: {
+      id: string;
+      name: string;
+      email: string;
+      phoneNumber?: string;
    };
 }
 
 export interface Submission {
    id: string;
-   formId: string;
    data: {
-      fields: {
-         [key: string]: {
-            type: string;
-            value: string | string[] | boolean | number;
-         }
-      }
-      raw: {
-         [key: string]: {
-            type: string;
-            value: string | string[] | boolean | number;
-         }
-      };
+      fields: Record<string, any>;
    };
-   submittedAt: string;
 }
 
 export interface Message {
    id: string;
-   conversationId: string;
    content: string;
-   direction: "inbound" | "outbound";
-   senderIdentifier: string | null;
-   sentAt: string;
-   twilioMessageId: string;
+   direction: 'inbound' | 'outbound';
+   createdAt: string;
    twilioStatus: string;
+   senderIdentifier?: string;
 }
 
 export interface ConversationState {

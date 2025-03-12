@@ -74,10 +74,13 @@ export function formatPhoneNumber(value: string): string {
 /**
  * Extracts a name from form submission fields or contact data, handling various field naming conventions
  */
-export function extractNameFromFields(fields: Record<string, { value: any }> | undefined, contactData?: { name?: string; email?: string; contactId?: string }): string {
+export function extractNameFromFields(
+  fields: Record<string, { value: any }> | undefined,
+  contact?: { id?: string; name?: string; email?: string; phoneNumber?: string }
+): string {
   // First check if we have contact data with a name
-  if (contactData?.name) {
-    return contactData.name;
+  if (contact?.name) {
+    return contact.name;
   }
 
   if (!fields) return "Unknown";
@@ -120,10 +123,13 @@ export function extractNameFromFields(fields: Record<string, { value: any }> | u
 /**
  * Extracts an email from form submission fields or contact data, handling various field naming conventions
  */
-export function extractEmailFromFields(fields: Record<string, { value: any }> | undefined, contactData?: { name?: string; email?: string; contactId?: string }): string {
+export function extractEmailFromFields(
+  fields: Record<string, { value: any }> | undefined,
+  contact?: { id?: string; name?: string; email?: string; phoneNumber?: string }
+): string {
   // First check if we have contact data with an email
-  if (contactData?.email) {
-    return contactData.email;
+  if (contact?.email) {
+    return contact.email;
   }
 
   if (!fields) return "";
