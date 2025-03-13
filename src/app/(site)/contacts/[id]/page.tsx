@@ -74,6 +74,7 @@ function convertToCSV(contacts: Contact[]) {
 	const headers = [
 		"Name",
 		"Email",
+		"Phone Number",
 		"Company",
 		"Country",
 		"Position",
@@ -85,6 +86,7 @@ function convertToCSV(contacts: Contact[]) {
 	const rows = contacts.map((contact) => [
 		contact.name || "",
 		contact.email || "",
+		contact.phoneNumber || "",
 		contact.linkedinMetadata?.company || "",
 		contact.linkedinMetadata?.country || "",
 		contact.linkedinMetadata?.position || "",
