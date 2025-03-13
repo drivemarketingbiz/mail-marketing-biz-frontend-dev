@@ -54,26 +54,40 @@ const columns: ColumnDef<ScrapingJob>[] = [
 				</Button>
 			);
 		},
-		cell: ({ row }) => (
-			<span className="capitalize">
-				{row.original.username}{" "}
-				{row.original.method === ScrapingMethod.BULK_URLS
+		cell: ({ row }) => {
+			const name = `${row.original.username} ${
+				row.original.method === ScrapingMethod.BULK_URLS
 					? ""
 					: row.original.method === ScrapingMethod.CSV_UPLOAD
 					? ""
 					: row.original.searchQuery
 					? "-"
-					: ""}{" "}
-				{row.original.method !== ScrapingMethod.BULK_URLS &&
-					row.original.method !== ScrapingMethod.CSV_UPLOAD &&
-					row.original.searchQuery}
-			</span>
-		),
+					: ""
+			} ${
+				row.original.method !== ScrapingMethod.BULK_URLS &&
+				row.original.method !== ScrapingMethod.CSV_UPLOAD &&
+				row.original.searchQuery
+					? row.original.searchQuery
+					: ""
+			}`.trim();
+
+			return (
+				<div className="max-w-[200px]" title={name}>
+					<span className="capitalize truncate block overflow-hidden text-ellipsis whitespace-nowrap">
+						{name}
+					</span>
+				</div>
+			);
+		},
 	},
 	{
 		accessorKey: "type",
 		header: "Platform",
-		cell: ({ row }) => <span className="capitalize">{row.original.type}</span>,
+		cell: ({ row }) => (
+			<span className="capitalize truncate block max-w-[100px]">
+				{row.original.type}
+			</span>
+		),
 	},
 	{
 		accessorKey: "scrapLimit",
@@ -103,11 +117,16 @@ const columns: ColumnDef<ScrapingJob>[] = [
 			const job = row.original;
 			return job.isContinuous ? (
 				<div className="flex items-center gap-1 text-primary">
-					<div className="flex flex-col">
+					<div className="flex flex-col max-w-[150px]">
 						<span>Continuous</span>
-						<span className="text-xs text-muted-foreground">
-							{job.searchQuery ? `Query: ${job.searchQuery}` : ""}
-						</span>
+						{job.searchQuery && (
+							<span
+								className="text-xs text-muted-foreground truncate"
+								title={`Query: ${job.searchQuery}`}
+							>
+								Query: {job.searchQuery}
+							</span>
+						)}
 					</div>
 				</div>
 			) : (
@@ -124,12 +143,14 @@ const columns: ColumnDef<ScrapingJob>[] = [
 			const job = row.original;
 			if (job.isContinuous) {
 				return (
-					<div className="flex flex-col gap-1">
+					<div className="flex flex-col gap-1 max-w-[150px]">
 						<div className="flex items-center gap-2">
-							<span>Daily {job.dailyScrapLimit}</span>
+							<span className="truncate">Daily {job.dailyScrapLimit}</span>
 						</div>
 						<div className="flex flex-col text-xs text-muted-foreground">
-							<span>Total collected: {job.emailsCollected}</span>
+							<span className="truncate">
+								Total collected: {job.emailsCollected}
+							</span>
 						</div>
 					</div>
 				);
@@ -177,22 +198,36 @@ export default function ScrapingJobsTable() {
 	const [jobToPause, setJobToPause] = useState<ScrapingJob | null>(null);
 	const [jobToResume, setJobToResume] = useState<ScrapingJob | null>(null);
 	const [jobToRetry, setJobToRetry] = useState<ScrapingJob | null>(null);
+	const [page, setPage] = useState(1);
+	const [pageSize, setPageSize] = useState(10);
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
 	const refetchScrapingStats = useApiRefetch();
 
 	const {
-		data: scrapingJobs,
+		data: scrapingJobsResponse,
 		isFetching: isFetchingScrapingJobs,
 		refetch: refetchScrapingJobs,
-	} = useApiQuery<Response<ScrapingJob[]>>(["scraping-jobs"], "/scraping-jobs");
-
-	const filteredData = scrapingJobs?.data.filter(
-		(scrapingJob) =>
-			status === "all" ||
-			scrapingJob.status.toLowerCase() === status.toLowerCase()
+	} = useApiQuery<Response<{ jobs: ScrapingJob[]; total: number }>>(
+		["scraping-jobs", status, page.toString(), pageSize.toString()],
+		`/scraping-jobs?${
+			status !== "all" ? `status=${status}&` : ""
+		}page=${page}&limit=${pageSize}`
 	);
+
+	const filteredData = scrapingJobsResponse?.data.jobs || [];
+	const totalJobs = scrapingJobsResponse?.data.total || 0;
+	const totalPages = Math.ceil(totalJobs / pageSize);
+
+	const handlePageChange = (newPage: number) => {
+		setPage(newPage);
+	};
+
+	const handlePageSizeChange = (newPageSize: number) => {
+		setPageSize(newPageSize);
+		setPage(1); // Reset to first page when changing page size
+	};
 
 	const filterComponent = (
 		<div className="flex space-x-2">
@@ -405,10 +440,17 @@ export default function ScrapingJobsTable() {
 						},
 					},
 				]}
-				data={filteredData ?? []}
+				data={filteredData}
 				filterComponent={filterComponent}
 				refresh={refetchScrapingJobs}
 				loading={isFetchingScrapingJobs}
+				pagination={{
+					currentPage: page,
+					totalPages: totalPages,
+					onPageChange: handlePageChange,
+					pageSize: pageSize,
+					onPageSizeChange: handlePageSizeChange,
+				}}
 			/>
 
 			<AlertDialog
