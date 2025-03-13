@@ -66,7 +66,7 @@ export interface ScrapingJob {
 
    status: ScrapingStatus;
 
-   contacts: Contact[];
+   contacts?: Contact[];
 
    createdAt: string;
    updatedAt: string;

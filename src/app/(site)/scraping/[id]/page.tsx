@@ -13,10 +13,13 @@ import { Response } from "@/interfaces/response";
 import { Contact, ScrapingJob } from "@/interfaces/job";
 import { MdOutlineVerifiedUser, MdOutlineEmail } from "react-icons/md";
 import { RiContactsLine } from "react-icons/ri";
+import { useState } from "react";
 
 export default function ScrapingJobDetails() {
 	const params = useParams();
 	const jobId = params.id as string;
+	const [page, setPage] = useState(1);
+	const [pageSize, setPageSize] = useState(10);
 
 	const {
 		data: scrapingJob,
@@ -25,6 +28,15 @@ export default function ScrapingJobDetails() {
 	} = useApiQuery<Response<ScrapingJob>>(
 		["scraping-job", jobId],
 		`/scraping-jobs/${jobId}`
+	);
+
+	const {
+		data: contactsData,
+		isFetching: isFetchingContacts,
+		refetch: refetchContacts,
+	} = useApiQuery<Response<{ contacts: Contact[]; total: number }>>(
+		["scraping-job-contacts", jobId, page.toString(), pageSize.toString()],
+		`/scraping-jobs/${jobId}/contacts?page=${page}&limit=${pageSize}`
 	);
 
 	const KPIs = [
@@ -49,7 +61,7 @@ export default function ScrapingJobDetails() {
 	];
 
 	// Check if any contact has LinkedIn metadata
-	const hasLinkedInData = scrapingJob?.data.contacts?.some(
+	const hasLinkedInData = contactsData?.data.contacts?.some(
 		(contact) => contact.linkedinMetadata
 	);
 
@@ -144,6 +156,24 @@ export default function ScrapingJobDetails() {
 		...(hasLinkedInData ? linkedInColumns : []),
 	];
 
+	const handlePageChange = (newPage: number) => {
+		setPage(newPage);
+	};
+
+	const handlePageSizeChange = (newPageSize: number) => {
+		setPageSize(newPageSize);
+		setPage(1); // Reset to first page when changing page size
+	};
+
+	const refreshData = () => {
+		refetchScrapingJob();
+		refetchContacts();
+	};
+
+	// Calculate total pages
+	const totalContacts = contactsData?.data.total || 0;
+	const totalPages = Math.ceil(totalContacts / pageSize);
+
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
 			<PageHeader title={`Scraping Job: ${scrapingJob?.data.username || ""}`} />
@@ -157,9 +187,16 @@ export default function ScrapingJobDetails() {
 			<DataTable
 				title="Extracted Contacts"
 				columns={finalColumns}
-				data={scrapingJob?.data.contacts ?? []}
-				refresh={refetchScrapingJob}
-				loading={isFetchingScrapingJob}
+				data={contactsData?.data.contacts ?? []}
+				refresh={refreshData}
+				loading={isFetchingScrapingJob || isFetchingContacts}
+				pagination={{
+					currentPage: page,
+					totalPages: totalPages,
+					onPageChange: handlePageChange,
+					pageSize: pageSize,
+					onPageSizeChange: handlePageSizeChange,
+				}}
 			/>
 		</div>
 	);
