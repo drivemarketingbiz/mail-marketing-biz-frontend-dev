@@ -24,6 +24,6 @@ export function middleware(request: NextRequest) {
 
 export const config = {
    matcher: [
-      "/((?!api|_next/static|_next/image|images|videos|favicon.ico|sign-up|sign-in\\?.*|verify$|forgot-password|reset-password|signin-with-link).*)",
+      "/((?!api|_next/static|_next/image|images|videos|favicon.ico|sign-up|sign-in\\?.*|verify$|forgot-password|reset-password|signin-with-link|s/).*)",
    ],
 };

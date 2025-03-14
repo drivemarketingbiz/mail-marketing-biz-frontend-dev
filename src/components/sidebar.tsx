@@ -21,7 +21,7 @@ import { MdMarkEmailRead } from "react-icons/md";
 import { MdOutlineImportContacts } from "react-icons/md";
 import { SiFormstack, SiScrapbox } from "react-icons/si";
 import { IoSettings } from "react-icons/io5";
-import { FaAngleRight } from "react-icons/fa6";
+import { FaAngleRight, FaUsers } from "react-icons/fa";
 import Image from "next/image";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
@@ -68,6 +68,10 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 			{ icon: MdAttachEmail, label: "Connect Email", href: "/connect-email" },
 			{ icon: MdOutlineAutoMode, label: "Warmup Email", href: "/warmup" },
 		],
+	},
+	{
+		name: "Collaboration",
+		items: [{ icon: FaUsers, label: "Teams", href: "/teams" }],
 	},
 	// {
 	// 	name: "Billing",
