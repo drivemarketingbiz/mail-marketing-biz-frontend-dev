@@ -7,6 +7,7 @@ import ReactQueryProvider from "@/providers/ReactQueryProvider";
 import { Toaster } from "@/components/ui/toaster";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { WebSocketProvider } from "@/providers/websocketProvider";
+import { UserProvider } from "@/providers/userProvider";
 
 import ogImage from "./opengraph-image.png";
 import twitterOgImage from "./twitter-opengraph-image.png";
@@ -79,8 +80,10 @@ export default function RootLayout({
 							clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!}
 						>
 							<WebSocketProvider>
-								{children}
-								<Toaster />
+								<UserProvider>
+									{children}
+									<Toaster />
+								</UserProvider>
 							</WebSocketProvider>
 						</GoogleOAuthProvider>
 					</ReactQueryProvider>

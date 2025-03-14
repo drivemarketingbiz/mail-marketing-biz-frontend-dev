@@ -12,4 +12,11 @@ export interface User {
    emailVerifiedAt: string;
    createdAt: string;
    updatedAt: string;
+   activeTeam?: {
+      id: string;
+      name: string;
+      role: string;
+      ownerId: string;
+      isOwner: boolean;
+   };
 }

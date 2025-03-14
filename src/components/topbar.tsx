@@ -22,13 +22,12 @@ import { ClipLoader } from "react-spinners";
 import { setCookie } from "cookies-next";
 import { Badge } from "./ui/badge";
 import { SubscriptionWithPlan } from "@/interfaces/billing";
+import AccountSwitcher from "./accountSwitcher";
+import { useUser } from "@/providers/userProvider";
 
 const Topbar = () => {
 	const [open, setOpen] = useState(false);
-
-	const { data: userData, isFetching: fetchingUser } = useApiQuery<
-		Response<User>
-	>(["user"], "/users/me");
+	const { user, isLoading: loadingUser } = useUser();
 
 	const { data: activeSubscription } = useApiQuery<
 		Response<SubscriptionWithPlan>
@@ -46,24 +45,22 @@ const Topbar = () => {
 		}
 	};
 
-	useEffect(() => {
-		if (!userData?.data && !fetchingUser) {
-			setCookie("authToken", "");
-			window.location.href = "/sign-in";
-		}
-	}, [userData, fetchingUser]);
-
 	return (
 		<div className="w-full bg-background p-2 sm:p-4 flex items-center justify-between border-b">
-			<div className="flex-1 max-w-xl pl-14 md:pl-0">
-				<Button
-					variant="outline"
-					className="justify-start text-left font-normal w-full max-w-[300px]"
-					onClick={() => setOpen(true)}
-				>
-					<TbBasketSearch className="mr-2 h-4 w-4" />
-					<span className="hidden sm:inline">Search...</span>
-				</Button>
+			<div className="flex items-center gap-2">
+				<div className="hidden md:block">
+					<AccountSwitcher />
+				</div>
+				<div className="flex-1 max-w-xl pl-14 md:pl-0">
+					<Button
+						variant="outline"
+						className="justify-start text-left font-normal w-full max-w-[300px]"
+						onClick={() => setOpen(true)}
+					>
+						<TbBasketSearch className="mr-2 h-4 w-4" />
+						<span className="hidden sm:inline">Search...</span>
+					</Button>
+				</div>
 			</div>
 
 			<div className="flex items-center justify-end gap-2 sm:gap-4">
@@ -77,14 +74,14 @@ const Topbar = () => {
 						{activeSubscription?.data?.plan.type} Plan
 					</Badge>
 				)}
-				{fetchingUser ? (
+				{loadingUser ? (
 					<ClipLoader size={13} />
 				) : (
 					<p className="text-xs sm:text-sm font-medium hidden lg:block">
-						Hi, {userData?.data?.firstName} 👋
+						Hi, {user?.firstName} 👋
 					</p>
 				)}
-				<ProfileDropdown user={userData?.data!} isPro={!isFreePlan} />
+				<ProfileDropdown user={user!} isPro={!isFreePlan} />
 			</div>
 
 			<CommandDialog open={open} onOpenChange={setOpen}>

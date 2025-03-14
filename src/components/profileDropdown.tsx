@@ -16,12 +16,18 @@ import {
 import { FaCrown } from "react-icons/fa6";
 import { User } from "@/lib/getCurrentUser";
 import { deleteCookie } from "cookies-next";
+import { Badge } from "./ui/badge";
 
 const ProfileDropdown = ({ user, isPro }: { user: User; isPro?: boolean }) => {
 	const handleLogout = () => {
 		deleteCookie("authToken");
+		deleteCookie("activeTeamId"); // Also clear the active team cookie
+		localStorage.removeItem("activeAccount"); // Clear the active account from localStorage
 		window.location.href = "/";
 	};
+
+	// Check if user has an active team
+	const isTeamContext = !!user?.activeTeam;
 
 	return (
 		<DropdownMenu>
@@ -55,6 +61,11 @@ const ProfileDropdown = ({ user, isPro }: { user: User; isPro?: boolean }) => {
 						<p className="text-xs leading-none text-muted-foreground">
 							{user?.email}
 						</p>
+						{isTeamContext && user.activeTeam && (
+							<Badge variant="outline" className="mt-2 text-xs">
+								Team: {user.activeTeam.name}
+							</Badge>
+						)}
 					</div>
 				</DropdownMenuLabel>
 				<DropdownMenuSeparator />

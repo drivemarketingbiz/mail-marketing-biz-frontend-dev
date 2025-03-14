@@ -26,6 +26,7 @@ import Image from "next/image";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { User } from "@/lib/getCurrentUser";
+import { useUser } from "@/providers/userProvider";
 
 type SidebarItem = {
 	icon: React.ComponentType<any>;
@@ -91,6 +92,7 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 const Sidebar = () => {
 	const [isCollapsed, setIsCollapsed] = useState(false);
 	const pathname = usePathname();
+	const { user } = useUser();
 
 	const toggleSidebar = () => setIsCollapsed(!isCollapsed);
 
@@ -131,6 +133,13 @@ const Sidebar = () => {
 		return pathname.startsWith(href);
 	};
 
+	// Show active team badge if user is in a team context
+	const activeTeamBadge = user?.activeTeam ? (
+		<Badge variant="outline" className="ml-2 text-xs">
+			{user.activeTeam.name}
+		</Badge>
+	) : null;
+
 	const SidebarContent = ({ isMobile = false }) => (
 		<>
 			<div className="p-4 flex items-center justify-between">
@@ -170,6 +179,7 @@ const Sidebar = () => {
 							{(!isCollapsed || isMobile) && (
 								<div className="px-4 py-2 text-xs font-semibold text-primary/70 uppercase tracking-wider">
 									{group.name}
+									{group.name === "Teams" && activeTeamBadge}
 								</div>
 							)}
 							{group.items.map((item) => (
