@@ -93,7 +93,11 @@ const columns: ColumnDef<EmailCampaign>[] = [
 		accessorKey: "emailsSent",
 		header: "Sent",
 		cell: ({ row }) => (
-			<p className="text-sm font-medium">{row.original.emailsSent} emails</p>
+			<p className="text-sm font-medium">
+				{row.original.smsOnly
+					? `${row.original.emailsSent} SMS`
+					: `${row.original.emailsSent} emails`}
+			</p>
 		),
 	},
 	{
@@ -101,7 +105,11 @@ const columns: ColumnDef<EmailCampaign>[] = [
 		header: "Daily Sending Limit",
 		cell: ({ row }) => (
 			<p className="text-sm font-medium">
-				{row.original.dailyLimit
+				{row.original.smsOnly
+					? row.original.dailyLimit
+						? `${row.original.dailyLimit} SMS`
+						: "Unlimited"
+					: row.original.dailyLimit
 					? `${row.original.dailyLimit} emails`
 					: "Unlimited"}
 			</p>

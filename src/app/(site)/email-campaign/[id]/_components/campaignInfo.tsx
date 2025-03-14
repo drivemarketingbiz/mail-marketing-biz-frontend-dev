@@ -83,14 +83,24 @@ const CampaignInfo = ({ campaignId }: CampaignInfoProps) => {
 					<div>
 						<p className="text-sm text-muted-foreground">Daily Sending Limit</p>
 						<p className="font-medium">
-							{campaign.dailyLimit
+							{campaign.smsOnly
+								? campaign.dailyLimit
+									? `${campaign.dailyLimit} SMS`
+									: "Unlimited"
+								: campaign.dailyLimit
 								? `${campaign.dailyLimit} emails`
 								: "Unlimited"}
 						</p>
 					</div>
 					<div>
-						<p className="text-sm text-muted-foreground">Emails Sent Today</p>
-						<p className="font-medium">{campaign.dailyEmailsSent} emails</p>
+						<p className="text-sm text-muted-foreground">
+							{campaign.smsOnly ? "SMS Sent Today" : "Emails Sent Today"}
+						</p>
+						<p className="font-medium">
+							{campaign.smsOnly
+								? `${campaign.dailyEmailsSent} SMS`
+								: `${campaign.dailyEmailsSent} emails`}
+						</p>
 					</div>
 				</div>
 				{campaign.smsOnly && (
