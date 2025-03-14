@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "@/app/globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Suspense } from "react";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -25,7 +26,9 @@ export default function AcceptInviteLayout({
 					enableSystem
 					disableTransitionOnChange
 				>
-					<main>{children}</main>
+					<main>
+						<Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
+					</main>
 					<Toaster />
 				</ThemeProvider>
 			</body>
