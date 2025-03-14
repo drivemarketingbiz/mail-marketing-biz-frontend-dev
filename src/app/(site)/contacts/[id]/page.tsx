@@ -54,6 +54,7 @@ import SmsDialog from "../_components/sms-dialog";
 import { Contact as ContactDialogType } from "@/interfaces/contact";
 import { StatusDropdown } from "../_components/status-dropdown";
 import { ContactStatus } from "@/interfaces/contact";
+import { ClipLoader } from "react-spinners";
 
 // Add new interface for contact list details
 interface ContactList {
@@ -483,7 +484,7 @@ export default function ContactDetails() {
 			<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
 				<PageHeader title="Contact Details" />
 				<div className="w-full h-full flex items-center justify-center">
-					Loading...
+					<ClipLoader size={30} color="hsl(var(--primary))" />
 				</div>
 			</div>
 		);
