@@ -16,6 +16,10 @@ import SequenceSteps from "./sequenceSteps";
 import DeliveryStatistics from "./deliveryStatistics";
 import DeleteDialog from "./deleteDialog";
 import { StatsProvider } from "./statsProvider";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import DetailedDeliveries from "./detailedDeliveries";
+import DailyStats from "./dailyStats";
+import ResponseAnalysis from "./responseAnalysis";
 
 interface EmailCampaign {
 	id: string;
@@ -29,6 +33,7 @@ const CampaignDetails = () => {
 	const params = useParams();
 	const campaignId = params.id as string;
 	const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+	const [activeTab, setActiveTab] = useState("overview");
 
 	const { data: campaign, isLoading } = useApiQuery<Response<EmailCampaign>>(
 		["campaign-basic", campaignId],
@@ -102,18 +107,47 @@ const CampaignDetails = () => {
 				</div>
 			</StatsProvider>
 
-			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-				<div className="space-y-4">
-					<CampaignInfo campaignId={campaignId} />
-					<EngagementOverview campaignId={campaignId} />
-					<SequenceSteps campaignId={campaignId} />
-				</div>
+			<Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+				<TabsList className="mb-4">
+					<TabsTrigger value="overview">Overview</TabsTrigger>
+					<TabsTrigger value="deliveries">Detailed Deliveries</TabsTrigger>
+					<TabsTrigger value="responses">Response Analysis</TabsTrigger>
+					<TabsTrigger value="dailyStats">Daily Stats</TabsTrigger>
+				</TabsList>
 
-				<DeliveryStatistics
-					campaignId={campaignId}
-					isSmsOnly={campaign.data.smsOnly}
-				/>
-			</div>
+				<TabsContent value="overview" className="w-full">
+					<div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+						<div className="space-y-4">
+							<CampaignInfo campaignId={campaignId} />
+							<EngagementOverview campaignId={campaignId} />
+							<SequenceSteps campaignId={campaignId} />
+						</div>
+
+						<DeliveryStatistics
+							campaignId={campaignId}
+							isSmsOnly={campaign.data.smsOnly}
+						/>
+					</div>
+				</TabsContent>
+
+				<TabsContent value="deliveries" className="w-full">
+					<DetailedDeliveries
+						campaignId={campaignId}
+						isSmsOnly={campaign.data.smsOnly}
+					/>
+				</TabsContent>
+
+				<TabsContent value="responses" className="w-full">
+					<ResponseAnalysis campaignId={campaignId} />
+				</TabsContent>
+
+				<TabsContent value="dailyStats" className="w-full">
+					<DailyStats
+						campaignId={campaignId}
+						isSmsOnly={campaign.data.smsOnly}
+					/>
+				</TabsContent>
+			</Tabs>
 
 			<DeleteDialog
 				campaignId={campaignId}
