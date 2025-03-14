@@ -110,6 +110,11 @@ export default function AllContacts() {
 		[]
 	);
 
+	const truncateText = (text: string, maxLength: number) => {
+		if (text.length <= maxLength) return text;
+		return text.slice(0, maxLength) + "...";
+	};
+
 	const columns: ColumnDef<Contact>[] = [
 		{
 			accessorKey: "name",
@@ -139,7 +144,22 @@ export default function AllContacts() {
 			accessorKey: "contactList.name",
 			header: "Contact List",
 			cell: ({ row }) => {
-				return <span>{row.original.contactList?.name || "N/A"}</span>;
+				const listName = row.original.contactList?.name || "N/A";
+				const contactListId = row.original.contactList?.id;
+
+				if (!contactListId) {
+					return <span>{listName}</span>;
+				}
+
+				return (
+					<Link
+						href={`/contacts/${contactListId}`}
+						className="hover:underline text-primary"
+						title={listName}
+					>
+						{truncateText(listName, 30)}
+					</Link>
+				);
 			},
 		},
 		{
