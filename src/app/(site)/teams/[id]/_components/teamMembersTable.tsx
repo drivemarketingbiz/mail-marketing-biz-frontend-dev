@@ -19,7 +19,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { MoreHorizontal, PlusCircle, Search, UserPlus } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -28,20 +28,13 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
 import {
 	Dialog,
 	DialogContent,
 	DialogHeader,
 	DialogTitle,
-	DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-	InviteTeamMemberDto,
-	TeamMember,
-	TeamRole,
-	UpdateTeamMemberDto,
-} from "@/interfaces/team";
+import { TeamMember, TeamRole, UpdateTeamMemberDto } from "@/interfaces/team";
 import { useForm } from "react-hook-form";
 import { Label } from "@/components/ui/label";
 import {
@@ -52,6 +45,7 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { format } from "date-fns";
+import React from "react";
 
 interface TeamMembersTableProps {
 	teamId: string;
@@ -60,12 +54,9 @@ interface TeamMembersTableProps {
 export function TeamMembersTable({ teamId }: TeamMembersTableProps) {
 	const [memberToRemove, setMemberToRemove] = useState<TeamMember | null>(null);
 	const [memberToEdit, setMemberToEdit] = useState<TeamMember | null>(null);
-	const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
-	const [searchTerm, setSearchTerm] = useState("");
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
-	const inviteForm = useForm<InviteTeamMemberDto>();
 	const updateForm = useForm<UpdateTeamMemberDto>();
 
 	const {
@@ -77,9 +68,10 @@ export function TeamMembersTable({ teamId }: TeamMembersTableProps) {
 		`/teams/${teamId}/members`
 	);
 
-	const { data: teamData, isFetching: isTeamFetching } = useApiQuery<
-		Response<any>
-	>(["team", teamId], `/teams/${teamId}`);
+	const { data: teamData } = useApiQuery<Response<any>>(
+		["team", teamId],
+		`/teams/${teamId}`
+	);
 
 	const { mutate: removeTeamMemberMutate, isPending: isRemoving } =
 		useApiMutation<Response<void>, void, { teamId: string; memberId: string }>(
@@ -124,26 +116,6 @@ export function TeamMembersTable({ teamId }: TeamMembersTableProps) {
 			}
 		);
 
-	const { mutate: inviteTeamMemberMutate, isPending: isInviting } =
-		useApiMutation<
-			Response<TeamMember>,
-			InviteTeamMemberDto,
-			{ teamId: string }
-		>((params) => `/teams/${params.teamId}/members/invite`, "POST", {
-			onSuccess: () => {
-				toast({
-					title: "Invitation sent",
-					description: "The team invitation has been sent successfully.",
-				});
-				setIsInviteDialogOpen(false);
-				inviteForm.reset();
-				refetch();
-			},
-			onError: (error) => {
-				showErrorToast(error);
-			},
-		});
-
 	const handleRemoveConfirm = () => {
 		if (!memberToRemove) return;
 
@@ -158,13 +130,6 @@ export function TeamMembersTable({ teamId }: TeamMembersTableProps) {
 
 		updateTeamMemberMutate({
 			params: { teamId, memberId: memberToEdit.id },
-			body: data,
-		});
-	};
-
-	const onInviteMember = (data: InviteTeamMemberDto) => {
-		inviteTeamMemberMutate({
-			params: { teamId },
 			body: data,
 		});
 	};
@@ -299,112 +264,14 @@ export function TeamMembersTable({ teamId }: TeamMembersTableProps) {
 		},
 	];
 
-	const searchFilter = (
-		<div className="flex items-center border rounded-md px-3 py-1">
-			<Search className="h-4 w-4 mr-2 opacity-50" />
-			<Input
-				placeholder="Search members..."
-				value={searchTerm}
-				onChange={(e) => setSearchTerm(e.target.value)}
-				className="border-0 p-0 focus-visible:ring-0 focus-visible:ring-offset-0"
-			/>
-		</div>
-	);
-
 	return (
 		<>
 			<div className="w-full">
-				<div className="flex justify-between items-center mb-4">
-					<h2 className="text-xl font-semibold">Team Members</h2>
-					{canManageMembers && (
-						<Dialog
-							open={isInviteDialogOpen}
-							onOpenChange={setIsInviteDialogOpen}
-						>
-							<DialogTrigger asChild>
-								<Button>
-									<UserPlus className="mr-2 h-4 w-4" />
-									Invite Member
-								</Button>
-							</DialogTrigger>
-							<DialogContent>
-								<DialogHeader>
-									<DialogTitle>Invite Team Member</DialogTitle>
-								</DialogHeader>
-								<form
-									onSubmit={inviteForm.handleSubmit(onInviteMember)}
-									className="space-y-4 mt-4"
-								>
-									<div className="space-y-2">
-										<Label htmlFor="email">Email Address</Label>
-										<Input
-											id="email"
-											type="email"
-											placeholder="Enter email address"
-											{...inviteForm.register("email", {
-												required: "Email is required",
-												pattern: {
-													value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-													message: "Invalid email address",
-												},
-											})}
-										/>
-										{inviteForm.formState.errors.email && (
-											<p className="text-sm text-destructive">
-												{inviteForm.formState.errors.email.message}
-											</p>
-										)}
-									</div>
-									<div className="space-y-2">
-										<Label htmlFor="role">Role</Label>
-										<Select
-											defaultValue={TeamRole.MEMBER}
-											onValueChange={(value) =>
-												inviteForm.setValue("role", value as TeamRole)
-											}
-										>
-											<SelectTrigger>
-												<SelectValue placeholder="Select a role" />
-											</SelectTrigger>
-											<SelectContent>
-												<SelectItem value={TeamRole.ADMIN}>Admin</SelectItem>
-												<SelectItem value={TeamRole.MEMBER}>Member</SelectItem>
-												<SelectItem value={TeamRole.VIEWER}>Viewer</SelectItem>
-											</SelectContent>
-										</Select>
-										<p className="text-xs text-muted-foreground mt-1">
-											Admins can manage team members and settings. Members can
-											access all team resources. Viewers have read-only access.
-										</p>
-									</div>
-									<div className="flex justify-end gap-2">
-										<Button
-											type="button"
-											variant="outline"
-											onClick={() => {
-												setIsInviteDialogOpen(false);
-												inviteForm.reset();
-											}}
-										>
-											Cancel
-										</Button>
-										<Button type="submit" disabled={isInviting}>
-											Send Invitation
-										</Button>
-									</div>
-								</form>
-							</DialogContent>
-						</Dialog>
-					)}
-				</div>
-
 				<DataTable
 					columns={columns}
-					data={membersData?.data || []}
+					data={membersData?.data ?? []}
 					loading={isFetching}
-					filterComponent={searchFilter}
 					refresh={refetch}
-					title="Team Members"
 				/>
 			</div>
 
@@ -445,7 +312,7 @@ export function TeamMembersTable({ teamId }: TeamMembersTableProps) {
 					</DialogHeader>
 					<form
 						onSubmit={updateForm.handleSubmit(onUpdateMember)}
-						className="space-y-4 mt-4"
+						className="space-y-4"
 					>
 						<div>
 							<p className="mb-2">
