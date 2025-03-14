@@ -8,9 +8,6 @@ import { MdOutlineVerifiedUser } from "react-icons/md";
 import { ContactsTable } from "./_components/contactsTable";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
-import { Button } from "@/components/ui/button";
-import { TagIcon } from "lucide-react";
-import Link from "next/link";
 
 interface ContactStats {
 	totalContactLists: {

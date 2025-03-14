@@ -13,6 +13,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
+import Link from "next/link";
 
 interface Contact {
 	id: string;
@@ -21,10 +22,21 @@ interface Contact {
 	status: "active" | "inactive" | "pending";
 }
 
+const truncateText = (text: string, maxLength: number) => {
+	return text.length > maxLength ? text.substring(0, maxLength) + "..." : text;
+};
+
 const columns: ColumnDef<Contact>[] = [
 	{
 		accessorKey: "name",
 		header: "Name",
+		cell: ({ row }) => {
+			return (
+				<Link href={`/contacts/${row.original.id}`} className="hover:underline">
+					{truncateText(row.original.name, 50)}
+				</Link>
+			);
+		},
 	},
 	{
 		accessorKey: "totalCount",
