@@ -92,6 +92,20 @@ const columns: ColumnDef<EmailCampaign>[] = [
 	{
 		accessorKey: "emailsSent",
 		header: "Sent",
+		cell: ({ row }) => (
+			<p className="text-sm font-medium">{row.original.emailsSent} emails</p>
+		),
+	},
+	{
+		accessorKey: "dailyLimit",
+		header: "Daily Sending Limit",
+		cell: ({ row }) => (
+			<p className="text-sm font-medium">
+				{row.original.dailyLimit
+					? `${row.original.dailyLimit} emails`
+					: "Unlimited"}
+			</p>
+		),
 	},
 	{
 		accessorKey: "stopOnReply",
