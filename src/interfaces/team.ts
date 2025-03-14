@@ -4,6 +4,48 @@ export enum TeamRole {
    VIEWER = 'viewer'
 }
 
+export enum TeamPermission {
+   // Team management permissions
+   MANAGE_TEAM_SETTINGS = 'manage_team_settings',
+   INVITE_MEMBERS = 'invite_members',
+   REMOVE_MEMBERS = 'remove_members',
+   MANAGE_MEMBER_ROLES = 'manage_member_roles',
+
+   // Content permissions
+   VIEW_CONTENT = 'view_content',
+   CREATE_CONTENT = 'create_content',
+   EDIT_CONTENT = 'edit_content',
+   DELETE_CONTENT = 'delete_content',
+
+   // Campaign permissions
+   VIEW_CAMPAIGNS = 'view_campaigns',
+   CREATE_CAMPAIGNS = 'create_campaigns',
+   EDIT_CAMPAIGNS = 'edit_campaigns',
+   DELETE_CAMPAIGNS = 'delete_campaigns',
+
+   // Analytics permissions
+   VIEW_ANALYTICS = 'view_analytics',
+   EXPORT_ANALYTICS = 'export_analytics',
+
+   // Billing permissions
+   MANAGE_BILLING = 'manage_billing',
+   VIEW_BILLING = 'view_billing'
+}
+
+export interface TeamRolePermission {
+   id: string;
+   teamId: string;
+   role: TeamRole;
+   permission: TeamPermission;
+   enabled: boolean;
+   createdAt: string;
+   updatedAt: string;
+}
+
+export interface UpdateRolePermissionsDto {
+   permissions: { permission: TeamPermission; enabled: boolean }[];
+}
+
 export interface Team {
    id: string;
    name: string;

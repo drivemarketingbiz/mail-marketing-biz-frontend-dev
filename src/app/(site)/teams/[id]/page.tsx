@@ -8,6 +8,7 @@ import {
 	UpdateTeamDto,
 	InviteTeamMemberDto,
 	TeamRole,
+	TeamPermission,
 } from "@/interfaces/team";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,9 +29,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useForm } from "react-hook-form";
 import { format } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Calendar, Edit, Info, Users, UserPlus } from "lucide-react";
+import { ArrowLeft, Edit, UserPlus } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Separator } from "@/components/ui/separator";
 import {
 	Select,
 	SelectContent,
@@ -38,6 +38,10 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { TeamPermissions } from "./_components/teamPermissions";
+import { useUser } from "@/providers/userProvider";
+import { PermissionGuard } from "./_components/permissionGuard";
+import { Separator } from "@/components/ui/separator";
 
 export default function TeamDetail() {
 	const params = useParams();
@@ -47,15 +51,14 @@ export default function TeamDetail() {
 	const showErrorToast = useErrorToast();
 	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 	const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
+	const { user } = useUser();
+
 	const {
 		register,
 		handleSubmit,
 		reset,
-		formState: { errors, isDirty, isValid },
-		watch,
-	} = useForm<UpdateTeamDto>({
-		mode: "onChange",
-	});
+		formState: { errors },
+	} = useForm<UpdateTeamDto>();
 
 	const inviteForm = useForm<InviteTeamMemberDto>({
 		defaultValues: {
@@ -89,7 +92,7 @@ export default function TeamDetail() {
 
 	const { mutate: inviteTeamMemberMutate, isPending: isInviting } =
 		useApiMutation<Response<any>, InviteTeamMemberDto, { teamId: string }>(
-			(params) => `/teams/${params.teamId}/members/invite`,
+			(params) => `/teams/${params.teamId}/invite`,
 			"POST",
 			{
 				onSuccess: () => {
@@ -98,7 +101,9 @@ export default function TeamDetail() {
 						description: "The team invitation has been sent successfully.",
 					});
 					setIsInviteDialogOpen(false);
-					inviteForm.reset();
+					inviteForm.reset({
+						role: TeamRole.MEMBER,
+					});
 					refetch();
 				},
 				onError: (error) => {
@@ -139,12 +144,11 @@ export default function TeamDetail() {
 	};
 
 	const team = teamData?.data;
-	const isOwner = team?.ownerId === team?.owner?.id;
-	const isAdmin = team?.members?.some(
-		(member) => member.userId === team?.owner?.id && member.role === "admin"
-	);
-	const canEdit = isOwner || isAdmin;
-	const canManageMembers = isOwner || isAdmin;
+	const isOwner = team?.ownerId === user?.id || false;
+	const isAdmin =
+		team?.members?.some(
+			(member) => member.userId === user?.id && member.role === TeamRole.ADMIN
+		) || false;
 
 	// Get initials for avatar
 	const getInitials = (name: string) => {
@@ -162,266 +166,207 @@ export default function TeamDetail() {
 
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-6 pb-8">
-			<div className="flex items-center justify-between w-full border-b pb-4">
-				<div className="flex items-center gap-3">
+			{/* Header */}
+			<div className="flex items-center justify-between w-full">
+				<div className="flex items-center gap-2">
 					<Button
 						variant="ghost"
 						size="icon"
 						onClick={() => router.push("/teams")}
-						className="rounded-full h-8 w-8"
 					>
-						<ArrowLeft className="h-4 w-4" />
+						<ArrowLeft className="h-5 w-5" />
 					</Button>
-					{isFetching ? (
-						<Skeleton className="h-8 w-48" />
-					) : (
-						<h1 className="text-2xl font-bold">
-							{team?.name || "Team Details"}
-						</h1>
-					)}
-				</div>
-				{canEdit && (
-					<div className="flex items-center gap-2">
-						{canManageMembers && (
-							<Button
-								onClick={() => setIsInviteDialogOpen(true)}
-								variant="default"
-								className="gap-1.5 bg-primary hover:bg-primary/90"
-							>
-								<UserPlus className="h-4 w-4" />
-								Invite Member
-							</Button>
+					<div>
+						{isFetching ? (
+							<Skeleton className="h-8 w-48" />
+						) : (
+							<h1 className="text-2xl font-bold">{team?.name}</h1>
 						)}
+					</div>
+				</div>
+				<div className="flex gap-2">
+					<PermissionGuard
+						teamId={teamId}
+						permission={TeamPermission.INVITE_MEMBERS}
+						fallback={null}
+					>
 						<Button
-							onClick={handleEditClick}
+							onClick={() => setIsInviteDialogOpen(true)}
+							className="flex items-center gap-1"
+						>
+							<UserPlus className="h-4 w-4" />
+							<span className="hidden sm:inline">Invite Member</span>
+						</Button>
+					</PermissionGuard>
+					<PermissionGuard
+						teamId={teamId}
+						permission={TeamPermission.MANAGE_TEAM_SETTINGS}
+						fallback={null}
+					>
+						<Button
 							variant="outline"
-							className="gap-1.5"
+							onClick={handleEditClick}
+							className="flex items-center gap-1"
 						>
 							<Edit className="h-4 w-4" />
-							Edit Team
+							<span className="hidden sm:inline">Edit</span>
 						</Button>
+					</PermissionGuard>
+				</div>
+			</div>
+
+			{/* Team Overview Section */}
+			<div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
+				{/* Team Information */}
+				<Card className="md:col-span-2">
+					<CardHeader>
+						<CardTitle>Team Information</CardTitle>
+					</CardHeader>
+					<CardContent>
+						{isFetching ? (
+							<div className="space-y-4">
+								<Skeleton className="h-4 w-full" />
+								<Skeleton className="h-20 w-full" />
+								<Skeleton className="h-4 w-1/2" />
+							</div>
+						) : (
+							<div className="space-y-4">
+								<div>
+									<h3 className="text-sm font-medium text-muted-foreground">
+										Description
+									</h3>
+									<p className="mt-1">
+										{team?.description || "No description provided."}
+									</p>
+								</div>
+								<div>
+									<h3 className="text-sm font-medium text-muted-foreground">
+										Created
+									</h3>
+									<p className="mt-1">
+										{team?.createdAt
+											? format(new Date(team.createdAt), "MMMM d, yyyy")
+											: "Unknown"}
+									</p>
+								</div>
+							</div>
+						)}
+					</CardContent>
+				</Card>
+
+				{/* Team Owner */}
+				<Card>
+					<CardHeader>
+						<CardTitle>Team Owner</CardTitle>
+					</CardHeader>
+					<CardContent>
+						{isFetching ? (
+							<div className="flex items-center gap-3">
+								<Skeleton className="h-10 w-10 rounded-full" />
+								<div>
+									<Skeleton className="h-4 w-24" />
+									<Skeleton className="h-3 w-32 mt-1" />
+								</div>
+							</div>
+						) : (
+							<div className="flex items-center gap-3">
+								<Avatar>
+									<AvatarFallback>{getInitials(ownerName)}</AvatarFallback>
+								</Avatar>
+								<div>
+									<p className="font-medium">{ownerName}</p>
+									<p className="text-sm text-muted-foreground">
+										{team?.owner?.email}
+									</p>
+								</div>
+							</div>
+						)}
+					</CardContent>
+				</Card>
+			</div>
+
+			<Separator className="my-2" />
+
+			{/* Team Members Section */}
+			<TeamMembersTable teamId={teamId} />
+
+			{/* Team Permissions Section - Only visible to owners and admins */}
+			{(isOwner || isAdmin) && (
+				<>
+					<Separator className="my-2" />
+					<div className="w-full">
+						<h2 className="text-xl font-semibold mb-4">Role Permissions</h2>
+						<TeamPermissions
+							teamId={teamId}
+							isOwner={isOwner}
+							isAdmin={isAdmin}
+						/>
 					</div>
-				)}
-			</div>
+				</>
+			)}
 
-			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
-				<div className="lg:col-span-1 space-y-6">
-					<Card>
-						<CardHeader className="pb-3">
-							<div className="flex items-center justify-between">
-								<CardTitle className="text-lg flex items-center gap-2">
-									<Info className="h-4 w-4 text-muted-foreground" />
-									Team Information
-								</CardTitle>
-							</div>
-						</CardHeader>
-						<CardContent className="space-y-4">
-							{isFetching ? (
-								<>
-									<Skeleton className="h-5 w-full max-w-md mb-2" />
-									<Skeleton className="h-20 w-full" />
-									<Skeleton className="h-5 w-48" />
-								</>
-							) : (
-								<>
-									<div>
-										<h3 className="text-sm font-medium text-muted-foreground">
-											Description
-										</h3>
-										<p className="mt-1">
-											{team?.description || "No description provided."}
-										</p>
-									</div>
-									<Separator />
-									<div className="space-y-4">
-										<div>
-											<h3 className="text-sm font-medium text-muted-foreground">
-												Owner
-											</h3>
-											<div className="flex items-center gap-2 mt-1">
-												<Avatar className="h-6 w-6">
-													<AvatarFallback className="text-xs bg-primary/10 text-primary">
-														{getInitials(ownerName)}
-													</AvatarFallback>
-												</Avatar>
-												<span>{ownerName}</span>
-											</div>
-										</div>
-										<div>
-											<h3 className="text-sm font-medium text-muted-foreground">
-												Created
-											</h3>
-											<div className="flex items-center gap-2 mt-1">
-												<Calendar className="h-4 w-4 text-muted-foreground" />
-												<span>
-													{team?.createdAt
-														? format(new Date(team.createdAt), "PPP")
-														: "Unknown"}
-												</span>
-											</div>
-										</div>
-										<div>
-											<h3 className="text-sm font-medium text-muted-foreground">
-												Last Updated
-											</h3>
-											<div className="flex items-center gap-2 mt-1">
-												<Calendar className="h-4 w-4 text-muted-foreground" />
-												<span>
-													{team?.updatedAt
-														? format(new Date(team.updatedAt), "PPP")
-														: "Unknown"}
-												</span>
-											</div>
-										</div>
-									</div>
-								</>
-							)}
-						</CardContent>
-					</Card>
-				</div>
-
-				<div className="lg:col-span-2">
-					<Card className="border-0 shadow-none">
-						<CardHeader className="px-0 pt-0 pb-4">
-							<div className="flex items-center justify-between">
-								<CardTitle className="text-lg flex items-center gap-2">
-									<Users className="h-4 w-4 text-muted-foreground" />
-									Team Members
-								</CardTitle>
-							</div>
-						</CardHeader>
-						<CardContent className="p-0">
-							<TeamMembersTable teamId={teamId} />
-						</CardContent>
-					</Card>
-				</div>
-			</div>
-
+			{/* Edit Team Dialog */}
 			<Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-				<DialogContent className="sm:max-w-md">
+				<DialogContent>
 					<DialogHeader>
-						<DialogTitle className="text-xl">Edit Team</DialogTitle>
-						<DialogDescription>
-							Update your team's information. Changes will be visible to all
-							team members.
-						</DialogDescription>
+						<DialogTitle>Edit Team</DialogTitle>
+						<DialogDescription>Update your team information.</DialogDescription>
 					</DialogHeader>
-					<form onSubmit={handleSubmit(onUpdateTeam)} className="space-y-6">
+					<form onSubmit={handleSubmit(onUpdateTeam)} className="space-y-4">
 						<div className="space-y-2">
-							<Label htmlFor="name" className="text-sm font-medium">
-								Team Name <span className="text-destructive">*</span>
-							</Label>
+							<Label htmlFor="name">Team Name</Label>
 							<Input
 								id="name"
-								placeholder="Enter team name"
-								autoFocus
-								className={`w-full ${
-									errors.name
-										? "border-destructive focus-visible:ring-destructive"
-										: ""
-								}`}
-								{...register("name", {
-									required: "Team name is required",
-									minLength: {
-										value: 2,
-										message: "Team name must be at least 2 characters",
-									},
-									maxLength: {
-										value: 50,
-										message: "Team name cannot exceed 50 characters",
-									},
-								})}
+								{...register("name", { required: "Team name is required" })}
 							/>
 							{errors.name && (
-								<p className="text-sm text-destructive mt-1">
+								<p className="text-sm text-destructive">
 									{errors.name.message}
 								</p>
 							)}
 						</div>
 						<div className="space-y-2">
-							<div className="flex justify-between items-center">
-								<Label htmlFor="description" className="text-sm font-medium">
-									Description (Optional)
-								</Label>
-								<span className="text-xs text-muted-foreground">
-									{watch("description")?.length || 0}/200
-								</span>
-							</div>
+							<Label htmlFor="description">Description (Optional)</Label>
 							<Textarea
 								id="description"
-								placeholder="Describe the purpose of this team"
-								className="resize-none min-h-[100px]"
-								{...register("description", {
-									maxLength: {
-										value: 200,
-										message: "Description cannot exceed 200 characters",
-									},
-								})}
+								{...register("description")}
+								rows={4}
 							/>
-							{errors.description && (
-								<p className="text-sm text-destructive mt-1">
-									{errors.description.message}
-								</p>
-							)}
 						</div>
-						<div className="flex justify-end gap-3 pt-2">
+						<div className="flex justify-end gap-2">
 							<Button
 								type="button"
 								variant="outline"
-								onClick={() => {
-									setIsEditDialogOpen(false);
-									reset();
-								}}
-								className="px-4"
+								onClick={() => setIsEditDialogOpen(false)}
 							>
 								Cancel
 							</Button>
-							<Button
-								type="submit"
-								disabled={isUpdating || !isDirty || !isValid}
-								className="px-4 bg-primary hover:bg-primary/90"
-							>
-								{isUpdating ? (
-									<>
-										<span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"></span>
-										Updating...
-									</>
-								) : (
-									"Update Team"
-								)}
+							<Button type="submit" disabled={isUpdating}>
+								Save Changes
 							</Button>
 						</div>
 					</form>
 				</DialogContent>
 			</Dialog>
 
+			{/* Invite Member Dialog */}
 			<Dialog open={isInviteDialogOpen} onOpenChange={setIsInviteDialogOpen}>
-				<DialogContent className="sm:max-w-md">
+				<DialogContent>
 					<DialogHeader>
-						<DialogTitle className="text-xl">Invite Team Member</DialogTitle>
+						<DialogTitle>Invite Team Member</DialogTitle>
 						<DialogDescription>
-							Invite a new member to join your team. They will receive an email
-							invitation.
+							Send an invitation to join your team.
 						</DialogDescription>
 					</DialogHeader>
 					<form
 						onSubmit={inviteForm.handleSubmit(onInviteMember)}
-						className="space-y-6"
+						className="space-y-4"
 					>
 						<div className="space-y-2">
-							<Label htmlFor="email" className="text-sm font-medium">
-								Email Address <span className="text-destructive">*</span>
-							</Label>
+							<Label htmlFor="email">Email Address</Label>
 							<Input
 								id="email"
 								type="email"
-								placeholder="Enter email address"
-								autoFocus
-								className={`w-full ${
-									inviteForm.formState.errors.email
-										? "border-destructive focus-visible:ring-destructive"
-										: ""
-								}`}
 								{...inviteForm.register("email", {
 									required: "Email is required",
 									pattern: {
@@ -431,18 +376,13 @@ export default function TeamDetail() {
 								})}
 							/>
 							{inviteForm.formState.errors.email && (
-								<p className="text-sm text-destructive mt-1">
+								<p className="text-sm text-destructive">
 									{inviteForm.formState.errors.email.message}
 								</p>
 							)}
-							<p className="text-xs text-muted-foreground">
-								An invitation will be sent to this email address
-							</p>
 						</div>
 						<div className="space-y-2">
-							<Label htmlFor="role" className="text-sm font-medium">
-								Role <span className="text-destructive">*</span>
-							</Label>
+							<Label htmlFor="role">Role</Label>
 							<Select
 								defaultValue={TeamRole.MEMBER}
 								onValueChange={(value) =>
@@ -453,41 +393,24 @@ export default function TeamDetail() {
 									<SelectValue placeholder="Select a role" />
 								</SelectTrigger>
 								<SelectContent>
-									<SelectItem value={TeamRole.ADMIN}>Admin</SelectItem>
+									{isOwner && (
+										<SelectItem value={TeamRole.ADMIN}>Admin</SelectItem>
+									)}
 									<SelectItem value={TeamRole.MEMBER}>Member</SelectItem>
 									<SelectItem value={TeamRole.VIEWER}>Viewer</SelectItem>
 								</SelectContent>
 							</Select>
-							<p className="text-xs text-muted-foreground mt-1">
-								Admins can manage team members and settings. Members can access
-								all team resources. Viewers have read-only access.
-							</p>
 						</div>
-						<div className="flex justify-end gap-3 pt-2">
+						<div className="flex justify-end gap-2">
 							<Button
 								type="button"
 								variant="outline"
-								onClick={() => {
-									setIsInviteDialogOpen(false);
-									inviteForm.reset();
-								}}
-								className="px-4"
+								onClick={() => setIsInviteDialogOpen(false)}
 							>
 								Cancel
 							</Button>
-							<Button
-								type="submit"
-								disabled={isInviting}
-								className="px-4 bg-primary hover:bg-primary/90"
-							>
-								{isInviting ? (
-									<>
-										<span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"></span>
-										Inviting...
-									</>
-								) : (
-									"Send Invitation"
-								)}
+							<Button type="submit" disabled={isInviting}>
+								Send Invitation
 							</Button>
 						</div>
 					</form>

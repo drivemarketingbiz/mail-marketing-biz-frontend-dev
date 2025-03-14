@@ -46,6 +46,8 @@ import {
 } from "@/components/ui/select";
 import { format } from "date-fns";
 import React from "react";
+import { PermissionGuard } from "./permissionGuard";
+import { TeamPermission } from "@/interfaces/team";
 
 interface TeamMembersTableProps {
 	teamId: string;
@@ -240,22 +242,32 @@ export function TeamMembersTable({ teamId }: TeamMembersTableProps) {
 						</DropdownMenuTrigger>
 						<DropdownMenuContent align="end">
 							<DropdownMenuLabel>Actions</DropdownMenuLabel>
-							<DropdownMenuItem
-								onClick={() => {
-									setMemberToEdit(member);
-									updateForm.reset({ role: member.role });
-								}}
+							<PermissionGuard
+								teamId={teamId}
+								permission={TeamPermission.MANAGE_MEMBER_ROLES}
 							>
-								Change Role
-							</DropdownMenuItem>
+								<DropdownMenuItem
+									onClick={() => {
+										setMemberToEdit(member);
+										updateForm.reset({ role: member.role });
+									}}
+								>
+									Change Role
+								</DropdownMenuItem>
+							</PermissionGuard>
 							<DropdownMenuSeparator />
 							{!isCurrentUser && (
-								<DropdownMenuItem
-									onClick={() => setMemberToRemove(member)}
-									className="text-destructive"
+								<PermissionGuard
+									teamId={teamId}
+									permission={TeamPermission.REMOVE_MEMBERS}
 								>
-									Remove
-								</DropdownMenuItem>
+									<DropdownMenuItem
+										onClick={() => setMemberToRemove(member)}
+										className="text-destructive"
+									>
+										Remove
+									</DropdownMenuItem>
+								</PermissionGuard>
 							)}
 						</DropdownMenuContent>
 					</DropdownMenu>
@@ -268,6 +280,7 @@ export function TeamMembersTable({ teamId }: TeamMembersTableProps) {
 		<>
 			<div className="w-full">
 				<DataTable
+					title="Team Members"
 					columns={columns}
 					data={membersData?.data ?? []}
 					loading={isFetching}
