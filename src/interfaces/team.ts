@@ -70,6 +70,8 @@ export interface TeamMember {
    acceptedAt?: string;
    createdAt: string;
    updatedAt: string;
+   isOwner?: boolean;
+   displayRole?: TeamRole;
 }
 
 export interface User {

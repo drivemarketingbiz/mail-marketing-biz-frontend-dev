@@ -30,23 +30,34 @@ export default function AccountSwitcher() {
 				image: user.picture,
 				email: user.email,
 				initials: `${user.firstName[0]}${user.lastName[0]}`,
+				type: "personal",
 			};
 		} else {
 			// Find the team
 			const team = teams.find((t) => t.id === activeAccount.id);
 			if (!team) return null;
 
+			// Find the membership to determine if user is owner
+			const membership = teamMemberships.find((m) => m.teamId === team.id);
+			const isOwner =
+				team.ownerId === user.id || (membership && (membership as any).isOwner);
+
 			return {
 				name: team.name,
 				image: null, // Teams don't have images
 				email: null,
 				initials: team.name.substring(0, 2).toUpperCase(),
+				type: isOwner ? "owned" : "member",
 			};
 		}
 	};
 
 	const activeAccountDetails = getActiveAccountDetails();
 	if (!activeAccountDetails) return null;
+
+	// Group teams by ownership
+	const memberTeams = teamMemberships.filter((m) => !(m as any).isOwner);
+	const hasMemberTeams = memberTeams.length > 0;
 
 	return (
 		<DropdownMenu>
@@ -59,9 +70,18 @@ export default function AccountSwitcher() {
 						/>
 						<AvatarFallback>{activeAccountDetails.initials}</AvatarFallback>
 					</Avatar>
-					<span className="text-sm font-medium truncate max-w-[150px]">
-						{activeAccountDetails.name}
-					</span>
+					<div className="flex flex-col items-start">
+						<span className="text-sm font-medium truncate max-w-[150px]">
+							{activeAccountDetails.name}
+						</span>
+						<span className="text-xs text-muted-foreground">
+							{activeAccountDetails.type === "personal"
+								? "Personal Account"
+								: activeAccountDetails.type === "owned"
+								? "Team Owner"
+								: "Team Member"}
+						</span>
+					</div>
 					<ChevronsUpDown className="h-4 w-4 text-muted-foreground" />
 				</Button>
 			</DropdownMenuTrigger>
@@ -93,33 +113,41 @@ export default function AccountSwitcher() {
 					</div>
 				</DropdownMenuItem>
 
-				{teamMemberships.length > 0 && <DropdownMenuSeparator />}
-
-				{/* Team Accounts */}
-				{teamMemberships.map((membership) => (
-					<DropdownMenuItem
-						key={membership.teamId}
-						className={`flex items-center gap-2 ${
-							activeAccount?.type === "team" &&
-							activeAccount?.id === membership.teamId
-								? "bg-muted"
-								: ""
-						}`}
-						onClick={() => switchToAccount("team", membership.teamId)}
-					>
-						<Avatar className="h-6 w-6">
-							<AvatarFallback>
-								{membership.team?.name.substring(0, 2).toUpperCase()}
-							</AvatarFallback>
-						</Avatar>
-						<div className="flex flex-col">
-							<span className="text-sm font-medium">
-								{membership.team?.name}
-							</span>
-							<span className="text-xs text-muted-foreground">Team Member</span>
-						</div>
-					</DropdownMenuItem>
-				))}
+				{/* Member Teams */}
+				{hasMemberTeams && (
+					<>
+						<DropdownMenuSeparator />
+						<DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+							Teams
+						</DropdownMenuLabel>
+						{memberTeams.map((membership) => (
+							<DropdownMenuItem
+								key={membership.teamId}
+								className={`flex items-center gap-2 ${
+									activeAccount?.type === "team" &&
+									activeAccount?.id === membership.teamId
+										? "bg-muted"
+										: ""
+								}`}
+								onClick={() => switchToAccount("team", membership.teamId)}
+							>
+								<Avatar className="h-6 w-6">
+									<AvatarFallback>
+										{membership.team?.name.substring(0, 2).toUpperCase()}
+									</AvatarFallback>
+								</Avatar>
+								<div className="flex flex-col">
+									<span className="text-sm font-medium">
+										{membership.team?.name}
+									</span>
+									<span className="text-xs text-muted-foreground">
+										Team Member
+									</span>
+								</div>
+							</DropdownMenuItem>
+						))}
+					</>
+				)}
 			</DropdownMenuContent>
 		</DropdownMenu>
 	);

@@ -10,16 +10,14 @@ import {
 	CommandItem,
 	CommandList,
 } from "@/components/ui/command";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { sidebarGroups } from "./sidebar";
 import ProfileDropdown from "./profileDropdown";
 import Upgrade from "./upgrade";
-import { User } from "@/lib/getCurrentUser";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { ClipLoader } from "react-spinners";
-import { setCookie } from "cookies-next";
 import { Badge } from "./ui/badge";
 import { SubscriptionWithPlan } from "@/interfaces/billing";
 import AccountSwitcher from "./accountSwitcher";

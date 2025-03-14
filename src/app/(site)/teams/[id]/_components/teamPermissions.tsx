@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useApiQuery } from "@/hooks/useApi";
+import { useApiQuery, useApiMutation } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import {
 	TeamRole,
@@ -15,7 +15,6 @@ import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import axios from "axios";
 
 interface TeamPermissionsProps {
 	teamId: string;
@@ -81,6 +80,22 @@ export function TeamPermissions({
 			enabled: isOwner || isAdmin,
 		}
 	);
+
+	// Setup mutation for updating permissions
+	const updateAdminPermissionsMutation = useApiMutation<
+		Response<TeamRolePermission[]>,
+		{ permissions: { permission: TeamPermission; enabled: boolean }[] }
+	>(`/teams/${teamId}/permissions/roles/${TeamRole.ADMIN}`, "POST");
+
+	const updateMemberPermissionsMutation = useApiMutation<
+		Response<TeamRolePermission[]>,
+		{ permissions: { permission: TeamPermission; enabled: boolean }[] }
+	>(`/teams/${teamId}/permissions/roles/${TeamRole.MEMBER}`, "POST");
+
+	const updateViewerPermissionsMutation = useApiMutation<
+		Response<TeamRolePermission[]>,
+		{ permissions: { permission: TeamPermission; enabled: boolean }[] }
+	>(`/teams/${teamId}/permissions/roles/${TeamRole.VIEWER}`, "POST");
 
 	// Helper function to safely process permissions data
 	const processPermissionsData = (
@@ -177,19 +192,26 @@ export function TeamPermissions({
 		setUpdatingRoles((prev) => ({ ...prev, [role]: true }));
 
 		try {
-			await axios.post(`/api/teams/${teamId}/permissions/roles/${role}`, {
-				permissions: permissionsArray,
-			});
+			const requestData = {
+				params: {},
+				body: { permissions: permissionsArray },
+			};
+
+			if (role === TeamRole.ADMIN) {
+				await updateAdminPermissionsMutation.mutateAsync(requestData);
+				refetchAdmin();
+			} else if (role === TeamRole.MEMBER) {
+				await updateMemberPermissionsMutation.mutateAsync(requestData);
+				refetchMember();
+			} else if (role === TeamRole.VIEWER) {
+				await updateViewerPermissionsMutation.mutateAsync(requestData);
+				refetchViewer();
+			}
 
 			toast({
 				title: "Permissions updated",
 				description: `The ${role} permissions have been updated successfully.`,
 			});
-
-			// Refetch the appropriate role's permissions
-			if (role === TeamRole.ADMIN) refetchAdmin();
-			else if (role === TeamRole.MEMBER) refetchMember();
-			else if (role === TeamRole.VIEWER) refetchViewer();
 		} catch (error) {
 			showErrorToast(error);
 		} finally {

@@ -7,6 +7,7 @@ import { Response } from "@/interfaces/response";
 import { Team, TeamMember } from "@/interfaces/team";
 import { setCookie } from "cookies-next";
 import { useAuth } from "@/hooks/useAuth";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface UserContextType {
 	user: User | null;
@@ -24,41 +25,35 @@ const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export function UserProvider({ children }: { children: React.ReactNode }) {
 	const { token } = useAuth();
+	const queryClient = useQueryClient();
 	const [activeAccount, setActiveAccount] = useState<{
 		type: "user" | "team";
 		id: string;
 	} | null>(null);
 
 	// Fetch current user
-	const {
-		data: userData,
-		isFetching: fetchingUser,
-		refetch: refetchUser,
-	} = useApiQuery<Response<User>>(["user"], "/users/me", {
+	const { data: userData, isFetching: fetchingUser } = useApiQuery<
+		Response<User>
+	>(["user"], "/users/me", {
 		enabled: !!token,
 	});
 
 	// Fetch user's teams
-	const {
-		data: teamsData,
-		isFetching: fetchingTeams,
-		refetch: refetchTeams,
-	} = useApiQuery<Response<Team[]>>(["teams"], "/teams", {
+	const { data: teamsData, isFetching: fetchingTeams } = useApiQuery<
+		Response<Team[]>
+	>(["teams"], "/teams", {
 		enabled: !!token && !!userData?.data,
 	});
 
 	// Fetch user's team memberships
-	const {
-		data: teamMembershipsData,
-		isFetching: fetchingTeamMemberships,
-		refetch: refetchTeamMemberships,
-	} = useApiQuery<Response<TeamMember[]>>(
-		["teamMemberships"],
-		"/teams/memberships",
-		{
-			enabled: !!token && !!userData?.data,
-		}
-	);
+	const { data: teamMembershipsData, isFetching: fetchingTeamMemberships } =
+		useApiQuery<Response<TeamMember[]>>(
+			["teamMemberships"],
+			"/teams/memberships",
+			{
+				enabled: !!token && !!userData?.data,
+			}
+		);
 
 	// Initialize active account to the user's own account
 	useEffect(() => {
@@ -73,6 +68,26 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 	// Function to switch between accounts
 	const switchToAccount = (type: "user" | "team", id: string) => {
 		console.log(`Switching to account: ${type} ${id}`);
+
+		// If switching to a team, check if the user is the owner
+		if (type === "team") {
+			const team = teamsData?.data?.find((t) => t.id === id);
+			const membership = teamMembershipsData?.data?.find(
+				(m) => m.teamId === id
+			);
+
+			// If user is the team owner, don't allow switching - it's the same as their personal account
+			if (
+				team?.ownerId === userData?.data?.id ||
+				(membership && (membership as any).isOwner)
+			) {
+				console.log(
+					"Cannot switch to a team you own - it's the same as your personal account"
+				);
+				return; // Exit without switching
+			}
+		}
+
 		setActiveAccount({ type, id });
 
 		// Store the active account in localStorage for persistence
@@ -107,12 +122,15 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 			}
 		}
 
-		console.log("Refreshing data after account switch");
-		setTimeout(() => {
-			refetchUser();
-			refetchTeams();
-			refetchTeamMemberships();
-		}, 100);
+		console.log(
+			"Invalidating cache and reloading application after account switch"
+		);
+
+		// Invalidate and reset the entire query cache
+		queryClient.clear();
+
+		// Reload the application to ensure all components get fresh data
+		window.location.reload();
 	};
 
 	useEffect(() => {
@@ -120,6 +138,34 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 		if (savedAccount) {
 			try {
 				const parsedAccount = JSON.parse(savedAccount);
+
+				// If switching to a team, check if the user is the owner
+				if (
+					parsedAccount.type === "team" &&
+					userData?.data &&
+					teamsData?.data
+				) {
+					const team = teamsData.data.find((t) => t.id === parsedAccount.id);
+					const membership = teamMembershipsData?.data?.find(
+						(m) => m.teamId === parsedAccount.id
+					);
+
+					// If user is the team owner, don't allow switching - use personal account instead
+					if (
+						team?.ownerId === userData.data.id ||
+						(membership && (membership as any).isOwner)
+					) {
+						console.log(
+							"Cannot switch to a team you own - using personal account instead"
+						);
+						setActiveAccount({
+							type: "user",
+							id: userData.data.id,
+						});
+						return;
+					}
+				}
+
 				setActiveAccount(parsedAccount);
 
 				// Set the team cookie if needed
@@ -142,7 +188,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 				console.error("Failed to parse saved account", e);
 			}
 		}
-	}, []);
+	}, [userData?.data, teamsData?.data, teamMembershipsData?.data]);
 
 	return (
 		<UserContext.Provider
