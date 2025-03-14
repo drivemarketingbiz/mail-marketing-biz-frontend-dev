@@ -1,12 +1,9 @@
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Trash2, ChevronLeft, CalendarDays } from "lucide-react";
+import { Trash2, ChevronLeft } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useApiMutation, useApiQuery } from "@/hooks/useApi";
-import { Response } from "@/interfaces/response";
-import { useToast } from "@/components/ui/use-toast";
 import {
 	Select,
 	SelectContent,
@@ -14,6 +11,8 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import GoogleCalendarSyncButton from "./googleCalendarSyncButton";
+import OutlookCalendarSyncButton from "./outlookCalendarSyncButton";
 
 export type ElementType = {
 	id: string;
@@ -47,90 +46,6 @@ interface ElementPropertiesProps {
 	onUpdate: (id: string, updates: Partial<ElementType>) => void;
 	onDelete: (id: string) => void;
 	onBack: () => void;
-}
-
-interface GoogleCalendarConnection {
-	isActive: boolean;
-	email: string;
-}
-
-interface GoogleCalendarSyncButtonProps {
-	onSync: (settings: {
-		availableDays: number[];
-		availableHours: {
-			start: string;
-			end: string;
-		};
-	}) => void;
-}
-
-function GoogleCalendarSyncButton({ onSync }: GoogleCalendarSyncButtonProps) {
-	const { toast } = useToast();
-
-	const { data: calendarConnection } = useApiQuery<
-		Response<GoogleCalendarConnection>
-	>(["google-calendar"], "/settings/google-calendar");
-
-	const { mutate: syncGoogleCalendar, isPending: isSyncing } = useApiMutation<
-		Response<{
-			availableDays: number[];
-			availableHours: {
-				start: string;
-				end: string;
-			};
-			busyTimes: {
-				start: string;
-				end: string;
-			}[];
-		}>,
-		{},
-		{}
-	>("/settings/google-calendar/availability", "GET", {
-		onSuccess: (data) => {
-			onSync({
-				availableDays: data.data.availableDays,
-				availableHours: {
-					start: data.data.availableHours.start,
-					end: data.data.availableHours.end,
-				},
-			});
-
-			toast({
-				title: "Calendar Synced",
-				description: "Your availability has been updated from Google Calendar",
-			});
-		},
-	});
-
-	if (!calendarConnection?.data?.isActive) {
-		return (
-			<Button
-				variant="outline"
-				className="w-full"
-				disabled
-				icon={<CalendarDays className="h-4 w-4" />}
-			>
-				Connect Google Calendar to sync
-			</Button>
-		);
-	}
-
-	return (
-		<div className="space-y-2">
-			<Button
-				variant="outline"
-				className="w-full"
-				onClick={() => syncGoogleCalendar({ params: {}, body: {} })}
-				loading={isSyncing}
-				icon={<CalendarDays className="h-4 w-4" />}
-			>
-				Sync with Google Calendar
-			</Button>
-			<p className="text-sm text-muted-foreground">
-				Connected as: {calendarConnection.data.email}
-			</p>
-		</div>
-	);
 }
 
 export function ElementProperties({
@@ -280,18 +195,13 @@ export function ElementProperties({
 				{element.type === "calendar" ? (
 					<div className="space-y-4">
 						<div className="space-y-2">
-							<Label className="text-sm font-medium">
-								Meeting Duration (minutes)
-							</Label>
-							<Input
-								type="number"
-								min={15}
-								step={15}
-								value={element.calendarConfig?.duration || 30}
-								onChange={(e) =>
+							<Label className="text-sm font-medium">Meeting Duration</Label>
+							<Select
+								value={element.calendarConfig?.duration?.toString() || "30"}
+								onValueChange={(value) =>
 									onUpdate(element.id, {
 										calendarConfig: {
-											duration: Number(e.target.value),
+											duration: parseInt(value),
 											description: element.calendarConfig?.description || "",
 											availableDays: element.calendarConfig?.availableDays || [
 												1, 2, 3, 4, 5,
@@ -304,9 +214,17 @@ export function ElementProperties({
 										},
 									})
 								}
-								className="bg-background transition-colors"
-								placeholder="30"
-							/>
+							>
+								<SelectTrigger>
+									<SelectValue placeholder="Select duration" />
+								</SelectTrigger>
+								<SelectContent>
+									<SelectItem value="15">15 minutes</SelectItem>
+									<SelectItem value="30">30 minutes</SelectItem>
+									<SelectItem value="45">45 minutes</SelectItem>
+									<SelectItem value="60">1 hour</SelectItem>
+								</SelectContent>
+							</Select>
 						</div>
 
 						<div className="space-y-2">
@@ -435,6 +353,23 @@ export function ElementProperties({
 								Google Calendar Sync
 							</Label>
 							<GoogleCalendarSyncButton
+								onSync={(availabilitySettings) =>
+									onUpdate(element.id, {
+										calendarConfig: {
+											duration: element.calendarConfig?.duration || 30,
+											description: element.calendarConfig?.description || "",
+											...availabilitySettings,
+										},
+									})
+								}
+							/>
+						</div>
+
+						<div className="space-y-2">
+							<Label className="text-sm font-medium">
+								Outlook Calendar Sync
+							</Label>
+							<OutlookCalendarSyncButton
 								onSync={(availabilitySettings) =>
 									onUpdate(element.id, {
 										calendarConfig: {

@@ -12,6 +12,7 @@ import {
 import SettingsForm from "../form";
 import TwilioSettings from "./twilioSettings";
 import GoogleCalendarSettings from "./googleCalendarSettings";
+import OutlookCalendarSettings from "./outlookCalendarSettings";
 import SignInLinkSettings from "./signInLinkSettings";
 import NotificationSettings from "./notificationSettings";
 import {
@@ -184,6 +185,7 @@ function SettingsTabsContent() {
 							<h3 className="text-lg font-medium">Connected Integrations</h3>
 							<div className="grid grid-cols-1 gap-4">
 								<GoogleCalendarSettings />
+								<OutlookCalendarSettings />
 							</div>
 						</div>
 
@@ -192,45 +194,8 @@ function SettingsTabsContent() {
 						<div className="flex flex-col gap-4">
 							<h3 className="text-lg font-medium">Available Integrations</h3>
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-								{/* Outlook Integration */}
-								<Card className="border border-dashed hover:border-primary/50 transition-all group">
-									<CardHeader className="pb-2">
-										<div className="flex justify-between items-start">
-											<div className="bg-blue-100 p-2 rounded-lg">
-												<Calendar className="h-5 w-5 text-blue-600" />
-											</div>
-											<Badge variant="outline" className="text-xs">
-												Coming Soon
-											</Badge>
-										</div>
-										<CardTitle className="text-base mt-3">
-											Microsoft Outlook
-										</CardTitle>
-										<CardDescription>
-											Connect with Microsoft Outlook calendar and email
-										</CardDescription>
-									</CardHeader>
-									<CardContent className="pb-2 text-sm text-muted-foreground">
-										<p>
-											Sync appointments, events, and contacts with Microsoft
-											Outlook. Schedule meetings and manage your availability
-											across platforms.
-										</p>
-									</CardContent>
-									<CardFooter>
-										<Button
-											variant="outline"
-											className="w-full text-sm"
-											disabled
-										>
-											<Sparkles className="h-3.5 w-3.5 mr-2" />
-											Coming Soon
-										</Button>
-									</CardFooter>
-								</Card>
-
 								{/* Integration Request Card */}
-								<Card className="border bg-muted/30 hover:bg-muted/40 transition-all">
+								<Card className="border border-dashed hover:border-primary/50 transition-all group">
 									<CardHeader className="pb-2">
 										<div className="flex justify-between items-start">
 											<div className="bg-muted p-2 rounded-lg">
@@ -240,19 +205,29 @@ function SettingsTabsContent() {
 										<CardTitle className="text-base mt-3">
 											Request Integration
 										</CardTitle>
-										<CardDescription>Don't see what you need?</CardDescription>
+										<CardDescription>
+											Don't see what you need? Let us know!
+										</CardDescription>
 									</CardHeader>
 									<CardContent className="pb-2 text-sm text-muted-foreground">
 										<p>
-											Let us know which integrations would help your business
-											the most. We're constantly adding new integrations based
-											on user feedback.
+											We're constantly adding new integrations. If you need a
+											specific integration, let us know and we'll prioritize it.
 										</p>
 									</CardContent>
 									<CardFooter>
-										<Button variant="outline" className="w-full text-sm gap-2">
+										<Button
+											variant="outline"
+											className="w-full text-sm"
+											onClick={() =>
+												window.open(
+													"mailto:support@example.com?subject=Integration Request",
+													"_blank"
+												)
+											}
+										>
+											<Mail className="h-3.5 w-3.5 mr-2" />
 											Request Integration
-											<ExternalLink className="h-3.5 w-3.5" />
 										</Button>
 									</CardFooter>
 								</Card>
