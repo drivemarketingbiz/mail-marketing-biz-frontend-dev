@@ -120,6 +120,7 @@ export default function SignIn() {
 	const redirect = searchParams.get("redirect");
 	const priceId = searchParams.get("priceId");
 	const emailFromSignup = searchParams.get("email");
+	const originalUrl = searchParams.get("originalUrl");
 
 	const showErrorToast = useErrorToast();
 
@@ -133,6 +134,8 @@ export default function SignIn() {
 
 			if (redirect === "checkout" && priceId) {
 				window.location.href = `/checkout?priceId=${priceId}`;
+			} else if (originalUrl) {
+				window.location.href = originalUrl;
 			} else {
 				window.location.href = siteConfig.redirectUrl;
 			}
@@ -152,6 +155,8 @@ export default function SignIn() {
 
 				if (redirect === "checkout" && priceId) {
 					window.location.href = `/checkout?priceId=${priceId}`;
+				} else if (originalUrl) {
+					window.location.href = originalUrl;
 				} else {
 					window.location.href = siteConfig.redirectUrl;
 				}

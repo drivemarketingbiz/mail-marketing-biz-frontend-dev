@@ -14,8 +14,16 @@ export function middleware(request: NextRequest) {
    }
 
    if (!token) {
+      // Save the original URL to redirect back after login
+      const url = new URL('/sign-in', request.url);
+
+      // Preserve the original URL to redirect back after login
+      if (request.nextUrl.pathname.startsWith('/accept-invite')) {
+         url.searchParams.set('originalUrl', request.url);
+      }
+
       // Redirect to the sign-in page if there's no token
-      return NextResponse.redirect(new URL('/sign-in', request.url));
+      return NextResponse.redirect(url);
    }
 
    // If there's a token, allow access to all non-auth routes
