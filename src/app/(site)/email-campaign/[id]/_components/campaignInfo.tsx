@@ -15,6 +15,8 @@ interface CampaignInfoData {
 	fromEmails: string[];
 	replyToEmail: string;
 	domain: string;
+	dailyLimit: number | null;
+	dailyEmailsSent: number;
 	smsOnly?: boolean;
 }
 
@@ -75,6 +77,21 @@ const CampaignInfo = ({ campaignId }: CampaignInfoProps) => {
 				<div>
 					<p className="text-sm text-muted-foreground">Domain</p>
 					<p className="font-medium">{campaign.domain}</p>
+				</div>
+				<Separator />
+				<div className="grid grid-cols-2 gap-4">
+					<div>
+						<p className="text-sm text-muted-foreground">Daily Sending Limit</p>
+						<p className="font-medium">
+							{campaign.dailyLimit
+								? `${campaign.dailyLimit} emails`
+								: "Unlimited"}
+						</p>
+					</div>
+					<div>
+						<p className="text-sm text-muted-foreground">Emails Sent Today</p>
+						<p className="font-medium">{campaign.dailyEmailsSent} emails</p>
+					</div>
 				</div>
 				{campaign.smsOnly && (
 					<>
