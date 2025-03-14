@@ -20,7 +20,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { MoreHorizontal, PlusCircle, Search } from "lucide-react";
+import { MoreHorizontal, PlusCircle, Search, UserPlus } from "lucide-react";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -33,6 +33,7 @@ import { Input } from "@/components/ui/input";
 import {
 	Dialog,
 	DialogContent,
+	DialogDescription,
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
@@ -41,6 +42,7 @@ import { CreateTeamDto, TeamSummary } from "@/interfaces/team";
 import { useForm } from "react-hook-form";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useRouter } from "next/navigation";
 
 export function TeamsTable() {
 	const [teamToDelete, setTeamToDelete] = useState<TeamSummary | null>(null);
@@ -48,14 +50,27 @@ export function TeamsTable() {
 	const [newName, setNewName] = useState("");
 	const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 	const [searchTerm, setSearchTerm] = useState("");
+	const [newlyCreatedTeam, setNewlyCreatedTeam] = useState<TeamSummary | null>(
+		null
+	);
+	const [showAddMemberPrompt, setShowAddMemberPrompt] = useState(false);
+	const [inviteEmail, setInviteEmail] = useState("");
+	const router = useRouter();
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 	const {
 		register,
 		handleSubmit,
 		reset,
-		formState: { errors },
-	} = useForm<CreateTeamDto>();
+		formState: { errors, isValid, isDirty },
+		watch,
+	} = useForm<CreateTeamDto>({
+		mode: "onChange",
+		defaultValues: {
+			name: "",
+			description: "",
+		},
+	});
 
 	const {
 		data: teamsSummary,
@@ -105,7 +120,7 @@ export function TeamsTable() {
 		CreateTeamDto,
 		{}
 	>(() => `/teams`, "POST", {
-		onSuccess: () => {
+		onSuccess: (response) => {
 			toast({
 				title: "Team created",
 				description: "The team has been created successfully.",
@@ -113,11 +128,35 @@ export function TeamsTable() {
 			setIsCreateDialogOpen(false);
 			reset();
 			refetch();
+
+			// Store the newly created team and show the add member prompt
+			setNewlyCreatedTeam(response.data);
+			setShowAddMemberPrompt(true);
 		},
 		onError: (error) => {
 			showErrorToast(error);
 		},
 	});
+
+	const { mutate: inviteTeamMemberMutate, isPending: isInviting } =
+		useApiMutation<
+			Response<void>,
+			{ email: string; role: string },
+			{ teamId: string }
+		>((params) => `/teams/${params.teamId}/members/invite`, "POST", {
+			onSuccess: () => {
+				toast({
+					title: "Invitation sent",
+					description: "Team member invitation has been sent successfully.",
+				});
+				setShowAddMemberPrompt(false);
+				setInviteEmail("");
+				setNewlyCreatedTeam(null);
+			},
+			onError: (error) => {
+				showErrorToast(error);
+			},
+		});
 
 	const handleDeleteConfirm = () => {
 		if (!teamToDelete) return;
@@ -145,9 +184,16 @@ export function TeamsTable() {
 	};
 
 	const onCreateTeam = (data: CreateTeamDto) => {
+		// Trim whitespace from inputs
+		const trimmedData = {
+			...data,
+			name: data.name.trim(),
+			description: data.description?.trim(),
+		};
+
 		createTeamMutate({
 			params: {},
-			body: data,
+			body: trimmedData,
 		});
 	};
 
@@ -299,6 +345,42 @@ export function TeamsTable() {
 		</div>
 	);
 
+	// Handle keyboard shortcuts
+	const handleKeyDown = (e: React.KeyboardEvent) => {
+		// Close dialog on Escape key
+		if (e.key === "Escape") {
+			setIsCreateDialogOpen(false);
+			reset();
+		}
+
+		// Submit form on Ctrl+Enter or Command+Enter
+		if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+			handleSubmit(onCreateTeam)();
+			e.preventDefault();
+		}
+	};
+
+	const handleInviteMember = (e: React.FormEvent) => {
+		e.preventDefault();
+		if (!newlyCreatedTeam || !inviteEmail.trim()) return;
+
+		inviteTeamMemberMutate({
+			params: { teamId: newlyCreatedTeam.id },
+			body: {
+				email: inviteEmail.trim(),
+				role: "member",
+			},
+		});
+	};
+
+	const handleGoToTeam = () => {
+		if (newlyCreatedTeam) {
+			router.push(`/teams/${newlyCreatedTeam.id}`);
+			setShowAddMemberPrompt(false);
+			setNewlyCreatedTeam(null);
+		}
+	};
+
 	return (
 		<>
 			<div className="w-full">
@@ -314,46 +396,91 @@ export function TeamsTable() {
 					action={
 						<Dialog
 							open={isCreateDialogOpen}
-							onOpenChange={setIsCreateDialogOpen}
+							onOpenChange={(open) => {
+								setIsCreateDialogOpen(open);
+								if (!open) reset();
+							}}
 						>
 							<DialogTrigger asChild>
-								<Button>
-									<PlusCircle className="mr-2 h-4 w-4" />
-									Create Team
+								<Button className="flex items-center gap-1.5 bg-primary hover:bg-primary/90 text-white font-medium">
+									<PlusCircle className="h-4 w-4" />
+									<span>Create Team</span>
 								</Button>
 							</DialogTrigger>
-							<DialogContent>
+							<DialogContent className="sm:max-w-md">
 								<DialogHeader>
-									<DialogTitle>Create New Team</DialogTitle>
+									<DialogTitle className="text-xl">Create New Team</DialogTitle>
+									<DialogDescription>
+										Create a new team to collaborate with your colleagues. Teams
+										help organize your work and manage access to resources.
+									</DialogDescription>
 								</DialogHeader>
 								<form
 									onSubmit={handleSubmit(onCreateTeam)}
-									className="space-y-4 mt-4"
+									className="space-y-6"
+									onKeyDown={handleKeyDown}
 								>
 									<div className="space-y-2">
-										<Label htmlFor="name">Team Name</Label>
+										<Label htmlFor="name" className="text-sm font-medium">
+											Team Name <span className="text-destructive">*</span>
+										</Label>
 										<Input
 											id="name"
 											placeholder="Enter team name"
+											autoFocus
+											className={`w-full ${
+												errors.name
+													? "border-destructive focus-visible:ring-destructive"
+													: ""
+											}`}
 											{...register("name", {
 												required: "Team name is required",
+												minLength: {
+													value: 2,
+													message: "Team name must be at least 2 characters",
+												},
+												maxLength: {
+													value: 50,
+													message: "Team name cannot exceed 50 characters",
+												},
 											})}
 										/>
 										{errors.name && (
-											<p className="text-sm text-destructive">
+											<p className="text-sm text-destructive mt-1">
 												{errors.name.message}
 											</p>
 										)}
 									</div>
 									<div className="space-y-2">
-										<Label htmlFor="description">Description (Optional)</Label>
+										<div className="flex justify-between items-center">
+											<Label
+												htmlFor="description"
+												className="text-sm font-medium"
+											>
+												Description (Optional)
+											</Label>
+											<span className="text-xs text-muted-foreground">
+												{watch("description")?.length || 0}/200
+											</span>
+										</div>
 										<Textarea
 											id="description"
-											placeholder="Enter team description"
-											{...register("description")}
+											placeholder="Describe the purpose of this team"
+											className="resize-none min-h-[100px]"
+											{...register("description", {
+												maxLength: {
+													value: 200,
+													message: "Description cannot exceed 200 characters",
+												},
+											})}
 										/>
+										{errors.description && (
+											<p className="text-sm text-destructive mt-1">
+												{errors.description.message}
+											</p>
+										)}
 									</div>
-									<div className="flex justify-end gap-2">
+									<div className="flex justify-end gap-3 pt-2">
 										<Button
 											type="button"
 											variant="outline"
@@ -361,11 +488,23 @@ export function TeamsTable() {
 												setIsCreateDialogOpen(false);
 												reset();
 											}}
+											className="px-4"
 										>
 											Cancel
 										</Button>
-										<Button type="submit" disabled={isCreating}>
-											Create Team
+										<Button
+											type="submit"
+											disabled={isCreating || !isDirty || !isValid}
+											className="px-4 bg-primary hover:bg-primary/90"
+										>
+											{isCreating ? (
+												<>
+													<span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"></span>
+													Creating...
+												</>
+											) : (
+												"Create Team"
+											)}
 										</Button>
 									</div>
 								</form>
@@ -374,6 +513,92 @@ export function TeamsTable() {
 					}
 				/>
 			</div>
+
+			{/* Add Member Prompt Dialog */}
+			<Dialog
+				open={showAddMemberPrompt}
+				onOpenChange={(open) => {
+					if (!open) {
+						setShowAddMemberPrompt(false);
+						setNewlyCreatedTeam(null);
+						setInviteEmail("");
+					}
+				}}
+			>
+				<DialogContent className="sm:max-w-md">
+					<DialogHeader>
+						<DialogTitle className="text-xl">
+							Add Your First Team Member
+						</DialogTitle>
+						<DialogDescription>
+							Would you like to invite someone to join your new team "
+							{newlyCreatedTeam?.name}"?
+						</DialogDescription>
+					</DialogHeader>
+					<form onSubmit={handleInviteMember} className="space-y-6">
+						<div className="space-y-2">
+							<Label htmlFor="email" className="text-sm font-medium">
+								Email Address <span className="text-destructive">*</span>
+							</Label>
+							<Input
+								id="email"
+								type="email"
+								placeholder="Enter email address"
+								value={inviteEmail}
+								onChange={(e) => setInviteEmail(e.target.value)}
+								autoFocus
+								className="w-full"
+								required
+								pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+							/>
+							<p className="text-xs text-muted-foreground">
+								An invitation will be sent to this email address
+							</p>
+						</div>
+						<div className="flex justify-between gap-3 pt-2">
+							<Button
+								type="button"
+								variant="outline"
+								onClick={() => {
+									setShowAddMemberPrompt(false);
+									setNewlyCreatedTeam(null);
+									setInviteEmail("");
+								}}
+								className="px-4"
+							>
+								Skip for Now
+							</Button>
+							<div className="flex gap-2">
+								<Button
+									type="button"
+									variant="secondary"
+									onClick={handleGoToTeam}
+									className="px-4"
+								>
+									Go to Team
+								</Button>
+								<Button
+									type="submit"
+									disabled={isInviting || !inviteEmail.trim()}
+									className="px-4 bg-primary hover:bg-primary/90"
+								>
+									{isInviting ? (
+										<>
+											<span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"></span>
+											Inviting...
+										</>
+									) : (
+										<>
+											<UserPlus className="mr-2 h-4 w-4" />
+											Invite Member
+										</>
+									)}
+								</Button>
+							</div>
+						</div>
+					</form>
+				</DialogContent>
+			</Dialog>
 
 			<AlertDialog
 				open={!!teamToDelete}
