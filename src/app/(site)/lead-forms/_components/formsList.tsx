@@ -85,7 +85,7 @@ export function FormsList() {
 
 	return (
 		<div className="w-full">
-			<Card className="border-none">
+			<Card className="border-none bg-transparent">
 				<div className="flex items-center justify-between mb-8">
 					<div>
 						<h2 className="text-2xl font-semibold tracking-tight">
