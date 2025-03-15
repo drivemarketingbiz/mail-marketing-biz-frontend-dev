@@ -37,6 +37,12 @@ api.interceptors.request.use((config) => {
       console.log('Set ActiveTeamId header to:', finalTeamId);
    }
 
+   // Remove Content-Type header if FormData is being sent
+   // This allows the browser to set the correct multipart/form-data content type with boundary
+   if (config.data instanceof FormData) {
+      delete config.headers['Content-Type'];
+   }
+
    return config;
 }, (error) => {
    console.error('API Request Error:', error);
