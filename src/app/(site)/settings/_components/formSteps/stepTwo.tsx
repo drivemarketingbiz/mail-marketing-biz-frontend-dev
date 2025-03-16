@@ -46,12 +46,14 @@ interface StepTwoProps {
 	form: UseFormReturn<z.infer<typeof formSchema>>;
 	handleNextStep: () => Promise<void>;
 	handlePreviousStep: () => void;
+	isSubmitting?: boolean;
 }
 
 export default function StepTwo({
 	form,
 	handleNextStep,
 	handlePreviousStep,
+	isSubmitting = false,
 }: StepTwoProps) {
 	// Common business types for dropdown
 	const businessTypes = [
@@ -61,6 +63,15 @@ export default function StepTwo({
 		{ value: "Partnership", label: "Partnership" },
 		{ value: "Non-Profit", label: "Non-Profit Organization" },
 		{ value: "Government", label: "Government Entity" },
+	];
+
+	// Common company types for dropdown
+	const companyTypes = [
+		{ value: "PRIVATE_PROFIT", label: "Private For-Profit" },
+		{ value: "PUBLIC_PROFIT", label: "Public For-Profit" },
+		{ value: "NON_PROFIT", label: "Non-Profit" },
+		{ value: "GOVERNMENT", label: "Government" },
+		{ value: "EDUCATIONAL", label: "Educational" },
 	];
 
 	// Common industries for dropdown
@@ -166,6 +177,47 @@ export default function StepTwo({
 									</FormControl>
 									<SelectContent>
 										{businessTypes.map((type) => (
+											<SelectItem key={type.value} value={type.value}>
+												{type.label}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+
+					<FormField
+						control={form.control}
+						name="companyType"
+						render={({ field }) => (
+							<FormItem className="flex flex-col space-y-1.5">
+								<div className="flex items-center gap-2">
+									<FormLabel>Company Type</FormLabel>
+									<TooltipProvider>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<Info className="h-4 w-4 text-muted-foreground cursor-help" />
+											</TooltipTrigger>
+											<TooltipContent>
+												Select the type of company for A2P 10DLC registration
+												purposes
+											</TooltipContent>
+										</Tooltip>
+									</TooltipProvider>
+								</div>
+								<Select
+									onValueChange={field.onChange}
+									defaultValue={field.value}
+								>
+									<FormControl>
+										<SelectTrigger>
+											<SelectValue placeholder="Select company type" />
+										</SelectTrigger>
+									</FormControl>
+									<SelectContent>
+										{companyTypes.map((type) => (
 											<SelectItem key={type.value} value={type.value}>
 												{type.label}
 											</SelectItem>
@@ -395,27 +447,23 @@ export default function StepTwo({
 				</div>
 			</div>
 
-			<div className="flex justify-between pt-4">
+			<div className="flex justify-between pt-6 mt-6 border-t md:flex">
 				<Button
 					type="button"
-					onClick={handlePreviousStep}
 					variant="outline"
-					size="lg"
-					className="gap-2 px-6"
+					onClick={handlePreviousStep}
+					className="gap-2"
 				>
 					<ArrowLeft className="h-4 w-4" />
-					Back
+					Back to Business Information
 				</Button>
-				<div className="text-sm text-muted-foreground self-center">
-					Step 2 of 2: Business Details
-				</div>
 				<Button
 					type="button"
 					onClick={handleNextStep}
-					size="lg"
-					className="gap-2 px-6"
+					className="gap-2"
+					disabled={isSubmitting}
 				>
-					Continue to Campaign Info
+					{isSubmitting ? "Submitting..." : "Submit Registration"}
 					<ArrowRight className="h-4 w-4" />
 				</Button>
 			</div>

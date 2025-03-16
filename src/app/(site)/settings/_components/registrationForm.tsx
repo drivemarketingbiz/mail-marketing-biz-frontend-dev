@@ -84,6 +84,8 @@ export default function RegistrationForm({
 		},
 	});
 
+	console.log("errors", form.formState.errors);
+
 	// API mutation for saving A2P registration
 	const { mutate: saveA2PRegistration } = useApiMutation<
 		any,
@@ -177,7 +179,12 @@ export default function RegistrationForm({
 		}
 
 		if (!hasErrors) {
-			setCurrentStep(currentStep + 1);
+			if (currentStep === 2) {
+				// If we're on step 2, submit the form instead of going to next step
+				form.handleSubmit(onSubmit)();
+			} else {
+				setCurrentStep(currentStep + 1);
+			}
 		} else {
 			// Show a toast with error message
 			toast({
@@ -367,6 +374,7 @@ export default function RegistrationForm({
 											form={form}
 											handleNextStep={handleNextStep}
 											handlePreviousStep={handlePreviousStep}
+											isSubmitting={isSubmitting}
 										/>
 									)}
 									{currentStep === 3 && (
