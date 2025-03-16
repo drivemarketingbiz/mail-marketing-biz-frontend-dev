@@ -34,14 +34,26 @@ export const businessDetailsSchema = z.object({
    businessPhoneNumber: z.string().min(10, "Please enter a valid phone number"),
 });
 
+// Business Address Schema
+export const businessAddressSchema = z.object({
+   country: z.string().min(1, "Country is required"),
+   streetAddress: z.string().min(1, "Street address is required"),
+   streetAddressLine2: z.string().optional(),
+   city: z.string().min(1, "City is required"),
+   stateProvinceRegion: z.string().min(1, "State/Province/Region is required"),
+   postalZipCode: z.string().min(1, "Postal/Zip code is required"),
+});
+
 // Combined Schema for the entire form
 export const a2pRegistrationSchema = z.object({
    profileNeeds: profileNeedsSchema,
    customerProfile: customerProfileSchema,
    businessDetails: businessDetailsSchema,
+   businessAddress: businessAddressSchema,
 });
 
 export type ProfileNeedsFormValues = z.infer<typeof profileNeedsSchema>;
 export type CustomerProfileFormValues = z.infer<typeof customerProfileSchema>;
 export type BusinessDetailsFormValues = z.infer<typeof businessDetailsSchema>;
+export type BusinessAddressFormValues = z.infer<typeof businessAddressSchema>;
 export type A2PRegistrationFormValues = z.infer<typeof a2pRegistrationSchema>; 

@@ -5,11 +5,13 @@ import { Step, Stepper } from "./stepper";
 import { ProfileNeedsForm } from "./profile-needs-form";
 import { CustomerDetailsForm } from "./customer-details-form";
 import { BusinessDetailsForm } from "./business-details-form";
+import { BusinessAddressForm } from "./business-address-form";
 import {
 	A2PRegistrationFormValues,
 	ProfileNeedsFormValues,
 	CustomerProfileFormValues,
 	BusinessDetailsFormValues,
+	BusinessAddressFormValues,
 } from "./schema";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/components/ui/use-toast";
@@ -29,6 +31,7 @@ interface A2PRegistrationResponse {
 	profileNeedsData?: ProfileNeedsFormValues;
 	customerProfileData?: CustomerProfileFormValues;
 	businessDetailsData?: BusinessDetailsFormValues;
+	businessAddressData?: BusinessAddressFormValues;
 	twilioCustomerProfileSid?: string;
 	status: string;
 	createdAt: string;
@@ -70,6 +73,7 @@ const A2P_REGISTRATION_API = "/settings/a2p-registration";
 const PROFILE_NEEDS_API = `${A2P_REGISTRATION_API}/profile-needs`;
 const CUSTOMER_PROFILE_API = `${A2P_REGISTRATION_API}/customer-profile`;
 const BUSINESS_DETAILS_API = `${A2P_REGISTRATION_API}/business-details`;
+const BUSINESS_ADDRESS_API = `${A2P_REGISTRATION_API}/business-address`;
 
 export default function A2PRegistrationForm() {
 	const [currentStep, setCurrentStep] = useState(0);
@@ -110,9 +114,16 @@ export default function A2PRegistrationForm() {
 					registrationData.data.businessDetailsData;
 			}
 
+			if (registrationData.data.businessAddressData) {
+				updatedFormData.businessAddress =
+					registrationData.data.businessAddressData;
+			}
+
 			setFormData(updatedFormData);
 
-			if (registrationData.data.isBusinessDetailsCompleted) {
+			if (registrationData.data.isBusinessAddressCompleted) {
+				setCurrentStep(4); // Review and Submit step
+			} else if (registrationData.data.isBusinessDetailsCompleted) {
 				setCurrentStep(3); // Business Address step
 			} else if (registrationData.data.isCustomerProfileCompleted) {
 				setCurrentStep(2); // Business Details step
@@ -150,9 +161,20 @@ export default function A2PRegistrationForm() {
 			},
 			onError: (error) => {
 				console.error("Error saving profile needs:", error);
+
+				// Show a more specific error message if available
+				let errorMessage = "Failed to save profile needs. Please try again.";
+				if (
+					error.response?.data &&
+					typeof error.response.data === "object" &&
+					"message" in error.response.data
+				) {
+					errorMessage = error.response.data.message as string;
+				}
+
 				toast({
 					title: "Error",
-					description: "Failed to save profile needs. Please try again.",
+					description: errorMessage,
 					variant: "destructive",
 				});
 			},
@@ -187,9 +209,20 @@ export default function A2PRegistrationForm() {
 			},
 			onError: (error) => {
 				console.error("Error saving customer profile:", error);
+
+				// Show a more specific error message if available
+				let errorMessage = "Failed to save customer profile. Please try again.";
+				if (
+					error.response?.data &&
+					typeof error.response.data === "object" &&
+					"message" in error.response.data
+				) {
+					errorMessage = error.response.data.message as string;
+				}
+
 				toast({
 					title: "Error",
-					description: "Failed to save customer profile. Please try again.",
+					description: errorMessage,
 					variant: "destructive",
 				});
 			},
@@ -226,6 +259,53 @@ export default function A2PRegistrationForm() {
 
 				// Show a more specific error message if available
 				let errorMessage = "Failed to save business details. Please try again.";
+				if (
+					error.response?.data &&
+					typeof error.response.data === "object" &&
+					"message" in error.response.data
+				) {
+					errorMessage = error.response.data.message as string;
+				}
+
+				toast({
+					title: "Error",
+					description: errorMessage,
+					variant: "destructive",
+				});
+			},
+		});
+
+	// Save business address mutation
+	const { mutate: saveBusinessAddress, isPending: isSavingBusinessAddress } =
+		useApiMutation<
+			Response<A2PRegistrationResponse>,
+			BusinessAddressFormValues,
+			void
+		>(BUSINESS_ADDRESS_API, "POST", {
+			onSuccess: (response) => {
+				console.log("Business address saved:", response);
+				const data = response.data;
+
+				// Save form data locally
+				setFormData((prev) => ({
+					...prev,
+					businessAddress: data.businessAddressData,
+				}));
+
+				// Move to the next step
+				setCurrentStep(4);
+
+				toast({
+					title: "Business Address Saved",
+					description: "Your business address has been saved successfully.",
+					variant: "default",
+				});
+			},
+			onError: (error) => {
+				console.error("Error saving business address:", error);
+
+				// Show a more specific error message if available
+				let errorMessage = "Failed to save business address. Please try again.";
 				if (
 					error.response?.data &&
 					typeof error.response.data === "object" &&
@@ -297,6 +377,11 @@ export default function A2PRegistrationForm() {
 	const handleBusinessDetailsSubmit = (data: BusinessDetailsFormValues) => {
 		// Save business details to backend
 		saveBusinessDetails({ params: undefined, body: data });
+	};
+
+	const handleBusinessAddressSubmit = (data: BusinessAddressFormValues) => {
+		// Save business address to backend
+		saveBusinessAddress({ params: undefined, body: data });
 	};
 
 	const handleBack = () => {
@@ -375,6 +460,25 @@ export default function A2PRegistrationForm() {
 						onBack={handleBack}
 						isLoading={isSavingBusinessDetails}
 						legalBusinessName={formData.customerProfile?.legalBusinessName}
+					/>
+				);
+			case 3:
+				// Check if we have business details data
+				if (!formData.businessDetails) {
+					return (
+						<Card className="p-6">
+							<p className="text-center text-muted-foreground">
+								Please complete the Business Details step before proceeding.
+							</p>
+						</Card>
+					);
+				}
+				return (
+					<BusinessAddressForm
+						defaultValues={formData.businessAddress}
+						onSubmit={handleBusinessAddressSubmit}
+						onBack={handleBack}
+						isLoading={isSavingBusinessAddress}
 					/>
 				);
 			default:
