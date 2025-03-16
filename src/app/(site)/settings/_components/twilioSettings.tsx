@@ -27,13 +27,7 @@ import * as z from "zod";
 import { Switch } from "@/components/ui/switch";
 import { Response } from "@/interfaces/response";
 import { TwilioCredentials } from "@/interfaces/twilio";
-import {
-	Phone,
-	CheckCircle2,
-	AlertCircle,
-	ArrowRight,
-	ExternalLink,
-} from "lucide-react";
+import { Phone, CheckCircle2, AlertCircle, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -150,21 +144,6 @@ export default function TwilioSettings() {
 
 	// Check if user has a phone number, regardless of active status
 	const hasPhoneNumber = !!twilioSettings?.data?.phoneNumber;
-
-	// Check if a2pRegistration exists and has isRegistered set to true
-	const hasA2PRegistration =
-		!!twilioSettings?.data?.a2pRegistration?.isRegistered;
-
-	// Get registration status or default to 'pending'
-	const registrationStatus =
-		twilioSettings?.data?.a2pRegistration?.status || "pending";
-
-	const formattedStatus =
-		registrationStatus.charAt(0).toUpperCase() + registrationStatus.slice(1);
-
-	// For debugging - remove in production
-	console.log("Twilio Settings:", twilioSettings?.data);
-	console.log("A2P Registration:", twilioSettings?.data?.a2pRegistration);
 
 	// Show loading state while fetching data
 	if (isLoadingSettings) {
@@ -336,62 +315,6 @@ export default function TwilioSettings() {
 					</Form>
 				)}
 			</div>
-
-			{/* A2P Registration Status Card */}
-			{hasPhoneNumber && (
-				<div className="mt-8">
-					<Card>
-						<CardHeader className="pb-3">
-							<div className="flex items-center justify-between">
-								<div className="flex items-center gap-2">
-									<div className="bg-primary/10 p-2 rounded-full">
-										<Phone className="h-5 w-5 text-primary" />
-									</div>
-									<CardTitle>A2P 10DLC Registration</CardTitle>
-								</div>
-								{hasA2PRegistration && (
-									<Badge
-										variant={
-											registrationStatus === "approved"
-												? "default"
-												: "secondary"
-										}
-									>
-										{formattedStatus}
-									</Badge>
-								)}
-							</div>
-							<CardDescription className="pt-2">
-								Register your phone number for A2P 10DLC messaging to ensure
-								reliable delivery
-							</CardDescription>
-						</CardHeader>
-						<CardContent>
-							<p className="text-sm text-muted-foreground mb-4">
-								{hasA2PRegistration
-									? registrationStatus === "approved"
-										? "You have registered for A2P 10DLC. You can manage your registration settings by clicking the button below."
-										: "Your A2P 10DLC registration is pending approval. You can check the status or update your registration by clicking the button below."
-									: "Complete the A2P 10DLC registration process to improve message deliverability and avoid filtering."}
-							</p>
-						</CardContent>
-						<CardFooter>
-							<Button
-								onClick={navigateToA2PRegistration}
-								variant="outline"
-								className="w-full gap-2"
-							>
-								{hasA2PRegistration
-									? registrationStatus === "approved"
-										? "Manage Registration"
-										: "View Registration Status"
-									: "Complete Registration"}
-								<ArrowRight className="h-4 w-4" />
-							</Button>
-						</CardFooter>
-					</Card>
-				</div>
-			)}
 		</>
 	);
 }
