@@ -6,6 +6,7 @@ import { ProfileNeedsForm } from "./profile-needs-form";
 import { CustomerDetailsForm } from "./customer-details-form";
 import { BusinessDetailsForm } from "./business-details-form";
 import { BusinessAddressForm } from "./business-address-form";
+import { ReviewSubmitForm } from "./review-submit-form";
 import {
 	A2PRegistrationFormValues,
 	ProfileNeedsFormValues,
@@ -74,6 +75,7 @@ const PROFILE_NEEDS_API = `${A2P_REGISTRATION_API}/profile-needs`;
 const CUSTOMER_PROFILE_API = `${A2P_REGISTRATION_API}/customer-profile`;
 const BUSINESS_DETAILS_API = `${A2P_REGISTRATION_API}/business-details`;
 const BUSINESS_ADDRESS_API = `${A2P_REGISTRATION_API}/business-address`;
+const REVIEW_SUBMIT_API = `${A2P_REGISTRATION_API}/review-submit`;
 
 export default function A2PRegistrationForm() {
 	const [currentStep, setCurrentStep] = useState(0);
@@ -322,6 +324,53 @@ export default function A2PRegistrationForm() {
 			},
 		});
 
+	// Submit for review mutation
+	const { mutate: submitForReview, isPending: isSubmittingForReview } =
+		useApiMutation<Response<A2PRegistrationResponse>, void, void>(
+			REVIEW_SUBMIT_API,
+			"POST",
+			{
+				onSuccess: (response) => {
+					console.log("Submitted for review:", response);
+					const data = response.data;
+
+					// Update local state
+					setFormData((prev) => ({
+						...prev,
+					}));
+
+					// Move to the next step
+					setCurrentStep(5);
+
+					toast({
+						title: "Submitted for Review",
+						description:
+							"Your A2P registration has been submitted for review. You will be notified when it's approved.",
+						variant: "default",
+					});
+				},
+				onError: (error) => {
+					console.error("Error submitting for review:", error);
+
+					// Show a more specific error message if available
+					let errorMessage = "Failed to submit for review. Please try again.";
+					if (
+						error.response?.data &&
+						typeof error.response.data === "object" &&
+						"message" in error.response.data
+					) {
+						errorMessage = error.response.data.message as string;
+					}
+
+					toast({
+						title: "Error",
+						description: errorMessage,
+						variant: "destructive",
+					});
+				},
+			}
+		);
+
 	const handleStepClick = (stepIndex: number) => {
 		// Only allow going back to previous steps or current step
 		if (stepIndex <= currentStep) {
@@ -382,6 +431,11 @@ export default function A2PRegistrationForm() {
 	const handleBusinessAddressSubmit = (data: BusinessAddressFormValues) => {
 		// Save business address to backend
 		saveBusinessAddress({ params: undefined, body: data });
+	};
+
+	const handleReviewSubmit = () => {
+		// Submit for review
+		submitForReview({ params: undefined, body: undefined });
 	};
 
 	const handleBack = () => {
@@ -479,6 +533,25 @@ export default function A2PRegistrationForm() {
 						onSubmit={handleBusinessAddressSubmit}
 						onBack={handleBack}
 						isLoading={isSavingBusinessAddress}
+					/>
+				);
+			case 4:
+				// Check if we have business address data
+				if (!formData.businessAddress) {
+					return (
+						<Card className="p-6">
+							<p className="text-center text-muted-foreground">
+								Please complete the Business Address step before proceeding.
+							</p>
+						</Card>
+					);
+				}
+				return (
+					<ReviewSubmitForm
+						formData={formData}
+						onSubmit={handleReviewSubmit}
+						onBack={handleBack}
+						isLoading={isSubmittingForReview}
 					/>
 				);
 			default:
