@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { BusinessDetailsFormValues, businessDetailsSchema } from "./schema";
+import { CustomerProfileFormValues, customerProfileSchema } from "./schema";
 import { Button } from "@/components/ui/button";
 import {
 	Card,
@@ -30,9 +30,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { InfoIcon } from "lucide-react";
 
-interface BusinessDetailsFormProps {
-	defaultValues?: BusinessDetailsFormValues;
-	onSubmit: (values: BusinessDetailsFormValues) => void;
+interface CustomerProfileFormProps {
+	defaultValues?: CustomerProfileFormValues;
+	onSubmit: (values: CustomerProfileFormValues) => void;
 	onBack: () => void;
 	hasTaxId?: boolean;
 	isLoading?: boolean;
@@ -87,15 +87,15 @@ const businessRegions = [
 	{ id: "usa_canada", label: "USA and Canada" },
 ];
 
-export function BusinessDetailsForm({
+export function CustomerDetailsForm({
 	defaultValues,
 	onSubmit,
 	onBack,
 	hasTaxId,
 	isLoading = false,
-}: BusinessDetailsFormProps) {
-	const form = useForm<BusinessDetailsFormValues>({
-		resolver: zodResolver(businessDetailsSchema),
+}: CustomerProfileFormProps) {
+	const form = useForm<CustomerProfileFormValues>({
+		resolver: zodResolver(customerProfileSchema),
 		defaultValues: defaultValues || {
 			legalBusinessName: "",
 			businessIdentity: "DIRECT_CUSTOMER",

@@ -8,7 +8,7 @@ export const profileNeedsSchema = z.object({
 });
 
 // Business Details Schema
-export const businessDetailsSchema = z.object({
+export const customerProfileSchema = z.object({
    legalBusinessName: z.string().min(1, "Legal business name is required"),
    businessIdentity: z.enum([
       "DIRECT_CUSTOMER",
@@ -22,6 +22,14 @@ export const businessDetailsSchema = z.object({
    businessIndustry: z.string().min(1, "Business industry is required"),
    website: z.string().url("Please enter a valid URL").min(1, "Website is required"),
    businessRegions: z.array(z.string()).min(1, "At least one business region is required"),
+});
+
+// Business Details Schema
+export const businessDetailsSchema = z.object({
+   businessName: z.string().min(1, "Business name is required"),
+   businessType: z.string().min(1, "Business type is required"),
+   registrationIdType: z.string().min(1, "Registration ID type is required"),
+   registrationNumber: z.string().optional(),
 });
 
 // Business Address Schema
@@ -73,14 +81,14 @@ export const campaignRegistrationSchema = z.object({
 // Combined Schema for the entire form
 export const a2pRegistrationSchema = z.object({
    profileNeeds: profileNeedsSchema,
-   businessDetails: businessDetailsSchema,
+   customerProfile: customerProfileSchema,
    businessAddress: businessAddressSchema,
    brandRegistration: brandRegistrationSchema,
    campaignRegistration: campaignRegistrationSchema,
 });
 
 export type ProfileNeedsFormValues = z.infer<typeof profileNeedsSchema>;
-export type BusinessDetailsFormValues = z.infer<typeof businessDetailsSchema>;
+export type CustomerProfileFormValues = z.infer<typeof customerProfileSchema>;
 export type BusinessAddressFormValues = z.infer<typeof businessAddressSchema>;
 export type BrandRegistrationFormValues = z.infer<typeof brandRegistrationSchema>;
 export type CampaignRegistrationFormValues = z.infer<typeof campaignRegistrationSchema>;
