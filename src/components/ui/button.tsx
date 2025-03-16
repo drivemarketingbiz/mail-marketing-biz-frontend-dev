@@ -64,7 +64,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 					color={
 						variant === "default" || variant === "destructive"
 							? "#ffffff"
-							: "#000000"
+							: "#ffffff"
 					}
 					loading={loading}
 				/>

@@ -35,6 +35,7 @@ interface BusinessDetailsFormProps {
 	onSubmit: (values: BusinessDetailsFormValues) => void;
 	onBack: () => void;
 	hasTaxId?: boolean;
+	isLoading?: boolean;
 }
 
 const businessTypes = [
@@ -91,6 +92,7 @@ export function BusinessDetailsForm({
 	onSubmit,
 	onBack,
 	hasTaxId,
+	isLoading = false,
 }: BusinessDetailsFormProps) {
 	const form = useForm<BusinessDetailsFormValues>({
 		resolver: zodResolver(businessDetailsSchema),
@@ -429,10 +431,17 @@ export function BusinessDetailsForm({
 						/>
 
 						<div className="flex justify-between">
-							<Button type="button" variant="outline" onClick={onBack}>
+							<Button
+								type="button"
+								variant="outline"
+								onClick={onBack}
+								disabled={isLoading}
+							>
 								Back
 							</Button>
-							<Button type="submit">Save and continue</Button>
+							<Button type="submit" loading={isLoading}>
+								Save and continue
+							</Button>
 						</div>
 					</form>
 				</Form>

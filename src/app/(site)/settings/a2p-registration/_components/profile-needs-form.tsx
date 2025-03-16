@@ -24,11 +24,13 @@ import { useState, useEffect } from "react";
 interface ProfileNeedsFormProps {
 	defaultValues?: ProfileNeedsFormValues;
 	onSubmit: (values: ProfileNeedsFormValues) => void;
+	isLoading?: boolean;
 }
 
 export function ProfileNeedsForm({
 	defaultValues,
 	onSubmit,
+	isLoading = false,
 }: ProfileNeedsFormProps) {
 	const [showTaxIdQuestion, setShowTaxIdQuestion] = useState(
 		defaultValues?.isUSOrCanadaBusiness || false
@@ -92,7 +94,8 @@ export function ProfileNeedsForm({
 	// Disable the Continue button if required questions are not answered
 	const isContinueDisabled =
 		(showTaxIdQuestion && hasTaxId === null) ||
-		(showSecondaryProfileQuestion && isSecondaryProfile === null);
+		(showSecondaryProfileQuestion && isSecondaryProfile === null) ||
+		isLoading;
 
 	return (
 		<Card>
@@ -255,16 +258,42 @@ export function ProfileNeedsForm({
 											<RadioGroupItem value="false" />
 										</FormControl>
 										<FormLabel className="font-normal">
-											No, I would not like to register as a Secondary customer
-											profile
+											No, I would like to register as a Primary customer profile
 										</FormLabel>
 									</FormItem>
 								</RadioGroup>
+
+								{isSecondaryProfile && (
+									<div className="border-l-4 border-amber-500 bg-amber-50 p-4 rounded-r mt-2">
+										<div className="flex">
+											<div className="flex-shrink-0">
+												<InfoIcon className="h-5 w-5 text-amber-500" />
+											</div>
+											<div className="ml-3">
+												<h3 className="text-sm font-medium text-amber-800">
+													Secondary Customer Profile
+												</h3>
+												<div className="mt-2 text-sm text-amber-700">
+													<p>
+														You're registering a Secondary customer profile.
+														This means you'll need to provide the Primary
+														customer profile's information during the
+														registration process.
+													</p>
+												</div>
+											</div>
+										</div>
+									</div>
+								)}
 							</div>
 						)}
 
 						<div className="flex justify-end">
-							<Button type="submit" disabled={isContinueDisabled}>
+							<Button
+								type="submit"
+								disabled={isContinueDisabled}
+								loading={isLoading}
+							>
 								Continue
 							</Button>
 						</div>

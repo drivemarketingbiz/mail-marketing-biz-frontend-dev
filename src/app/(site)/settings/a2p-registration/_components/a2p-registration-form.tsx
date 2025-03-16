@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Step, Stepper } from "./stepper";
 import { ProfileNeedsForm } from "./profile-needs-form";
 import { BusinessDetailsForm } from "./business-details-form";
@@ -11,6 +11,25 @@ import {
 } from "./schema";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/components/ui/use-toast";
+import { useApiQuery, useApiMutation } from "@/hooks/useApi";
+import { AxiosError } from "axios";
+import { Response } from "@/interfaces/response";
+
+interface A2PRegistrationResponse {
+	id: string;
+	isProfileNeedsCompleted: boolean;
+	isBusinessDetailsCompleted: boolean;
+	isBusinessAddressCompleted: boolean;
+	isReviewSubmitCompleted: boolean;
+	isBrandRegistrationCompleted: boolean;
+	isCampaignRegistrationCompleted: boolean;
+	profileNeedsData?: ProfileNeedsFormValues;
+	businessDetailsData?: BusinessDetailsFormValues;
+	twilioCustomerProfileSid?: string;
+	status: string;
+	createdAt: string;
+	updatedAt: string;
+}
 
 const steps: Step[] = [
 	{
@@ -39,12 +58,126 @@ const steps: Step[] = [
 	},
 ];
 
+const A2P_REGISTRATION_API = "/settings/a2p-registration";
+const PROFILE_NEEDS_API = `${A2P_REGISTRATION_API}/profile-needs`;
+const BUSINESS_DETAILS_API = `${A2P_REGISTRATION_API}/business-details`;
+
 export default function A2PRegistrationForm() {
 	const [currentStep, setCurrentStep] = useState(0);
 	const [formData, setFormData] = useState<Partial<A2PRegistrationFormValues>>(
 		{}
 	);
 	const { toast } = useToast();
+
+	const { data: registrationData, isLoading: isLoadingRegistration } =
+		useApiQuery<Response<A2PRegistrationResponse>, AxiosError>(
+			"a2p-registration",
+			A2P_REGISTRATION_API,
+			{
+				refetchOnWindowFocus: false,
+				retry: 1,
+			}
+		);
+
+	// Update form data when registration data is fetched
+	useEffect(() => {
+		if (registrationData && registrationData.data) {
+			console.log("Registration data loaded:", registrationData);
+
+			// Update form data with backend data
+			const updatedFormData: Partial<A2PRegistrationFormValues> = {};
+
+			if (registrationData.data.profileNeedsData) {
+				updatedFormData.profileNeeds = registrationData.data.profileNeedsData;
+			}
+
+			if (registrationData.data.businessDetailsData) {
+				updatedFormData.businessDetails =
+					registrationData.data.businessDetailsData;
+			}
+
+			setFormData(updatedFormData);
+
+			if (registrationData.data.isBusinessDetailsCompleted) {
+				setCurrentStep(2); // Business Address step
+			} else if (registrationData.data.isProfileNeedsCompleted) {
+				setCurrentStep(1); // Business Details step
+			}
+		}
+	}, [registrationData]);
+
+	// Save profile needs mutation
+	const { mutate: saveProfileNeeds, isPending: isSavingProfileNeeds } =
+		useApiMutation<
+			Response<A2PRegistrationResponse>,
+			ProfileNeedsFormValues,
+			void
+		>(PROFILE_NEEDS_API, "POST", {
+			onSuccess: (response) => {
+				console.log("Profile needs saved:", response);
+				const data = response.data;
+
+				// Save form data locally
+				setFormData((prev) => ({
+					...prev,
+					profileNeeds: data.profileNeedsData,
+				}));
+
+				// Move to the next step
+				setCurrentStep(1);
+
+				toast({
+					title: "Profile Needs Saved",
+					description: "Your profile needs have been saved successfully.",
+					variant: "default",
+				});
+			},
+			onError: (error) => {
+				console.error("Error saving profile needs:", error);
+				toast({
+					title: "Error",
+					description: "Failed to save profile needs. Please try again.",
+					variant: "destructive",
+				});
+			},
+		});
+
+	// Save business details mutation
+	const { mutate: saveBusinessDetails, isPending: isSavingBusinessDetails } =
+		useApiMutation<
+			Response<A2PRegistrationResponse>,
+			BusinessDetailsFormValues,
+			void
+		>(BUSINESS_DETAILS_API, "POST", {
+			onSuccess: (response) => {
+				console.log("Business details saved:", response);
+				const data = response.data;
+
+				// Save form data locally
+				setFormData((prev) => ({
+					...prev,
+					businessDetails: data.businessDetailsData,
+				}));
+
+				// Move to the next step
+				setCurrentStep(2);
+
+				toast({
+					title: "Business Details Saved",
+					description:
+						"Your business details have been saved and your Twilio customer profile has been created.",
+					variant: "default",
+				});
+			},
+			onError: (error) => {
+				console.error("Error saving business details:", error);
+				toast({
+					title: "Error",
+					description: "Failed to save business details. Please try again.",
+					variant: "destructive",
+				});
+			},
+		});
 
 	const handleStepClick = (stepIndex: number) => {
 		// Only allow going back to previous steps or current step
@@ -78,14 +211,8 @@ export default function A2PRegistrationForm() {
 			return;
 		}
 
-		// Save form data if user wants to proceed
-		setFormData((prev) => ({
-			...prev,
-			profileNeeds: data,
-		}));
-
-		// Move to the next step
-		setCurrentStep(1);
+		// Save profile needs data to backend
+		saveProfileNeeds({ params: undefined, body: data });
 	};
 
 	const handleBusinessDetailsSubmit = (data: BusinessDetailsFormValues) => {
@@ -100,13 +227,8 @@ export default function A2PRegistrationForm() {
 			return;
 		}
 
-		setFormData((prev) => ({
-			...prev,
-			businessDetails: data,
-		}));
-
-		// Move to the next step
-		setCurrentStep(2);
+		// Save business details to backend
+		saveBusinessDetails({ params: undefined, body: data });
 	};
 
 	const handleBack = () => {
@@ -122,16 +244,32 @@ export default function A2PRegistrationForm() {
 
 	// Render the current step content
 	const renderStepContent = () => {
+		// Show loading indicator only when initially loading registration data
+		if (isLoadingRegistration) {
+			return (
+				<Card className="p-6">
+					<p className="text-center text-muted-foreground">
+						Loading registration data...
+					</p>
+				</Card>
+			);
+		}
+
 		switch (currentStep) {
 			case 0:
 				return (
 					<ProfileNeedsForm
 						defaultValues={formData.profileNeeds}
 						onSubmit={handleProfileNeedsSubmit}
+						isLoading={isSavingProfileNeeds}
 					/>
 				);
 			case 1:
-				if (!formData.profileNeeds?.isUSOrCanadaBusiness) {
+				// Check if we have profile needs data and it indicates US/Canada business
+				if (
+					!formData.profileNeeds ||
+					!formData.profileNeeds.isUSOrCanadaBusiness
+				) {
 					return (
 						<Card className="p-6">
 							<p className="text-center text-muted-foreground">
@@ -148,6 +286,7 @@ export default function A2PRegistrationForm() {
 						onSubmit={handleBusinessDetailsSubmit}
 						onBack={handleBack}
 						hasTaxId={formData.profileNeeds?.hasTaxId}
+						isLoading={isSavingBusinessDetails}
 					/>
 				);
 			default:
