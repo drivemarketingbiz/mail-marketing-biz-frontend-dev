@@ -89,6 +89,7 @@ export default function A2PRegistrationForm() {
 	};
 
 	const handleBusinessDetailsSubmit = (data: BusinessDetailsFormValues) => {
+		// If user indicated they have a tax ID but didn't provide a registration number
 		if (formData.profileNeeds?.hasTaxId === true && !data.registrationNumber) {
 			toast({
 				title: "Registration Number Required",

@@ -17,7 +17,8 @@ export const businessDetailsSchema = z.object({
    ]),
    businessType: z.string().min(1, "Business type is required"),
    registrationIdType: z.string().min(1, "Registration ID type is required"),
-   registrationNumber: z.string().min(1, "Registration number is required"),
+   // Make registration number conditionally required
+   registrationNumber: z.string().optional(),
    businessIndustry: z.string().min(1, "Business industry is required"),
    website: z.string().url("Please enter a valid URL").min(1, "Website is required"),
    businessRegions: z.array(z.string()).min(1, "At least one business region is required"),

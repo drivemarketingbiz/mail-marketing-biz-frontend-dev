@@ -38,40 +38,44 @@ interface BusinessDetailsFormProps {
 }
 
 const businessTypes = [
-	"Sole Proprietorship",
 	"Partnership",
-	"Limited Liability Company (LLC)",
 	"Corporation",
-	"Non-Profit Organization",
-	"Government Entity",
-	"Educational Institution",
-	"Financial Institution",
-	"Healthcare Organization",
+	"Co-operative",
+	"Limited Liability Corporation",
+	"Non-profit Corporation",
+];
+
+const registrationIdTypes = [
+	"USA: Employer Identification Number (EIN)",
+	"Canada: Canadian Business Number (CBN)",
+	"Great Britain: Company Number",
+	"Australia: Company Number from ASIC (ACN)",
+	"India: Corporate Identity Number",
+	"VAT Number",
+	"Israel: Registration Number",
 	"Other",
 ];
 
 const businessIndustries = [
+	"Automotive",
 	"Agriculture",
-	"Banking & Finance",
+	"Banking",
 	"Construction",
+	"Consumer",
 	"Education",
-	"Energy & Utilities",
-	"Entertainment",
+	"Engineering",
+	"Energy",
+	"Oil & Gas",
+	"Fast moving consumer goods",
+	"Financial",
+	"Fintech",
 	"Food & Beverage",
 	"Government",
 	"Healthcare",
 	"Hospitality",
-	"Information Technology",
 	"Insurance",
+	"Legal",
 	"Manufacturing",
-	"Media",
-	"Non-Profit",
-	"Professional Services",
-	"Real Estate",
-	"Retail",
-	"Telecommunications",
-	"Transportation",
-	"Other",
 ];
 
 const businessRegions = [
@@ -101,6 +105,9 @@ export function BusinessDetailsForm({
 			businessRegions: [],
 		},
 	});
+
+	// Show registration number field only if user has tax ID
+	const showRegistrationNumber = hasTaxId === true;
 
 	return (
 		<Card>
@@ -185,7 +192,7 @@ export function BusinessDetailsForm({
 									<FormControl>
 										<RadioGroup
 											onValueChange={field.onChange}
-											defaultValue={field.value}
+											defaultValue="DIRECT_CUSTOMER"
 											className="flex flex-col space-y-3"
 										>
 											<FormItem className="flex items-start space-x-3 space-y-0">
@@ -202,9 +209,12 @@ export function BusinessDetailsForm({
 													</FormDescription>
 												</div>
 											</FormItem>
-											<FormItem className="flex items-start space-x-3 space-y-0">
+											<FormItem className="flex items-start space-x-3 space-y-0 opacity-50">
 												<FormControl>
-													<RadioGroupItem value="ISV_RESELLER_PARTNER" />
+													<RadioGroupItem
+														value="ISV_RESELLER_PARTNER"
+														disabled
+													/>
 												</FormControl>
 												<div className="space-y-1">
 													<FormLabel className="font-normal">
@@ -216,9 +226,9 @@ export function BusinessDetailsForm({
 													</FormDescription>
 												</div>
 											</FormItem>
-											<FormItem className="flex items-start space-x-3 space-y-0">
+											<FormItem className="flex items-start space-x-3 space-y-0 opacity-50">
 												<FormControl>
-													<RadioGroupItem value="DONT_KNOW" />
+													<RadioGroupItem value="DONT_KNOW" disabled />
 												</FormControl>
 												<div className="space-y-1">
 													<FormLabel className="font-normal">
@@ -281,9 +291,11 @@ export function BusinessDetailsForm({
 											</SelectTrigger>
 										</FormControl>
 										<SelectContent>
-											<SelectItem value="USA: Employer Identification Number (EIN)">
-												USA: Employer Identification Number (EIN)
-											</SelectItem>
+											{registrationIdTypes.map((type) => (
+												<SelectItem key={type} value={type}>
+													{type}
+												</SelectItem>
+											))}
 										</SelectContent>
 									</Select>
 									<FormMessage />
@@ -291,24 +303,26 @@ export function BusinessDetailsForm({
 							)}
 						/>
 
-						<FormField
-							control={form.control}
-							name="registrationNumber"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel className="text-base font-semibold">
-										Business Registration Number
-									</FormLabel>
-									<FormControl>
-										<Input placeholder="12-3456789" {...field} />
-									</FormControl>
-									<FormDescription>
-										Enter the EIN / Tax ID as it appears in the EIN listing
-									</FormDescription>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
+						{showRegistrationNumber && (
+							<FormField
+								control={form.control}
+								name="registrationNumber"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel className="text-base font-semibold">
+											Business Registration Number
+										</FormLabel>
+										<FormControl>
+											<Input placeholder="12-3456789" {...field} />
+										</FormControl>
+										<FormDescription>
+											Enter the EIN / Tax ID as it appears in the EIN listing
+										</FormDescription>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+						)}
 
 						<FormField
 							control={form.control}
