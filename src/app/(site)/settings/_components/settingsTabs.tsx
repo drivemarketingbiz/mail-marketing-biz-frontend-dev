@@ -19,17 +19,13 @@ import {
 	UserCog,
 	MessageSquare,
 	Link as LinkIcon,
-	Calendar,
 	Mail,
-	FileSpreadsheet,
-	Sparkles,
 	ExternalLink,
 	Bell,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
 import { useRouter, useSearchParams } from "next/navigation";
 
 type SettingsTab = {
