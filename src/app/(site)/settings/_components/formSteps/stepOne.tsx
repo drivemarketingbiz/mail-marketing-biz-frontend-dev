@@ -244,7 +244,7 @@ export default function StepOne({ form, handleNextStep }: StepOneProps) {
 
 			<div className="flex justify-between pt-4">
 				<div className="text-sm text-muted-foreground">
-					Step 1 of 3: Business Information
+					Step 1 of 2: Business Information
 				</div>
 				<Button
 					type="button"

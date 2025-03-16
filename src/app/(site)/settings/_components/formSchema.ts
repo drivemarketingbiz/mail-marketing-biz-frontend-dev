@@ -29,27 +29,23 @@ export const formSchema = z
             title: z.string().min(1, "Title is required"),
          }),
 
-      // Step 3: Campaign Information
+      // Company Type (required for brand registration)
       companyType: z.string().min(1, "Please select your company type"),
-      brandType: z.string().min(1, "Please select your brand type"),
-      campaignUseCase: z.string().min(1, "Please select your campaign use case"),
-      messagingService: z.string().min(1, "Messaging service is required"),
-      campaignDescription: z
-         .string()
-         .min(20, "Please provide a detailed description (at least 20 characters)"),
-      sampleMessages: z
-         .array(z.string().min(1, "Please provide a sample message"))
-         .length(3, "Please provide all 3 sample messages"),
-      messageContents: z.object({
-         includesPhoneNumbers: z.boolean(),
-         includesLinks: z.boolean(),
-      }),
-      endUserConsent: z
-         .string()
-         .min(10, "Please describe how you obtain user consent (at least 10 characters)"),
-      optInMessage: z
-         .string()
-         .min(10, "Please provide your opt-in message (at least 10 characters)"),
+
+      // Campaign Information (now optional - will be handled in separate form)
+      brandType: z.string().optional(),
+      campaignUseCase: z.string().optional(),
+      messagingService: z.string().optional(),
+      campaignDescription: z.string().optional(),
+      sampleMessages: z.array(z.string()).optional(),
+      messageContents: z
+         .object({
+            includesPhoneNumbers: z.boolean().optional(),
+            includesLinks: z.boolean().optional(),
+         })
+         .optional(),
+      endUserConsent: z.string().optional(),
+      optInMessage: z.string().optional(),
    })
    .refine(
       (data) => {
@@ -98,4 +94,28 @@ export const formSchema = z
          message: "Please enter a valid phone number with country code (e.g., +1 555-123-4567)",
          path: ["authorizedRepresentative", "phone"],
       }
-   ); 
+   );
+
+// Define the campaign form schema
+export const campaignFormSchema = z
+   .object({
+      brandType: z.string().min(1, "Please select your brand type"),
+      campaignUseCase: z.string().min(1, "Please select your campaign use case"),
+      messagingService: z.string().min(1, "Messaging service is required"),
+      campaignDescription: z
+         .string()
+         .min(20, "Please provide a detailed description (at least 20 characters)"),
+      sampleMessages: z
+         .array(z.string().min(1, "Please provide a sample message"))
+         .length(3, "Please provide all 3 sample messages"),
+      messageContents: z.object({
+         includesPhoneNumbers: z.boolean(),
+         includesLinks: z.boolean(),
+      }),
+      endUserConsent: z
+         .string()
+         .min(10, "Please describe how you obtain user consent (at least 10 characters)"),
+      optInMessage: z
+         .string()
+         .min(10, "Please provide your opt-in message (at least 10 characters)"),
+   }); 

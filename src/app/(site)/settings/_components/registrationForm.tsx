@@ -16,14 +16,11 @@ import {
 	CheckCircle2,
 	ArrowRight,
 	ArrowLeft,
-	Briefcase,
-	MessageSquare,
 	Info,
 } from "lucide-react";
 import { formSchema } from "./formSchema";
 import StepOne from "./formSteps/stepOne";
 import StepTwo from "./formSteps/stepTwo";
-import StepThree from "./formSteps/stepThree";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -121,19 +118,6 @@ export default function RegistrationForm({
 		// Always ensure hasSecondaryProfile is true
 		values.hasSecondaryProfile = true;
 
-		// Ensure all required fields are set
-		if (!values.brandType || values.brandType === "") {
-			values.brandType = "Consumer"; // Default value
-		}
-
-		if (!values.campaignUseCase || values.campaignUseCase === "") {
-			values.campaignUseCase = "Transactional"; // Default value
-		}
-
-		if (!values.messagingService || values.messagingService === "") {
-			values.messagingService = "Twilio"; // Default value
-		}
-
 		setIsSubmitting(true);
 		saveA2PRegistration({ params: {}, body: values });
 	};
@@ -164,25 +148,10 @@ export default function RegistrationForm({
 				"authorizedRepresentative.email",
 				"authorizedRepresentative.phone",
 				"authorizedRepresentative.title",
-			];
-		} else if (currentStep === 3) {
-			// For the final step, validate specific fields first
-			const fieldsToValidate = [
 				"companyType",
-				"brandType",
-				"campaignUseCase",
-				"messagingService",
-				"campaignDescription",
-				"sampleMessages.0",
-				"sampleMessages.1",
-				"sampleMessages.2",
-				"messageContents.includesPhoneNumbers",
-				"messageContents.includesLinks",
-				"endUserConsent",
-				"optInMessage",
 			];
 
-			// Validate each field individually first
+			// For the final step, validate specific fields first
 			for (const field of fieldsToValidate) {
 				const fieldValid = await form.trigger(field as any);
 				if (!fieldValid) {
@@ -227,8 +196,8 @@ export default function RegistrationForm({
 
 	// Calculate progress percentage
 	const calculateProgress = () => {
-		// Always 3 steps total
-		return Math.round((currentStep / 3) * 100);
+		// Now only 2 steps total
+		return Math.round((currentStep / 2) * 100);
 	};
 
 	// Get step title
@@ -238,8 +207,6 @@ export default function RegistrationForm({
 				return "Business Information";
 			case 2:
 				return "Business Details";
-			case 3:
-				return "Campaign Information";
 			default:
 				return "";
 		}
@@ -249,11 +216,9 @@ export default function RegistrationForm({
 	const getStepIcon = (step: number) => {
 		switch (step) {
 			case 1:
-				return <Briefcase className="h-5 w-5" />;
-			case 2:
 				return <Building2 className="h-5 w-5" />;
-			case 3:
-				return <MessageSquare className="h-5 w-5" />;
+			case 2:
+				return <User className="h-5 w-5" />;
 			default:
 				return null;
 		}
@@ -266,8 +231,6 @@ export default function RegistrationForm({
 				return "This information helps us identify your business for A2P 10DLC registration. Your EIN is required for US/Canada businesses.";
 			case 2:
 				return "Provide accurate business details and contact information for your authorized representative. This information will be verified.";
-			case 3:
-				return "Describe your messaging campaign and provide sample messages. This helps carriers understand your messaging patterns.";
 			default:
 				return "";
 		}
@@ -286,12 +249,12 @@ export default function RegistrationForm({
 							variant="outline"
 							className="bg-white/80 text-primary font-medium"
 						>
-							Step {currentStep} of 3
+							Step {currentStep} of 2
 						</Badge>
 					</div>
 
 					<div className="flex items-center justify-between mb-2">
-						{[1, 2, 3].map((step) => (
+						{[1, 2].map((step) => (
 							<div key={step} className="flex flex-col items-center relative">
 								<div
 									className={cn(
@@ -321,7 +284,7 @@ export default function RegistrationForm({
 								</span>
 
 								{/* Connector line */}
-								{step < 3 && (
+								{step < 2 && (
 									<div className="absolute top-6 left-[calc(100%+0.5rem)] w-[calc(100%-2rem)] h-0.5 bg-muted">
 										<div
 											className="h-full bg-primary transition-all duration-500 ease-in-out"
@@ -339,7 +302,7 @@ export default function RegistrationForm({
 					<div className="w-full h-1.5 bg-muted rounded-full mt-6 overflow-hidden">
 						<motion.div
 							className="h-full bg-primary"
-							initial={{ width: `${calculateProgress() - 33}%` }}
+							initial={{ width: `${calculateProgress() - 50}%` }}
 							animate={{ width: `${calculateProgress()}%` }}
 							transition={{ duration: 0.5, ease: "easeInOut" }}
 						/>
@@ -407,13 +370,6 @@ export default function RegistrationForm({
 										/>
 									)}
 									{currentStep === 3 && (
-										<StepThree
-											form={form}
-											handlePreviousStep={handlePreviousStep}
-											isSubmitting={isSubmitting}
-										/>
-									)}
-									{currentStep === 4 && (
 										<div className="flex flex-col items-center justify-center py-12 text-center">
 											<div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
 												<CheckCircle2 className="h-8 w-8 text-green-600" />
@@ -442,7 +398,7 @@ export default function RegistrationForm({
 				</div>
 
 				{/* Navigation buttons for mobile */}
-				{currentStep > 1 && currentStep < 4 && (
+				{currentStep > 1 && currentStep < 3 && (
 					<div className="p-4 border-t bg-muted/20 md:hidden">
 						<div className="flex justify-between gap-4">
 							<Button
@@ -456,7 +412,7 @@ export default function RegistrationForm({
 								Back
 							</Button>
 
-							{currentStep < 3 ? (
+							{currentStep < 2 ? (
 								<Button
 									type="button"
 									onClick={handleNextStep}

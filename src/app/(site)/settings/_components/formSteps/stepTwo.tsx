@@ -407,7 +407,7 @@ export default function StepTwo({
 					Back
 				</Button>
 				<div className="text-sm text-muted-foreground self-center">
-					Step 2 of 3: Business Details
+					Step 2 of 2: Business Details
 				</div>
 				<Button
 					type="button"

@@ -2,7 +2,7 @@
 
 import { UseFormReturn } from "react-hook-form";
 import * as z from "zod";
-import { formSchema } from "../formSchema";
+import { campaignFormSchema } from "./formSchema";
 import { Button } from "@/components/ui/button";
 import {
 	FormField,
@@ -13,7 +13,6 @@ import {
 	FormMessage,
 } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
 	Select,
@@ -25,17 +24,12 @@ import {
 import {
 	MessageSquare,
 	Building2,
-	CheckCircle2,
 	Link,
 	Phone as PhoneIcon,
-	ArrowLeft,
-	Send,
-	AlertTriangle,
 	Info,
 	HelpCircle,
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { cn } from "@/lib/utils";
 import {
 	Tooltip,
 	TooltipContent,
@@ -45,17 +39,17 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 
-interface StepThreeProps {
-	form: UseFormReturn<z.infer<typeof formSchema>>;
+interface CampaignFormStepProps {
+	form: UseFormReturn<z.infer<typeof campaignFormSchema>>;
 	handlePreviousStep: () => void;
 	isSubmitting: boolean;
 }
 
-export default function StepThree({
+export default function CampaignFormStep({
 	form,
 	handlePreviousStep,
 	isSubmitting,
-}: StepThreeProps) {
+}: CampaignFormStepProps) {
 	const [showSampleMessages, setShowSampleMessages] = useState(true);
 
 	// Sample message examples based on use case
@@ -127,57 +121,6 @@ export default function StepThree({
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 					<FormField
 						control={form.control}
-						name="companyType"
-						render={({ field }) => (
-							<FormItem className="flex flex-col space-y-1.5">
-								<div className="flex items-center gap-2">
-									<FormLabel>Company Type</FormLabel>
-									<TooltipProvider>
-										<Tooltip>
-											<TooltipTrigger asChild>
-												<Info className="h-4 w-4 text-muted-foreground cursor-help" />
-											</TooltipTrigger>
-											<TooltipContent>
-												Select the option that best describes your company's
-												ownership structure
-											</TooltipContent>
-										</Tooltip>
-									</TooltipProvider>
-								</div>
-								<Select
-									onValueChange={(value) => {
-										field.onChange(value);
-										// Trigger validation after selection
-										form.trigger("companyType");
-									}}
-									value={field.value}
-									defaultValue={field.value}
-								>
-									<FormControl>
-										<SelectTrigger>
-											<SelectValue placeholder="Select company type" />
-										</SelectTrigger>
-									</FormControl>
-									<SelectContent>
-										<SelectItem value="Private">Private Company</SelectItem>
-										<SelectItem value="Public">
-											Public Company (Publicly Traded)
-										</SelectItem>
-										<SelectItem value="Non-Profit">
-											Non-Profit Organization
-										</SelectItem>
-										<SelectItem value="Government">
-											Government Entity
-										</SelectItem>
-									</SelectContent>
-								</Select>
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
-
-					<FormField
-						control={form.control}
 						name="brandType"
 						render={({ field }) => (
 							<FormItem className="flex flex-col space-y-1.5">
@@ -225,6 +168,56 @@ export default function StepThree({
 							</FormItem>
 						)}
 					/>
+
+					<FormField
+						control={form.control}
+						name="campaignUseCase"
+						render={({ field }) => (
+							<FormItem className="flex flex-col space-y-1.5">
+								<div className="flex items-center gap-2">
+									<FormLabel>Campaign Use Case</FormLabel>
+									<TooltipProvider>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<Info className="h-4 w-4 text-muted-foreground cursor-help" />
+											</TooltipTrigger>
+											<TooltipContent>
+												Select the primary purpose of your messaging campaigns
+											</TooltipContent>
+										</Tooltip>
+									</TooltipProvider>
+								</div>
+								<Select
+									onValueChange={(value) => {
+										field.onChange(value);
+										// Trigger validation after selection
+										form.trigger("campaignUseCase");
+									}}
+									value={field.value}
+									defaultValue={field.value || "Transactional"}
+								>
+									<FormControl>
+										<SelectTrigger>
+											<SelectValue placeholder="Select use case" />
+										</SelectTrigger>
+									</FormControl>
+									<SelectContent>
+										<SelectItem value="Transactional">
+											Transactional - Order confirmations, appointment
+											reminders, etc.
+										</SelectItem>
+										<SelectItem value="Marketing">
+											Marketing - Promotions, sales, new product announcements
+										</SelectItem>
+										<SelectItem value="Mixed">
+											Mixed - Both transactional and marketing messages
+										</SelectItem>
+									</SelectContent>
+								</Select>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
 				</div>
 			</div>
 
@@ -256,102 +249,53 @@ export default function StepThree({
 				</div>
 
 				<div className="space-y-6">
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-						<FormField
-							control={form.control}
-							name="campaignUseCase"
-							render={({ field }) => (
-								<FormItem className="flex flex-col space-y-1.5">
-									<div className="flex items-center gap-2">
-										<FormLabel>Campaign Use Case</FormLabel>
-										<TooltipProvider>
-											<Tooltip>
-												<TooltipTrigger asChild>
-													<Info className="h-4 w-4 text-muted-foreground cursor-help" />
-												</TooltipTrigger>
-												<TooltipContent>
-													Select the primary purpose of your messaging campaigns
-												</TooltipContent>
-											</Tooltip>
-										</TooltipProvider>
-									</div>
-									<Select
-										onValueChange={(value) => {
-											field.onChange(value);
-											// Trigger validation after selection
-											form.trigger("campaignUseCase");
-											// Reset sample messages when use case changes
-											if (showSampleMessages) {
-												const examples = getSampleMessageExamples();
-												examples.forEach((example, index) => {
-													form.setValue(`sampleMessages.${index}`, "");
-												});
-											}
-										}}
-										value={field.value}
-										defaultValue={field.value || "Transactional"}
-									>
-										<FormControl>
-											<SelectTrigger>
-												<SelectValue placeholder="Select use case" />
-											</SelectTrigger>
-										</FormControl>
-										<SelectContent>
-											<SelectItem value="Transactional">
-												Transactional (Account alerts, confirmations, etc.)
-											</SelectItem>
-											<SelectItem value="Marketing">
-												Marketing (Promotions, offers, campaigns)
-											</SelectItem>
-											<SelectItem value="Mixed">
-												Mixed (Both transactional and marketing)
-											</SelectItem>
-										</SelectContent>
-									</Select>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-
-						<FormField
-							control={form.control}
-							name="messagingService"
-							render={({ field }) => (
-								<FormItem className="flex flex-col space-y-1.5">
+					<FormField
+						control={form.control}
+						name="messagingService"
+						render={({ field }) => (
+							<FormItem className="flex flex-col space-y-1.5">
+								<div className="flex items-center gap-2">
 									<FormLabel>Messaging Service</FormLabel>
-									<Select
-										onValueChange={(value) => {
-											field.onChange(value);
-											// Trigger validation after selection
-											form.trigger("messagingService");
-										}}
-										value={field.value}
-										defaultValue={field.value || "Twilio"}
-									>
-										<FormControl>
-											<SelectTrigger>
-												<SelectValue placeholder="Select messaging service" />
-											</SelectTrigger>
-										</FormControl>
-										<SelectContent>
-											<SelectItem value="Twilio">Twilio</SelectItem>
-										</SelectContent>
-									</Select>
-									<FormDescription className="text-xs">
-										Currently, only Twilio is supported for A2P 10DLC
-										registration
-									</FormDescription>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-					</div>
+									<TooltipProvider>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<Info className="h-4 w-4 text-muted-foreground cursor-help" />
+											</TooltipTrigger>
+											<TooltipContent>
+												Select the service you'll use to send messages
+											</TooltipContent>
+										</Tooltip>
+									</TooltipProvider>
+								</div>
+								<Select
+									onValueChange={(value) => {
+										field.onChange(value);
+										// Trigger validation after selection
+										form.trigger("messagingService");
+									}}
+									value={field.value}
+									defaultValue={field.value || "Twilio"}
+								>
+									<FormControl>
+										<SelectTrigger>
+											<SelectValue placeholder="Select messaging service" />
+										</SelectTrigger>
+									</FormControl>
+									<SelectContent>
+										<SelectItem value="Twilio">Twilio</SelectItem>
+										<SelectItem value="Other">Other</SelectItem>
+									</SelectContent>
+								</Select>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
 
 					<FormField
 						control={form.control}
 						name="campaignDescription"
 						render={({ field }) => (
-							<FormItem className="flex flex-col space-y-1.5">
+							<FormItem>
 								<div className="flex items-center gap-2">
 									<FormLabel>Campaign Description</FormLabel>
 									<TooltipProvider>
@@ -359,31 +303,30 @@ export default function StepThree({
 											<TooltipTrigger asChild>
 												<Info className="h-4 w-4 text-muted-foreground cursor-help" />
 											</TooltipTrigger>
-											<TooltipContent className="max-w-80">
+											<TooltipContent>
 												Provide a detailed description of your messaging
-												campaign, including its purpose, frequency, and target
-												audience.
+												campaign and its purpose
 											</TooltipContent>
 										</Tooltip>
 									</TooltipProvider>
 								</div>
 								<FormControl>
 									<Textarea
-										placeholder="Describe your messaging campaign in detail"
-										className="min-h-24 resize-none"
+										placeholder="Describe your messaging campaign in detail..."
+										className="resize-none min-h-[100px]"
 										{...field}
 									/>
 								</FormControl>
 								<FormDescription>
-									Provide a clear description of how you plan to use SMS
-									messaging (minimum 20 characters)
+									Explain how you'll use SMS messaging, the types of messages
+									you'll send, and your target audience.
 								</FormDescription>
 								<FormMessage />
 							</FormItem>
 						)}
 					/>
 
-					<div className="space-y-4">
+					<div className="space-y-3">
 						<div className="flex items-center justify-between">
 							<div className="flex items-center gap-2">
 								<FormLabel>Sample Messages</FormLabel>
@@ -392,10 +335,8 @@ export default function StepThree({
 										<TooltipTrigger asChild>
 											<Info className="h-4 w-4 text-muted-foreground cursor-help" />
 										</TooltipTrigger>
-										<TooltipContent className="max-w-80">
-											Provide three sample messages that represent the types of
-											messages you'll be sending. These should be realistic
-											examples.
+										<TooltipContent>
+											Provide 3 examples of messages you plan to send
 										</TooltipContent>
 									</Tooltip>
 								</TooltipProvider>
@@ -404,70 +345,71 @@ export default function StepThree({
 								type="button"
 								variant="outline"
 								size="sm"
-								onClick={() => {
-									setShowSampleMessages(!showSampleMessages);
-									if (!showSampleMessages) {
-										// If showing examples, populate with examples
-										const examples = getSampleMessageExamples();
-										examples.forEach((example, index) => {
-											form.setValue(`sampleMessages.${index}`, "");
-										});
-									}
-								}}
-								className="text-xs h-8 gap-1"
+								onClick={() => setShowSampleMessages(!showSampleMessages)}
+								className="text-xs"
 							>
-								<HelpCircle className="h-3 w-3" />
-								{showSampleMessages ? "Hide Examples" : "Show Examples"}
+								{showSampleMessages ? "Hide" : "Show"} Examples
 							</Button>
 						</div>
-						<FormDescription>
-							Provide three sample messages that represent your typical content
-						</FormDescription>
 
-						<div className="space-y-4">
-							{[0, 1, 2].map((index) => (
-								<FormField
-									key={index}
-									control={form.control}
-									name={`sampleMessages.${index}` as any}
-									render={({ field }) => (
-										<FormItem className="flex flex-col space-y-1.5">
-											<div className="flex items-center gap-2">
-												<div className="bg-primary/5 rounded-full w-6 h-6 flex items-center justify-center text-sm font-medium text-primary">
-													{index + 1}
-												</div>
-												<FormLabel className="text-sm font-normal">
-													Sample Message {index + 1}
-												</FormLabel>
-											</div>
-											<FormControl>
+						{showSampleMessages && (
+							<div className="bg-muted/50 p-3 rounded-md mb-3 text-sm">
+								<h4 className="font-medium mb-2">Example Messages:</h4>
+								<ul className="space-y-2 list-disc list-inside">
+									{getSampleMessageExamples().map((example, index) => (
+										<li key={index} className="text-muted-foreground">
+											{example}
+										</li>
+									))}
+								</ul>
+							</div>
+						)}
+
+						{[0, 1, 2].map((index) => (
+							<FormField
+								key={index}
+								control={form.control}
+								name={`sampleMessages.${index}`}
+								render={({ field }) => (
+									<FormItem>
+										<FormControl>
+											<div className="relative">
 												<Textarea
-													placeholder={`Enter sample message ${index + 1}`}
-													className="resize-none"
+													placeholder={`Sample message ${index + 1}...`}
+													className="resize-none min-h-[80px] pl-10"
 													{...field}
 												/>
-											</FormControl>
-											{showSampleMessages && (
-												<div className="mt-1 text-xs text-muted-foreground">
-													<p className="font-medium mb-1">Example:</p>
-													<div className="bg-muted/50 p-2 rounded-md">
-														{getSampleMessageExamples()[index]}
-													</div>
+												<div className="absolute left-3 top-3">
+													<Badge
+														variant="outline"
+														className="h-6 w-6 p-0 flex items-center justify-center"
+													>
+														{index + 1}
+													</Badge>
 												</div>
-											)}
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-							))}
-						</div>
+											</div>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+						))}
 					</div>
 
-					<div className="space-y-4 pt-2">
-						<FormLabel>Message Content Types</FormLabel>
-						<FormDescription>
-							Select all that apply to your messages
-						</FormDescription>
+					<div className="space-y-4">
+						<div className="flex items-center gap-2">
+							<FormLabel>Message Contents</FormLabel>
+							<TooltipProvider>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<Info className="h-4 w-4 text-muted-foreground cursor-help" />
+									</TooltipTrigger>
+									<TooltipContent>
+										Indicate what types of content your messages will include
+									</TooltipContent>
+								</Tooltip>
+							</TooltipProvider>
+						</div>
 
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 							<FormField
@@ -483,13 +425,11 @@ export default function StepThree({
 										</FormControl>
 										<div className="space-y-1 leading-none">
 											<div className="flex items-center gap-1.5">
-												<FormLabel className="font-medium cursor-pointer">
-													URLs/Links
-												</FormLabel>
+												<FormLabel>Includes Links</FormLabel>
 												<Link className="h-3.5 w-3.5 text-muted-foreground" />
 											</div>
-											<FormDescription className="text-xs">
-												Messages will include URLs or links to websites
+											<FormDescription>
+												Messages will contain URLs or hyperlinks
 											</FormDescription>
 										</div>
 									</FormItem>
@@ -509,13 +449,11 @@ export default function StepThree({
 										</FormControl>
 										<div className="space-y-1 leading-none">
 											<div className="flex items-center gap-1.5">
-												<FormLabel className="font-medium cursor-pointer">
-													Phone Numbers
-												</FormLabel>
+												<FormLabel>Includes Phone Numbers</FormLabel>
 												<PhoneIcon className="h-3.5 w-3.5 text-muted-foreground" />
 											</div>
-											<FormDescription className="text-xs">
-												Messages will include phone numbers
+											<FormDescription>
+												Messages will contain phone numbers
 											</FormDescription>
 										</div>
 									</FormItem>
@@ -523,12 +461,41 @@ export default function StepThree({
 							/>
 						</div>
 					</div>
+				</div>
+			</div>
 
+			<div className="bg-card rounded-lg p-5 border shadow-sm">
+				<div className="flex items-start gap-3 mb-5">
+					<div className="bg-primary/10 p-2 rounded-full mt-0.5">
+						<HelpCircle className="h-5 w-5 text-primary" />
+					</div>
+					<div className="flex-1">
+						<div className="flex items-center gap-2">
+							<h3 className="text-base font-medium">Consent Information</h3>
+							<TooltipProvider>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<Info className="h-4 w-4 text-muted-foreground cursor-help" />
+									</TooltipTrigger>
+									<TooltipContent className="max-w-80">
+										Explain how you obtain consent from users before sending
+										them messages
+									</TooltipContent>
+								</Tooltip>
+							</TooltipProvider>
+						</div>
+						<p className="text-sm text-muted-foreground">
+							Information about how you obtain and manage user consent
+						</p>
+					</div>
+				</div>
+
+				<div className="space-y-6">
 					<FormField
 						control={form.control}
 						name="endUserConsent"
 						render={({ field }) => (
-							<FormItem className="flex flex-col space-y-1.5">
+							<FormItem>
 								<div className="flex items-center gap-2">
 									<FormLabel>End User Consent Process</FormLabel>
 									<TooltipProvider>
@@ -536,23 +503,22 @@ export default function StepThree({
 											<TooltipTrigger asChild>
 												<Info className="h-4 w-4 text-muted-foreground cursor-help" />
 											</TooltipTrigger>
-											<TooltipContent className="max-w-80">
-												Describe how you obtain consent from users before
-												sending them messages. This is a regulatory requirement.
+											<TooltipContent>
+												Describe how you obtain consent from users
 											</TooltipContent>
 										</Tooltip>
 									</TooltipProvider>
 								</div>
 								<FormControl>
 									<Textarea
-										placeholder="Describe how you obtain consent from users"
-										className="min-h-20 resize-none"
+										placeholder="Describe how you obtain consent from users..."
+										className="resize-none min-h-[100px]"
 										{...field}
 									/>
 								</FormControl>
 								<FormDescription>
-									Example: "Users opt-in by checking a box during account
-									creation" or "Users text a keyword to our number to subscribe"
+									Explain your process for obtaining consent before sending
+									messages (e.g., website forms, verbal consent, etc.)
 								</FormDescription>
 								<FormMessage />
 							</FormItem>
@@ -563,32 +529,30 @@ export default function StepThree({
 						control={form.control}
 						name="optInMessage"
 						render={({ field }) => (
-							<FormItem className="flex flex-col space-y-1.5">
+							<FormItem>
 								<div className="flex items-center gap-2">
-									<FormLabel>Opt-In Confirmation Message</FormLabel>
+									<FormLabel>Opt-In Message</FormLabel>
 									<TooltipProvider>
 										<Tooltip>
 											<TooltipTrigger asChild>
 												<Info className="h-4 w-4 text-muted-foreground cursor-help" />
 											</TooltipTrigger>
-											<TooltipContent className="max-w-80">
-												This is the message users receive when they first opt-in
-												to your SMS communications.
+											<TooltipContent>
+												Provide the message users receive when they opt in
 											</TooltipContent>
 										</Tooltip>
 									</TooltipProvider>
 								</div>
 								<FormControl>
 									<Textarea
-										placeholder="Enter the message users receive when they opt-in"
-										className="min-h-20 resize-none"
+										placeholder="Enter your opt-in confirmation message..."
+										className="resize-none min-h-[100px]"
 										{...field}
 									/>
 								</FormControl>
 								<FormDescription>
-									Example: "You've subscribed to [Company] alerts. Msg&data
-									rates may apply. 4 msgs/month. Reply STOP to cancel, HELP for
-									help."
+									The message users receive when they opt in to your SMS
+									communications
 								</FormDescription>
 								<FormMessage />
 							</FormItem>
@@ -597,36 +561,17 @@ export default function StepThree({
 				</div>
 			</div>
 
-			<div className="flex justify-between pt-4">
+			<div className="flex justify-between pt-2">
 				<Button
 					type="button"
-					onClick={handlePreviousStep}
 					variant="outline"
-					size="lg"
-					className="gap-2 px-6"
-				>
-					<ArrowLeft className="h-4 w-4" />
-					Back
-				</Button>
-				<div className="text-sm text-muted-foreground self-center">
-					Step 3 of 3: Campaign Information
-				</div>
-				<Button
-					type="submit"
+					onClick={handlePreviousStep}
 					disabled={isSubmitting}
-					size="lg"
-					className="gap-2 px-6"
 				>
-					{isSubmitting ? (
-						<>
-							<span className="animate-pulse">Submitting...</span>
-						</>
-					) : (
-						<>
-							Submit Registration
-							<Send className="h-4 w-4" />
-						</>
-					)}
+					Cancel
+				</Button>
+				<Button type="submit" disabled={isSubmitting}>
+					{isSubmitting ? "Submitting..." : "Submit Campaign Registration"}
 				</Button>
 			</div>
 		</motion.div>
