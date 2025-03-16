@@ -44,7 +44,8 @@ export function FormSubmissionsChart({
 	const stats = recentSubmissions ?? [];
 
 	// Check if all submissions are 0
-	const hasNoSubmissions = stats.every((day) => day.submissions === 0);
+	const hasNoSubmissions =
+		stats.length > 0 && stats.every((day) => day.submissions === 0);
 
 	const formatDate = (date: string) => {
 		return format(new Date(date), "MMM d");
