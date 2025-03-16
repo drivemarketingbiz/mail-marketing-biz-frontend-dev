@@ -9,6 +9,7 @@ import {
 	SortingState,
 	getFilteredRowModel,
 	ColumnFiltersState,
+	PaginationState,
 } from "@tanstack/react-table";
 
 import {
@@ -39,7 +40,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { ClipLoader } from "react-spinners";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -85,8 +85,16 @@ export function DataTable<TData, TValue>({
 		pagination?.pageSize || 10
 	);
 
-	// Use client-side pagination only if server-side pagination is not provided
-	const paginationEnabled = !pagination;
+	// Track pagination state internally for client-side pagination
+	const [paginationState, setPaginationState] = React.useState<PaginationState>(
+		{
+			pageIndex: 0,
+			pageSize: rowsPerPage,
+		}
+	);
+
+	// Determine if we're using server-side pagination
+	const isServerPagination = !!pagination;
 
 	React.useEffect(() => {
 		if (pagination) {
@@ -94,13 +102,19 @@ export function DataTable<TData, TValue>({
 		}
 	}, [pagination]);
 
+	// Update internal pagination state when rowsPerPage changes
+	React.useEffect(() => {
+		setPaginationState((prev) => ({
+			...prev,
+			pageSize: rowsPerPage,
+		}));
+	}, [rowsPerPage]);
+
 	const table = useReactTable({
 		data,
 		columns,
 		getCoreRowModel: getCoreRowModel(),
-		getPaginationRowModel: paginationEnabled
-			? getPaginationRowModel()
-			: undefined,
+		getPaginationRowModel: getPaginationRowModel(),
 		onSortingChange: setSorting,
 		getSortedRowModel: getSortedRowModel(),
 		onColumnFiltersChange: setColumnFilters,
@@ -166,19 +180,12 @@ export function DataTable<TData, TValue>({
 			sorting,
 			columnFilters,
 			globalFilter,
-			pagination: paginationEnabled
-				? { pageIndex: 0, pageSize: rowsPerPage }
-				: undefined,
+			pagination: isServerPagination ? undefined : paginationState,
 		},
-		manualPagination: !!pagination,
-		pageCount: pagination?.totalPages || -1,
+		onPaginationChange: isServerPagination ? undefined : setPaginationState,
+		manualPagination: isServerPagination,
+		pageCount: isServerPagination ? pagination.totalPages : undefined,
 	});
-
-	React.useEffect(() => {
-		if (paginationEnabled) {
-			table.setPageSize(rowsPerPage);
-		}
-	}, [rowsPerPage, table, paginationEnabled]);
 
 	const handlePageSizeChange = (value: string) => {
 		const newPageSize = Number(value);
@@ -364,27 +371,19 @@ export function DataTable<TData, TValue>({
 								to{" "}
 								{Math.min(
 									pagination.currentPage * pagination.pageSize,
-									data.length +
-										(pagination.currentPage - 1) * pagination.pageSize
+									pagination.totalPages * pagination.pageSize
 								)}{" "}
-								of{" "}
-								{data.length +
-									(pagination.currentPage - 1) * pagination.pageSize}{" "}
-								results
+								of {pagination.totalPages * pagination.pageSize} results
 							</>
 						) : (
 							<>
 								Showing{" "}
-								{table.getState().pagination.pageIndex *
-									table.getState().pagination.pageSize +
-									1}{" "}
-								to{" "}
+								{paginationState.pageIndex * paginationState.pageSize + 1} to{" "}
 								{Math.min(
-									(table.getState().pagination.pageIndex + 1) *
-										table.getState().pagination.pageSize,
+									(paginationState.pageIndex + 1) * paginationState.pageSize,
 									table.getFilteredRowModel().rows.length
 								)}{" "}
-								of {table.getFilteredRowModel().rows.length} results
+								of {table.getPreFilteredRowModel().rows.length} results
 							</>
 						)}
 					</div>
