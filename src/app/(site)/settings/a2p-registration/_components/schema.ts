@@ -9,18 +9,18 @@ export const profileNeedsSchema = z.object({
 
 // Business Details Schema
 export const businessDetailsSchema = z.object({
-   businessName: z.string().min(1, "Business name is required"),
-   businessType: z.enum([
-      "PRIVATE_PROFIT",
-      "PUBLIC_PROFIT",
-      "NON_PROFIT",
-      "GOVERNMENT",
-      "OTHER"
+   legalBusinessName: z.string().min(1, "Legal business name is required"),
+   businessIdentity: z.enum([
+      "DIRECT_CUSTOMER",
+      "ISV_RESELLER_PARTNER",
+      "DONT_KNOW"
    ]),
-   taxId: z.string().min(1, "Tax ID is required"),
-   stockSymbol: z.string().optional(),
-   stockExchange: z.string().optional(),
+   businessType: z.string().min(1, "Business type is required"),
+   registrationIdType: z.string().min(1, "Registration ID type is required"),
+   registrationNumber: z.string().min(1, "Registration number is required"),
+   businessIndustry: z.string().min(1, "Business industry is required"),
    website: z.string().url("Please enter a valid URL").min(1, "Website is required"),
+   businessRegions: z.array(z.string()).min(1, "At least one business region is required"),
 });
 
 // Business Address Schema

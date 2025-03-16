@@ -54,11 +54,6 @@ export default function A2PRegistrationForm() {
 	};
 
 	const handleProfileNeedsSubmit = (data: ProfileNeedsFormValues) => {
-		setFormData((prev) => ({
-			...prev,
-			profileNeeds: data,
-		}));
-
 		// If the business is not in US/Canada, show a message and don't proceed
 		if (!data.isUSOrCanadaBusiness) {
 			toast({
@@ -70,37 +65,35 @@ export default function A2PRegistrationForm() {
 			return;
 		}
 
-		// Show a message about secondary profile if selected
-		if (data.isSecondaryProfile) {
+		// If user doesn't want to register as a secondary profile, reset the form
+		if (data.isSecondaryProfile === false) {
 			toast({
-				title: "Secondary Profile",
-				description:
-					"You've chosen to register as a Secondary customer profile. This will affect your registration process.",
+				title: "Form Reset",
+				description: "Please select your options again.",
 				variant: "default",
 			});
+
+			// Reset form data
+			setFormData({});
+			return;
 		}
+
+		// Save form data if user wants to proceed
+		setFormData((prev) => ({
+			...prev,
+			profileNeeds: data,
+		}));
 
 		// Move to the next step
 		setCurrentStep(1);
 	};
 
 	const handleBusinessDetailsSubmit = (data: BusinessDetailsFormValues) => {
-		// If the user indicated they don't have a tax ID but provided one, show a warning
-		if (formData.profileNeeds?.hasTaxId === false && data.taxId) {
+		if (formData.profileNeeds?.hasTaxId === true && !data.registrationNumber) {
 			toast({
-				title: "Warning",
+				title: "Registration Number Required",
 				description:
-					"You indicated your business doesn't have a tax ID, but provided one. Please ensure this is correct.",
-				variant: "default",
-			});
-		}
-
-		// If the user indicated they have a tax ID but didn't provide one, show an error
-		if (formData.profileNeeds?.hasTaxId === true && !data.taxId) {
-			toast({
-				title: "Tax ID Required",
-				description:
-					"You indicated your business has a tax ID. Please provide it to continue.",
+					"You indicated your business has a tax ID. Please provide your registration number to continue.",
 				variant: "destructive",
 			});
 			return;

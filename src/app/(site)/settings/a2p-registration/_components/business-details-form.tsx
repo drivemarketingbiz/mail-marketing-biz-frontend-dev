@@ -26,6 +26,9 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { InfoIcon } from "lucide-react";
 
 interface BusinessDetailsFormProps {
 	defaultValues?: BusinessDetailsFormValues;
@@ -33,6 +36,51 @@ interface BusinessDetailsFormProps {
 	onBack: () => void;
 	hasTaxId?: boolean;
 }
+
+const businessTypes = [
+	"Sole Proprietorship",
+	"Partnership",
+	"Limited Liability Company (LLC)",
+	"Corporation",
+	"Non-Profit Organization",
+	"Government Entity",
+	"Educational Institution",
+	"Financial Institution",
+	"Healthcare Organization",
+	"Other",
+];
+
+const businessIndustries = [
+	"Agriculture",
+	"Banking & Finance",
+	"Construction",
+	"Education",
+	"Energy & Utilities",
+	"Entertainment",
+	"Food & Beverage",
+	"Government",
+	"Healthcare",
+	"Hospitality",
+	"Information Technology",
+	"Insurance",
+	"Manufacturing",
+	"Media",
+	"Non-Profit",
+	"Professional Services",
+	"Real Estate",
+	"Retail",
+	"Telecommunications",
+	"Transportation",
+	"Other",
+];
+
+const businessRegions = [
+	{ id: "africa", label: "Africa" },
+	{ id: "asia", label: "Asia" },
+	{ id: "europe", label: "Europe" },
+	{ id: "latin_america", label: "Latin America" },
+	{ id: "usa_canada", label: "USA and Canada" },
+];
 
 export function BusinessDetailsForm({
 	defaultValues,
@@ -43,49 +91,143 @@ export function BusinessDetailsForm({
 	const form = useForm<BusinessDetailsFormValues>({
 		resolver: zodResolver(businessDetailsSchema),
 		defaultValues: defaultValues || {
-			businessName: "",
-			businessType: "PRIVATE_PROFIT",
-			taxId: "",
-			stockSymbol: "",
-			stockExchange: "",
+			legalBusinessName: "",
+			businessIdentity: "DIRECT_CUSTOMER",
+			businessType: "",
+			registrationIdType: "USA: Employer Identification Number (EIN)",
+			registrationNumber: "",
+			businessIndustry: "",
 			website: "",
+			businessRegions: [],
 		},
 	});
-
-	const watchBusinessType = form.watch("businessType");
-	const isPublicCompany = watchBusinessType === "PUBLIC_PROFIT";
-
-	// Determine if we should show the tax ID field
-	// If hasTaxId is undefined, we show it (backward compatibility)
-	// If hasTaxId is true, we show it
-	// If hasTaxId is false, we hide it
-	const showTaxIdField = hasTaxId !== false;
 
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>Business Details</CardTitle>
+				<CardTitle>Create Customer Profile</CardTitle>
 				<CardDescription>
-					Provide information about your business entity for A2P 10DLC
-					registration.
+					These details are important for your messaging limits!
 				</CardDescription>
 			</CardHeader>
 			<CardContent>
+				<div className="border-l-4 border-blue-500 bg-blue-50 p-4 rounded-r mb-6">
+					<div className="flex">
+						<div className="flex-shrink-0">
+							<InfoIcon className="h-5 w-5 text-blue-500" />
+						</div>
+						<div className="ml-3">
+							<p className="text-sm text-blue-700">
+								Twilio will submit information from this Customer Profile to{" "}
+								<a
+									href="https://www.tcr.org/"
+									target="_blank"
+									rel="noopener noreferrer"
+									className="text-blue-700 underline"
+								>
+									The Campaign Registry (TCR)
+								</a>{" "}
+								during A2P Brand registration. Based on this information, TCR
+								generates a trust score which determines your A2P messaging
+								limits.{" "}
+								<strong>To get the highest possible messaging limits</strong>,
+								please create this profile with the details that exactly match
+								those in your business registration documents. If there are any
+								differences - for example, in the business name or address -
+								your messaging limits will be lower.{" "}
+								<a
+									href="https://support.twilio.com/hc/en-us/articles/1260803225669-How-do-I-register-for-A2P-10DLC-"
+									target="_blank"
+									rel="noopener noreferrer"
+									className="text-blue-700 underline"
+								>
+									Learn more
+								</a>
+							</p>
+						</div>
+					</div>
+				</div>
+
 				<Form {...form}>
 					<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
 						<FormField
 							control={form.control}
-							name="businessName"
+							name="legalBusinessName"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel>Business Name</FormLabel>
+									<FormLabel className="text-base font-semibold">
+										Legal business name
+									</FormLabel>
 									<FormControl>
-										<Input placeholder="Enter your business name" {...field} />
+										<Input
+											placeholder="Enter your legal business name"
+											{...field}
+										/>
 									</FormControl>
 									<FormDescription>
-										Enter the legal name of your business as it appears on
-										official documents.
+										If you're registering a US entity, please enter the exact
+										legal business name as registered with the EIN, which can be
+										found on the CP 575 EIN Confirmation Letter.
 									</FormDescription>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
+
+						<FormField
+							control={form.control}
+							name="businessIdentity"
+							render={({ field }) => (
+								<FormItem className="space-y-3">
+									<FormLabel className="text-base font-semibold">
+										Business Identity
+									</FormLabel>
+									<FormControl>
+										<RadioGroup
+											onValueChange={field.onChange}
+											defaultValue={field.value}
+											className="flex flex-col space-y-3"
+										>
+											<FormItem className="flex items-start space-x-3 space-y-0">
+												<FormControl>
+													<RadioGroupItem value="DIRECT_CUSTOMER" />
+												</FormControl>
+												<div className="space-y-1">
+													<FormLabel className="font-normal">
+														Direct Customer
+													</FormLabel>
+													<FormDescription>
+														My business uses Twilio to communicate internally or
+														with our customers
+													</FormDescription>
+												</div>
+											</FormItem>
+											<FormItem className="flex items-start space-x-3 space-y-0">
+												<FormControl>
+													<RadioGroupItem value="ISV_RESELLER_PARTNER" />
+												</FormControl>
+												<div className="space-y-1">
+													<FormLabel className="font-normal">
+														ISV, Reseller, or Partner
+													</FormLabel>
+													<FormDescription>
+														My business uses Twilio in a product that I sell to
+														my customers
+													</FormDescription>
+												</div>
+											</FormItem>
+											<FormItem className="flex items-start space-x-3 space-y-0">
+												<FormControl>
+													<RadioGroupItem value="DONT_KNOW" />
+												</FormControl>
+												<div className="space-y-1">
+													<FormLabel className="font-normal">
+														I don't know
+													</FormLabel>
+												</div>
+											</FormItem>
+										</RadioGroup>
+									</FormControl>
 									<FormMessage />
 								</FormItem>
 							)}
@@ -96,114 +238,177 @@ export function BusinessDetailsForm({
 							name="businessType"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel>Business Type</FormLabel>
+									<FormLabel className="text-base font-semibold">
+										Business Type
+									</FormLabel>
 									<Select
 										onValueChange={field.onChange}
 										defaultValue={field.value}
 									>
 										<FormControl>
 											<SelectTrigger>
-												<SelectValue placeholder="Select business type" />
+												<SelectValue placeholder="--- Select Business Type ---" />
 											</SelectTrigger>
 										</FormControl>
 										<SelectContent>
-											<SelectItem value="PRIVATE_PROFIT">
-												Private For-Profit
-											</SelectItem>
-											<SelectItem value="PUBLIC_PROFIT">
-												Public For-Profit
-											</SelectItem>
-											<SelectItem value="NON_PROFIT">Non-Profit</SelectItem>
-											<SelectItem value="GOVERNMENT">Government</SelectItem>
-											<SelectItem value="OTHER">Other</SelectItem>
+											{businessTypes.map((type) => (
+												<SelectItem key={type} value={type}>
+													{type}
+												</SelectItem>
+											))}
 										</SelectContent>
 									</Select>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
+
+						<FormField
+							control={form.control}
+							name="registrationIdType"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel className="text-base font-semibold">
+										Business Registration ID Type
+									</FormLabel>
+									<Select
+										onValueChange={field.onChange}
+										defaultValue={field.value}
+									>
+										<FormControl>
+											<SelectTrigger>
+												<SelectValue placeholder="--- Select Registration ID Type ---" />
+											</SelectTrigger>
+										</FormControl>
+										<SelectContent>
+											<SelectItem value="USA: Employer Identification Number (EIN)">
+												USA: Employer Identification Number (EIN)
+											</SelectItem>
+										</SelectContent>
+									</Select>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
+
+						<FormField
+							control={form.control}
+							name="registrationNumber"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel className="text-base font-semibold">
+										Business Registration Number
+									</FormLabel>
+									<FormControl>
+										<Input placeholder="12-3456789" {...field} />
+									</FormControl>
 									<FormDescription>
-										Select the type of business entity you are registering.
+										Enter the EIN / Tax ID as it appears in the EIN listing
 									</FormDescription>
 									<FormMessage />
 								</FormItem>
 							)}
 						/>
 
-						{showTaxIdField && (
-							<FormField
-								control={form.control}
-								name="taxId"
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel>Tax ID</FormLabel>
+						<FormField
+							control={form.control}
+							name="businessIndustry"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel className="text-base font-semibold">
+										Business Industry
+									</FormLabel>
+									<Select
+										onValueChange={field.onChange}
+										defaultValue={field.value}
+									>
 										<FormControl>
-											<Input placeholder="Enter your tax ID" {...field} />
+											<SelectTrigger>
+												<SelectValue placeholder="--- Select Business Industry ---" />
+											</SelectTrigger>
 										</FormControl>
-										<FormDescription>
-											For US businesses, enter your EIN (Employer Identification
-											Number).
-										</FormDescription>
-										<FormMessage />
-									</FormItem>
-								)}
-							/>
-						)}
-
-						{isPublicCompany && (
-							<>
-								<FormField
-									control={form.control}
-									name="stockSymbol"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>Stock Symbol</FormLabel>
-											<FormControl>
-												<Input
-													placeholder="Enter your stock symbol"
-													{...field}
-												/>
-											</FormControl>
-											<FormDescription>
-												Enter the stock symbol/ticker for your publicly traded
-												company.
-											</FormDescription>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-
-								<FormField
-									control={form.control}
-									name="stockExchange"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>Stock Exchange</FormLabel>
-											<FormControl>
-												<Input
-													placeholder="Enter your stock exchange"
-													{...field}
-												/>
-											</FormControl>
-											<FormDescription>
-												Enter the stock exchange where your company is listed
-												(e.g., NYSE, NASDAQ).
-											</FormDescription>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-							</>
-						)}
+										<SelectContent>
+											{businessIndustries.map((industry) => (
+												<SelectItem key={industry} value={industry}>
+													{industry}
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
 
 						<FormField
 							control={form.control}
 							name="website"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel>Website</FormLabel>
+									<FormLabel className="text-base font-semibold">
+										Website Url
+									</FormLabel>
 									<FormControl>
-										<Input placeholder="https://www.example.com" {...field} />
+										<Input placeholder="https://example.com" {...field} />
 									</FormControl>
 									<FormDescription>
-										Enter your business website URL.
+										The provided website should be reflective of the registered
+										brand and accessible.
 									</FormDescription>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
+
+						<FormField
+							control={form.control}
+							name="businessRegions"
+							render={() => (
+								<FormItem>
+									<div className="mb-4">
+										<FormLabel className="text-base font-semibold">
+											Business Regions of Operations
+										</FormLabel>
+									</div>
+									<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+										{businessRegions.map((region) => (
+											<FormField
+												key={region.id}
+												control={form.control}
+												name="businessRegions"
+												render={({ field }) => {
+													return (
+														<FormItem
+															key={region.id}
+															className="flex flex-row items-start space-x-3 space-y-0"
+														>
+															<FormControl>
+																<Checkbox
+																	checked={field.value?.includes(region.id)}
+																	onCheckedChange={(checked) => {
+																		const currentValue = field.value || [];
+																		return checked
+																			? field.onChange([
+																					...currentValue,
+																					region.id,
+																			  ])
+																			: field.onChange(
+																					currentValue.filter(
+																						(value) => value !== region.id
+																					)
+																			  );
+																	}}
+																/>
+															</FormControl>
+															<FormLabel className="font-normal">
+																{region.label}
+															</FormLabel>
+														</FormItem>
+													);
+												}}
+											/>
+										))}
+									</div>
 									<FormMessage />
 								</FormItem>
 							)}
@@ -213,7 +418,7 @@ export function BusinessDetailsForm({
 							<Button type="button" variant="outline" onClick={onBack}>
 								Back
 							</Button>
-							<Button type="submit">Continue</Button>
+							<Button type="submit">Save and continue</Button>
 						</div>
 					</form>
 				</Form>
