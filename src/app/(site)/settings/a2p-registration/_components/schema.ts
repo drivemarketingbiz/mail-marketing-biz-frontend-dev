@@ -44,16 +44,24 @@ export const businessAddressSchema = z.object({
    postalZipCode: z.string().min(1, "Postal/Zip code is required"),
 });
 
+// Brand Registration Schema
+export const brandRegistrationSchema = z.object({
+   companyType: z.enum(["Private", "Public", "US Non Profit", "US Government"]),
+   brandType: z.enum(["Low-Volume Standard Brand", "Standard"]),
+});
+
 // Combined Schema for the entire form
 export const a2pRegistrationSchema = z.object({
    profileNeeds: profileNeedsSchema,
    customerProfile: customerProfileSchema,
    businessDetails: businessDetailsSchema,
    businessAddress: businessAddressSchema,
+   brandRegistration: brandRegistrationSchema.optional(),
 });
 
 export type ProfileNeedsFormValues = z.infer<typeof profileNeedsSchema>;
 export type CustomerProfileFormValues = z.infer<typeof customerProfileSchema>;
 export type BusinessDetailsFormValues = z.infer<typeof businessDetailsSchema>;
 export type BusinessAddressFormValues = z.infer<typeof businessAddressSchema>;
+export type BrandRegistrationFormValues = z.infer<typeof brandRegistrationSchema>;
 export type A2PRegistrationFormValues = z.infer<typeof a2pRegistrationSchema>; 
