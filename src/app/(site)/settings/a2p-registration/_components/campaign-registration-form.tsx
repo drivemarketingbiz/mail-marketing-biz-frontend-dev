@@ -34,6 +34,8 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { InfoCircledIcon } from "@radix-ui/react-icons";
+import { useApiQuery } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
 
 interface CampaignRegistrationFormProps {
 	defaultValues?: CampaignRegistrationFormValues;
@@ -41,6 +43,13 @@ interface CampaignRegistrationFormProps {
 	onBack: () => void;
 	isLoading: boolean;
 	brandName?: string;
+}
+
+interface CampaignUseCase {
+	code: string;
+	name: string;
+	description: string;
+	post_approval_required: boolean;
 }
 
 export function CampaignRegistrationForm({
@@ -70,18 +79,10 @@ export function CampaignRegistrationForm({
 		},
 	});
 
-	const campaignUseCases = [
-		"Account notifications",
-		"Marketing",
-		"Mixed",
-		"Authentication",
-		"Customer care",
-		"Delivery notifications",
-		"Fraud alerts",
-		"Polling and voting",
-		"Public service announcement",
-		"Security alerts",
-	];
+	const { data: campaignUseCases } = useApiQuery<Response<CampaignUseCase[]>>(
+		["campaign-use-cases"],
+		"/settings/a2p-registration/campaign-use-cases"
+	);
 
 	return (
 		<Card>
@@ -147,9 +148,9 @@ export function CampaignRegistrationForm({
 													</SelectTrigger>
 												</FormControl>
 												<SelectContent>
-													{campaignUseCases.map((useCase) => (
-														<SelectItem key={useCase} value={useCase}>
-															{useCase}
+													{campaignUseCases?.data?.map((useCase) => (
+														<SelectItem key={useCase.code} value={useCase.code}>
+															{useCase.name}
 														</SelectItem>
 													))}
 												</SelectContent>
@@ -163,66 +164,15 @@ export function CampaignRegistrationForm({
 										variant="link"
 										className="p-0 h-auto text-xs text-blue-600"
 										type="button"
+										onClick={() =>
+											window.open(
+												"https://www.twilio.com/docs/messaging/a2p-10dlc/campaign-use-cases",
+												"_blank"
+											)
+										}
 									>
 										Learn more
 									</Button>
-								</div>
-							</div>
-
-							<div>
-								<div className="flex items-center mb-2">
-									<h3 className="text-sm font-medium">Messaging Service</h3>
-								</div>
-								<div className="space-y-2">
-									<p className="text-sm text-muted-foreground">
-										Campaign will be linked to selected Messaging Service. 10DLC
-										Phone numbers can be added to the Messaging Service after
-										Campaign has been created.
-									</p>
-									<div className="space-y-2">
-										<div className="flex items-center space-x-2">
-											<Checkbox id="create-new" checked={true} />
-											<label
-												htmlFor="create-new"
-												className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-											>
-												Create new Messaging Service
-											</label>
-										</div>
-										<p className="text-xs text-muted-foreground ml-6">
-											Messaging Service will be created automatically with
-											Campaign registration
-										</p>
-									</div>
-									<div className="flex items-center space-x-2">
-										<Checkbox id="select-existing" />
-										<label
-											htmlFor="select-existing"
-											className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-										>
-											Select existing Messaging Service
-										</label>
-									</div>
-								</div>
-							</div>
-
-							<div className="bg-blue-50 border border-blue-200 p-4 rounded-md flex items-start space-x-2">
-								<InfoCircledIcon className="h-5 w-5 text-blue-500 mt-0.5 flex-shrink-0" />
-								<div className="space-y-1">
-									<p className="text-sm text-blue-700">
-										Please do not include any{" "}
-										<a href="#" className="text-blue-600 underline">
-											Personal Identifiable Information (PII)
-										</a>{" "}
-										in Campaign registration fields
-									</p>
-									<p className="text-xs text-blue-600">
-										Publicly available information like brand names and phone
-										numbers is acceptable.{" "}
-										<a href="#" className="underline">
-											Learn more about best practices
-										</a>
-									</p>
 								</div>
 							</div>
 
@@ -244,7 +194,12 @@ export function CampaignRegistrationForm({
 											</FormControl>
 											<FormDescription>
 												Describe what you will be using this campaign for:{" "}
-												<a href="#" className="text-blue-600">
+												<a
+													href="https://www.twilio.com/docs/messaging/a2p-10dlc/campaign-registration#campaign-description"
+													className="text-blue-600"
+													target="_blank"
+													rel="noopener noreferrer"
+												>
 													Learn more
 												</a>
 											</FormDescription>
@@ -274,7 +229,12 @@ export function CampaignRegistrationForm({
 												Provide an example of a message that you will be sending
 												with this campaign. This message sample will be used by
 												carriers to help identify your traffic.{" "}
-												<a href="#" className="text-blue-600">
+												<a
+													href="https://www.twilio.com/docs/messaging/a2p-10dlc/campaign-registration#message-samples"
+													className="text-blue-600"
+													target="_blank"
+													rel="noopener noreferrer"
+												>
 													Learn more
 												</a>
 											</FormDescription>
@@ -472,7 +432,12 @@ export function CampaignRegistrationForm({
 												<div className="space-y-1 leading-none">
 													<FormLabel>
 														Messages include age-gated content as defined by{" "}
-														<a href="#" className="text-blue-600 underline">
+														<a
+															href="https://www.twilio.com/docs/messaging/industry-regulations-and-guidelines"
+															className="text-blue-600 underline"
+															target="_blank"
+															rel="noopener noreferrer"
+														>
 															Carrier and CTIA guidelines
 														</a>
 													</FormLabel>
@@ -493,7 +458,12 @@ export function CampaignRegistrationForm({
 										Most Campaigns that fail or are rejected are due to
 										incorrect information being submitted in the "How do
 										end-users consent to receive messages?" section below.{" "}
-										<a href="#" className="text-blue-600 underline">
+										<a
+											href="https://www.twilio.com/docs/messaging/a2p-10dlc/campaign-registration#how-end-users-consent-to-receive-messages"
+											className="text-blue-600 underline"
+											target="_blank"
+											rel="noopener noreferrer"
+										>
 											Learn more
 										</a>
 									</p>
@@ -524,7 +494,12 @@ export function CampaignRegistrationForm({
 												campaign, thereby giving consent to the sender to
 												receive their messages. If multiple opt-in methods can
 												be used for the same campaign, they must all be listed.{" "}
-												<a href="#" className="text-blue-600">
+												<a
+													href="https://www.twilio.com/docs/messaging/a2p-10dlc/campaign-registration#how-end-users-consent-to-receive-messages"
+													className="text-blue-600"
+													target="_blank"
+													rel="noopener noreferrer"
+												>
 													Learn more
 												</a>
 											</FormDescription>
@@ -556,7 +531,12 @@ export function CampaignRegistrationForm({
 												"Subscribe") to start receiving messages from your
 												campaign, those keywords must be provided. If you do not
 												support opt-in via text, please leave this blank.{" "}
-												<a href="#" className="text-blue-600">
+												<a
+													href="https://www.twilio.com/docs/messaging/a2p-10dlc/campaign-registration#opt-in-keywords"
+													className="text-blue-600"
+													target="_blank"
+													rel="noopener noreferrer"
+												>
 													Learn more
 												</a>
 											</FormDescription>
@@ -593,7 +573,12 @@ export function CampaignRegistrationForm({
 												to get help, and clear description of how to opt-out. If
 												you do not support opt-in via text, please leave this
 												blank.{" "}
-												<a href="#" className="text-blue-600">
+												<a
+													href="https://www.twilio.com/docs/messaging/a2p-10dlc/campaign-registration#opt-in-message"
+													className="text-blue-600"
+													target="_blank"
+													rel="noopener noreferrer"
+												>
 													Learn more
 												</a>
 											</FormDescription>

@@ -24,29 +24,8 @@ import { useApiQuery, useApiMutation } from "@/hooks/useApi";
 import { AxiosError } from "axios";
 import { Response } from "@/interfaces/response";
 import { Button } from "@/components/ui/button";
-
-interface A2PRegistrationResponse {
-	id: string;
-	isProfileNeedsCompleted: boolean;
-	isCustomerProfileCompleted: boolean;
-	isBusinessDetailsCompleted: boolean;
-	isBusinessAddressCompleted: boolean;
-	isReviewSubmitCompleted: boolean;
-	isBrandRegistrationCompleted: boolean;
-	isCampaignRegistrationCompleted: boolean;
-	profileNeedsData?: ProfileNeedsFormValues;
-	customerProfileData?: CustomerProfileFormValues;
-	businessDetailsData?: BusinessDetailsFormValues;
-	businessAddressData?: BusinessAddressFormValues;
-	brandRegistrationData?: BrandRegistrationFormValues;
-	campaignRegistrationData?: CampaignRegistrationFormValues;
-	brandRegistrationStatus?: string;
-	brandRegistrationError?: string;
-	twilioCustomerProfileSid?: string;
-	status: string;
-	createdAt: string;
-	updatedAt: string;
-}
+import { cn } from "@/lib/utils";
+import { A2PRegistrationResponse } from "@/interfaces/a2p-registration";
 
 const steps: Step[] = [
 	{
@@ -77,6 +56,10 @@ const steps: Step[] = [
 		id: "campaign-registration",
 		name: "Campaign Registration",
 	},
+	{
+		id: "campaign-status",
+		name: "Campaign Status",
+	},
 ];
 
 const A2P_REGISTRATION_API = "/settings/a2p-registration";
@@ -88,6 +71,7 @@ const REVIEW_SUBMIT_API = `${A2P_REGISTRATION_API}/review-submit`;
 const BRAND_REGISTRATION_API = `${A2P_REGISTRATION_API}/brand-registration`;
 const BRAND_REGISTRATION_STATUS_API = `${BRAND_REGISTRATION_API}/status`;
 const CAMPAIGN_REGISTRATION_API = `${A2P_REGISTRATION_API}/campaign-registration`;
+const CAMPAIGN_REGISTRATION_STATUS_API = `${CAMPAIGN_REGISTRATION_API}/status`;
 
 export default function A2PRegistrationForm() {
 	const [currentStep, setCurrentStep] = useState(0);
@@ -560,7 +544,7 @@ export default function A2PRegistrationForm() {
 				campaignRegistration: data.campaignRegistrationData,
 			}));
 
-			// Move to the next step
+			// Move to the campaign status step
 			setCurrentStep(7);
 
 			// Refetch registration data to ensure we have the latest state
@@ -569,7 +553,7 @@ export default function A2PRegistrationForm() {
 			toast({
 				title: "Campaign Registration Submitted",
 				description:
-					"Your campaign has been registered successfully. You can now use your approved brand and campaign for messaging.",
+					"Your campaign has been registered successfully. You can now check the campaign status.",
 				variant: "default",
 			});
 		},
@@ -593,6 +577,71 @@ export default function A2PRegistrationForm() {
 			});
 		},
 	});
+
+	// Campaign Registration status check
+	const {
+		mutate: checkCampaignRegistrationStatus,
+		isPending: isCheckingCampaignStatus,
+	} = useApiMutation<Response<A2PRegistrationResponse>, void, void>(
+		CAMPAIGN_REGISTRATION_STATUS_API,
+		"GET",
+		{
+			onSuccess: (response) => {
+				console.log("Campaign registration status checked:", response);
+
+				// Refetch registration data to ensure we have the latest state
+				refetchRegistrationData();
+
+				// If the campaign is approved, show success message
+				if (response.data.campaignRegistrationStatus === "approved") {
+					// Update the current step to campaign status
+					setCurrentStep(7);
+
+					toast({
+						title: "Campaign Registration Approved",
+						description:
+							"Congratulations! Your A2P registration is now complete. You can now use your approved brand and campaign for messaging. 10DLC Phone numbers can be added to the Messaging Service.",
+						variant: "default",
+					});
+				} else if (response.data.campaignRegistrationStatus === "failed") {
+					toast({
+						title: "Campaign Registration Failed",
+						description:
+							response.data.campaignRegistrationError ||
+							"Your campaign registration has failed. Please try again.",
+						variant: "destructive",
+					});
+				} else if (response.data.campaignRegistrationStatus === "pending") {
+					toast({
+						title: "Campaign Registration Pending",
+						description:
+							"Your campaign registration is still being processed. This typically takes 1-3 business days.",
+						variant: "default",
+					});
+				}
+			},
+			onError: (error) => {
+				console.error("Error checking campaign registration status:", error);
+
+				// Show a more specific error message if available
+				let errorMessage =
+					"Failed to check campaign registration status. Please try again.";
+				if (
+					error.response?.data &&
+					typeof error.response.data === "object" &&
+					"message" in error.response.data
+				) {
+					errorMessage = error.response.data.message as string;
+				}
+
+				toast({
+					title: "Error",
+					description: errorMessage,
+					variant: "destructive",
+				});
+			},
+		}
+	);
 
 	const handleStepClick = (stepIndex: number) => {
 		// Only allow going back to previous steps or current step
@@ -1038,6 +1087,9 @@ export default function A2PRegistrationForm() {
 
 				// If campaign registration is already completed, show success message
 				if (registrationData?.data?.isCampaignRegistrationCompleted) {
+					const campaignStatus =
+						registrationData?.data?.campaignRegistrationStatus || "pending";
+
 					return (
 						<Card className="p-6">
 							<div className="text-center space-y-4">
@@ -1051,16 +1103,22 @@ export default function A2PRegistrationForm() {
 									</p>
 								</div>
 								<p className="text-muted-foreground max-w-md mx-auto">
-									You can now use your approved brand and campaign for
-									messaging. 10DLC Phone numbers can be added to the Messaging
-									Service.
+									{campaignStatus === "approved"
+										? "Your campaign has been approved! You can now use your approved brand and campaign for messaging. 10DLC Phone numbers can be added to the Messaging Service."
+										: "Your campaign registration is being processed. Please check the campaign status to see if it has been approved."}
 								</p>
+
+								<Button
+									onClick={() => setCurrentStep(7)}
+									className="min-w-[200px]"
+								>
+									Check Campaign Status
+								</Button>
 							</div>
 						</Card>
 					);
 				}
 
-				// Show campaign registration form
 				return (
 					<CampaignRegistrationForm
 						defaultValues={formData.campaignRegistration}
@@ -1071,6 +1129,121 @@ export default function A2PRegistrationForm() {
 							registrationData?.data?.customerProfileData?.legalBusinessName
 						}
 					/>
+				);
+			case 7:
+				// Check if campaign registration is completed
+				if (!registrationData?.data?.isCampaignRegistrationCompleted) {
+					return (
+						<Card className="p-6">
+							<p className="text-center text-muted-foreground">
+								Please complete the Campaign Registration step before
+								proceeding.
+							</p>
+						</Card>
+					);
+				}
+
+				// Display campaign status
+				const campaignStatus =
+					registrationData?.data?.campaignRegistrationStatus || "pending";
+
+				return (
+					<Card className="p-6">
+						<div className="text-center space-y-6">
+							<h3 className="text-xl font-semibold">Campaign Status</h3>
+
+							<div className="flex flex-col items-center justify-center space-y-4">
+								<div className="flex items-center flex-col space-y-2">
+									<div
+										className={cn(
+											"px-3 py-1 rounded-full text-sm font-medium capitalize",
+											{
+												"bg-yellow-100 text-yellow-800":
+													campaignStatus === "pending",
+												"bg-green-100 text-green-800":
+													campaignStatus === "approved",
+												"bg-red-100 text-red-800": campaignStatus === "failed",
+											}
+										)}
+									>
+										{campaignStatus}
+									</div>
+									{campaignStatus === "failed" &&
+										registrationData.data.campaignRegistrationError && (
+											<div className="bg-red-50 border border-red-200 rounded-md p-4 max-w-md">
+												<p className="text-red-600 text-sm font-medium">
+													{registrationData.data.campaignRegistrationError}
+												</p>
+											</div>
+										)}
+									{campaignStatus === "pending" && (
+										<div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 max-w-md">
+											<p className="text-yellow-700 text-sm">
+												Your campaign registration is being processed. This
+												typically takes 1-3 business days.
+											</p>
+										</div>
+									)}
+									{campaignStatus === "approved" && (
+										<div className="bg-green-50 border border-green-200 rounded-md p-4 max-w-md">
+											<p className="text-green-700 text-sm">
+												Your campaign has been approved! You can now use your
+												approved brand and campaign for messaging.
+											</p>
+										</div>
+									)}
+								</div>
+
+								<div className="flex items-center space-x-4 mt-6">
+									{campaignStatus === "pending" && (
+										<Button
+											variant="outline"
+											onClick={() =>
+												checkCampaignRegistrationStatus({
+													params: undefined,
+													body: undefined,
+												})
+											}
+											disabled={isCheckingCampaignStatus}
+											className="min-w-[150px]"
+										>
+											{isCheckingCampaignStatus
+												? "Checking..."
+												: "Check Status"}
+										</Button>
+									)}
+
+									{campaignStatus === "approved" && (
+										<div className="bg-green-50 border border-green-200 rounded-md p-4 max-w-md">
+											<p className="text-green-700 text-sm">
+												Congratulations! Your A2P registration is now complete.
+												You can now use your approved brand and campaign for
+												messaging. 10DLC Phone numbers can be added to the
+												Messaging Service.
+											</p>
+										</div>
+									)}
+
+									{campaignStatus === "failed" && (
+										<Button
+											variant="destructive"
+											onClick={() => {
+												// Reset campaign registration status
+												setFormData((prev) => ({
+													...prev,
+													campaignRegistration: undefined,
+												}));
+												refetchRegistrationData();
+											}}
+											className="min-w-[150px]"
+										>
+											Try Again
+										</Button>
+									)}
+								</div>
+							</div>
+						</div>
+					</Card>
 				);
 			default:
 				return (
