@@ -84,15 +84,18 @@ export default function A2PRegistrationForm() {
 	);
 	const { toast } = useToast();
 
-	const { data: registrationData, isLoading: isLoadingRegistration } =
-		useApiQuery<Response<A2PRegistrationResponse>, AxiosError>(
-			"a2p-registration",
-			A2P_REGISTRATION_API,
-			{
-				refetchOnWindowFocus: false,
-				retry: 1,
-			}
-		);
+	const {
+		data: registrationData,
+		isLoading: isLoadingRegistration,
+		refetch: refetchRegistrationData,
+	} = useApiQuery<Response<A2PRegistrationResponse>, AxiosError>(
+		"a2p-registration",
+		A2P_REGISTRATION_API,
+		{
+			refetchOnWindowFocus: false,
+			retry: 1,
+		}
+	);
 
 	// Update form data when registration data is fetched
 	useEffect(() => {
@@ -155,6 +158,9 @@ export default function A2PRegistrationForm() {
 				// Move to the next step
 				setCurrentStep(1);
 
+				// Refetch registration data to ensure we have the latest state
+				refetchRegistrationData();
+
 				toast({
 					title: "Profile Needs Saved",
 					description: "Your profile needs have been saved successfully.",
@@ -193,7 +199,7 @@ export default function A2PRegistrationForm() {
 				console.log("Customer profile saved:", response);
 				const data = response.data;
 
-				// Save form data locally
+				// Save form data locally and update completion status
 				setFormData((prev) => ({
 					...prev,
 					customerProfile: data.customerProfileData,
@@ -201,6 +207,9 @@ export default function A2PRegistrationForm() {
 
 				// Move to the next step
 				setCurrentStep(2);
+
+				// Refetch registration data to ensure we have the latest state
+				refetchRegistrationData();
 
 				toast({
 					title: "Customer Profile Saved",
@@ -250,6 +259,9 @@ export default function A2PRegistrationForm() {
 				// Move to the next step
 				setCurrentStep(3);
 
+				// Refetch registration data to ensure we have the latest state
+				refetchRegistrationData();
+
 				toast({
 					title: "Business Details Saved",
 					description: "Your business details have been saved successfully.",
@@ -297,6 +309,9 @@ export default function A2PRegistrationForm() {
 				// Move to the next step
 				setCurrentStep(4);
 
+				// Refetch registration data to ensure we have the latest state
+				refetchRegistrationData();
+
 				toast({
 					title: "Business Address Saved",
 					description: "Your business address has been saved successfully.",
@@ -341,6 +356,9 @@ export default function A2PRegistrationForm() {
 
 					// Move to the next step
 					setCurrentStep(5);
+
+					// Refetch registration data to ensure we have the latest state
+					refetchRegistrationData();
 
 					toast({
 						title: "Submitted for Review",
@@ -403,6 +421,12 @@ export default function A2PRegistrationForm() {
 			return;
 		}
 
+		// Update local form data immediately to prevent "complete previous step" message
+		setFormData((prev) => ({
+			...prev,
+			profileNeeds: data,
+		}));
+
 		// Save profile needs data to backend
 		saveProfileNeeds({ params: undefined, body: data });
 	};
@@ -419,16 +443,34 @@ export default function A2PRegistrationForm() {
 			return;
 		}
 
+		// Update local form data immediately to prevent "complete previous step" message
+		setFormData((prev) => ({
+			...prev,
+			customerProfile: data,
+		}));
+
 		// Save business details to backend
 		saveCustomerProfile({ params: undefined, body: data });
 	};
 
 	const handleBusinessDetailsSubmit = (data: BusinessDetailsFormValues) => {
+		// Update local form data immediately to prevent "complete previous step" message
+		setFormData((prev) => ({
+			...prev,
+			businessDetails: data,
+		}));
+
 		// Save business details to backend
 		saveBusinessDetails({ params: undefined, body: data });
 	};
 
 	const handleBusinessAddressSubmit = (data: BusinessAddressFormValues) => {
+		// Update local form data immediately to prevent "complete previous step" message
+		setFormData((prev) => ({
+			...prev,
+			businessAddress: data,
+		}));
+
 		// Save business address to backend
 		saveBusinessAddress({ params: undefined, body: data });
 	};
@@ -498,7 +540,11 @@ export default function A2PRegistrationForm() {
 				);
 			case 2:
 				// Check if we have customer profile data
-				if (!formData.customerProfile) {
+				if (
+					!formData.customerProfile &&
+					!isSavingCustomerProfile &&
+					!isSavingProfileNeeds
+				) {
 					return (
 						<Card className="p-6">
 							<p className="text-center text-muted-foreground">
@@ -518,7 +564,11 @@ export default function A2PRegistrationForm() {
 				);
 			case 3:
 				// Check if we have business details data
-				if (!formData.businessDetails) {
+				if (
+					!formData.businessDetails &&
+					!isSavingBusinessDetails &&
+					!isSavingCustomerProfile
+				) {
 					return (
 						<Card className="p-6">
 							<p className="text-center text-muted-foreground">
@@ -537,7 +587,11 @@ export default function A2PRegistrationForm() {
 				);
 			case 4:
 				// Check if we have business address data
-				if (!formData.businessAddress) {
+				if (
+					!formData.businessAddress &&
+					!isSavingBusinessAddress &&
+					!isSavingBusinessDetails
+				) {
 					return (
 						<Card className="p-6">
 							<p className="text-center text-muted-foreground">
