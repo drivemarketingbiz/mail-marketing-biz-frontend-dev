@@ -50,6 +50,24 @@ export const brandRegistrationSchema = z.object({
    brandType: z.enum(["Low-Volume Standard Brand", "Standard"]),
 });
 
+// Campaign Registration Schema
+export const campaignRegistrationSchema = z.object({
+   campaignUseCase: z.string().min(1, "Campaign use case is required"),
+   campaignDescription: z.string().min(1, "Campaign description is required").max(2048, "Description cannot exceed 2048 characters"),
+   sampleMessage1: z.string().min(1, "Sample message is required"),
+   sampleMessage2: z.string().min(1, "Sample message is required"),
+   sampleMessage3: z.string().min(1, "Sample message is required"),
+   sampleMessage4: z.string().optional(),
+   sampleMessage5: z.string().optional(),
+   includeEmbeddedLinks: z.boolean().default(false),
+   includePhoneNumbers: z.boolean().default(false),
+   includeDirectLending: z.boolean().default(false),
+   includeAgeGatedContent: z.boolean().default(false),
+   optInMethod: z.string().min(1, "Opt-in method is required").max(2048, "Opt-in method cannot exceed 2048 characters"),
+   optInKeywords: z.string().optional(),
+   optInMessage: z.string().optional(),
+});
+
 // Combined Schema for the entire form
 export const a2pRegistrationSchema = z.object({
    profileNeeds: profileNeedsSchema,
@@ -57,6 +75,7 @@ export const a2pRegistrationSchema = z.object({
    businessDetails: businessDetailsSchema,
    businessAddress: businessAddressSchema,
    brandRegistration: brandRegistrationSchema.optional(),
+   campaignRegistration: campaignRegistrationSchema.optional(),
 });
 
 export type ProfileNeedsFormValues = z.infer<typeof profileNeedsSchema>;
@@ -64,4 +83,5 @@ export type CustomerProfileFormValues = z.infer<typeof customerProfileSchema>;
 export type BusinessDetailsFormValues = z.infer<typeof businessDetailsSchema>;
 export type BusinessAddressFormValues = z.infer<typeof businessAddressSchema>;
 export type BrandRegistrationFormValues = z.infer<typeof brandRegistrationSchema>;
+export type CampaignRegistrationFormValues = z.infer<typeof campaignRegistrationSchema>;
 export type A2PRegistrationFormValues = z.infer<typeof a2pRegistrationSchema>; 

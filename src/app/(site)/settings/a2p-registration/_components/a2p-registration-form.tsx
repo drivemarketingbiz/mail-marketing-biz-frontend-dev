@@ -8,6 +8,7 @@ import { BusinessDetailsForm } from "./business-details-form";
 import { BusinessAddressForm } from "./business-address-form";
 import { ReviewSubmitForm } from "./review-submit-form";
 import { BrandRegistrationForm } from "./brand-registration-form";
+import { CampaignRegistrationForm } from "./campaign-registration-form";
 import {
 	A2PRegistrationFormValues,
 	ProfileNeedsFormValues,
@@ -15,6 +16,7 @@ import {
 	BusinessDetailsFormValues,
 	BusinessAddressFormValues,
 	BrandRegistrationFormValues,
+	CampaignRegistrationFormValues,
 } from "./schema";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/components/ui/use-toast";
@@ -37,6 +39,7 @@ interface A2PRegistrationResponse {
 	businessDetailsData?: BusinessDetailsFormValues;
 	businessAddressData?: BusinessAddressFormValues;
 	brandRegistrationData?: BrandRegistrationFormValues;
+	campaignRegistrationData?: CampaignRegistrationFormValues;
 	brandRegistrationStatus?: string;
 	brandRegistrationError?: string;
 	twilioCustomerProfileSid?: string;
@@ -84,6 +87,7 @@ const BUSINESS_ADDRESS_API = `${A2P_REGISTRATION_API}/business-address`;
 const REVIEW_SUBMIT_API = `${A2P_REGISTRATION_API}/review-submit`;
 const BRAND_REGISTRATION_API = `${A2P_REGISTRATION_API}/brand-registration`;
 const BRAND_REGISTRATION_STATUS_API = `${BRAND_REGISTRATION_API}/status`;
+const CAMPAIGN_REGISTRATION_API = `${A2P_REGISTRATION_API}/campaign-registration`;
 
 export default function A2PRegistrationForm() {
 	const [currentStep, setCurrentStep] = useState(0);
@@ -105,61 +109,39 @@ export default function A2PRegistrationForm() {
 		}
 	);
 
-	// Update form data when registration data is fetched
+	// Load registration data when available
 	useEffect(() => {
-		if (registrationData && registrationData.data) {
-			console.log("Registration data loaded:", registrationData);
+		if (registrationData?.data) {
+			const data = registrationData.data;
+			setFormData({
+				profileNeeds: data.profileNeedsData,
+				customerProfile: data.customerProfileData,
+				businessDetails: data.businessDetailsData,
+				businessAddress: data.businessAddressData,
+				brandRegistration: data.brandRegistrationData,
+				campaignRegistration: data.campaignRegistrationData,
+			});
 
-			// Update form data with backend data
-			const updatedFormData: Partial<A2PRegistrationFormValues> = {};
-
-			if (registrationData.data.profileNeedsData) {
-				updatedFormData.profileNeeds = registrationData.data.profileNeedsData;
-			}
-
-			if (registrationData.data.customerProfileData) {
-				updatedFormData.customerProfile =
-					registrationData.data.customerProfileData;
-			}
-
-			if (registrationData.data.businessDetailsData) {
-				updatedFormData.businessDetails =
-					registrationData.data.businessDetailsData;
-			}
-
-			if (registrationData.data.businessAddressData) {
-				updatedFormData.businessAddress =
-					registrationData.data.businessAddressData;
-			}
-
-			if (registrationData.data.brandRegistrationData) {
-				updatedFormData.brandRegistration =
-					registrationData.data.brandRegistrationData;
-			}
-
-			setFormData(updatedFormData);
-
-			// Set the current step based on completion status
-			if (
-				registrationData.data.isBrandRegistrationCompleted &&
-				registrationData.data.brandRegistrationStatus === "approved"
-			) {
-				setCurrentStep(6); // Campaign Registration step if brand is approved
-			} else if (registrationData.data.isBrandRegistrationCompleted) {
-				setCurrentStep(5); // Brand Registration step if completed but not approved
-			} else if (registrationData.data.isReviewSubmitCompleted) {
-				setCurrentStep(5); // Brand Registration step
-			} else if (registrationData.data.isBusinessAddressCompleted) {
-				setCurrentStep(4); // Review and Submit step
-			} else if (registrationData.data.isBusinessDetailsCompleted) {
-				setCurrentStep(3); // Business Address step
-			} else if (registrationData.data.isCustomerProfileCompleted) {
-				setCurrentStep(2); // Business Details step
-			} else if (registrationData.data.isProfileNeedsCompleted) {
-				setCurrentStep(1); // Customer Profile step
+			// Set the current step based on the completion status
+			if (data.isCampaignRegistrationCompleted) {
+				setCurrentStep(7);
+			} else if (data.isBrandRegistrationCompleted) {
+				setCurrentStep(6);
+			} else if (data.isReviewSubmitCompleted) {
+				setCurrentStep(5);
+			} else if (data.isBusinessAddressCompleted) {
+				setCurrentStep(4);
+			} else if (data.isBusinessDetailsCompleted) {
+				setCurrentStep(3);
+			} else if (data.isCustomerProfileCompleted) {
+				setCurrentStep(2);
+			} else if (data.isProfileNeedsCompleted) {
+				setCurrentStep(1);
+			} else {
+				setCurrentStep(0);
 			}
 		}
-	}, [registrationData]);
+	}, [registrationData?.data]);
 
 	// Check brand registration status when the brand registration step is active
 	useEffect(() => {
@@ -559,6 +541,59 @@ export default function A2PRegistrationForm() {
 		}
 	);
 
+	// Campaign Registration mutation
+	const {
+		mutate: saveCampaignRegistration,
+		isPending: isSavingCampaignRegistration,
+	} = useApiMutation<
+		Response<A2PRegistrationResponse>,
+		CampaignRegistrationFormValues,
+		void
+	>(CAMPAIGN_REGISTRATION_API, "POST", {
+		onSuccess: (response) => {
+			console.log("Campaign registration saved:", response);
+			const data = response.data;
+
+			// Save form data locally
+			setFormData((prev) => ({
+				...prev,
+				campaignRegistration: data.campaignRegistrationData,
+			}));
+
+			// Move to the next step
+			setCurrentStep(7);
+
+			// Refetch registration data to ensure we have the latest state
+			refetchRegistrationData();
+
+			toast({
+				title: "Campaign Registration Submitted",
+				description:
+					"Your campaign has been registered successfully. You can now use your approved brand and campaign for messaging.",
+				variant: "default",
+			});
+		},
+		onError: (error) => {
+			console.error("Error saving campaign registration:", error);
+
+			// Show a more specific error message if available
+			let errorMessage = "Failed to register campaign. Please try again.";
+			if (
+				error.response?.data &&
+				typeof error.response.data === "object" &&
+				"message" in error.response.data
+			) {
+				errorMessage = error.response.data.message as string;
+			}
+
+			toast({
+				title: "Error",
+				description: errorMessage,
+				variant: "destructive",
+			});
+		},
+	});
+
 	const handleStepClick = (stepIndex: number) => {
 		// Only allow going back to previous steps or current step
 		if (stepIndex <= currentStep) {
@@ -651,14 +686,19 @@ export default function A2PRegistrationForm() {
 	};
 
 	const handleBrandRegistrationSubmit = (data: BrandRegistrationFormValues) => {
-		// Update local form data immediately
-		setFormData((prev) => ({
-			...prev,
-			brandRegistration: data,
-		}));
+		saveBrandRegistration({
+			params: undefined,
+			body: data,
+		});
+	};
 
-		// Save brand registration to backend
-		saveBrandRegistration({ params: undefined, body: data });
+	const handleCampaignRegistrationSubmit = (
+		data: CampaignRegistrationFormValues
+	) => {
+		saveCampaignRegistration({
+			params: undefined,
+			body: data,
+		});
 	};
 
 	const handleBack = () => {
@@ -996,31 +1036,41 @@ export default function A2PRegistrationForm() {
 					);
 				}
 
-				return (
-					<Card className="p-6">
-						<div className="text-center space-y-4">
-							<h3 className="text-xl font-semibold">Campaign Registration</h3>
-							<div className="bg-green-50 border border-green-200 rounded-md p-4 max-w-md mx-auto">
-								<p className="text-green-700">
-									<span className="font-medium">Congratulations!</span> Your
-									brand has been approved and registered successfully.
+				// If campaign registration is already completed, show success message
+				if (registrationData?.data?.isCampaignRegistrationCompleted) {
+					return (
+						<Card className="p-6">
+							<div className="text-center space-y-4">
+								<h3 className="text-xl font-semibold">
+									Campaign Registration Complete
+								</h3>
+								<div className="bg-green-50 border border-green-200 rounded-md p-4 max-w-md mx-auto">
+									<p className="text-green-700">
+										<span className="font-medium">Congratulations!</span> Your
+										campaign has been registered successfully.
+									</p>
+								</div>
+								<p className="text-muted-foreground max-w-md mx-auto">
+									You can now use your approved brand and campaign for
+									messaging. 10DLC Phone numbers can be added to the Messaging
+									Service.
 								</p>
 							</div>
-							<p className="text-muted-foreground max-w-md mx-auto">
-								Campaign registration will be implemented in a future update.
-								You can now use your approved brand for messaging campaigns.
-							</p>
-							<div className="flex justify-center pt-2">
-								<Button
-									variant="outline"
-									onClick={handleBack}
-									className="min-w-[150px]"
-								>
-									Back to Brand Registration
-								</Button>
-							</div>
-						</div>
-					</Card>
+						</Card>
+					);
+				}
+
+				// Show campaign registration form
+				return (
+					<CampaignRegistrationForm
+						defaultValues={formData.campaignRegistration}
+						onSubmit={handleCampaignRegistrationSubmit}
+						onBack={handleBack}
+						isLoading={isSavingCampaignRegistration}
+						brandName={
+							registrationData?.data?.customerProfileData?.legalBusinessName
+						}
+					/>
 				);
 			default:
 				return (
