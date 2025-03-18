@@ -1,3 +1,5 @@
+"use client";
+
 import { CheckIcon, SearchIcon, SendIcon } from "lucide-react";
 import React from "react";
 import { motion } from "framer-motion";

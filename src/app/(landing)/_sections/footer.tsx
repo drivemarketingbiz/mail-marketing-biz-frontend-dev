@@ -1,3 +1,5 @@
+"use client";
+
 import { siteConfig } from "@/config/site";
 import { FacebookIcon, Twitter } from "lucide-react";
 import Image from "next/image";

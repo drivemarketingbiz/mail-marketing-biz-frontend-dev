@@ -1,3 +1,5 @@
+"use client";
+
 import Circle1, { Circle2 } from "@/components/gradients/circles";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
