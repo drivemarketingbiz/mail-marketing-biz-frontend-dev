@@ -3,16 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { useToast } from "@/components/ui/use-toast";
-import { Loader2, CheckCircle, XCircle, UserPlus } from "lucide-react";
+import { Loader2, XCircle, UserPlus } from "lucide-react";
 import { useApiMutation } from "@/hooks/useApi";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { Response } from "@/interfaces/response";
@@ -33,7 +26,7 @@ export default function AcceptInvitePage() {
 
 	const { mutate: acceptInvitation } = useApiMutation<
 		Response<any>,
-		null,
+		Record<string, never>,
 		{ token: string }
 	>(
 		(params: { token: string }) =>
@@ -64,7 +57,7 @@ export default function AcceptInvitePage() {
 
 	useEffect(() => {
 		if (token) {
-			acceptInvitation({ params: { token }, body: null });
+			acceptInvitation({ params: { token }, body: {} });
 		} else {
 			setStatus("error");
 			setErrorMessage("Invalid invitation link. No token provided.");
