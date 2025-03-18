@@ -4,7 +4,7 @@ import * as z from "zod";
 export const profileNeedsSchema = z.object({
    isUSOrCanadaBusiness: z.boolean().default(false),
    hasTaxId: z.boolean().optional(),
-   isSecondaryProfile: z.boolean().optional(),
+   isSecondaryProfile: z.boolean().default(true),
 });
 
 // Business Details Schema

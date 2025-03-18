@@ -38,23 +38,20 @@ export function ProfileNeedsForm({
 	const [hasTaxId, setHasTaxId] = useState<boolean | null>(
 		defaultValues?.hasTaxId ?? null
 	);
-	const [showSecondaryProfileQuestion, setShowSecondaryProfileQuestion] =
-		useState(defaultValues?.isUSOrCanadaBusiness !== undefined);
-	const [isSecondaryProfile, setIsSecondaryProfile] = useState<boolean | null>(
-		defaultValues?.isSecondaryProfile ?? null
-	);
+	const [isSecondaryProfile, setIsSecondaryProfile] = useState<boolean>(true);
 
 	const form = useForm<ProfileNeedsFormValues>({
 		resolver: zodResolver(profileNeedsSchema),
 		defaultValues: defaultValues || {
 			isUSOrCanadaBusiness: false,
+			isSecondaryProfile: true,
 		},
 	});
 
 	const handleLocationChange = (value: boolean) => {
 		form.setValue("isUSOrCanadaBusiness", value);
 		setShowTaxIdQuestion(value);
-		setShowSecondaryProfileQuestion(true);
+		form.setValue("isSecondaryProfile", true);
 
 		// Reset tax ID value if location changes to No
 		if (!value) {
@@ -68,34 +65,22 @@ export function ProfileNeedsForm({
 		form.setValue("hasTaxId", value);
 	};
 
-	const handleSecondaryProfileChange = (value: boolean) => {
-		setIsSecondaryProfile(value);
-		form.setValue("isSecondaryProfile", value);
-	};
-
 	const handleSubmit = (data: ProfileNeedsFormValues) => {
 		// Only proceed if both location and tax ID (when applicable) are answered
 		if (data.isUSOrCanadaBusiness && hasTaxId === null) {
 			return; // Don't submit if tax ID question is not answered
 		}
 
-		// Don't proceed if secondary profile question is not answered
-		if (isSecondaryProfile === null) {
-			return;
-		}
-
 		onSubmit({
 			...data,
 			hasTaxId: data.isUSOrCanadaBusiness ? hasTaxId! : undefined,
-			isSecondaryProfile: isSecondaryProfile,
+			isSecondaryProfile: true,
 		});
 	};
 
 	// Disable the Continue button if required questions are not answered
 	const isContinueDisabled =
-		(showTaxIdQuestion && hasTaxId === null) ||
-		(showSecondaryProfileQuestion && isSecondaryProfile === null) ||
-		isLoading;
+		(showTaxIdQuestion && hasTaxId === null) || isLoading;
 
 	return (
 		<Card>
@@ -226,67 +211,26 @@ export function ProfileNeedsForm({
 							</>
 						)}
 
-						{showSecondaryProfileQuestion && (
-							<div className="space-y-3">
-								<FormLabel className="text-base font-semibold">
-									Would you like to register a Secondary customer profile?
-								</FormLabel>
-								<RadioGroup
-									onValueChange={(value) =>
-										handleSecondaryProfileChange(value === "true")
-									}
-									value={
-										isSecondaryProfile === null
-											? undefined
-											: isSecondaryProfile
-											? "true"
-											: "false"
-									}
-									className="flex flex-col space-y-1"
-								>
-									<FormItem className="flex items-center space-x-3 space-y-0">
-										<FormControl>
-											<RadioGroupItem value="true" />
-										</FormControl>
-										<FormLabel className="font-normal">
-											Yes, I would like to register as a Secondary customer
-											profile
-										</FormLabel>
-									</FormItem>
-									<FormItem className="flex items-center space-x-3 space-y-0">
-										<FormControl>
-											<RadioGroupItem value="false" />
-										</FormControl>
-										<FormLabel className="font-normal">
-											No, I would like to register as a Primary customer profile
-										</FormLabel>
-									</FormItem>
-								</RadioGroup>
-
-								{isSecondaryProfile && (
-									<div className="border-l-4 border-amber-500 bg-amber-50 p-4 rounded-r mt-2">
-										<div className="flex">
-											<div className="flex-shrink-0">
-												<InfoIcon className="h-5 w-5 text-amber-500" />
-											</div>
-											<div className="ml-3">
-												<h3 className="text-sm font-medium text-amber-800">
-													Secondary Customer Profile
-												</h3>
-												<div className="mt-2 text-sm text-amber-700">
-													<p>
-														You're registering a Secondary customer profile.
-														This means you'll need to provide the Primary
-														customer profile's information during the
-														registration process.
-													</p>
-												</div>
-											</div>
-										</div>
+						{/* Invisible information about always being Secondary profile */}
+						<div className="border-l-4 border-amber-500 bg-amber-50 p-4 rounded-r mt-2">
+							<div className="flex">
+								<div className="flex-shrink-0">
+									<InfoIcon className="h-5 w-5 text-amber-500" />
+								</div>
+								<div className="ml-3">
+									<h3 className="text-sm font-medium text-amber-800">
+										Secondary Customer Profile
+									</h3>
+									<div className="mt-2 text-sm text-amber-700">
+										<p>
+											You're registering a Secondary customer profile. This
+											means you'll need to provide the Primary customer
+											profile's information during the registration process.
+										</p>
 									</div>
-								)}
+								</div>
 							</div>
-						)}
+						</div>
 
 						<div className="flex justify-end">
 							<Button
