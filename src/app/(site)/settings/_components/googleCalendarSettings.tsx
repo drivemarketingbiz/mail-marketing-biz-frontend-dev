@@ -109,6 +109,13 @@ export default function GoogleCalendarSettings() {
 					}
 				);
 
+				// Calculate token expiration time
+				const expiresInSeconds = tokens.data.expires_in || 3600; // Default to 1 hour if not provided
+				const expirationDate = new Date();
+				expirationDate.setSeconds(
+					expirationDate.getSeconds() + expiresInSeconds
+				);
+
 				connectCalendar({
 					params: {},
 					body: {
@@ -119,6 +126,8 @@ export default function GoogleCalendarSettings() {
 						picture: userInfo.data.picture,
 						sub: userInfo.data.sub,
 						accessToken: tokens.data.access_token,
+						refreshToken: tokens.data.refresh_token,
+						tokenExpiresAt: expirationDate.toISOString(),
 					},
 				});
 			} catch (error) {
