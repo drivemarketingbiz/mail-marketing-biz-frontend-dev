@@ -18,6 +18,8 @@ export default function AccountSwitcher() {
 	const { user, teams, teamMemberships, activeAccount, switchToAccount } =
 		useUser();
 
+	console.log("user", user);
+
 	if (!user) return null;
 
 	// Get the active account details
@@ -26,10 +28,12 @@ export default function AccountSwitcher() {
 
 		if (activeAccount.type === "user") {
 			return {
-				name: `${user.firstName} ${user.lastName}`,
+				name: `${user.firstName} ${user.lastName ? user.lastName : ""}`,
 				image: user.picture,
 				email: user.email,
-				initials: `${user.firstName[0]}${user.lastName[0]}`,
+				initials: `${user.firstName[0]}${
+					user.lastName ? user.lastName[0] : ""
+				}`,
 				type: "personal",
 			};
 		} else {
@@ -101,12 +105,16 @@ export default function AccountSwitcher() {
 					<Avatar className="h-6 w-6">
 						<AvatarImage
 							src={user.picture || ""}
-							alt={`${user.firstName} ${user.lastName}`}
+							alt={`${user.firstName} ${user.lastName ? user.lastName : ""}`}
 						/>
-						<AvatarFallback>{`${user.firstName[0]}${user.lastName[0]}`}</AvatarFallback>
+						<AvatarFallback>{`${user.firstName[0]}${
+							user.lastName ? user.lastName[0] : ""
+						}`}</AvatarFallback>
 					</Avatar>
 					<div className="flex flex-col">
-						<span className="text-sm font-medium">{`${user.firstName} ${user.lastName}`}</span>
+						<span className="text-sm font-medium">{`${user.firstName} ${
+							user.lastName ? user.lastName : ""
+						}`}</span>
 						<span className="text-xs text-muted-foreground">
 							Personal Account
 						</span>

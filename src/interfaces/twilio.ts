@@ -7,7 +7,11 @@ export interface TwilioCredentials {
    isSubAccount?: boolean;
    isActive?: boolean;
    createdAt?: Date;
-   a2pRegistration?: A2PRegistration;
+   a2pRegistration?: {
+      status: string;
+      isCompleted: boolean;
+      campaignRegistrationStatus?: string;
+   };
 }
 
 export interface A2PRegistration {

@@ -27,11 +27,18 @@ import * as z from "zod";
 import { Switch } from "@/components/ui/switch";
 import { Response } from "@/interfaces/response";
 import { TwilioCredentials } from "@/interfaces/twilio";
-import { Phone, CheckCircle2, AlertCircle, ArrowRight } from "lucide-react";
+import {
+	Phone,
+	CheckCircle2,
+	AlertCircle,
+	ArrowRight,
+	Info,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/navigation";
+import { A2PRegistrationResponse } from "@/interfaces/a2p-registration";
 
 const twilioSchema = z.object({
 	phoneNumber: z.string().optional(),
@@ -49,6 +56,19 @@ export default function TwilioSettings() {
 	} = useApiQuery<Response<TwilioCredentials>>(
 		["twilio-settings"],
 		"/settings/twilio"
+	);
+
+	// Fetch A2P registration status if phone number exists
+	const {
+		data: a2pRegistration,
+		refetch: refetchA2PRegistration,
+		isLoading: isLoadingA2PRegistration,
+	} = useApiQuery<Response<A2PRegistrationResponse>>(
+		["a2p-registration"],
+		"/settings/a2p-registration",
+		{
+			enabled: !!twilioSettings?.data?.phoneNumber,
+		}
 	);
 
 	const form = useForm<z.infer<typeof twilioSchema>>({
@@ -101,12 +121,12 @@ export default function TwilioSettings() {
 
 				refetch();
 
-				// Show a toast suggesting to complete A2P registration
+				// Show a toast explaining A2P registration requirement
 				setTimeout(() => {
 					toast({
-						title: "Complete A2P Registration",
+						title: "Complete A2P Registration Required",
 						description:
-							"Don't forget to complete your A2P 10DLC registration for better message deliverability.",
+							"Your phone number is inactive until you complete A2P 10DLC registration and it's approved.",
 						action: (
 							<Button
 								variant="outline"
@@ -144,6 +164,10 @@ export default function TwilioSettings() {
 
 	// Check if user has a phone number, regardless of active status
 	const hasPhoneNumber = !!twilioSettings?.data?.phoneNumber;
+
+	// Get A2P registration status
+	const a2pStatus = a2pRegistration?.data?.status || "in_progress";
+	const isA2pApproved = a2pStatus === "approved";
 
 	// Show loading state while fetching data
 	if (isLoadingSettings) {
@@ -236,8 +260,9 @@ export default function TwilioSettings() {
 										</p>
 										<p className="text-sm text-amber-700">
 											We'll create a Twilio subaccount and purchase a phone
-											number for you. This is a one-time setup that enables all
-											SMS features in your account.
+											number for you. The number will be inactive until you
+											complete A2P 10DLC registration. This ensures compliance
+											with telecom regulations.
 										</p>
 									</div>
 								</div>
@@ -256,63 +281,122 @@ export default function TwilioSettings() {
 						</CardFooter>
 					</Card>
 				) : (
-					<Form {...form}>
-						<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-							<div className="grid gap-4">
-								<FormField
-									control={form.control}
-									name="phoneNumber"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>Your Twilio Phone Number</FormLabel>
-											<FormControl>
-												<Input
-													{...field}
-													disabled
-													value={twilioSettings?.data?.phoneNumber || ""}
-												/>
-											</FormControl>
-											<FormDescription>
-												This is the phone number that will be used to send SMS
-												messages.
-											</FormDescription>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-
-								<FormField
-									control={form.control}
-									name="isActive"
-									render={({ field }) => (
-										<FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-											<div className="space-y-0.5">
-												<FormLabel className="text-base">
-													Enable SMS Messaging
-												</FormLabel>
+					<>
+						<Form {...form}>
+							<form
+								onSubmit={form.handleSubmit(onSubmit)}
+								className="space-y-4"
+							>
+								<div className="grid gap-4">
+									<FormField
+										control={form.control}
+										name="phoneNumber"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>Your Twilio Phone Number</FormLabel>
+												<FormControl>
+													<Input
+														{...field}
+														disabled
+														value={twilioSettings?.data?.phoneNumber || ""}
+													/>
+												</FormControl>
 												<FormDescription>
-													When enabled, your app can send SMS messages to your
-													contacts.
+													This is the phone number that will be used to send SMS
+													messages.
 												</FormDescription>
-											</div>
-											<FormControl>
-												<Switch
-													checked={field.value}
-													onCheckedChange={field.onChange}
-												/>
-											</FormControl>
-										</FormItem>
-									)}
-								/>
-							</div>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
 
-							<div className="flex justify-end items-center">
-								<Button type="submit" className="w-[200px]" loading={isSaving}>
-									Save Settings
-								</Button>
-							</div>
-						</form>
-					</Form>
+									{!isLoadingA2PRegistration && hasPhoneNumber && (
+										<div
+											className={`p-4 rounded-lg border ${
+												isA2pApproved
+													? "bg-green-50 border-green-200"
+													: "bg-amber-50 border-amber-200"
+											}`}
+										>
+											<div className="flex items-start gap-2">
+												<Info
+													className={`h-5 w-5 mt-0.5 flex-shrink-0 ${
+														isA2pApproved ? "text-green-600" : "text-amber-600"
+													}`}
+												/>
+												<div className="space-y-2">
+													<p
+														className={`text-sm font-medium ${
+															isA2pApproved
+																? "text-green-800"
+																: "text-amber-800"
+														}`}
+													>
+														A2P 10DLC Registration Status:{" "}
+														<span className="font-bold capitalize">
+															{a2pStatus}
+														</span>
+													</p>
+													<p className="text-sm text-muted-foreground">
+														{isA2pApproved
+															? "Your A2P registration is approved. You can now activate your phone number."
+															: "Your phone number is inactive until your A2P 10DLC registration is approved."}
+													</p>
+													{!isA2pApproved && (
+														<Button
+															variant="outline"
+															size="sm"
+															onClick={navigateToA2PRegistration}
+															className="mt-2"
+															type="button"
+														>
+															Complete Registration
+														</Button>
+													)}
+												</div>
+											</div>
+										</div>
+									)}
+
+									<FormField
+										control={form.control}
+										name="isActive"
+										render={({ field }) => (
+											<FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+												<div className="space-y-0.5">
+													<FormLabel className="text-base">
+														Enable SMS Messaging
+													</FormLabel>
+													<FormDescription>
+														When enabled, your app can send SMS messages to your
+														contacts.
+													</FormDescription>
+												</div>
+												<FormControl>
+													<Switch
+														checked={field.value}
+														onCheckedChange={field.onChange}
+														disabled={!isA2pApproved}
+													/>
+												</FormControl>
+											</FormItem>
+										)}
+									/>
+								</div>
+
+								<div className="flex justify-end items-center">
+									<Button
+										type="submit"
+										className="w-[200px]"
+										loading={isSaving}
+										disabled={!isA2pApproved && form.watch("isActive")}
+									>
+										Save Settings
+									</Button>
+								</div>
+							</form>
+						</Form>
+					</>
 				)}
 			</div>
 		</>
