@@ -92,7 +92,7 @@ export default function TeamDetail() {
 
 	const { mutate: inviteTeamMemberMutate, isPending: isInviting } =
 		useApiMutation<Response<any>, InviteTeamMemberDto, { teamId: string }>(
-			(params) => `/teams/${params.teamId}/invite`,
+			(params) => `/teams/${params.teamId}/members/invite`,
 			"POST",
 			{
 				onSuccess: () => {
