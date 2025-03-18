@@ -99,11 +99,26 @@ export default function GoogleCalendarSettings() {
 					grant_type: "authorization_code",
 				});
 
+				// Get user info using the access token
+				const userInfo = await axios.get(
+					"https://www.googleapis.com/oauth2/v3/userinfo",
+					{
+						headers: {
+							Authorization: `Bearer ${tokens.data.access_token}`,
+						},
+					}
+				);
+
 				connectCalendar({
 					params: {},
 					body: {
-						access_token: tokens.data.access_token,
-						refresh_token: tokens.data.refresh_token,
+						email: userInfo.data.email,
+						email_verified: userInfo.data.email_verified,
+						given_name: userInfo.data.given_name,
+						name: userInfo.data.name,
+						picture: userInfo.data.picture,
+						sub: userInfo.data.sub,
+						accessToken: tokens.data.access_token,
 					},
 				});
 			} catch (error) {
@@ -112,7 +127,8 @@ export default function GoogleCalendarSettings() {
 			}
 		},
 		flow: "auth-code",
-		scope: "https://www.googleapis.com/auth/calendar",
+		scope:
+			"https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email",
 	});
 
 	const isConnected = !!calendarConnection?.data;
