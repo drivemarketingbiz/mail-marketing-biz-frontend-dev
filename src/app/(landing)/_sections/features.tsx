@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { CheckIcon } from "@radix-ui/react-icons";
