@@ -64,6 +64,7 @@ import {
 import { StepsConfigDialog } from "./stepsConfigDialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Info } from "lucide-react";
 
 const formSchema = z.object({
 	name: z.string().min(2, "Form name must be at least 2 characters"),
@@ -822,38 +823,33 @@ export default function FormBuilder({
 			<AlertDialog open={showTwilioAlert} onOpenChange={setShowTwilioAlert}>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>SMS Configuration Required</AlertDialogTitle>
+						<AlertDialogTitle>
+							SMS Configuration Recommendation
+						</AlertDialogTitle>
 						<AlertDialogDescription className="space-y-3">
-							<p className="font-medium text-destructive">
-								Twilio settings must be configured before creating lead forms.
+							<p className="font-medium text-amber-500">
+								It's recommended to configure Twilio settings for full
+								functionality.
 							</p>
-							<p>Lead forms require SMS capabilities to:</p>
+							<p>Lead forms work best with SMS capabilities to:</p>
 							<ul className="list-disc pl-4 space-y-1">
 								<li>Send automated SMS responses to form submissions</li>
 								<li>Include SMS follow-up sequences</li>
 								<li>Engage with leads through text messaging</li>
 							</ul>
-							<div className="mt-4 p-3 bg-muted rounded-lg">
-								<p className="text-sm font-medium">What you'll need:</p>
-								<ul className="mt-2 text-sm space-y-1">
-									<li>• Twilio Account SID</li>
-									<li>• Twilio Auth Token</li>
-									<li>• Twilio Phone Number</li>
-								</ul>
-							</div>
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter className="flex-col sm:flex-row">
 						<AlertDialogCancel
 							onClick={() => {
-								router.push("/lead-forms");
+								setShowTwilioAlert(false);
 							}}
 						>
-							Back to Forms
+							Continue to Form Builder
 						</AlertDialogCancel>
 						<AlertDialogAction
 							onClick={() => {
-								router.push("/settings");
+								router.push("/settings?tab=sms");
 								setShowTwilioAlert(false);
 							}}
 							className="gap-2"
@@ -863,6 +859,29 @@ export default function FormBuilder({
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
+
+			{!isTwilioSettingsLoading &&
+				(!twilioSettings?.data || !twilioSettings.data?.isActive) && (
+					<div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-md flex items-start">
+						<div className="text-amber-500 mr-3 mt-0.5">
+							<Info size={18} />
+						</div>
+						<div>
+							<h4 className="text-sm font-medium text-amber-800">
+								Limited SMS Functionality
+							</h4>
+							<p className="text-xs text-amber-700 mt-0.5">
+								Without Twilio configuration, SMS features will be disabled.{" "}
+								<button
+									onClick={() => router.push("/settings")}
+									className="text-amber-800 underline font-medium"
+								>
+									Configure SMS settings
+								</button>
+							</p>
+						</div>
+					</div>
+				)}
 
 			<div className="flex items-center justify-between mb-8">
 				<div>
