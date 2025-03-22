@@ -873,7 +873,7 @@ export default function FormBuilder({
 							<p className="text-xs text-amber-700 mt-0.5">
 								Without Twilio configuration, SMS features will be disabled.{" "}
 								<button
-									onClick={() => router.push("/settings")}
+									onClick={() => router.push("/settings?tab=sms")}
 									className="text-amber-800 underline font-medium"
 								>
 									Configure SMS settings
