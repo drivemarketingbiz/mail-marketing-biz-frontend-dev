@@ -65,7 +65,7 @@ export const FeatureCard: React.FC<FeatureCardProps> = ({ feature }) => (
 			initial={{ scale: 0.8 }}
 			animate={{ scale: 1 }}
 			transition={{ duration: 0.3 }}
-			className="flex items-center justify-center rounded-xl bg-gradient-to-b from-orange-200 to-orange-400 text-orange-700 w-14 h-14"
+			className="flex items-center justify-center rounded-xl bg-gradient-to-b from-primary to-primary/80 text-white w-14 h-14"
 		>
 			{feature.icon}
 		</motion.div>

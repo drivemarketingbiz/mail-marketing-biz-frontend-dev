@@ -55,7 +55,7 @@ const Features = () => {
 						whileInView={{ opacity: 1, y: 0 }}
 						viewport={{ once: true }}
 						transition={{ duration: 0.5, delay: 0.1 }}
-						className="text-lg text-gray-600"
+						className="text-lg text-muted-foreground"
 					>
 						{siteConfig.name} is a powerful lead generation platform that helps
 						you collect verified emails from LinkedIn and other platforms, then
@@ -66,7 +66,7 @@ const Features = () => {
 						whileInView={{ opacity: 1, y: 0 }}
 						viewport={{ once: true }}
 						transition={{ duration: 0.5, delay: 0.2 }}
-						className="text-lg text-gray-600"
+						className="text-lg text-muted-foreground"
 					>
 						With {siteConfig.name}, you can collect thousands of targeted leads,
 						verify their email addresses for deliverability, and run successful
@@ -107,7 +107,7 @@ const Features = () => {
 						whileInView={{ opacity: 1, y: 0 }}
 						viewport={{ once: true }}
 						transition={{ duration: 0.5, delay: 0.1 }}
-						className="text-lg text-gray-600"
+						className="text-lg text-muted-foreground"
 					>
 						Generate high-quality leads and convert them into customers with our
 						powerful suite of tools - from email collection to verification and
@@ -123,8 +123,8 @@ const Features = () => {
 								transition={{ duration: 0.5, delay: 0.2 + index * 0.1 }}
 								className="flex items-center gap-3"
 							>
-								<div className="bg-orange-200 rounded-full p-1">
-									<CheckIcon className="w-4 h-4 text-orange-700" />
+								<div className="bg-accent rounded-full p-1">
+									<CheckIcon className="w-4 h-4 text-accent-foreground" />
 								</div>
 								<span className="text-lg">{feature}</span>
 							</motion.div>

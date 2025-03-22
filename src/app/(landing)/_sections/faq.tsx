@@ -47,13 +47,13 @@ const FAQs = () => {
 					transition={{ duration: 0.5 }}
 					className="text-center space-y-4 mb-12"
 				>
-					<span className="text-sm font-medium px-3 py-1 rounded-full bg-orange-200 text-orange-700 inline-block">
+					<span className="text-sm font-medium px-3 py-1 rounded-full bg-accent text-accent-foreground inline-block">
 						FAQ
 					</span>
 					<h2 className="text-2xl md:text-4xl font-bold">
 						Frequently Asked Questions
 					</h2>
-					<p className="text-gray-600 max-w-2xl mx-auto">
+					<p className="text-muted-foreground max-w-2xl mx-auto">
 						Find answers to common questions about {siteConfig.name} and how it
 						can help your business grow
 					</p>
@@ -79,7 +79,7 @@ const FAQs = () => {
 									<AccordionTrigger className="text-left">
 										{faq.question}
 									</AccordionTrigger>
-									<AccordionContent className="text-gray-600">
+									<AccordionContent className="text-muted-foreground">
 										{faq.answer}
 									</AccordionContent>
 								</AccordionItem>

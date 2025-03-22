@@ -40,9 +40,9 @@ const Header = () => {
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ duration: 0.5 }}
 					>
-						<Link href="/lifetime">
+						<Link href="/#pricing">
 							<div className="flex items-center gap-2 bg-white/80 backdrop-blur-lg px-4 py-2 rounded-full border border-primary/15 hover:scale-105 transition-all duration-200">
-								<Sparkles className="h-3 w-3 text-yellow-500" />
+								<Sparkles className="h-3 w-3 text-primary" />
 								<span className="text-sm font-medium text-primary">
 									Get Lifetime Offer Now
 								</span>
@@ -70,9 +70,9 @@ const Header = () => {
 									animate={{ opacity: 1, y: 0 }}
 									transition={{ duration: 0.5, delay: 0.2 }}
 								>
-									<span className="text-orange-500">more</span>
+									<span className="text-primary">more</span>
 									<motion.div
-										className="absolute -right-4 -top-4 w-8 h-8 rounded-full bg-orange-200"
+										className="absolute -right-4 -top-4 w-8 h-8 rounded-full bg-primary/20"
 										animate={{
 											y: [0, -8, 0],
 											scale: [1, 1.1, 1],
@@ -101,11 +101,11 @@ const Header = () => {
 								transition={{ duration: 0.5, delay: 0.6 }}
 								className="relative"
 							>
-								<span className="bg-gradient-to-r from-primary via-orange-500 to-yellow-500 bg-clip-text text-transparent">
+								<span className="bg-gradient-to-r from-primary via-primary/80 to-primary/50 bg-clip-text text-transparent">
 									by scaling your outreach
 								</span>
 								<motion.div
-									className="absolute -left-8 bottom-0 w-6 h-6 rounded-full bg-yellow-200"
+									className="absolute -left-8 bottom-0 w-6 h-6 rounded-full bg-primary/20"
 									animate={{
 										x: [0, 8, 0],
 										y: [0, -8, 0],
@@ -118,7 +118,7 @@ const Header = () => {
 									}}
 								/>
 								<motion.div
-									className="absolute -right-6 top-0 w-4 h-4 rounded-full bg-orange-300"
+									className="absolute -right-6 top-0 w-4 h-4 rounded-full bg-primary/20"
 									animate={{
 										y: [0, 8, 0],
 										scale: [1, 1.2, 1],
@@ -134,7 +134,7 @@ const Header = () => {
 
 						{/* Decorative elements */}
 						<motion.div
-							className="absolute -left-20 top-1/2 w-40 h-40 bg-gradient-to-r from-orange-200 to-yellow-200 rounded-full blur-3xl opacity-20"
+							className="absolute -left-20 top-1/2 w-40 h-40 bg-gradient-to-r from-primary/20 to-primary/50 rounded-full blur-3xl opacity-20"
 							animate={{
 								scale: [1, 1.2, 1],
 								rotate: [0, 180, 360],
@@ -146,7 +146,7 @@ const Header = () => {
 							}}
 						/>
 						<motion.div
-							className="absolute -right-20 top-1/2 w-40 h-40 bg-gradient-to-l from-orange-200 to-yellow-200 rounded-full blur-3xl opacity-20"
+							className="absolute -right-20 top-1/2 w-40 h-40 bg-gradient-to-l from-primary/20 to-primary/50 rounded-full blur-3xl opacity-20"
 							animate={{
 								scale: [1.2, 1, 1.2],
 								rotate: [360, 180, 0],
@@ -188,7 +188,7 @@ const Header = () => {
 					initial={{ opacity: 0, y: 40 }}
 					animate={{ opacity: 1, y: 0 }}
 					transition={{ duration: 0.8, delay: 1.2 }}
-					className="max-w-[1440px] w-full h-[800px] rounded-3xl relative overflow-hidden border-4 border-orange-400"
+					className="max-w-[1440px] w-full h-[800px] rounded-3xl relative overflow-hidden border-4 border-primary/20"
 				>
 					<Image
 						src="/images/dashboard.png"

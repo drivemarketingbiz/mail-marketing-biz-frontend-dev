@@ -52,7 +52,7 @@ const HighlightedFeature = () => {
 						whileInView={{ opacity: 1, y: 0 }}
 						viewport={{ once: true }}
 						transition={{ duration: 0.5, delay: 0.1 }}
-						className="text-lg text-gray-600"
+						className="text-lg text-muted-foreground"
 					>
 						{siteConfig.name} is an all-in-one solution for businesses looking
 						to generate leads and connect with potential customers - from
@@ -85,11 +85,11 @@ const HighlightedFeature = () => {
 									stiffness: 200,
 									delay: 0.3 + index * 0.1,
 								}}
-								className="bg-orange-200 rounded-full p-1.5"
+								className="bg-accent rounded-full p-1.5"
 							>
-								<CheckIcon className="w-4 h-4 text-orange-700" />
+								<CheckIcon className="w-4 h-4 text-accent-foreground" />
 							</motion.div>
-							<span className="text-gray-700">{feature}</span>
+							<span className="text-foreground">{feature}</span>
 						</motion.div>
 					))}
 				</motion.div>

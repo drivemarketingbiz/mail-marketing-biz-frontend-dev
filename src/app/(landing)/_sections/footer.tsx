@@ -7,7 +7,7 @@ import Link from "next/link";
 
 const Footer = () => {
 	return (
-		<footer className="flex flex-col md:flex-row gap-6 md:gap-10 items-start w-full max-w-[1440px] mx-auto py-6 md:py-10 lg:py-20 text-primary border-t border-primary/20">
+		<footer className="flex flex-col md:flex-row gap-6 md:gap-10 items-start w-full max-w-[1440px] mx-auto py-6 md:py-10 lg:py-20 border-t border-primary/20">
 			<div className="flex flex-col items-start gap-4 w-full md:w-1/2 mb-6 md:mb-0">
 				<div className="flex items-center justify-start gap-3">
 					<Link href="/">
@@ -29,14 +29,6 @@ const Footer = () => {
 					<h4 className="font-light text-sm md:text-base">
 						© {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
 					</h4>
-
-					<div className="flex gap-4 items-center">
-						{socials.map((social, index) => (
-							<Link key={index} href={social.href} className="text-base">
-								{social.icon}
-							</Link>
-						))}
-					</div>
 				</div>
 			</div>
 
@@ -78,10 +70,6 @@ const links = [
 			{
 				title: "How It Works",
 				href: "/#how-it-works",
-			},
-			{
-				title: "Lifetime Deals",
-				href: "/lifetime",
 			},
 			{
 				title: "Need a product like this?",
@@ -152,18 +140,5 @@ const links = [
 				href: "/legal/refund",
 			},
 		],
-	},
-];
-
-const socials = [
-	{
-		title: "Facebook",
-		href: "/",
-		icon: <FacebookIcon />,
-	},
-	{
-		title: "Twitter",
-		href: "/",
-		icon: <Twitter />,
 	},
 ];

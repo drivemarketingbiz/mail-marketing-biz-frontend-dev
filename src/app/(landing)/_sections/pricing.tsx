@@ -52,8 +52,8 @@ const plans = {
 				"1 Domain Attach",
 				"Basic Support",
 			],
-			color: "bg-orange-200",
-			gradient: "from-orange-200/50 to-transparent",
+			color: "bg-accent",
+			gradient: "from-accent/50 to-transparent",
 		},
 		{
 			name: "Growth",
@@ -90,8 +90,8 @@ const plans = {
 				"24/7 Priority Support",
 				"API Access",
 			],
-			color: "bg-orange-200",
-			gradient: "from-orange-200/50 to-transparent",
+			color: "bg-accent",
+			gradient: "from-accent/50 to-transparent",
 		},
 	],
 	yearly: [
@@ -107,8 +107,8 @@ const plans = {
 				"1 Domain Attach",
 				"Basic Support",
 			],
-			color: "bg-orange-200",
-			gradient: "from-orange-200/50 to-transparent",
+			color: "bg-accent",
+			gradient: "from-accent/50 to-transparent",
 		},
 		{
 			name: "Growth",
@@ -145,8 +145,8 @@ const plans = {
 				"24/7 Priority Support",
 				"API Access",
 			],
-			color: "bg-orange-200",
-			gradient: "from-orange-200/50 to-transparent",
+			color: "bg-accent",
+			gradient: "from-accent/50 to-transparent",
 		},
 	],
 };
@@ -157,9 +157,6 @@ const Pricing = () => {
 
 	return (
 		<section className="w-full mx-auto relative overflow-hidden" id="pricing">
-			<Circle1 className="absolute top-0 right-0 w-[500px] h-[500px] opacity-20" />
-			<Circle2 className="absolute bottom-0 left-0 w-[500px] h-[500px] opacity-20" />
-
 			<div className="relative">
 				<div className="text-center space-y-8 mb-16">
 					<motion.div
@@ -175,12 +172,12 @@ const Pricing = () => {
 						</h2>
 					</motion.div>
 
-					<div className="flex items-center justify-center gap-3 mt-8 bg-orange-200 w-fit mx-auto rounded-full p-1">
+					<div className="flex items-center justify-center gap-3 mt-8 bg-accent w-fit mx-auto rounded-full p-1">
 						<Button
 							variant="ghost"
 							onClick={() => setPeriod("monthly")}
 							className={`rounded-full ${
-								period === "monthly" ? "bg-white shadow-sm" : ""
+								period === "monthly" ? "bg-background shadow-sm" : ""
 							}`}
 						>
 							Monthly
@@ -189,13 +186,11 @@ const Pricing = () => {
 							variant="ghost"
 							onClick={() => setPeriod("yearly")}
 							className={`rounded-full ${
-								period === "yearly" ? "bg-white shadow-sm" : ""
+								period === "yearly" ? "bg-background shadow-sm" : ""
 							}`}
 						>
 							Yearly
-							<span className="ml-2 text-xs font-bold text-orange-500">
-								-20%
-							</span>
+							<span className="ml-2 text-xs font-bold text-primary">-20%</span>
 						</Button>
 					</div>
 				</div>
@@ -224,11 +219,11 @@ const Pricing = () => {
 							>
 								<div
 									className={`h-full rounded-3xl ${plan.color} ${
-										plan.popular ? "text-white" : ""
+										plan.popular ? "text-primary-foreground" : ""
 									} p-8 flex flex-col gap-6`}
 								>
 									{plan.popular && (
-										<div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-white px-4 py-1 rounded-full text-sm font-medium">
+										<div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground px-4 py-1 rounded-full text-sm font-medium">
 											Most Popular
 										</div>
 									)}
@@ -269,8 +264,8 @@ const Pricing = () => {
 									<Button
 										className={`w-full ${
 											plan.popular
-												? "bg-white text-primary hover:bg-white/90"
-												: "bg-primary text-white hover:bg-primary/90"
+												? "bg-background text-primary hover:bg-background/90"
+												: "bg-primary text-primary-foreground hover:bg-primary/90"
 										}`}
 									>
 										Get Started
@@ -290,10 +285,10 @@ const Pricing = () => {
 						transition={{ duration: 0.5 }}
 						className="inline-block"
 					>
-						<div className="flex items-center gap-4 bg-orange-200 rounded-full p-4">
+						<div className="flex items-center gap-4 bg-accent rounded-full p-4">
 							<div className="bg-primary rounded-full p-3">
 								<svg
-									className="w-6 h-6 text-white"
+									className="w-6 h-6 text-primary-foreground"
 									fill="none"
 									viewBox="0 0 24 24"
 									stroke="currentColor"
