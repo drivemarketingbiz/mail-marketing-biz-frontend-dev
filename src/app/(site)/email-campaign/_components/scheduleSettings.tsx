@@ -33,6 +33,9 @@ import { format } from "date-fns";
 import { UseFormReturn } from "react-hook-form";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useState, useEffect } from "react";
+import { useApiQuery } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
+import { User } from "@/lib/getCurrentUser";
 
 interface ScheduleSettingsProps {
 	form: UseFormReturn<any>;
@@ -40,6 +43,10 @@ interface ScheduleSettingsProps {
 
 export function ScheduleSettings({ form }: ScheduleSettingsProps) {
 	const scheduleType = form.watch("scheduleType");
+	const { data: userData } = useApiQuery<Response<User>>(["user"], "/users/me");
+	const userTimezone =
+		userData?.data?.timezone ||
+		Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 	// For better time selection
 	const [hours, setHours] = useState<string>("");
@@ -418,8 +425,7 @@ export function ScheduleSettings({ form }: ScheduleSettingsProps) {
 										</div>
 
 										<FormDescription className="text-xs mt-1.5">
-											Set the time in your local timezone (
-											{Intl.DateTimeFormat().resolvedOptions().timeZone})
+											Set the time in your timezone ({userTimezone})
 										</FormDescription>
 										<FormMessage />
 									</FormItem>

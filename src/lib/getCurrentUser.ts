@@ -7,6 +7,7 @@ export interface User {
    picture: string;
    phoneNumber?: string;
    receiveLeadSmsNotifications: boolean;
+   timezone: string;
    activeSubscriptionId: string | null;
    lastLoginAt: string;
    emailVerifiedAt: string;

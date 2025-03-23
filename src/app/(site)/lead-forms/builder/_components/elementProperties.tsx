@@ -225,6 +225,10 @@ export function ElementProperties({
 									<SelectItem value="60">1 hour</SelectItem>
 								</SelectContent>
 							</Select>
+							<p className="text-xs text-muted-foreground mt-1">
+								All times and scheduling will use your timezone setting from
+								your account settings.
+							</p>
 						</div>
 
 						<div className="space-y-2">
