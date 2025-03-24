@@ -1,15 +1,13 @@
 "use client";
 
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useApiMutation, useApiQuery } from "@/hooks/useApi";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { CopyIcon, LinkIcon, RefreshCw, KeyRound, Clock } from "lucide-react";
+import { CopyIcon, RefreshCw, KeyRound, Clock, Shield } from "lucide-react";
 import { Response } from "@/interfaces/response";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 interface SignInLinkSettingsProps {
 	hideTitle?: boolean;
@@ -25,8 +23,9 @@ export default function SignInLinkSettings({
 
 	const { data: signInLinkData, refetch: refetchSignInLink } = useApiQuery<
 		Response<{
-			expiresAt: string;
+			expiresAt: string | null;
 			hasActiveLink: boolean;
+			isPermanent: boolean;
 			signinLink: string;
 		}>
 	>(["signInLink"], "/auth/active-signin-link");
@@ -38,7 +37,23 @@ export default function SignInLinkSettings({
 			refetchSignInLink();
 			toast({
 				title: "Sign-in Link Generated",
-				description: "Your new sign-in link has been generated successfully.",
+				description:
+					"Your permanent sign-in link has been generated successfully.",
+			});
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
+
+	const { mutate: deactivateLink, isPending: isDeactivating } = useApiMutation<
+		Response<{ message: string }>
+	>("/auth/deactivate-signin-link", "POST", {
+		onSuccess: (data) => {
+			refetchSignInLink();
+			toast({
+				title: "Sign-in Link Deactivated",
+				description: "Your sign-in link has been deactivated successfully.",
 			});
 		},
 		onError: (error) => {
@@ -57,6 +72,10 @@ export default function SignInLinkSettings({
 
 	const handleGenerate = () => {
 		generateLink({ params: {}, body: {} });
+	};
+
+	const handleDeactivate = () => {
+		deactivateLink({ params: {}, body: {} });
 	};
 
 	// Format expiration date
@@ -91,8 +110,8 @@ export default function SignInLinkSettings({
 
 			{!hideDescription && (
 				<p className="text-sm text-muted-foreground">
-					Generate a temporary link that allows you to sign in without a
-					password.
+					Generate a permanent link that allows you to sign in without a
+					password. You can deactivate it at any time.
 				</p>
 			)}
 
@@ -115,28 +134,53 @@ export default function SignInLinkSettings({
 							</Button>
 						</div>
 
-						<div className="flex items-center gap-2 text-sm text-muted-foreground">
-							<Clock className="h-4 w-4" />
-							<span>{getTimeRemaining(signInLinkData.data.expiresAt)}</span>
-						</div>
+						{signInLinkData.data.isPermanent ? (
+							<div className="flex items-center gap-2 text-sm text-muted-foreground">
+								<Shield className="h-4 w-4" />
+								<span>Permanent sign-in link</span>
+							</div>
+						) : (
+							<div className="flex items-center gap-2 text-sm text-muted-foreground">
+								<Clock className="h-4 w-4" />
+								<span>{getTimeRemaining(signInLinkData.data.expiresAt!)}</span>
+							</div>
+						)}
 					</div>
 
 					<div className="flex items-center justify-between">
 						<div className="flex items-center gap-2">
-							<Badge variant="outline" className="text-xs">
-								Expires: {formatExpirationDate(signInLinkData.data.expiresAt)}
-							</Badge>
+							{signInLinkData.data.isPermanent ? (
+								<Badge variant="outline" className="text-xs">
+									Permanent
+								</Badge>
+							) : (
+								<Badge variant="outline" className="text-xs">
+									Expires:{" "}
+									{formatExpirationDate(signInLinkData.data.expiresAt!)}
+								</Badge>
+							)}
 						</div>
-						<Button
-							variant="outline"
-							size="sm"
-							onClick={handleGenerate}
-							loading={isPending}
-							className="flex items-center gap-1"
-						>
-							<RefreshCw className="h-3 w-3" />
-							Regenerate
-						</Button>
+						<div className="flex gap-2">
+							<Button
+								variant="outline"
+								size="sm"
+								onClick={handleDeactivate}
+								loading={isDeactivating}
+								className="flex items-center gap-1 text-destructive hover:text-destructive"
+							>
+								Deactivate
+							</Button>
+							<Button
+								variant="outline"
+								size="sm"
+								onClick={handleGenerate}
+								loading={isPending}
+								className="flex items-center gap-1"
+							>
+								<RefreshCw className="h-3 w-3" />
+								Regenerate
+							</Button>
+						</div>
 					</div>
 				</div>
 			) : (
@@ -147,7 +191,7 @@ export default function SignInLinkSettings({
 							<div>
 								<h4 className="font-medium text-sm">No Active Sign-in Link</h4>
 								<p className="text-sm text-muted-foreground mt-1">
-									Create a secure link to quickly access your account
+									Create a secure permanent link to quickly access your account
 								</p>
 							</div>
 						</div>
