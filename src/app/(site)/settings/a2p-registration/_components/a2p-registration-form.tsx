@@ -1069,15 +1069,20 @@ export default function A2PRegistrationForm() {
 						<Card className="p-6">
 							<div className="text-center space-y-4">
 								<h3 className="text-xl font-semibold">
-									Brand Registration Not Approved
+									Brand Registration In Progress
 								</h3>
 								<div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 max-w-md mx-auto">
 									<p className="text-yellow-700 text-sm">
-										Your brand registration must be approved before you can
+										Your brand registration is being processed. This typically
+										takes 1-3 business days. Once approved, you will be able to
 										proceed to campaign registration.
 									</p>
 								</div>
-								<Button variant="outline" onClick={handleBack}>
+								<Button
+									variant="outline"
+									onClick={handleBack}
+									className="mx-auto"
+								>
 									Back to Brand Registration
 								</Button>
 							</div>
