@@ -315,10 +315,32 @@ export function CustomerDetailsForm({
 											Business Registration Number
 										</FormLabel>
 										<FormControl>
-											<Input placeholder="12-3456789" {...field} />
+											<Input
+												placeholder="XX-XXXXXXX"
+												{...field}
+												onChange={(e) => {
+													// Allow only numbers and one hyphen
+													const value = e.target.value;
+													// Format as XX-XXXXXXX if user is typing numbers
+													if (value.length > 0 && /^[0-9-]*$/.test(value)) {
+														// Only allow one hyphen at position 2
+														if (value.length === 2 && !value.includes("-")) {
+															field.onChange(value + "-");
+														} else if (value.length <= 10) {
+															// Max length with hyphen is 10
+															field.onChange(value);
+														}
+													} else if (value === "") {
+														field.onChange("");
+													}
+												}}
+											/>
 										</FormControl>
 										<FormDescription>
-											Enter the EIN / Tax ID as it appears in the EIN listing
+											Enter the EIN / Tax ID exactly as it appears in the EIN
+											listing, including the hyphen (XX-XXXXXXX format). This
+											must match the legal business name registered with the
+											IRS.
 										</FormDescription>
 										<FormMessage />
 									</FormItem>

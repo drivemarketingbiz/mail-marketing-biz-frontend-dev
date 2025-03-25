@@ -17,8 +17,12 @@ export const customerProfileSchema = z.object({
    ]),
    businessType: z.string().min(1, "Business type is required"),
    registrationIdType: z.string().min(1, "Registration ID type is required"),
-   // Make registration number conditionally required
-   registrationNumber: z.string().optional(),
+   // Make registration number conditionally required with proper format validation
+   registrationNumber: z.string()
+      .refine(val => !val || /^\d{2}-\d{7}$/.test(val), {
+         message: "EIN must be in the format XX-XXXXXXX (e.g., 12-3456789)"
+      })
+      .optional(),
    businessIndustry: z.string().min(1, "Business industry is required"),
    website: z.string().url("Please enter a valid URL").min(1, "Website is required"),
    businessRegions: z.array(z.string()).min(1, "At least one business region is required"),
