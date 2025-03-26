@@ -130,8 +130,10 @@ export default function A2PRegistrationForm() {
 	// Check brand registration status when the brand registration step is active
 	useEffect(() => {
 		if (
-			currentStep === 5 &&
-			registrationData?.data?.isBrandRegistrationCompleted
+			(currentStep === 5 &&
+				registrationData?.data?.isBrandRegistrationCompleted) ||
+			(currentStep === 6 &&
+				registrationData?.data?.brandRegistrationStatus !== "approved")
 		) {
 			// Initial status check when the component loads or when the step becomes active
 			checkBrandRegistrationStatus({ params: undefined, body: undefined });
@@ -155,6 +157,34 @@ export default function A2PRegistrationForm() {
 		currentStep,
 		registrationData?.data?.isBrandRegistrationCompleted,
 		registrationData?.data?.brandRegistrationStatus,
+	]);
+
+	// Check campaign registration status when the campaign status step is active
+	useEffect(() => {
+		if (
+			currentStep === 7 &&
+			registrationData?.data?.isCampaignRegistrationCompleted &&
+			registrationData?.data?.campaignRegistrationStatus === "pending"
+		) {
+			// Initial status check when the component loads or when the step becomes active
+			checkCampaignRegistrationStatus({ params: undefined, body: undefined });
+
+			console.log("Setting up polling for campaign registration status");
+			// Check status every 30 seconds
+			const intervalId = setInterval(() => {
+				checkCampaignRegistrationStatus({ params: undefined, body: undefined });
+			}, 30000);
+
+			// Clear interval on component unmount or step change
+			return () => {
+				console.log("Clearing campaign registration status polling interval");
+				clearInterval(intervalId);
+			};
+		}
+	}, [
+		currentStep,
+		registrationData?.data?.isCampaignRegistrationCompleted,
+		registrationData?.data?.campaignRegistrationStatus,
 	]);
 
 	// Save profile needs mutation
@@ -903,12 +933,15 @@ export default function A2PRegistrationForm() {
 							? "text-yellow-600"
 							: "text-muted-foreground";
 
+					const statusTitle =
+						status === "failed"
+							? "Brand Registration Failed"
+							: "Brand Registration In Progress";
+
 					return (
 						<Card className="p-6">
 							<div className="text-center space-y-4">
-								<h3 className="text-xl font-semibold">
-									Brand Registration Status
-								</h3>
+								<h3 className="text-xl font-semibold">{statusTitle}</h3>
 								<div className="flex flex-col items-center justify-center space-y-4 py-4">
 									<div
 										className={`text-lg font-medium ${statusColor} capitalize flex items-center gap-2`}
@@ -967,7 +1000,7 @@ export default function A2PRegistrationForm() {
 												/>
 											</svg>
 										)}
-										{status}
+										Status: {status}
 									</div>
 									{status === "failed" &&
 										registrationData.data.brandRegistrationError && (
@@ -978,18 +1011,11 @@ export default function A2PRegistrationForm() {
 											</div>
 										)}
 									{status === "pending" && (
-										<div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 max-w-md">
+										<div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 max-w-md mx-auto">
 											<p className="text-yellow-700 text-sm">
-												Your brand registration is being processed. This
-												typically takes 1-3 business days.
-											</p>
-										</div>
-									)}
-									{status === "approved" && (
-										<div className="bg-green-50 border border-green-200 rounded-md p-4 max-w-md">
-											<p className="text-green-700 text-sm">
-												Your brand has been approved! You can now proceed to
-												campaign registration.
+												Your brand registration is being processed. This takes
+												1-3 business days. Once approved, you will be able to
+												proceed to campaign registration.
 											</p>
 										</div>
 									)}
@@ -1012,31 +1038,31 @@ export default function A2PRegistrationForm() {
 										</Button>
 									)}
 
-									{status === "approved" && (
-										<Button
-											onClick={() => setCurrentStep(6)}
-											className="min-w-[200px] bg-green-600 hover:bg-green-700"
-										>
-											Continue to Campaign Registration
-										</Button>
-									)}
-
 									{status === "failed" && (
 										<Button
 											variant="destructive"
 											onClick={() => {
-												// Reset brand registration status
+												// Reset brand registration status and go back to brand registration step
 												setFormData((prev) => ({
 													...prev,
 													brandRegistration: undefined,
 												}));
+												setCurrentStep(5);
 												refetchRegistrationData();
 											}}
 											className="min-w-[150px]"
 										>
-											Try Again
+											Fix and Resubmit
 										</Button>
 									)}
+
+									<Button
+										variant="outline"
+										onClick={handleBack}
+										className="min-w-[100px]"
+									>
+										Back
+									</Button>
 								</div>
 							</div>
 						</Card>
@@ -1065,26 +1091,143 @@ export default function A2PRegistrationForm() {
 
 				// Check if brand registration is approved
 				if (registrationData?.data?.brandRegistrationStatus !== "approved") {
+					const status =
+						registrationData?.data?.brandRegistrationStatus || "pending";
+					const statusColor =
+						status === "failed" ? "text-red-600" : "text-yellow-600";
+
+					const statusTitle =
+						status === "failed"
+							? "Brand Registration Failed"
+							: "Brand Registration In Progress";
+
 					return (
 						<Card className="p-6">
 							<div className="text-center space-y-4">
-								<h3 className="text-xl font-semibold">
-									Brand Registration In Progress
-								</h3>
-								<div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 max-w-md mx-auto">
-									<p className="text-yellow-700 text-sm">
-										Your brand registration is being processed. This typically
-										takes 1-3 business days. Once approved, you will be able to
-										proceed to campaign registration.
-									</p>
+								<h3 className="text-xl font-semibold">{statusTitle}</h3>
+								<div className="flex flex-col items-center justify-center space-y-4 py-4">
+									<div
+										className={`text-lg font-medium ${statusColor} capitalize flex items-center gap-2`}
+									>
+										{status === "pending" && (
+											<svg
+												className="animate-spin h-5 w-5"
+												xmlns="http://www.w3.org/2000/svg"
+												fill="none"
+												viewBox="0 0 24 24"
+											>
+												<circle
+													className="opacity-25"
+													cx="12"
+													cy="12"
+													r="10"
+													stroke="currentColor"
+													strokeWidth="4"
+												></circle>
+												<path
+													className="opacity-75"
+													fill="currentColor"
+													d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+												></path>
+											</svg>
+										)}
+										{status === "approved" && (
+											<svg
+												className="h-5 w-5"
+												xmlns="http://www.w3.org/2000/svg"
+												fill="none"
+												viewBox="0 0 24 24"
+												stroke="currentColor"
+											>
+												<path
+													strokeLinecap="round"
+													strokeLinejoin="round"
+													strokeWidth={2}
+													d="M5 13l4 4L19 7"
+												/>
+											</svg>
+										)}
+										{status === "failed" && (
+											<svg
+												className="h-5 w-5"
+												xmlns="http://www.w3.org/2000/svg"
+												fill="none"
+												viewBox="0 0 24 24"
+												stroke="currentColor"
+											>
+												<path
+													strokeLinecap="round"
+													strokeLinejoin="round"
+													strokeWidth={2}
+													d="M6 18L18 6M6 6l12 12"
+												/>
+											</svg>
+										)}
+										Status: {status}
+									</div>
+
+									{status === "failed" &&
+										registrationData.data.brandRegistrationError && (
+											<div className="bg-red-50 border border-red-200 rounded-md p-4 max-w-md">
+												<p className="text-red-600 text-sm font-medium">
+													{registrationData.data.brandRegistrationError}
+												</p>
+											</div>
+										)}
+									{status === "pending" && (
+										<div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 max-w-md mx-auto">
+											<p className="text-yellow-700 text-sm">
+												Your brand registration is being processed. This takes
+												1-3 business days. Once approved, you will be able to
+												proceed to campaign registration.
+											</p>
+										</div>
+									)}
 								</div>
-								<Button
-									variant="outline"
-									onClick={handleBack}
-									className="mx-auto"
-								>
-									Back to Brand Registration
-								</Button>
+
+								<div className="flex justify-center space-x-4 pt-2">
+									{status === "pending" && (
+										<Button
+											variant="outline"
+											onClick={() =>
+												checkBrandRegistrationStatus({
+													params: undefined,
+													body: undefined,
+												})
+											}
+											disabled={isCheckingBrandStatus}
+											className="min-w-[150px]"
+										>
+											{isCheckingBrandStatus ? "Checking..." : "Check Status"}
+										</Button>
+									)}
+
+									{status === "failed" && (
+										<Button
+											variant="destructive"
+											onClick={() => {
+												// Reset brand registration status and go back to brand registration step
+												setFormData((prev) => ({
+													...prev,
+													brandRegistration: undefined,
+												}));
+												setCurrentStep(5);
+												refetchRegistrationData();
+											}}
+											className="min-w-[150px]"
+										>
+											Fix and Resubmit
+										</Button>
+									)}
+
+									<Button
+										variant="outline"
+										onClick={handleBack}
+										className="min-w-[100px]"
+									>
+										Back
+									</Button>
+								</div>
 							</div>
 						</Card>
 					);
@@ -1185,7 +1328,7 @@ export default function A2PRegistrationForm() {
 										<div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 max-w-md">
 											<p className="text-yellow-700 text-sm">
 												Your campaign registration is being processed. This
-												typically takes 1-3 business days.
+												takes 1-3 business days.
 											</p>
 										</div>
 									)}
