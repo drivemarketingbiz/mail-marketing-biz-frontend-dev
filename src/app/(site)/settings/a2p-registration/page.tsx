@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import A2PRegistrationForm from "./_components/a2p-registration-form";
+import A2PRegistrationForm from "./_components/a2pRegistrationForm";
 import PageHeader from "@/components/pageheader";
 
 export const metadata: Metadata = {
