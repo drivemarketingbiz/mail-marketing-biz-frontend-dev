@@ -1041,21 +1041,42 @@ export default function A2PRegistrationForm() {
 									)}
 
 									{status === "failed" && (
-										<Button
-											variant="destructive"
-											onClick={() => {
-												// Reset brand registration status and go back to brand registration step
-												setFormData((prev) => ({
-													...prev,
-													brandRegistration: undefined,
-												}));
-												setCurrentStep(5);
-												refetchRegistrationData();
-											}}
-											className="min-w-[150px]"
-										>
-											Fix and Resubmit
-										</Button>
+										<>
+											{formData.brandRegistration &&
+											typeof formData.brandRegistration === "object" &&
+											formData.brandRegistration.companyType ? (
+												<Button
+													variant="default"
+													onClick={() =>
+														handleBrandRegistrationSubmit(
+															formData.brandRegistration!
+														)
+													}
+													className="min-w-[150px]"
+													disabled={isSavingBrandRegistration}
+												>
+													{isSavingBrandRegistration
+														? "Submitting..."
+														: "Resubmit"}
+												</Button>
+											) : (
+												<Button
+													variant="destructive"
+													onClick={() => {
+														// Reset campaign registration status and go back to campaign registration form
+														setFormData((prev) => ({
+															...prev,
+															campaignRegistration: undefined,
+														}));
+														setCurrentStep(6);
+														refetchRegistrationData();
+													}}
+													className="min-w-[150px]"
+												>
+													Try Again
+												</Button>
+											)}
+										</>
 									)}
 
 									<Button
@@ -1205,21 +1226,42 @@ export default function A2PRegistrationForm() {
 									)}
 
 									{status === "failed" && (
-										<Button
-											variant="destructive"
-											onClick={() => {
-												// Reset brand registration status and go back to brand registration step
-												setFormData((prev) => ({
-													...prev,
-													brandRegistration: undefined,
-												}));
-												setCurrentStep(5);
-												refetchRegistrationData();
-											}}
-											className="min-w-[150px]"
-										>
-											Fix and Resubmit
-										</Button>
+										<>
+											{formData.campaignRegistration &&
+											typeof formData.campaignRegistration === "object" &&
+											formData.campaignRegistration.campaignUseCase ? (
+												<Button
+													variant="default"
+													onClick={() =>
+														handleCampaignRegistrationSubmit(
+															formData.campaignRegistration!
+														)
+													}
+													className="min-w-[150px]"
+													disabled={isSavingCampaignRegistration}
+												>
+													{isSavingCampaignRegistration
+														? "Submitting..."
+														: "Resubmit"}
+												</Button>
+											) : (
+												<Button
+													variant="destructive"
+													onClick={() => {
+														// Reset campaign registration status and go back to campaign registration form
+														setFormData((prev) => ({
+															...prev,
+															campaignRegistration: undefined,
+														}));
+														setCurrentStep(6);
+														refetchRegistrationData();
+													}}
+													className="min-w-[150px]"
+												>
+													Try Again
+												</Button>
+											)}
+										</>
 									)}
 
 									<Button
@@ -1375,20 +1417,42 @@ export default function A2PRegistrationForm() {
 									)}
 
 									{campaignStatus === "failed" && (
-										<Button
-											variant="destructive"
-											onClick={() => {
-												// Reset campaign registration status
-												setFormData((prev) => ({
-													...prev,
-													campaignRegistration: undefined,
-												}));
-												refetchRegistrationData();
-											}}
-											className="min-w-[150px]"
-										>
-											Try Again
-										</Button>
+										<>
+											{formData.campaignRegistration &&
+											typeof formData.campaignRegistration === "object" &&
+											formData.campaignRegistration.campaignUseCase ? (
+												<Button
+													variant="default"
+													onClick={() =>
+														handleCampaignRegistrationSubmit(
+															formData.campaignRegistration!
+														)
+													}
+													className="min-w-[150px]"
+													disabled={isSavingCampaignRegistration}
+												>
+													{isSavingCampaignRegistration
+														? "Submitting..."
+														: "Resubmit"}
+												</Button>
+											) : (
+												<Button
+													variant="destructive"
+													onClick={() => {
+														// Reset campaign registration status and go back to campaign registration form
+														setFormData((prev) => ({
+															...prev,
+															campaignRegistration: undefined,
+														}));
+														setCurrentStep(6);
+														refetchRegistrationData();
+													}}
+													className="min-w-[150px]"
+												>
+													Try Again
+												</Button>
+											)}
+										</>
 									)}
 								</div>
 							</div>
