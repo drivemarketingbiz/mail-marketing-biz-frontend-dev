@@ -444,7 +444,7 @@ export default function A2PRegistrationForm() {
 	} = useApiMutation<
 		Response<A2PRegistrationResponse>,
 		BrandRegistrationFormValues,
-		void
+		{ update?: boolean }
 	>(BRAND_REGISTRATION_API, "POST", {
 		onSuccess: (response) => {
 			console.log("Brand registration saved:", response);
@@ -562,7 +562,7 @@ export default function A2PRegistrationForm() {
 	} = useApiMutation<
 		Response<A2PRegistrationResponse>,
 		CampaignRegistrationFormValues,
-		void
+		{ update?: boolean }
 	>(CAMPAIGN_REGISTRATION_API, "POST", {
 		onSuccess: (response) => {
 			console.log("Campaign registration saved:", response);
@@ -765,8 +765,9 @@ export default function A2PRegistrationForm() {
 	};
 
 	const handleBrandRegistrationSubmit = (data: BrandRegistrationFormValues) => {
+		const isUpdate = registrationData?.data?.isBrandRegistrationCompleted;
 		saveBrandRegistration({
-			params: undefined,
+			params: isUpdate ? { update: true } : {},
 			body: data,
 		});
 	};
@@ -774,8 +775,9 @@ export default function A2PRegistrationForm() {
 	const handleCampaignRegistrationSubmit = (
 		data: CampaignRegistrationFormValues
 	) => {
+		const isUpdate = registrationData?.data?.isCampaignRegistrationCompleted;
 		saveCampaignRegistration({
-			params: undefined,
+			params: isUpdate ? { update: true } : {},
 			body: data,
 		});
 	};
