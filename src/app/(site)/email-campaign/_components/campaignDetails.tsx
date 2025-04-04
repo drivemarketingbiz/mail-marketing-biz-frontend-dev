@@ -13,6 +13,7 @@ import { Email } from "@/interfaces/email";
 import { MdOutlineCampaign } from "react-icons/md";
 import { UseFormReturn } from "react-hook-form";
 import { z } from "zod";
+import Link from "next/link";
 
 interface CampaignDetailsProps {
 	form: UseFormReturn<any>;
@@ -147,7 +148,10 @@ export function CampaignDetails({
 										<div className="text-center p-4 border rounded-md">
 											<p className="text-muted-foreground">
 												No verified email connections found. Please connect and
-												verify your email domain first.
+												verify your email domain first.{" "}
+												<Link href="/connect-email" className="text-blue-500">
+													Connect Email
+												</Link>
 											</p>
 										</div>
 									)}

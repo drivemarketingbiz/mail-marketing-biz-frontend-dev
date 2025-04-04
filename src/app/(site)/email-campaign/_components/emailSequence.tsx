@@ -264,16 +264,61 @@ export function EmailSequence({
 															</FormLabel>
 														</div>
 														<FormControl>
-															<Input
-																placeholder="Enter a compelling subject line"
-																{...field}
-																onChange={(e) => {
-																	field.onChange(e);
-																	const newSteps = [...emailSteps];
-																	newSteps[index].subject = e.target.value;
-																	setEmailSteps(newSteps);
-																}}
-															/>
+															<div className="relative flex items-center w-full">
+																<Input
+																	placeholder="Enter a compelling subject line"
+																	{...field}
+																	className="pr-[120px]"
+																	onChange={(e) => {
+																		field.onChange(e);
+																		const newSteps = [...emailSteps];
+																		newSteps[index].subject = e.target.value;
+																		setEmailSteps(newSteps);
+																	}}
+																/>
+																<div className="absolute right-2">
+																	<VariableSelector
+																		onSelectVariable={(variable) => {
+																			// Get current cursor position or end of input
+																			const input = document.querySelector(
+																				`input[name="steps.${index}.subject"]`
+																			) as HTMLInputElement;
+
+																			if (input) {
+																				const start =
+																					input.selectionStart ||
+																					input.value.length;
+																				const end =
+																					input.selectionEnd ||
+																					input.value.length;
+
+																				// Insert variable at cursor position
+																				const newValue =
+																					input.value.substring(0, start) +
+																					variable +
+																					input.value.substring(end);
+
+																				// Update field value
+																				field.onChange(newValue);
+
+																				// Update emailSteps state
+																				const newSteps = [...emailSteps];
+																				newSteps[index].subject = newValue;
+																				setEmailSteps(newSteps);
+
+																				// Set cursor position after variable
+																				setTimeout(() => {
+																					input.focus();
+																					input.setSelectionRange(
+																						start + variable.length,
+																						start + variable.length
+																					);
+																				}, 0);
+																			}
+																		}}
+																	/>
+																</div>
+															</div>
 														</FormControl>
 														<FormMessage />
 													</FormItem>

@@ -373,7 +373,10 @@ export function CampaignForm({
 
 	// API queries
 	const { data: emailConnections, isFetching: isLoadingEmailConnections } =
-		useApiQuery<Response<Email[]>>(["email-connections"], "/email-connections");
+		useApiQuery<Response<Email[]>>(
+			["email-connections-true"],
+			"/email-connections?status=true"
+		);
 
 	const { data: contactLists, isFetching: isLoadingContactLists } = useApiQuery<
 		Response<ContactList[]>
@@ -689,7 +692,8 @@ export function CampaignForm({
 												</svg>
 											</div>
 											<p className="text-sm">
-												Personalize your subject lines for better open rates
+												Personalize your subject lines with variables for better
+												open rates
 											</p>
 										</div>
 										<div className="flex items-start gap-3">
