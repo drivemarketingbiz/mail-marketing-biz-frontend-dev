@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
+	Form,
 	FormControl,
 	FormField,
 	FormItem,
@@ -9,13 +10,13 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Editor } from "@/components/editor";
+import { Editor, EditorRef } from "@/components/editor";
 import { VariableSelector } from "@/components/variable-selector";
 import { EmailPreviewDialog } from "@/components/email-preview-dialog";
 import { SmsMessages } from "./smsMessages";
 import { UseFormReturn } from "react-hook-form";
 import { PlusIcon, X, EyeIcon, Clock, Mail, ArrowDown } from "lucide-react";
-import { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { cn } from "@/lib/utils";
 
@@ -63,6 +64,16 @@ export function EmailSequence({
 	twilioConfigured,
 }: EmailSequenceProps) {
 	const [previewStep, setPreviewStep] = useState<number | null>(null);
+	const editorRefs = useRef<Map<number, React.RefObject<EditorRef>>>(new Map());
+
+	// Initialize refs for each step
+	useEffect(() => {
+		emailSteps.forEach((_, index) => {
+			if (!editorRefs.current.has(index)) {
+				editorRefs.current.set(index, React.createRef<EditorRef>());
+			}
+		});
+	}, [emailSteps.length]);
 
 	const addStep = () => {
 		const newStep = {
@@ -337,69 +348,12 @@ export function EmailSequence({
 															<div className="flex items-center gap-2">
 																<VariableSelector
 																	onSelectVariable={(variable) => {
-																		const editor = document.querySelector(
-																			`[data-editor-id="step-${index}"]`
-																		) as HTMLDivElement;
-
-																		if (editor) {
-																			// Focus the editor first
-																			editor.focus();
-
-																			const selection = window.getSelection();
-																			const range = selection?.getRangeAt(0);
-
-																			if (range) {
-																				const span =
-																					document.createElement("span");
-																				span.className = "variable-tag";
-																				span.contentEditable = "false";
-																				span.style.display = "inline-flex";
-																				span.style.alignItems = "center";
-																				span.style.gap = "0.25rem";
-																				span.style.backgroundColor =
-																					"rgba(59, 130, 246, 0.1)";
-																				span.style.borderRadius = "4px";
-																				span.style.padding = "0 4px";
-
-																				// Add a visual indicator that this is a variable
-																				const varIcon =
-																					document.createElement("span");
-																				varIcon.innerHTML = "⚡";
-																				varIcon.style.fontSize = "0.75rem";
-																				varIcon.style.color = "#3b82f6";
-
-																				span.appendChild(varIcon);
-
-																				const varText =
-																					document.createElement("span");
-																				varText.innerText = variable;
-																				span.appendChild(varText);
-
-																				// Insert the variable
-																				range.deleteContents();
-																				range.insertNode(span);
-
-																				// Move cursor after the inserted variable
-																				range.setStartAfter(span);
-																				range.setEndAfter(span);
-																				selection?.removeAllRanges();
-																				selection?.addRange(range);
-
-																				// Trigger change event
-																				const event = new Event("input", {
-																					bubbles: true,
-																					cancelable: true,
-																				});
-																				editor.dispatchEvent(event);
-
-																				// Update the form value
-																				field.onChange(editor.innerHTML);
-
-																				// Update the emailSteps state
-																				const newSteps = [...emailSteps];
-																				newSteps[index].body = editor.innerHTML;
-																				setEmailSteps(newSteps);
-																			}
+																		const editorRef =
+																			editorRefs.current.get(index);
+																		if (editorRef?.current) {
+																			editorRef.current.insertVariable(
+																				variable
+																			);
 																		}
 																	}}
 																/>
@@ -408,6 +362,7 @@ export function EmailSequence({
 														<FormControl>
 															<div className="border rounded-lg overflow-hidden">
 																<Editor
+																	ref={editorRefs.current.get(index)}
 																	data-editor-id={`step-${index}`}
 																	value={field.value}
 																	onChange={(value) => {

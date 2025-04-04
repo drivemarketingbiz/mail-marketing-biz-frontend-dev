@@ -546,9 +546,6 @@ export function CampaignForm({
 		}
 	};
 
-	// log form errors
-	console.log(form.formState.errors);
-
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6">
 			<Separator className="w-full" />
