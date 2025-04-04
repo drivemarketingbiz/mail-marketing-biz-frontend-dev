@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useApiMutation } from "@/hooks/useApi";
 import { Contact } from "@/interfaces/contact";
 import { useToast } from "@/components/ui/use-toast";
@@ -16,9 +16,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { LinkButton } from "@/components/link-button";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 interface SmsDialogProps {
 	isOpen: boolean;
@@ -35,6 +37,7 @@ export default function SmsDialog({
 	const [smsError, setSmsError] = useState<string | null>(null);
 	const { toast } = useToast();
 	const router = useRouter();
+	const textareaRef = useRef<HTMLTextAreaElement>(null);
 
 	const { mutate: sendSms, isPending: isSendingSms } = useApiMutation<
 		{
@@ -148,6 +151,31 @@ export default function SmsDialog({
 		onClose();
 	};
 
+	const handleInsertLink = (url: string) => {
+		if (textareaRef.current) {
+			const start = textareaRef.current.selectionStart;
+			const end = textareaRef.current.selectionEnd;
+			const newMessage =
+				smsMessage.substring(0, start) + url + smsMessage.substring(end);
+
+			setSmsMessage(newMessage);
+
+			// Set focus and cursor position after the URL
+			setTimeout(() => {
+				if (textareaRef.current) {
+					textareaRef.current.focus();
+					const newPosition = start + url.length;
+					textareaRef.current.setSelectionRange(newPosition, newPosition);
+				}
+			}, 0);
+		}
+	};
+
+	const messageLength = smsMessage.length;
+	const isNearLimit = messageLength > 140;
+	const isOverLimit = messageLength > 160;
+	const segmentCount = Math.ceil(messageLength / 160) || 1;
+
 	return (
 		<Dialog open={isOpen} onOpenChange={handleClose}>
 			<DialogContent className="max-w-md">
@@ -200,17 +228,37 @@ export default function SmsDialog({
 						</div>
 					)}
 					<div className="grid grid-cols-1 gap-2">
-						<label htmlFor="sms-message" className="text-sm font-medium">
-							Message
-						</label>
+						<div className="flex justify-between items-center">
+							<label htmlFor="sms-message" className="text-sm font-medium">
+								Message
+							</label>
+							<div className="flex items-center gap-2">
+								<LinkButton onInsertLink={handleInsertLink} />
+								<span
+									className={cn(
+										"text-xs font-medium",
+										isNearLimit && !isOverLimit && "text-amber-500",
+										isOverLimit && "text-red-500"
+									)}
+								>
+									{messageLength}/160{" "}
+									{segmentCount > 1 ? `(${segmentCount} segments)` : ""}
+								</span>
+							</div>
+						</div>
 						<Textarea
 							id="sms-message"
+							ref={textareaRef}
 							placeholder="Type your message here..."
 							value={smsMessage}
 							onChange={(e) => setSmsMessage(e.target.value)}
 							className={`min-h-[150px] ${smsError ? "border-red-500" : ""}`}
 							disabled={!contact?.phoneNumber}
 						/>
+						<p className="text-xs text-muted-foreground">
+							<strong>Note:</strong> URLs in SMS typically consume 22-23
+							characters regardless of length due to carrier shortening.
+						</p>
 					</div>
 					{smsError && (
 						<div className="bg-red-50 border border-red-200 rounded-md p-3 text-red-600 text-sm">

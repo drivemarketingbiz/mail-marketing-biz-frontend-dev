@@ -9,10 +9,12 @@ import {
 } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
 import { VariableSelector } from "@/components/variable-selector";
+import { LinkButton } from "@/components/link-button";
 import { UseFormReturn } from "react-hook-form";
 import { X } from "lucide-react";
 import { v4 as uuidv4 } from "uuid";
 import { useEffect } from "react";
+import { cn } from "@/lib/utils";
 
 interface SmsMessage {
 	id: string;
@@ -103,44 +105,87 @@ export function SmsMessages({ form, index, smsEnabled }: SmsMessagesProps) {
 						<FormField
 							control={form.control}
 							name={`steps.${index}.smsMessages.${messageIndex}.body`}
-							render={({ field }) => (
-								<FormItem>
-									<div className="flex items-center justify-between w-full">
-										<div className="flex items-center gap-2">
-											<VariableSelector
-												onSelectVariable={(variable) => {
-													const textarea = document.querySelector(
-														`[data-sms-id="step-${index}-message-${messageIndex}"]`
-													) as HTMLTextAreaElement;
+							render={({ field }) => {
+								const messageLength = field.value?.length || 0;
+								const isNearLimit = messageLength > 140;
+								const isOverLimit = messageLength > 160;
 
-													if (textarea) {
-														const start = textarea.selectionStart;
-														const end = textarea.selectionEnd;
-														const newValue =
-															textarea.value.substring(0, start) +
-															variable +
-															textarea.value.substring(end);
-														field.onChange(newValue);
-													}
-												}}
-											/>
+								return (
+									<FormItem>
+										<div className="flex items-center justify-between w-full">
+											<div className="flex items-center gap-2">
+												<VariableSelector
+													onSelectVariable={(variable) => {
+														const textarea = document.querySelector(
+															`[data-sms-id="step-${index}-message-${messageIndex}"]`
+														) as HTMLTextAreaElement;
+
+														if (textarea) {
+															const start = textarea.selectionStart;
+															const end = textarea.selectionEnd;
+															const newValue =
+																textarea.value.substring(0, start) +
+																variable +
+																textarea.value.substring(end);
+															field.onChange(newValue);
+														}
+													}}
+												/>
+												<LinkButton
+													onInsertLink={(url) => {
+														const textarea = document.querySelector(
+															`[data-sms-id="step-${index}-message-${messageIndex}"]`
+														) as HTMLTextAreaElement;
+
+														if (textarea) {
+															const start = textarea.selectionStart;
+															const end = textarea.selectionEnd;
+															const newValue =
+																textarea.value.substring(0, start) +
+																url +
+																textarea.value.substring(end);
+															field.onChange(newValue);
+
+															// Set focus and cursor position after insertion
+															setTimeout(() => {
+																textarea.focus();
+																const newPosition = start + url.length;
+																textarea.setSelectionRange(
+																	newPosition,
+																	newPosition
+																);
+															}, 0);
+														}
+													}}
+												/>
+											</div>
+											<FormDescription
+												className={cn(
+													"m-0 font-medium",
+													isNearLimit && !isOverLimit && "text-amber-500",
+													isOverLimit && "text-red-500"
+												)}
+											>
+												{messageLength}/160 characters
+											</FormDescription>
 										</div>
-									</div>
-									<FormControl>
-										<Textarea
-											data-sms-id={`step-${index}-message-${messageIndex}`}
-											placeholder="Enter SMS message"
-											className="h-24"
-											maxLength={160}
-											{...field}
-										/>
-									</FormControl>
-									<FormDescription>
-										{field.value?.length || 0}/160 characters
-									</FormDescription>
-									<FormMessage />
-								</FormItem>
-							)}
+										<FormControl>
+											<Textarea
+												data-sms-id={`step-${index}-message-${messageIndex}`}
+												placeholder="Enter SMS message"
+												className="h-24"
+												maxLength={160}
+												{...field}
+											/>
+										</FormControl>
+										<FormDescription className="text-xs">
+											<strong>Note:</strong> URLs in SMS typically consume 22-23
+											characters regardless of length due to carrier shortening.
+										</FormDescription>
+										<FormMessage />
+									</FormItem>
+								);
+							}}
 						/>
 					</div>
 				)
