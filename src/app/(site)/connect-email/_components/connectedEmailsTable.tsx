@@ -30,6 +30,9 @@ import {
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Email } from "@/interfaces/email";
+import { Loader2, CheckCircle2, XCircle } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 const columns: ColumnDef<Email>[] = [
 	{
@@ -103,6 +106,13 @@ export default function ConnectedEmailsTable({
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 	const [emailToDelete, setEmailToDelete] = useState<Email | null>(null);
+	const [reactivatingEmail, setReactivatingEmail] = useState<Email | null>(
+		null
+	);
+	const [reactivationStatus, setReactivationStatus] = useState<
+		"testing" | "success" | "error"
+	>("testing");
+	const [progressValue, setProgressValue] = useState(10);
 
 	const { mutate: deleteEmailConnection, isPending: isDeleting } =
 		useApiMutation<unknown, {}, { id: string }>(
@@ -140,6 +150,44 @@ export default function ConnectedEmailsTable({
 			}
 		);
 
+	const { mutate: reactivateConnection, isPending: isReactivating } =
+		useApiMutation<unknown, {}, { id: string }>(
+			(params) => `/email-connections/${params.id}/reactivate`,
+			"POST",
+			{
+				onSuccess: () => {
+					setReactivationStatus("success");
+					setProgressValue(100);
+
+					// Delay closing the modal to show the success state
+					setTimeout(() => {
+						setReactivatingEmail(null);
+						setReactivationStatus("testing");
+						setProgressValue(10);
+
+						toast({
+							title: "Connection reactivated",
+							description:
+								"The email connection has been successfully reactivated.",
+						});
+						refetch();
+					}, 1500);
+				},
+				onError: (error) => {
+					setReactivationStatus("error");
+					setProgressValue(100);
+
+					// Keep the error state visible a bit longer
+					setTimeout(() => {
+						setReactivatingEmail(null);
+						setReactivationStatus("testing");
+						setProgressValue(10);
+						showErrorToast(error);
+					}, 1500);
+				},
+			}
+		);
+
 	const handleDeleteConfirm = () => {
 		if (emailToDelete) {
 			deleteEmailConnection({ params: { id: emailToDelete.id }, body: {} });
@@ -148,6 +196,25 @@ export default function ConnectedEmailsTable({
 
 	const handleSetDefault = (email: Email) => {
 		setDefaultEmail({ params: { id: email.id }, body: {} });
+	};
+
+	const handleReactivate = (email: Email) => {
+		setReactivatingEmail(email);
+
+		// Simulate progress while waiting for the connection test
+		const interval = setInterval(() => {
+			setProgressValue((prev) => {
+				const increment = Math.floor(Math.random() * 15) + 5;
+				const newValue = Math.min(prev + increment, 90);
+				return newValue;
+			});
+		}, 700);
+
+		// Clean up interval when component unmounts or modal closes
+		setTimeout(() => {
+			clearInterval(interval);
+			reactivateConnection({ params: { id: email.id }, body: {} });
+		}, 1000);
 	};
 
 	return (
@@ -192,6 +259,14 @@ export default function ConnectedEmailsTable({
 													disabled={isSettingDefault}
 												>
 													Set as Default
+												</DropdownMenuItem>
+											)}
+											{!email.isActive && (
+												<DropdownMenuItem
+													onClick={() => handleReactivate(email)}
+													disabled={isReactivating}
+												>
+													Reactivate Connection
 												</DropdownMenuItem>
 											)}
 											<DropdownMenuItem
@@ -246,6 +321,72 @@ export default function ConnectedEmailsTable({
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
+
+			{/* Reactivation Modal */}
+			<Dialog
+				open={!!reactivatingEmail}
+				onOpenChange={() => {
+					if (!isReactivating && reactivationStatus !== "success") {
+						setReactivatingEmail(null);
+						setReactivationStatus("testing");
+						setProgressValue(10);
+					}
+				}}
+			>
+				<DialogContent className="sm:max-w-md">
+					<div className="space-y-6 py-4 text-center">
+						<h3 className="text-lg font-medium">
+							{reactivationStatus === "testing" && "Testing Connection"}
+							{reactivationStatus === "success" && "Connection Restored!"}
+							{reactivationStatus === "error" && "Connection Failed"}
+						</h3>
+
+						<div className="flex flex-col items-center justify-center gap-4">
+							{reactivationStatus === "testing" && (
+								<div className="relative h-24 w-24 flex items-center justify-center">
+									<div className="absolute inset-0 rounded-full border-4 border-muted animate-pulse"></div>
+									<Loader2 className="h-12 w-12 text-primary animate-spin" />
+								</div>
+							)}
+
+							{reactivationStatus === "success" && (
+								<CheckCircle2 className="h-24 w-24 text-green-500" />
+							)}
+
+							{reactivationStatus === "error" && (
+								<XCircle className="h-24 w-24 text-red-500" />
+							)}
+
+							<Progress value={progressValue} className="w-full" />
+
+							<p className="text-sm text-gray-500">
+								{reactivationStatus === "testing" &&
+									"Testing connection to " +
+										reactivatingEmail?.smtpHost +
+										"..."}
+								{reactivationStatus === "success" &&
+									"Connection to " +
+										reactivatingEmail?.smtpHost +
+										" was successful!"}
+								{reactivationStatus === "error" &&
+									"Could not validate credentials. Please update them and try again."}
+							</p>
+
+							{reactivationStatus === "testing" && (
+								<p className="text-xs text-muted-foreground">
+									Verifying SMTP settings and checking IMAP credentials...
+								</p>
+							)}
+
+							{reactivationStatus === "success" && (
+								<p className="text-xs text-muted-foreground">
+									You can now resume your paused campaigns and warmups.
+								</p>
+							)}
+						</div>
+					</div>
+				</DialogContent>
+			</Dialog>
 		</>
 	);
 }
