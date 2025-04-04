@@ -60,6 +60,15 @@ const columns: ColumnDef<Email>[] = [
 		header: "Domain",
 	},
 	{
+		accessorKey: "isActive",
+		header: "Status",
+		cell: ({ row }) => (
+			<Badge variant={row.original.isActive ? "default" : "secondary"}>
+				{row.original.isActive ? "Active" : "Inactive"}
+			</Badge>
+		),
+	},
+	{
 		accessorKey: "isDomainVerified",
 		header: "Domain Status",
 		cell: ({ row }) => (
