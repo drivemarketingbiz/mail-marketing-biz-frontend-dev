@@ -41,7 +41,27 @@ export function EmailPreviewDialog({
 		});
 	};
 
-	const processedBody = previewData.body.replace(
+	// Process the body to handle all variable formats
+	let processedBody = previewData.body;
+
+	// Handle TipTap variable format with data-id attribute
+	processedBody = processedBody.replace(
+		/<span[^>]*data-type="variable"[^>]*data-id="{{(\w+)}}"[^>]*>.*?<\/span>/g,
+		(_, variable) => {
+			return previewVariables[variable] || `{{${variable}}}`;
+		}
+	);
+
+	// Handle TipTap variable format with text content as backup
+	processedBody = processedBody.replace(
+		/<span[^>]*data-type="variable"[^>]*>⚡\s*(\w+)<\/span>/g,
+		(_, variable) => {
+			return previewVariables[variable] || `{{${variable}}}`;
+		}
+	);
+
+	// Handle old variable-tag format
+	processedBody = processedBody.replace(
 		/<span class="variable-tag"[^>]*>.*?⚡.*?{{(\w+)}}.*?<\/span>/g,
 		(_, variable) => {
 			return previewVariables[variable] || `{{${variable}}}`;

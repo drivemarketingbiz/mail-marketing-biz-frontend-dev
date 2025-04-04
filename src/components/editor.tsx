@@ -93,7 +93,7 @@ export const Editor = forwardRef<EditorRef, EditorProps>(function Editor(
 
 					// Insert variable using the Variable extension
 					tiptapEditorRef.current.commands.insertVariable({
-						id: variable,
+						id: `{{${variable}}}`, // Make sure we include the {{ }} wrapping
 						text: variable,
 					});
 

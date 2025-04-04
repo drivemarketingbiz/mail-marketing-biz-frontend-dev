@@ -268,11 +268,50 @@ export function EmailSequence({
 												name={`steps.${index}.subject`}
 												render={({ field }) => (
 													<FormItem>
-														<div className="flex items-center gap-2 mb-1.5">
-															<Mail className="h-4 w-4 text-muted-foreground" />
+														<div className="flex items-center justify-between mb-1.5 w-full">
 															<FormLabel className="!m-0">
 																Subject Line
 															</FormLabel>
+
+															<VariableSelector
+																onSelectVariable={(variable) => {
+																	// Get current cursor position or end of input
+																	const input = document.querySelector(
+																		`input[name="steps.${index}.subject"]`
+																	) as HTMLInputElement;
+
+																	if (input) {
+																		const start =
+																			input.selectionStart ||
+																			input.value.length;
+																		const end =
+																			input.selectionEnd || input.value.length;
+
+																		// Insert variable at cursor position
+																		const newValue =
+																			input.value.substring(0, start) +
+																			variable +
+																			input.value.substring(end);
+
+																		// Update field value
+																		field.onChange(newValue);
+
+																		// Update emailSteps state
+																		const newSteps = [...emailSteps];
+																		newSteps[index].subject = newValue;
+																		setEmailSteps(newSteps);
+
+																		// Set cursor position after variable
+																		setTimeout(() => {
+																			input.focus();
+																			input.setSelectionRange(
+																				start + variable.length,
+																				start + variable.length
+																			);
+																		}, 0);
+																	}
+																}}
+															/>
 														</div>
 														<FormControl>
 															<div className="relative flex items-center w-full">
@@ -287,48 +326,6 @@ export function EmailSequence({
 																		setEmailSteps(newSteps);
 																	}}
 																/>
-																<div className="absolute right-2">
-																	<VariableSelector
-																		onSelectVariable={(variable) => {
-																			// Get current cursor position or end of input
-																			const input = document.querySelector(
-																				`input[name="steps.${index}.subject"]`
-																			) as HTMLInputElement;
-
-																			if (input) {
-																				const start =
-																					input.selectionStart ||
-																					input.value.length;
-																				const end =
-																					input.selectionEnd ||
-																					input.value.length;
-
-																				// Insert variable at cursor position
-																				const newValue =
-																					input.value.substring(0, start) +
-																					variable +
-																					input.value.substring(end);
-
-																				// Update field value
-																				field.onChange(newValue);
-
-																				// Update emailSteps state
-																				const newSteps = [...emailSteps];
-																				newSteps[index].subject = newValue;
-																				setEmailSteps(newSteps);
-
-																				// Set cursor position after variable
-																				setTimeout(() => {
-																					input.focus();
-																					input.setSelectionRange(
-																						start + variable.length,
-																						start + variable.length
-																					);
-																				}, 0);
-																			}
-																		}}
-																	/>
-																</div>
 															</div>
 														</FormControl>
 														<FormMessage />
