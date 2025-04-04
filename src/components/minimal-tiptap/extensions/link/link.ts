@@ -36,6 +36,13 @@ export const Link = TiptapLink.extend({
     return {
       ...this.parent?.(),
       openOnClick: false,
+      autolink: false,
+      protocols: [],
+      defaultProtocol: "https",
+      linkOnPaste: true,
+      validate: (url) => true,
+      isAllowedUri: (url, ctx) => true,
+      shouldAutoLink: (url) => true,
       HTMLAttributes: {
         class: "link",
       },
