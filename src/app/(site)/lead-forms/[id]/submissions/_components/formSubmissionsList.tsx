@@ -158,7 +158,28 @@ export function FormSubmissionsList({
 							<TableRow>
 								<TableHead>Submission Date</TableHead>
 								{Object.keys(submissions[0]?.data.fields || {}).map((field) => (
-									<TableHead key={field}>{field}</TableHead>
+									<TableHead key={field}>
+										{(() => {
+											// Check if field is an ISO date string
+											if (
+												typeof field === "string" &&
+												field.includes("T") &&
+												field.includes("Z") &&
+												field.includes("-")
+											) {
+												try {
+													const date = new Date(field);
+													// Check if valid date
+													if (!isNaN(date.getTime())) {
+														return format(date, "MMM d, yyyy h:mm a");
+													}
+												} catch (e) {
+													// If date parsing fails, fall back to original field
+												}
+											}
+											return field;
+										})()}
+									</TableHead>
 								))}
 							</TableRow>
 						</TableHeader>
@@ -174,7 +195,32 @@ export function FormSubmissionsList({
 									{Object.keys(submissions[0]?.data.fields || {}).map(
 										(field) => (
 											<TableCell key={field}>
-												{submission.data.fields[field]?.value.toString()}
+												{(() => {
+													const fieldValue =
+														submission.data.fields[field]?.value;
+													const fieldType = submission.data.fields[field]?.type;
+
+													// Check if it's a calendar type or looks like an ISO date string
+													if (
+														fieldType === "calendar" ||
+														(typeof fieldValue === "string" &&
+															fieldValue.includes("T") &&
+															fieldValue.includes("Z"))
+													) {
+														try {
+															const date = new Date(fieldValue as string);
+															// Check if valid date
+															if (!isNaN(date.getTime())) {
+																return format(date, "MMM d, yyyy h:mm a");
+															}
+														} catch (e) {
+															// If date parsing fails, fall back to string representation
+														}
+													}
+
+													// Default case - return string representation
+													return String(fieldValue);
+												})()}
 											</TableCell>
 										)
 									)}
