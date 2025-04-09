@@ -1,8 +1,22 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { format, addMinutes, parse, isWithinInterval } from "date-fns";
+import {
+	format,
+	addMinutes,
+	parse,
+	isWithinInterval,
+	isSameDay,
+} from "date-fns";
+import { useApiQuery } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
+
+interface BlackoutDate {
+	id: string;
+	date: string;
+	description: string;
+}
 
 interface BookingCalendarProps {
 	config: {
@@ -12,6 +26,7 @@ interface BookingCalendarProps {
 			start: string;
 			end: string;
 		};
+		blackoutDates?: Date[];
 	};
 	onSelect: (date: Date) => void;
 }
@@ -19,6 +34,25 @@ interface BookingCalendarProps {
 export function BookingCalendar({ config, onSelect }: BookingCalendarProps) {
 	const [selectedDate, setSelectedDate] = useState<Date>();
 	const [selectedTime, setSelectedTime] = useState<Date>();
+	const [blackoutDates, setBlackoutDates] = useState<Date[]>(
+		config.blackoutDates || []
+	);
+
+	// Fetch blackout dates from settings
+	const { data: blackoutDatesResponse } = useApiQuery<Response<BlackoutDate[]>>(
+		["blackout-dates-public"],
+		"/settings/blackout-dates/public"
+	);
+
+	// Update blackout dates when API data is fetched
+	useEffect(() => {
+		if (blackoutDatesResponse?.data) {
+			const dates = blackoutDatesResponse.data.map(
+				(item) => new Date(item.date)
+			);
+			setBlackoutDates([...(config.blackoutDates || []), ...dates]);
+		}
+	}, [blackoutDatesResponse, config.blackoutDates]);
 
 	const getAvailableTimeSlots = (date: Date) => {
 		const slots: Date[] = [];
@@ -32,6 +66,11 @@ export function BookingCalendar({ config, onSelect }: BookingCalendarProps) {
 		}
 
 		return slots;
+	};
+
+	// Check if a date is a blackout date
+	const isBlackoutDate = (date: Date) => {
+		return blackoutDates.some((blackoutDate) => isSameDay(blackoutDate, date));
 	};
 
 	return (
@@ -50,7 +89,8 @@ export function BookingCalendar({ config, onSelect }: BookingCalendarProps) {
 						return (
 							!config.availableDays.includes(day) ||
 							date < new Date() ||
-							date > new Date(Date.now() + 1000 * 60 * 60 * 24 * 90)
+							date > new Date(Date.now() + 1000 * 60 * 60 * 24 * 90) ||
+							isBlackoutDate(date)
 						);
 					}}
 					className="h-full w-full flex"

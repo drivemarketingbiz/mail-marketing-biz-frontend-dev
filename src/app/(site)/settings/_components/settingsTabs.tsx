@@ -15,6 +15,7 @@ import GoogleCalendarSettings from "./googleCalendarSettings";
 import OutlookCalendarSettings from "./outlookCalendarSettings";
 import SignInLinkSettings from "./signInLinkSettings";
 import NotificationSettings from "./notificationSettings";
+import BlackoutDatesSettings from "./blackoutDatesSettings";
 import {
 	UserCog,
 	MessageSquare,
@@ -179,10 +180,11 @@ function SettingsTabsContent() {
 					<div className="space-y-8">
 						<div className="flex flex-col gap-4">
 							<h3 className="text-lg font-medium">Connected Integrations</h3>
-							<div className="grid grid-cols-1 gap-4">
+							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 								<GoogleCalendarSettings />
 								<OutlookCalendarSettings />
 							</div>
+							<BlackoutDatesSettings />
 						</div>
 
 						<Separator />
