@@ -400,6 +400,10 @@ export default function FormBuilder({
 											start: element.settings?.availableHours?.start ?? "09:00",
 											end: element.settings?.availableHours?.end ?? "17:00",
 										},
+										locationType:
+											(element.settings as any)?.locationType ?? "none",
+										locationValue:
+											(element.settings as any)?.locationValue ?? "",
 									},
 							  }
 							: {}),
