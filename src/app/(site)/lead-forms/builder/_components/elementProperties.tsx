@@ -1,7 +1,13 @@
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Trash2, ChevronLeft } from "lucide-react";
+import {
+	Trash2,
+	ChevronLeft,
+	AlertCircle,
+	ExternalLink,
+	Link2,
+} from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -13,6 +19,21 @@ import {
 } from "@/components/ui/select";
 import GoogleCalendarSyncButton from "./googleCalendarSyncButton";
 import OutlookCalendarSyncButton from "./outlookCalendarSyncButton";
+import { useToast } from "@/components/ui/use-toast";
+import { useApiMutation, useApiQuery } from "@/hooks/useApi";
+import { useErrorToast } from "@/hooks/useErrorToast";
+import { Response } from "@/interfaces/response";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useState, useEffect, useRef } from "react";
+
+interface GoogleMeetLinkResponse {
+	meetLink: string;
+}
+
+interface GoogleCalendarConnection {
+	isActive: boolean;
+	email: string;
+}
 
 export type ElementType = {
 	id: string;
@@ -56,6 +77,123 @@ export function ElementProperties({
 	onDelete,
 	onBack,
 }: ElementPropertiesProps) {
+	const { toast } = useToast();
+	const showErrorToast = useErrorToast();
+	const [lastLocationTypeChange, setLastLocationTypeChange] =
+		useState<number>(0);
+	const pendingLinkGenerationRef = useRef<boolean>(false);
+	const [previousMeetLink, setPreviousMeetLink] = useState<string | undefined>(
+		undefined
+	);
+
+	// Check if Google Calendar is connected
+	const { data: calendarConnection } = useApiQuery<
+		Response<GoogleCalendarConnection>
+	>(["google-calendar"], "/settings/google-calendar");
+
+	const isGoogleCalendarConnected = !!calendarConnection?.data?.isActive;
+
+	// Store the previous Google Meet link whenever the element or its locationValue changes
+	useEffect(() => {
+		if (
+			element.calendarConfig?.locationType === "google" &&
+			element.calendarConfig?.locationValue &&
+			element.calendarConfig.locationValue.includes("meet.google.com")
+		) {
+			setPreviousMeetLink(element.calendarConfig.locationValue);
+		}
+	}, [
+		element.calendarConfig?.locationValue,
+		element.calendarConfig?.locationType,
+	]);
+
+	const { mutate: generateMeetLink, isPending: isGeneratingMeetLink } =
+		useApiMutation<Response<GoogleMeetLinkResponse>>(
+			"/settings/google-calendar/meet-link",
+			"POST",
+			{
+				onSuccess: (response) => {
+					pendingLinkGenerationRef.current = false;
+					if (response?.data?.meetLink) {
+						onUpdate(element.id, {
+							calendarConfig: {
+								duration: element.calendarConfig?.duration || 30,
+								description: element.calendarConfig?.description || "",
+								availableDays: element.calendarConfig?.availableDays || [
+									1, 2, 3, 4, 5,
+								],
+								availableHours: element.calendarConfig?.availableHours || {
+									start: "09:00",
+									end: "17:00",
+								},
+								locationType: "google",
+								locationValue: response.data.meetLink,
+							},
+						});
+						setPreviousMeetLink(response.data.meetLink);
+						toast({
+							title: "Meet Link Generated",
+							description: "A valid Google Meet link has been created.",
+						});
+					}
+				},
+				onError: (err) => {
+					pendingLinkGenerationRef.current = false;
+					showErrorToast(err);
+					// Fallback to random string generation if API fails
+					const fallbackLink =
+						"https://meet.google.com/" +
+						Math.random().toString(36).substring(2, 10);
+					onUpdate(element.id, {
+						calendarConfig: {
+							duration: element.calendarConfig?.duration || 30,
+							description: element.calendarConfig?.description || "",
+							availableDays: element.calendarConfig?.availableDays || [
+								1, 2, 3, 4, 5,
+							],
+							availableHours: element.calendarConfig?.availableHours || {
+								start: "09:00",
+								end: "17:00",
+							},
+							locationType: "google",
+							locationValue: fallbackLink,
+						},
+					});
+					setPreviousMeetLink(fallbackLink);
+					toast({
+						title: "Using Fallback Link",
+						description:
+							"Could not generate official Google Meet link. Using a fallback method.",
+						variant: "destructive",
+					});
+				},
+			}
+		);
+
+	// Function to generate a new meet link with throttling
+	const handleGenerateMeetLink = (title: string) => {
+		// Prevent repeated calls if already generating or recently selected
+		if (pendingLinkGenerationRef.current || isGeneratingMeetLink) {
+			return;
+		}
+
+		// Throttle API calls - only allow once every 2 seconds
+		const now = Date.now();
+		if (now - lastLocationTypeChange < 2000) {
+			return;
+		}
+
+		pendingLinkGenerationRef.current = true;
+		setLastLocationTypeChange(now);
+
+		generateMeetLink({
+			params: {},
+			body: {
+				title: title || "Meeting",
+			},
+		});
+	};
+
 	return (
 		<div className="space-y-6">
 			<div className="flex items-center justify-between border-b -mt-4 -mx-4 p-4 bg-background sticky top-0">
@@ -378,11 +516,22 @@ export function ElementProperties({
 										| "none";
 									let locationValue = ""; // Always start with an empty value
 
-									// Auto-generate Google Meet link if Google is selected
+									// Update last change timestamp to prevent spam
+									setLastLocationTypeChange(Date.now());
+
+									// Handle Google Meet links
 									if (locationType === "google") {
-										locationValue =
-											"https://meet.google.com/" +
-											Math.random().toString(36).substring(2, 10);
+										// If we have a previously stored Google Meet link, use it
+										if (previousMeetLink) {
+											locationValue = previousMeetLink;
+										}
+										// Otherwise, generate a new link if we're connected to Google Calendar
+										else if (isGoogleCalendarConnected) {
+											// Don't generate in the normal flow, defer it slightly to avoid race conditions
+											setTimeout(() => {
+												handleGenerateMeetLink(element.label || "Meeting");
+											}, 100);
+										}
 									} else if (
 										locationType !== "none" &&
 										element.calendarConfig?.locationType === locationType
@@ -470,42 +619,116 @@ export function ElementProperties({
 							)}
 
 						{element.calendarConfig?.locationType === "google" && (
-							<div className="space-y-2">
-								<Label className="text-sm font-medium">Google Meet Link</Label>
-								<div className="flex gap-2">
-									<Input
-										value={element.calendarConfig?.locationValue || ""}
-										readOnly
-										className="bg-background transition-colors"
-									/>
-									<Button
-										type="button"
-										variant="outline"
-										onClick={(e) => {
-											e.preventDefault();
-											const newLink =
-												"https://meet.google.com/" +
-												Math.random().toString(36).substring(2, 10);
-											onUpdate(element.id, {
-												calendarConfig: {
-													duration: element.calendarConfig?.duration || 30,
-													description:
-														element.calendarConfig?.description || "",
-													availableDays: element.calendarConfig
-														?.availableDays || [1, 2, 3, 4, 5],
-													availableHours: element.calendarConfig
-														?.availableHours || {
-														start: "09:00",
-														end: "17:00",
-													},
-													locationType: element.calendarConfig?.locationType,
-													locationValue: newLink,
-												},
-											});
-										}}
+							<div className="space-y-4">
+								{!isGoogleCalendarConnected && (
+									<Alert
+										variant="destructive"
+										className="bg-red-500/5 border border-red-200"
 									>
-										Regenerate
-									</Button>
+										<AlertCircle className="h-4 w-4" />
+										<AlertDescription>
+											Your Google Calendar is not connected. Please connect your
+											Google Calendar in Settings to generate valid Google Meet
+											links, or manually enter a meeting link below.
+										</AlertDescription>
+									</Alert>
+								)}
+
+								<div>
+									<Label className="text-sm font-medium">
+										Google Meet Link
+									</Label>
+									<div className="mt-1.5 flex flex-col gap-2">
+										<div className="flex items-center gap-2">
+											<Input
+												value={element.calendarConfig?.locationValue || ""}
+												onChange={(e) =>
+													onUpdate(element.id, {
+														calendarConfig: {
+															duration: element.calendarConfig?.duration || 30,
+															description:
+																element.calendarConfig?.description || "",
+															availableDays: element.calendarConfig
+																?.availableDays || [1, 2, 3, 4, 5],
+															availableHours: element.calendarConfig
+																?.availableHours || {
+																start: "09:00",
+																end: "17:00",
+															},
+															locationType:
+																element.calendarConfig?.locationType,
+															locationValue: e.target.value,
+														},
+													})
+												}
+												placeholder="https://meet.google.com/abc-defg-hij"
+												className="bg-background transition-colors"
+											/>
+											{element.calendarConfig?.locationValue && (
+												<Button
+													type="button"
+													size="sm"
+													variant="outline"
+													onClick={() => {
+														window.open(
+															element.calendarConfig?.locationValue,
+															"_blank"
+														);
+													}}
+													className="flex-shrink-0"
+												>
+													<ExternalLink className="h-4 w-4" />
+												</Button>
+											)}
+										</div>
+										<div className="flex gap-2">
+											{isGoogleCalendarConnected ? (
+												<Button
+													type="button"
+													variant="outline"
+													onClick={(e) => {
+														e.preventDefault();
+														// Throttle API calls
+														if (
+															!isGeneratingMeetLink &&
+															!pendingLinkGenerationRef.current
+														) {
+															handleGenerateMeetLink(
+																element.label || "Meeting"
+															);
+														}
+													}}
+													disabled={
+														isGeneratingMeetLink ||
+														pendingLinkGenerationRef.current
+													}
+													className="flex-1"
+												>
+													<Link2 className="h-4 w-4 mr-2" />
+													{isGeneratingMeetLink ||
+													pendingLinkGenerationRef.current
+														? "Generating..."
+														: "Generate Official Meet Link"}
+												</Button>
+											) : (
+												<Button
+													variant="outline"
+													type="button"
+													className="flex-1"
+													onClick={() => window.open("/settings", "_blank")}
+												>
+													<Link2 className="h-4 w-4 mr-2" />
+													Connect Google Calendar
+												</Button>
+											)}
+										</div>
+									</div>
+
+									<p className="text-xs text-muted-foreground mt-2">
+										{isGoogleCalendarConnected
+											? "Generate an official Google Meet link for your meeting."
+											: "Connect your Google Calendar to auto-generate valid Meet links."}
+									</p>
 								</div>
 							</div>
 						)}
