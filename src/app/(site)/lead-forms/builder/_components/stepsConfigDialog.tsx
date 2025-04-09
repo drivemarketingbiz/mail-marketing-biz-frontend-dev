@@ -49,6 +49,9 @@ export function StepsConfigDialog({
 }: StepsConfigDialogProps) {
 	const [steps, setSteps] = useState<{ [key: string]: number }>({});
 	const [pixelCodes, setPixelCodes] = useState<{ [key: string]: string }>({});
+	const [openCollapsibles, setOpenCollapsibles] = useState<{
+		[key: number]: boolean;
+	}>({});
 
 	// Reset steps when dialog opens or elements change
 	useEffect(() => {
@@ -65,6 +68,13 @@ export function StepsConfigDialog({
 
 			// Initialize pixel codes from props
 			setPixelCodes(trackingPixels || {});
+
+			// Reset all collapsible states
+			const initialCollapsibles: { [key: number]: boolean } = {};
+			for (let i = 1; i <= Math.max(...Object.values(initialSteps), 1); i++) {
+				initialCollapsibles[i] = false;
+			}
+			setOpenCollapsibles(initialCollapsibles);
 		}
 	}, [open, elements, trackingPixels]);
 
@@ -142,6 +152,18 @@ export function StepsConfigDialog({
 				[draggableId]: targetStep,
 			};
 			return newSteps;
+		});
+	};
+
+	const toggleCollapsible = (stepNum: number) => {
+		setOpenCollapsibles((prev) => {
+			// Create a new state object with all collapsibles closed
+			const newState: { [key: number]: boolean } = {};
+
+			// Then only toggle the one that was clicked
+			newState[stepNum] = !prev[stepNum];
+
+			return newState;
 		});
 	};
 
@@ -266,48 +288,49 @@ export function StepsConfigDialog({
 
 													<div className="p-3 border-t bg-muted/40">
 														<div className="flex flex-col gap-2">
-															<Collapsible>
+															<Collapsible
+																open={openCollapsibles[stepNum] || false}
+																onOpenChange={() => toggleCollapsible(stepNum)}
+																className="w-full"
+															>
 																<CollapsibleTrigger asChild>
-																	<div className="flex items-center justify-between cursor-pointer hover:bg-muted p-2 rounded">
+																	<div className="flex items-center justify-between cursor-pointer hover:bg-muted p-1.5 rounded">
 																		<div className="flex items-center gap-2 text-sm font-medium">
 																			<LuCode2 className="w-4 h-4 text-primary" />
 																			<Label className="cursor-pointer">
 																				Tracking Pixel
 																			</Label>
+																			{pixelCodes[stepNum.toString()] && (
+																				<Badge
+																					variant="outline"
+																					className="text-xs"
+																				>
+																					Active
+																				</Badge>
+																			)}
 																		</div>
 																		<ChevronDown className="h-4 w-4 text-muted-foreground transition-transform duration-200 data-[state=open]:rotate-180" />
 																	</div>
 																</CollapsibleTrigger>
 																<CollapsibleContent className="pt-2">
-																	<div className="flex flex-col gap-2">
-																		<div className="relative">
-																			<Textarea
-																				placeholder="Paste tracking code here..."
-																				className="min-h-[80px] text-xs font-mono"
-																				value={
-																					pixelCodes[stepNum.toString()] || ""
-																				}
-																				onChange={(e) =>
-																					handlePixelCodeChange(
-																						stepNum,
-																						e.target.value
-																					)
-																				}
-																			/>
-																			{pixelCodes[stepNum.toString()] && (
-																				<Badge className="absolute top-2 right-2 bg-primary text-[10px]">
-																					Tracking enabled
-																				</Badge>
-																			)}
-																		</div>
-																		<div className="px-2 py-1.5 bg-background/80 rounded text-xs text-muted-foreground">
-																			This code will be loaded in an iframe when
-																			users reach step {stepNum}.
-																			<span className="block mt-1 text-primary-foreground/70 font-medium">
-																				Supports: Google Analytics, Facebook
-																				Pixel, image tracking codes, etc.
-																			</span>
-																		</div>
+																	<div className="flex flex-col gap-1.5">
+																		<Textarea
+																			placeholder="Paste tracking code here..."
+																			className="text-xs font-mono min-h-[120px] resize-y h-auto"
+																			value={
+																				pixelCodes[stepNum.toString()] || ""
+																			}
+																			onChange={(e) =>
+																				handlePixelCodeChange(
+																					stepNum,
+																					e.target.value
+																				)
+																			}
+																		/>
+																		<p className="text-xs text-muted-foreground">
+																			This code loads when users view step{" "}
+																			{stepNum}
+																		</p>
 																	</div>
 																</CollapsibleContent>
 															</Collapsible>
