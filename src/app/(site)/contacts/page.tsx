@@ -25,10 +25,8 @@ interface ContactStats {
 }
 
 export default function Contacts() {
-	const { data: contactsStats } = useApiQuery<Response<ContactStats>>(
-		["contacts-stats"],
-		"/contacts/stats"
-	);
+	const { data: contactsStats, isFetching: isFetchingContactsStats } =
+		useApiQuery<Response<ContactStats>>(["contacts-stats"], "/contacts/stats");
 
 	const KPIs = [
 		{
@@ -57,7 +55,7 @@ export default function Contacts() {
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
 				{KPIs.map((kpi, index) => (
-					<KPICard kpi={kpi} key={index} />
+					<KPICard kpi={kpi} key={index} loading={isFetchingContactsStats} />
 				))}
 			</div>
 

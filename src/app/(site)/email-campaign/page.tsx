@@ -63,7 +63,7 @@ export default function EmailCampaignPage() {
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
 				{KPIs.map((kpi, index) => (
-					<KPICard kpi={kpi} key={index} />
+					<KPICard key={index} kpi={kpi} loading={isFetching} />
 				))}
 			</div>
 

@@ -141,7 +141,7 @@ export default function WarmupDashboard() {
 			<div className="flex flex-col gap-6 w-full">
 				<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
 					{KPIs.map((kpi, index) => (
-						<KPICard kpi={kpi} key={index} />
+						<KPICard kpi={kpi} key={index} loading={isLoading} />
 					))}
 				</div>
 

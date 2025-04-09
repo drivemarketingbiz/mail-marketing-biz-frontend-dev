@@ -10,10 +10,9 @@ import { Response } from "@/interfaces/response";
 import { TeamStats } from "@/interfaces/team";
 
 export default function Teams() {
-	const { data: teamsStats } = useApiQuery<Response<TeamStats>>(
-		["teams-stats"],
-		"/teams/stats"
-	);
+	const { data: teamsStats, isFetching: isFetchingTeamsStats } = useApiQuery<
+		Response<TeamStats>
+	>(["teams-stats"], "/teams/stats");
 
 	const KPIs = [
 		{
@@ -40,7 +39,7 @@ export default function Teams() {
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
 				{KPIs.map((kpi, index) => (
-					<KPICard kpi={kpi} key={index} />
+					<KPICard kpi={kpi} key={index} loading={isFetchingTeamsStats} />
 				))}
 			</div>
 

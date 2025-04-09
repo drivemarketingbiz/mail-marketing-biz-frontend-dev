@@ -34,10 +34,9 @@ interface Distribution {
 }
 
 export default function Dashboard() {
-	const { data: stats } = useApiQuery<Response<UserStats>>(
-		["stats"],
-		"/users/stats"
-	);
+	const { data: stats, isFetching: isFetchingStats } = useApiQuery<
+		Response<UserStats>
+	>(["stats"], "/users/stats");
 
 	const { data: distribution } = useApiQuery<Response<Distribution>>(
 		["distribution"],
@@ -83,7 +82,7 @@ export default function Dashboard() {
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 w-full">
 				{KPIs.map((kpi, index) => (
-					<KPICard kpi={kpi} key={index} />
+					<KPICard kpi={kpi} key={index} loading={isFetchingStats} />
 				))}
 			</div>
 			<div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 w-full">
