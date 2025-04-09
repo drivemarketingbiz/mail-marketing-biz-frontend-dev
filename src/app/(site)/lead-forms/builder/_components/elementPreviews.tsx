@@ -1,7 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { CalendarDays, Clock } from "lucide-react";
+import { CalendarDays, Clock, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ElementPreviewProps {
@@ -25,6 +25,8 @@ interface ElementPreviewProps {
 			bufferTime?: number;
 			description?: string;
 			availabilityWindow?: number;
+			locationType?: string;
+			locationValue?: string;
 		};
 	};
 }
@@ -200,6 +202,20 @@ export function ElementPreview({ element }: ElementPreviewProps) {
 										{element.calendarConfig.description}
 									</p>
 								)}
+
+								{element.calendarConfig?.locationType &&
+									element.calendarConfig.locationType !== "none" &&
+									element.calendarConfig.locationValue && (
+										<div className="text-sm text-muted-foreground border-t pt-3 flex items-center gap-2">
+											<MapPin className="h-4 w-4" />
+											{element.calendarConfig.locationType === "google" &&
+												"Google Meet"}
+											{element.calendarConfig.locationType === "zoom" && "Zoom"}
+											{element.calendarConfig.locationType === "phone" &&
+												"Phone"}
+											: {element.calendarConfig.locationValue}
+										</div>
+									)}
 							</div>
 						</div>
 					</div>

@@ -38,6 +38,8 @@ export type ElementType = {
 			start: string;
 			end: string;
 		};
+		locationType?: "google" | "zoom" | "phone" | "none";
+		locationValue?: string;
 	};
 };
 
@@ -211,6 +213,8 @@ export function ElementProperties({
 												start: "09:00",
 												end: "17:00",
 											},
+											locationType: element.calendarConfig?.locationType,
+											locationValue: element.calendarConfig?.locationValue,
 										},
 									})
 								}
@@ -260,6 +264,10 @@ export function ElementProperties({
 																start: "09:00",
 																end: "17:00",
 															},
+															locationType:
+																element.calendarConfig?.locationType,
+															locationValue:
+																element.calendarConfig?.locationValue,
 														},
 													});
 												}}
@@ -295,6 +303,8 @@ export function ElementProperties({
 															element.calendarConfig?.availableHours?.end ||
 															"17:00",
 													},
+													locationType: element.calendarConfig?.locationType,
+													locationValue: element.calendarConfig?.locationValue,
 												},
 											})
 										}
@@ -319,6 +329,8 @@ export function ElementProperties({
 															"09:00",
 														end: e.target.value,
 													},
+													locationType: element.calendarConfig?.locationType,
+													locationValue: element.calendarConfig?.locationValue,
 												},
 											})
 										}
@@ -344,6 +356,8 @@ export function ElementProperties({
 												start: "09:00",
 												end: "17:00",
 											},
+											locationType: element.calendarConfig?.locationType,
+											locationValue: element.calendarConfig?.locationValue,
 										},
 									})
 								}
@@ -351,6 +365,150 @@ export function ElementProperties({
 								placeholder="Enter a description of the meeting"
 							/>
 						</div>
+
+						<div className="space-y-2">
+							<Label className="text-sm font-medium">Meeting Location</Label>
+							<Select
+								value={element.calendarConfig?.locationType || "none"}
+								onValueChange={(value) => {
+									const locationType = value as
+										| "google"
+										| "zoom"
+										| "phone"
+										| "none";
+									let locationValue = ""; // Always start with an empty value
+
+									// Auto-generate Google Meet link if Google is selected
+									if (locationType === "google") {
+										locationValue =
+											"https://meet.google.com/" +
+											Math.random().toString(36).substring(2, 10);
+									} else if (
+										locationType !== "none" &&
+										element.calendarConfig?.locationType === locationType
+									) {
+										// Only keep the existing value if the type hasn't changed
+										locationValue = element.calendarConfig?.locationValue || "";
+									}
+
+									onUpdate(element.id, {
+										calendarConfig: {
+											duration: element.calendarConfig?.duration || 30,
+											description: element.calendarConfig?.description || "",
+											availableDays: element.calendarConfig?.availableDays || [
+												1, 2, 3, 4, 5,
+											],
+											availableHours: element.calendarConfig
+												?.availableHours || {
+												start: "09:00",
+												end: "17:00",
+											},
+											locationType: locationType,
+											locationValue: locationValue,
+										},
+									});
+								}}
+							>
+								<SelectTrigger>
+									<SelectValue placeholder="Select location type" />
+								</SelectTrigger>
+								<SelectContent>
+									<SelectItem value="none">No location</SelectItem>
+									<SelectItem value="google">Google Meet</SelectItem>
+									<SelectItem value="zoom">Zoom</SelectItem>
+									<SelectItem value="phone">Phone</SelectItem>
+								</SelectContent>
+							</Select>
+							<p className="text-xs text-muted-foreground mt-1">
+								{element.calendarConfig?.locationType === "google"
+									? "Google Meet link will be automatically generated"
+									: element.calendarConfig?.locationType === "zoom"
+									? "Enter your Zoom meeting link below"
+									: element.calendarConfig?.locationType === "phone"
+									? "Enter the phone number for the call"
+									: "No location will be added to the calendar event"}
+							</p>
+						</div>
+
+						{element.calendarConfig?.locationType &&
+							element.calendarConfig.locationType !== "none" &&
+							element.calendarConfig.locationType !== "google" && (
+								<div className="space-y-2">
+									<Label className="text-sm font-medium">
+										{element.calendarConfig.locationType === "zoom"
+											? "Zoom Meeting Link"
+											: "Phone Number"}
+									</Label>
+									<Input
+										value={element.calendarConfig?.locationValue || ""}
+										onChange={(e) =>
+											onUpdate(element.id, {
+												calendarConfig: {
+													duration: element.calendarConfig?.duration || 30,
+													description:
+														element.calendarConfig?.description || "",
+													availableDays: element.calendarConfig
+														?.availableDays || [1, 2, 3, 4, 5],
+													availableHours: element.calendarConfig
+														?.availableHours || {
+														start: "09:00",
+														end: "17:00",
+													},
+													locationType: element.calendarConfig?.locationType,
+													locationValue: e.target.value,
+												},
+											})
+										}
+										className="bg-background transition-colors"
+										placeholder={
+											element.calendarConfig.locationType === "zoom"
+												? "https://zoom.us/j/..."
+												: "Enter phone number"
+										}
+									/>
+								</div>
+							)}
+
+						{element.calendarConfig?.locationType === "google" && (
+							<div className="space-y-2">
+								<Label className="text-sm font-medium">Google Meet Link</Label>
+								<div className="flex gap-2">
+									<Input
+										value={element.calendarConfig?.locationValue || ""}
+										readOnly
+										className="bg-background transition-colors"
+									/>
+									<Button
+										type="button"
+										variant="outline"
+										onClick={(e) => {
+											e.preventDefault();
+											const newLink =
+												"https://meet.google.com/" +
+												Math.random().toString(36).substring(2, 10);
+											onUpdate(element.id, {
+												calendarConfig: {
+													duration: element.calendarConfig?.duration || 30,
+													description:
+														element.calendarConfig?.description || "",
+													availableDays: element.calendarConfig
+														?.availableDays || [1, 2, 3, 4, 5],
+													availableHours: element.calendarConfig
+														?.availableHours || {
+														start: "09:00",
+														end: "17:00",
+													},
+													locationType: element.calendarConfig?.locationType,
+													locationValue: newLink,
+												},
+											});
+										}}
+									>
+										Regenerate
+									</Button>
+								</div>
+							</div>
+						)}
 
 						<div className="space-y-2">
 							<Label className="text-sm font-medium">
@@ -362,6 +520,8 @@ export function ElementProperties({
 										calendarConfig: {
 											duration: element.calendarConfig?.duration || 30,
 											description: element.calendarConfig?.description || "",
+											locationType: element.calendarConfig?.locationType,
+											locationValue: element.calendarConfig?.locationValue,
 											...availabilitySettings,
 										},
 									})
@@ -379,6 +539,8 @@ export function ElementProperties({
 										calendarConfig: {
 											duration: element.calendarConfig?.duration || 30,
 											description: element.calendarConfig?.description || "",
+											locationType: element.calendarConfig?.locationType,
+											locationValue: element.calendarConfig?.locationValue,
 											...availabilitySettings,
 										},
 									})

@@ -95,6 +95,8 @@ const formSchema = z.object({
 						start: z.string(),
 						end: z.string(),
 					}),
+					locationType: z.string().optional(),
+					locationValue: z.string().optional(),
 				})
 				.optional(),
 			isLink: z.boolean().optional(),
@@ -530,6 +532,8 @@ export default function FormBuilder({
 									start: element.calendarConfig?.availableHours?.start,
 									end: element.calendarConfig?.availableHours?.end,
 								},
+								locationType: element.calendarConfig?.locationType,
+								locationValue: element.calendarConfig?.locationValue,
 						  }
 						: element.type === "multipleChoice"
 						? {
