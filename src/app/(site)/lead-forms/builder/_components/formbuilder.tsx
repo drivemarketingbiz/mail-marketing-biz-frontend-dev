@@ -122,6 +122,7 @@ const formSchema = z.object({
 				delay: z.number().min(1).max(60),
 			})
 			.optional(),
+		trackingPixels: z.record(z.string(), z.string()).optional(),
 	}),
 	contactListId: z.string().optional().nullable(),
 });
@@ -432,6 +433,7 @@ export default function FormBuilder({
 					enabled: false,
 					delay: 3,
 				},
+				trackingPixels: formData?.data?.form.settings.trackingPixels ?? {},
 			},
 			webhookUrl: formData?.data?.form.settings.webhookUrl ?? "",
 			contactListId: formData?.data?.form.contactListId ?? null,
@@ -561,6 +563,7 @@ export default function FormBuilder({
 				showTitle: data.settings.showTitle,
 				description: data.settings.description,
 				popup: data.settings.popup,
+				trackingPixels: data.settings.trackingPixels,
 			},
 			contactListId: data.contactListId,
 		};
@@ -704,13 +707,22 @@ export default function FormBuilder({
 		setTimeout(() => setCopied(false), 2000);
 	};
 
-	const handleSaveSteps = (stepConfig: { [key: string]: number }) => {
+	const handleSaveSteps = (
+		stepConfig: { [key: string]: number },
+		trackingPixels: { [key: string]: string }
+	) => {
+		// Get current elements
 		const elements = form.getValues("elements");
+
+		// Create updated elements array with step numbers
 		const updatedElements = elements.map((element) => ({
 			...element,
-			stepNumber: stepConfig[element.id],
+			stepNumber: stepConfig[element.id] || 1,
 		}));
+
+		// Update the form with the updated elements and tracking pixels
 		form.setValue("elements", updatedElements);
+		form.setValue("settings.trackingPixels", trackingPixels);
 	};
 
 	if (isTwilioSettingsLoading || isFormLoading) {
@@ -1639,6 +1651,7 @@ export default function FormBuilder({
 				open={stepsDialogOpen}
 				onOpenChange={setStepsDialogOpen}
 				elements={form.watch("elements")}
+				trackingPixels={form.watch("settings.trackingPixels")}
 				onSaveSteps={handleSaveSteps}
 			/>
 		</div>

@@ -11,8 +11,16 @@ import { Label } from "@/components/ui/label";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import { RiDragMove2Line } from "react-icons/ri";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { LuLayoutTemplate, LuPlus } from "react-icons/lu";
+import { LuLayoutTemplate, LuPlus, LuCode2 } from "react-icons/lu";
 import { cn } from "@/lib/utils";
+import { Textarea } from "@/components/ui/textarea";
+import {
+	Collapsible,
+	CollapsibleTrigger,
+	CollapsibleContent,
+} from "@/components/ui/collapsible";
+import { ChevronDown } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 interface StepsConfigDialogProps {
 	open: boolean;
@@ -23,7 +31,11 @@ interface StepsConfigDialogProps {
 		label: string;
 		stepNumber?: number;
 	}>;
-	onSaveSteps: (stepConfig: { [key: string]: number }) => void;
+	trackingPixels?: { [key: string]: string };
+	onSaveSteps: (
+		stepConfig: { [key: string]: number },
+		trackingPixels: { [key: string]: string }
+	) => void;
 }
 
 const FIELDS_PER_STEP = 2;
@@ -32,9 +44,11 @@ export function StepsConfigDialog({
 	open,
 	onOpenChange,
 	elements,
+	trackingPixels = {},
 	onSaveSteps,
 }: StepsConfigDialogProps) {
 	const [steps, setSteps] = useState<{ [key: string]: number }>({});
+	const [pixelCodes, setPixelCodes] = useState<{ [key: string]: string }>({});
 
 	// Reset steps when dialog opens or elements change
 	useEffect(() => {
@@ -48,8 +62,11 @@ export function StepsConfigDialog({
 				initialSteps[element.id] = stepNumber;
 			});
 			setSteps(initialSteps);
+
+			// Initialize pixel codes from props
+			setPixelCodes(trackingPixels || {});
 		}
-	}, [open, elements]);
+	}, [open, elements, trackingPixels]);
 
 	const maxStep = Math.max(
 		...(Object.values(steps).length > 0 ? Object.values(steps) : [1])
@@ -102,8 +119,15 @@ export function StepsConfigDialog({
 				finalSteps[element.id] = 1;
 			}
 		});
-		onSaveSteps(finalSteps);
+		onSaveSteps(finalSteps, pixelCodes);
 		onOpenChange(false);
+	};
+
+	const handlePixelCodeChange = (stepNumber: number, code: string) => {
+		setPixelCodes((prev) => ({
+			...prev,
+			[stepNumber.toString()]: code,
+		}));
 	};
 
 	const onDragEnd = (result: any) => {
@@ -144,7 +168,7 @@ export function StepsConfigDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-w-4xl">
+			<DialogContent className="max-w-5xl">
 				<DialogHeader>
 					<div className="flex items-center gap-2 text-primary mb-2">
 						<LuLayoutTemplate className="w-5 h-5" />
@@ -153,7 +177,7 @@ export function StepsConfigDialog({
 					<DialogDescription className="text-base">
 						Break your form into multiple steps to improve user experience and
 						completion rates. Drag and drop form elements between steps to
-						organize them.
+						organize them. Add tracking pixel code for each step.
 					</DialogDescription>
 				</DialogHeader>
 
@@ -174,7 +198,7 @@ export function StepsConfigDialog({
 						</Button>
 					</div>
 
-					<ScrollArea className="h-[450px] pr-4">
+					<ScrollArea className="h-[550px] pr-4">
 						<div className="grid grid-cols-3 gap-6">
 							<DragDropContext onDragEnd={onDragEnd}>
 								{Array.from({ length: maxStep }, (_, i) => i + 1).map(
@@ -239,6 +263,56 @@ export function StepsConfigDialog({
 															))}
 														{provided.placeholder}
 													</div>
+
+													<div className="p-3 border-t bg-muted/40">
+														<div className="flex flex-col gap-2">
+															<Collapsible>
+																<CollapsibleTrigger asChild>
+																	<div className="flex items-center justify-between cursor-pointer hover:bg-muted p-2 rounded">
+																		<div className="flex items-center gap-2 text-sm font-medium">
+																			<LuCode2 className="w-4 h-4 text-primary" />
+																			<Label className="cursor-pointer">
+																				Tracking Pixel
+																			</Label>
+																		</div>
+																		<ChevronDown className="h-4 w-4 text-muted-foreground transition-transform duration-200 data-[state=open]:rotate-180" />
+																	</div>
+																</CollapsibleTrigger>
+																<CollapsibleContent className="pt-2">
+																	<div className="flex flex-col gap-2">
+																		<div className="relative">
+																			<Textarea
+																				placeholder="Paste tracking code here..."
+																				className="min-h-[80px] text-xs font-mono"
+																				value={
+																					pixelCodes[stepNum.toString()] || ""
+																				}
+																				onChange={(e) =>
+																					handlePixelCodeChange(
+																						stepNum,
+																						e.target.value
+																					)
+																				}
+																			/>
+																			{pixelCodes[stepNum.toString()] && (
+																				<Badge className="absolute top-2 right-2 bg-primary text-[10px]">
+																					Tracking enabled
+																				</Badge>
+																			)}
+																		</div>
+																		<div className="px-2 py-1.5 bg-background/80 rounded text-xs text-muted-foreground">
+																			This code will be loaded in an iframe when
+																			users reach step {stepNum}.
+																			<span className="block mt-1 text-primary-foreground/70 font-medium">
+																				Supports: Google Analytics, Facebook
+																				Pixel, image tracking codes, etc.
+																			</span>
+																		</div>
+																	</div>
+																</CollapsibleContent>
+															</Collapsible>
+														</div>
+													</div>
 												</div>
 											)}
 										</Droppable>
@@ -248,16 +322,11 @@ export function StepsConfigDialog({
 						</div>
 					</ScrollArea>
 
-					<div className="flex items-center justify-between pt-2 border-t">
-						<p className="text-sm text-muted-foreground">
-							Drag fields between steps to reorganize them
-						</p>
-						<div className="flex gap-2">
-							<Button variant="outline" onClick={() => onOpenChange(false)}>
-								Cancel
-							</Button>
-							<Button onClick={handleSave}>Save Configuration</Button>
-						</div>
+					<div className="flex justify-end gap-2">
+						<Button variant="outline" onClick={() => onOpenChange(false)}>
+							Cancel
+						</Button>
+						<Button onClick={handleSave}>Save Configuration</Button>
 					</div>
 				</div>
 			</DialogContent>

@@ -76,6 +76,9 @@ export interface FormSettingsResponse {
       enabled: boolean;
       delay: number;
    };
+   trackingPixels?: {
+      [stepNumber: string]: string;
+   };
 }
 
 export interface FormEmbedSettingsResponse {
