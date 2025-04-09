@@ -21,7 +21,7 @@ import { MdMarkEmailRead } from "react-icons/md";
 import { MdOutlineImportContacts } from "react-icons/md";
 import { SiFormstack, SiScrapbox } from "react-icons/si";
 import { IoSettings } from "react-icons/io5";
-import { FaAngleRight, FaUsers } from "react-icons/fa";
+import { FaAngleRight, FaUsers, FaCalendarAlt } from "react-icons/fa";
 import Image from "next/image";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
@@ -49,6 +49,11 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 				icon: SiFormstack,
 				label: "Lead Forms",
 				href: "/lead-forms",
+			},
+			{
+				icon: FaCalendarAlt,
+				label: "Meetings",
+				href: "/meetings",
 			},
 			{
 				icon: TbMessageFilled,

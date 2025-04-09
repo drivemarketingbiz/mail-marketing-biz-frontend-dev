@@ -1,8 +1,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-
-import { ClipLoader } from "react-spinners";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const Card = React.forwardRef<
 	HTMLDivElement,
@@ -63,7 +62,18 @@ const CardContent = React.forwardRef<
 	React.HTMLAttributes<HTMLDivElement> & { loading?: boolean }
 >(({ className, loading, ...props }, ref) => (
 	<div ref={ref} className={cn("p-6 pt-0", className)} {...props}>
-		{loading ? <ClipLoader size={18} color="#008080" /> : props.children}
+		{loading ? (
+			<div className="space-y-2">
+				<div className="flex items-center justify-between mb-4">
+					<Skeleton className="h-6 w-6 rounded-full" />
+					<Skeleton className="h-5 w-16 rounded-full" />
+				</div>
+				<Skeleton className="h-7 w-3/4" />
+				<Skeleton className="h-4 w-1/2" />
+			</div>
+		) : (
+			props.children
+		)}
 	</div>
 ));
 CardContent.displayName = "CardContent";
