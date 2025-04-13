@@ -58,6 +58,11 @@ const AVAILABLE_VARIABLES: Variable[] = [
 		description: "Date of the scheduled event",
 		value: "{{event_date}}",
 	},
+	{
+		name: "Reschedule Link",
+		description: "Link to reschedule an appointment",
+		value: "{{reschedule}}",
+	},
 ];
 
 interface VariableSelectorProps {
