@@ -33,6 +33,9 @@ export function EmailPreviewDialog({
 		company: "Acme Inc",
 		position: "CEO",
 		email: "john@example.com",
+		call_location: "Conference Room A",
+		event_time: "3:00 PM",
+		event_date: "June 15, 2023",
 	},
 }: EmailPreviewDialogProps) {
 	const replaceVariables = (content: string) => {

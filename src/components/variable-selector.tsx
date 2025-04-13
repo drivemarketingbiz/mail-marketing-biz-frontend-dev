@@ -43,6 +43,21 @@ const AVAILABLE_VARIABLES: Variable[] = [
 		description: "Recipient's email address",
 		value: "{{email}}",
 	},
+	{
+		name: "Call Location",
+		description: "Location where the call will take place",
+		value: "{{call_location}}",
+	},
+	{
+		name: "Event Time",
+		description: "Time of the scheduled event",
+		value: "{{event_time}}",
+	},
+	{
+		name: "Event Date",
+		description: "Date of the scheduled event",
+		value: "{{event_date}}",
+	},
 ];
 
 interface VariableSelectorProps {
