@@ -1,3 +1,5 @@
+import { ContactStatus } from "@/interfaces/contact";
+
 export interface Conversation {
    id: string;
    createdAt: string;
@@ -15,6 +17,7 @@ export interface Conversation {
       name: string;
       email: string;
       phoneNumber?: string;
+      status?: ContactStatus;
    };
 }
 

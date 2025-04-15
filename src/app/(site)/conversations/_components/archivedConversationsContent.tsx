@@ -11,6 +11,11 @@ import { extractNameFromFields, extractEmailFromFields } from "@/lib/utils";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { useApiMutation } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
+import { ContactStatus } from "@/interfaces/contact";
+import { useToast } from "@/components/ui/use-toast";
+import { useErrorToast } from "@/hooks/useErrorToast";
 
 export default function ArchivedConversationsContent() {
 	const router = useRouter();
@@ -21,6 +26,8 @@ export default function ArchivedConversationsContent() {
 		unarchiveConversation,
 		loadArchivedConversations,
 	} = useConversation();
+	const { toast } = useToast();
+	const showErrorToast = useErrorToast();
 
 	useEffect(() => {
 		loadArchivedConversations();
@@ -34,6 +41,44 @@ export default function ArchivedConversationsContent() {
 	const activeMessages = state.activeConversation
 		? state.messages[state.activeConversation] || []
 		: [];
+
+	// Update contact status
+	const updateContactStatus = useApiMutation<
+		Response<any>,
+		{ statusId: string | null },
+		{ id: string }
+	>(
+		(params: { id: string }) => `/contacts/contact/${params.id}/status`,
+		"PATCH",
+		{
+			onSuccess: (data) => {
+				toast({
+					title: "Status updated",
+					description: "Contact status has been updated successfully.",
+				});
+
+				// Need to refresh conversation data to show updated status
+				router.refresh();
+			},
+			onError: (error) => {
+				showErrorToast(error);
+			},
+		}
+	);
+
+	const handleStatusChange = (
+		contactId: string,
+		status: ContactStatus | null
+	) => {
+		if (!contactId) return;
+
+		updateContactStatus.mutate({
+			params: { id: contactId },
+			body: {
+				statusId: status?.id || null,
+			},
+		});
+	};
 
 	if (state.isLoadingArchived) {
 		return (
@@ -99,16 +144,31 @@ export default function ArchivedConversationsContent() {
 						messages={activeMessages}
 						onSendMessage={sendMessage}
 						submitterName={extractNameFromFields(
-							activeConversation.formSubmission?.data?.fields
+							activeConversation.formSubmission?.data?.fields,
+							activeConversation.contact
 						)}
 						submitterEmail={extractEmailFromFields(
-							activeConversation.formSubmission?.data?.fields
+							activeConversation.formSubmission?.data?.fields,
+							activeConversation.contact
 						)}
 						isSending={isSendingMessage}
 						isLoadingMessages={state.isLoadingMessages}
 						onArchive={handleUnarchiveConversation}
 						isArchived={true}
 						isArchiving={state.isUnarchiving}
+						contact={
+							activeConversation.contact?.id
+								? {
+										id: activeConversation.contact.id,
+										status: undefined,
+								  }
+								: null
+						}
+						onStatusChange={(status) => {
+							if (activeConversation.contact?.id) {
+								handleStatusChange(activeConversation.contact.id, status);
+							}
+						}}
 					/>
 				) : (
 					<div className="flex flex-col items-center justify-center h-full">

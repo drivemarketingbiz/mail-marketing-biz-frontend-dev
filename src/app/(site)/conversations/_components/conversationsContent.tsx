@@ -8,17 +8,68 @@ import { useConversation } from "../providers/conversationProvider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/navigation";
 import { extractNameFromFields, extractEmailFromFields } from "@/lib/utils";
+import { useApiMutation } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
+import { ContactStatus } from "@/interfaces/contact";
+import { useToast } from "@/components/ui/use-toast";
+import { useErrorToast } from "@/hooks/useErrorToast";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function ConversationsContent() {
 	const router = useRouter();
 	const { state, sendMessage, isSendingMessage, archiveConversation } =
 		useConversation();
+	const { toast } = useToast();
+	const showErrorToast = useErrorToast();
+	const queryClient = useQueryClient();
 	const activeConversation = state.activeConversation
 		? state.conversations.find((conv) => conv.id === state.activeConversation)
 		: null;
 	const activeMessages = state.activeConversation
 		? state.messages[state.activeConversation] || []
 		: [];
+
+	// Update contact status
+	const updateContactStatus = useApiMutation<
+		Response<any>,
+		{ statusId: string | null },
+		{ id: string }
+	>(
+		(params: { id: string }) => `/contacts/contact/${params.id}/status`,
+		"PATCH",
+		{
+			onSuccess: (data) => {
+				toast({
+					title: "Status updated",
+					description: "Contact status has been updated successfully.",
+				});
+
+				// Need to refresh conversation data to show updated status
+				router.refresh();
+			},
+			onError: (error) => {
+				showErrorToast(error);
+			},
+		}
+	);
+
+	const handleStatusChange = (
+		contactId: string,
+		status: ContactStatus | null
+	) => {
+		if (!contactId) return;
+
+		updateContactStatus.mutate({
+			params: { id: contactId },
+			body: {
+				statusId: status?.id || null,
+			},
+		});
+
+		queryClient.invalidateQueries({
+			queryKey: ["conversations"],
+		});
+	};
 
 	if (state.isLoading) {
 		return (
@@ -83,6 +134,19 @@ export default function ConversationsContent() {
 						isLoadingMessages={state.isLoadingMessages}
 						onArchive={handleArchiveConversation}
 						isArchiving={state.isArchiving}
+						contact={
+							activeConversation.contact?.id
+								? {
+										id: activeConversation.contact.id,
+										status: activeConversation.contact.status,
+								  }
+								: null
+						}
+						onStatusChange={(status) => {
+							if (activeConversation.contact?.id) {
+								handleStatusChange(activeConversation.contact.id, status);
+							}
+						}}
 					/>
 				) : (
 					<div className="flex flex-col items-center justify-center h-full">

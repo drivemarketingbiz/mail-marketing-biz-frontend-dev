@@ -26,6 +26,8 @@ import {
 	AlertDialogTitle,
 	AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { StatusDropdown } from "../../contacts/_components/status-dropdown";
+import { ContactStatus } from "@/interfaces/contact";
 
 interface ChatInterfaceProps {
 	messages: Message[];
@@ -37,6 +39,11 @@ interface ChatInterfaceProps {
 	onArchive?: () => void;
 	isArchived?: boolean;
 	isArchiving?: boolean;
+	contact?: {
+		id: string;
+		status?: ContactStatus;
+	} | null;
+	onStatusChange?: (status: ContactStatus | null) => void;
 }
 
 export function ChatInterface({
@@ -49,6 +56,8 @@ export function ChatInterface({
 	onArchive,
 	isArchived = false,
 	isArchiving = false,
+	contact = null,
+	onStatusChange,
 }: ChatInterfaceProps) {
 	const [newMessage, setNewMessage] = useState("");
 	const [isAlertOpen, setIsAlertOpen] = useState(false);
@@ -91,57 +100,66 @@ export function ChatInterface({
 							)}
 						</div>
 					</div>
-					{onArchive && (
-						<AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
-							<AlertDialogTrigger asChild>
-								<Button
-									variant="outline"
-									size="sm"
-									className="flex items-center"
-									disabled={isArchiving}
-								>
-									{isArchiving ? (
-										<>
-											<Loader2 className="h-4 w-4 mr-2 animate-spin" />
-											<span>
-												{isArchived ? "Unarchiving..." : "Archiving..."}
-											</span>
-										</>
-									) : isArchived ? (
-										<>
-											<ArchiveRestore className="h-4 w-4 mr-2" />
-											<span>Unarchive</span>
-										</>
-									) : (
-										<>
-											<Archive className="h-4 w-4 mr-2" />
-											<span>Archive</span>
-										</>
-									)}
-								</Button>
-							</AlertDialogTrigger>
-							<AlertDialogContent>
-								<AlertDialogHeader>
-									<AlertDialogTitle>
-										{isArchived
-											? "Unarchive Conversation"
-											: "Archive Conversation"}
-									</AlertDialogTitle>
-									<AlertDialogDescription>
-										{isArchived
-											? "Are you sure you want to unarchive this conversation? It will be moved back to your active conversations list."
-											: "Are you sure you want to archive this conversation? It will be removed from your active conversations list."}
-									</AlertDialogDescription>
-								</AlertDialogHeader>
-								<AlertDialogFooter>
-									<AlertDialogCancel>Cancel</AlertDialogCancel>
-									<AlertDialogAction onClick={handleArchiveAction}>
-										{isArchived ? "Unarchive" : "Archive"}
-									</AlertDialogAction>
-								</AlertDialogFooter>
-							</AlertDialogContent>
-						</AlertDialog>
-					)}
+					<div className="flex items-center gap-2">
+						{contact?.id && (
+							<StatusDropdown
+								contactId={contact.id}
+								currentStatus={contact.status}
+								onStatusChange={onStatusChange}
+							/>
+						)}
+						{onArchive && (
+							<AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+								<AlertDialogTrigger asChild>
+									<Button
+										variant="outline"
+										size="sm"
+										className="flex items-center"
+										disabled={isArchiving}
+									>
+										{isArchiving ? (
+											<>
+												<Loader2 className="h-4 w-4 mr-2 animate-spin" />
+												<span>
+													{isArchived ? "Unarchiving..." : "Archiving..."}
+												</span>
+											</>
+										) : isArchived ? (
+											<>
+												<ArchiveRestore className="h-4 w-4 mr-2" />
+												<span>Unarchive</span>
+											</>
+										) : (
+											<>
+												<Archive className="h-4 w-4 mr-2" />
+												<span>Archive</span>
+											</>
+										)}
+									</Button>
+								</AlertDialogTrigger>
+								<AlertDialogContent>
+									<AlertDialogHeader>
+										<AlertDialogTitle>
+											{isArchived
+												? "Unarchive Conversation"
+												: "Archive Conversation"}
+										</AlertDialogTitle>
+										<AlertDialogDescription>
+											{isArchived
+												? "Are you sure you want to unarchive this conversation? It will be moved back to your active conversations list."
+												: "Are you sure you want to archive this conversation? It will be removed from your active conversations list."}
+										</AlertDialogDescription>
+									</AlertDialogHeader>
+									<AlertDialogFooter>
+										<AlertDialogCancel>Cancel</AlertDialogCancel>
+										<AlertDialogAction onClick={handleArchiveAction}>
+											{isArchived ? "Unarchive" : "Archive"}
+										</AlertDialogAction>
+									</AlertDialogFooter>
+								</AlertDialogContent>
+							</AlertDialog>
+						)}
+					</div>
 				</div>
 			</div>
 			<div className="flex-1 overflow-y-auto p-4">
