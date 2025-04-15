@@ -65,6 +65,7 @@ import { StepsConfigDialog } from "./stepsConfigDialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Info } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 
 const formSchema = z.object({
 	name: z.string().min(2, "Form name must be at least 2 characters"),
@@ -356,6 +357,7 @@ export default function FormBuilder({
 	const [showTwilioAlert, setShowTwilioAlert] = useState(false);
 	const [stepsDialogOpen, setStepsDialogOpen] = useState(false);
 	const [activeTab, setActiveTab] = useState<string>("embed");
+	const queryClient = useQueryClient();
 
 	const params = useParams();
 	const formId = params.id as string;
@@ -461,9 +463,16 @@ export default function FormBuilder({
 					form: any;
 				};
 			}) {
+				toast({
+					title: "Form created successfully!",
+					description: "Your lead capture form has been created.",
+				});
 				setEmbedCode(response.data.embedCode);
 				setPopupCode(response.data.popupCode);
 				setShowEmbedDialog(true);
+
+				// Invalidate the forms query to refresh the dashboard
+				queryClient.invalidateQueries({ queryKey: ["forms"] });
 			},
 			onError(error) {
 				showErrorToast(error);
@@ -480,6 +489,12 @@ export default function FormBuilder({
 					title: "Form Updated",
 					description: "Your form has been updated successfully.",
 				});
+
+				// Invalidate the forms list query to refresh the dashboard
+				queryClient.invalidateQueries({ queryKey: ["forms"] });
+
+				// Invalidate the specific form query to refresh the form data when editing
+				queryClient.invalidateQueries({ queryKey: ["form", formId] });
 			},
 			onError(error) {
 				showErrorToast(error);
