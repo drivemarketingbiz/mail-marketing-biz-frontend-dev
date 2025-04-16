@@ -1,6 +1,9 @@
+"use client";
+
 import { Metadata } from "next";
 import A2PRegistrationForm from "./_components/a2pRegistrationForm";
 import PageHeader from "@/components/pageheader";
+import { SettingsActionGuard } from "@/components/settingsActionGuard";
 
 export const metadata: Metadata = {
 	title: "A2P 10DLC Registration",
@@ -15,7 +18,9 @@ export default function A2PRegistrationPage() {
 				description="Register your business for US A2P 10DLC messaging"
 				backButton
 			/>
-			<A2PRegistrationForm />
+			<SettingsActionGuard showAlertMessage>
+				<A2PRegistrationForm />
+			</SettingsActionGuard>
 		</div>
 	);
 }

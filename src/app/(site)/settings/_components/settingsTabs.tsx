@@ -28,6 +28,8 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useRouter, useSearchParams } from "next/navigation";
+import { SettingsActionGuard } from "@/components/settingsActionGuard";
+import { useSettingsPermission } from "../layout";
 
 type SettingsTab = {
 	id: string;
@@ -42,6 +44,7 @@ function SettingsTabsContent() {
 	const searchParams = useSearchParams();
 	const tabParam = searchParams.get("tab");
 	const [activeTab, setActiveTab] = useState<string>(tabParam || "account");
+	const { canEdit } = useSettingsPermission();
 
 	// Update the URL when the active tab changes
 	const handleTabChange = (tabId: string) => {
@@ -165,26 +168,45 @@ function SettingsTabsContent() {
 									</CardDescription>
 								</CardHeader>
 								<CardContent>
-									<SignInLinkSettings hideTitle={true} hideDescription={true} />
+									<SettingsActionGuard>
+										<SignInLinkSettings
+											hideTitle={true}
+											hideDescription={true}
+										/>
+									</SettingsActionGuard>
 								</CardContent>
 							</Card>
 						</div>
 					</div>
 				)}
 
-				{activeTab === "sms" && <TwilioSettings />}
+				{activeTab === "sms" && (
+					<SettingsActionGuard>
+						<TwilioSettings />
+					</SettingsActionGuard>
+				)}
 
-				{activeTab === "notifications" && <NotificationSettings />}
+				{activeTab === "notifications" && (
+					<SettingsActionGuard>
+						<NotificationSettings />
+					</SettingsActionGuard>
+				)}
 
 				{activeTab === "integrations" && (
 					<div className="space-y-8">
 						<div className="flex flex-col gap-4">
 							<h3 className="text-lg font-medium">Connected Integrations</h3>
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-								<GoogleCalendarSettings />
-								<OutlookCalendarSettings />
+								<SettingsActionGuard>
+									<GoogleCalendarSettings />
+								</SettingsActionGuard>
+								<SettingsActionGuard>
+									<OutlookCalendarSettings />
+								</SettingsActionGuard>
 							</div>
-							<BlackoutDatesSettings />
+							<SettingsActionGuard>
+								<BlackoutDatesSettings />
+							</SettingsActionGuard>
 						</div>
 
 						<Separator />
@@ -214,19 +236,21 @@ function SettingsTabsContent() {
 										</p>
 									</CardContent>
 									<CardFooter>
-										<Button
-											variant="outline"
-											className="w-full text-sm"
-											onClick={() =>
-												window.open(
-													"mailto:support@example.com?subject=Integration Request",
-													"_blank"
-												)
-											}
-										>
-											<Mail className="h-3.5 w-3.5 mr-2" />
-											Request Integration
-										</Button>
+										<SettingsActionGuard>
+											<Button
+												variant="outline"
+												className="w-full text-sm"
+												onClick={() =>
+													window.open(
+														"mailto:support@example.com?subject=Integration Request",
+														"_blank"
+													)
+												}
+											>
+												<Mail className="h-3.5 w-3.5 mr-2" />
+												Request Integration
+											</Button>
+										</SettingsActionGuard>
 									</CardFooter>
 								</Card>
 							</div>

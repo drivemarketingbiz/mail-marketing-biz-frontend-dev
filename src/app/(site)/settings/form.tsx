@@ -34,6 +34,7 @@ import {
 	PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { SettingsActionGuard } from "@/components/settingsActionGuard";
 
 const settingsFormSchema = z.object({
 	firstName: z.string().min(2, {
@@ -123,145 +124,142 @@ export default function SettingsForm() {
 
 	return (
 		<div className="w-full">
-			<Form {...settingsForm}>
-				<form
-					onSubmit={settingsForm.handleSubmit(onSettingsSubmit)}
-					className="space-y-6"
-				>
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-						<FormField
-							control={settingsForm.control}
-							name="firstName"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>First Name</FormLabel>
-									<FormControl>
-										<Input placeholder="Enter your first name" {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-						<FormField
-							control={settingsForm.control}
-							name="lastName"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Last Name</FormLabel>
-									<FormControl>
-										<Input placeholder="Enter your last name" {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-					</div>
-
-					<FormField
-						control={settingsForm.control}
-						name="timezone"
-						render={({ field }) => (
-							<FormItem>
-								<FormLabel>Timezone</FormLabel>
-								<Popover open={open} onOpenChange={setOpen}>
-									<PopoverTrigger asChild>
+			<SettingsActionGuard showAlertMessage>
+				<Form {...settingsForm}>
+					<form
+						onSubmit={settingsForm.handleSubmit(onSettingsSubmit)}
+						className="space-y-6"
+					>
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+							<FormField
+								control={settingsForm.control}
+								name="firstName"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>First Name</FormLabel>
 										<FormControl>
-											<Button
-												variant="outline"
-												role="combobox"
-												aria-expanded={open}
-												className={cn(
-													"w-full justify-between rounded-md",
-													!field.value && "text-muted-foreground"
-												)}
-											>
-												{field.value
-													? field.value.replace(/_/g, " ")
-													: "Select timezone"}
-												<ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-											</Button>
+											<Input placeholder="Enter your first name" {...field} />
 										</FormControl>
-									</PopoverTrigger>
-									<PopoverContent className="w-full p-0" align="start">
-										<Command>
-											<CommandInput
-												placeholder="Search timezones..."
-												className="h-9"
-											/>
-											<CommandEmpty>No timezone found.</CommandEmpty>
-											<CommandList className="max-h-[300px]">
-												<CommandGroup heading="Common Timezones">
-													{timezones.commonTimezones.map((timezone) => (
-														<CommandItem
-															key={timezone}
-															value={timezone}
-															onSelect={() => {
-																settingsForm.setValue("timezone", timezone);
-																setOpen(false);
-															}}
-														>
-															<Check
-																className={cn(
-																	"mr-2 h-4 w-4",
-																	field.value === timezone
-																		? "opacity-100"
-																		: "opacity-0"
-																)}
-															/>
-															{timezone.replace(/_/g, " ")}
-														</CommandItem>
-													))}
-												</CommandGroup>
-												<CommandGroup heading="All Timezones">
-													{timezones.otherTimezones.map((timezone) => (
-														<CommandItem
-															key={timezone}
-															value={timezone}
-															onSelect={() => {
-																settingsForm.setValue("timezone", timezone);
-																setOpen(false);
-															}}
-														>
-															<Check
-																className={cn(
-																	"mr-2 h-4 w-4",
-																	field.value === timezone
-																		? "opacity-100"
-																		: "opacity-0"
-																)}
-															/>
-															{timezone.replace(/_/g, " ")}
-														</CommandItem>
-													))}
-												</CommandGroup>
-											</CommandList>
-										</Command>
-									</PopoverContent>
-								</Popover>
-								<FormDescription>
-									This timezone will be used for all calendar scheduling and
-									events. Setting your correct timezone ensures that your
-									calendar events will be properly synchronized and displayed to
-									users in their local time.
-								</FormDescription>
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+							<FormField
+								control={settingsForm.control}
+								name="lastName"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Last Name</FormLabel>
+										<FormControl>
+											<Input placeholder="Enter your last name" {...field} />
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+						</div>
 
-					<div className="flex items-center justify-end">
-						<Button
-							type="submit"
-							className="flex items-center gap-2"
-							disabled={updatingUser}
-							loading={updatingUser}
-						>
-							<SaveIcon className="h-4 w-4" />
-							Save Changes
-						</Button>
-					</div>
-				</form>
-			</Form>
+						<FormField
+							control={settingsForm.control}
+							name="timezone"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel>Timezone</FormLabel>
+									<Popover open={open} onOpenChange={setOpen}>
+										<PopoverTrigger asChild>
+											<FormControl>
+												<Button
+													variant="outline"
+													role="combobox"
+													aria-expanded={open}
+													className={cn(
+														"w-full justify-between rounded-md",
+														!field.value && "text-muted-foreground"
+													)}
+												>
+													{field.value
+														? field.value.replace(/_/g, " ")
+														: "Select timezone"}
+													<ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+												</Button>
+											</FormControl>
+										</PopoverTrigger>
+										<PopoverContent className="w-full p-0" align="start">
+											<Command>
+												<CommandInput
+													placeholder="Search timezones..."
+													className="h-9"
+												/>
+												<CommandEmpty>No timezone found.</CommandEmpty>
+												<CommandList className="max-h-[300px]">
+													<CommandGroup heading="Common Timezones">
+														{timezones.commonTimezones.map((timezone) => (
+															<CommandItem
+																key={timezone}
+																value={timezone}
+																onSelect={() => {
+																	settingsForm.setValue("timezone", timezone);
+																	setOpen(false);
+																}}
+															>
+																<Check
+																	className={cn(
+																		"mr-2 h-4 w-4",
+																		field.value === timezone
+																			? "opacity-100"
+																			: "opacity-0"
+																	)}
+																/>
+																{timezone.replace(/_/g, " ")}
+															</CommandItem>
+														))}
+													</CommandGroup>
+													<CommandGroup heading="All Timezones">
+														{timezones.otherTimezones.map((timezone) => (
+															<CommandItem
+																key={timezone}
+																value={timezone}
+																onSelect={() => {
+																	settingsForm.setValue("timezone", timezone);
+																	setOpen(false);
+																}}
+															>
+																<Check
+																	className={cn(
+																		"mr-2 h-4 w-4",
+																		field.value === timezone
+																			? "opacity-100"
+																			: "opacity-0"
+																	)}
+																/>
+																{timezone.replace(/_/g, " ")}
+															</CommandItem>
+														))}
+													</CommandGroup>
+												</CommandList>
+											</Command>
+										</PopoverContent>
+									</Popover>
+									<FormDescription>
+										This timezone will be used for all calendar scheduling and
+										events. Setting your correct timezone ensures that your
+										calendar events will be properly synchronized and displayed
+										to users in their local time.
+									</FormDescription>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
+
+						<div className="flex justify-end">
+							<Button type="submit" disabled={updatingUser}>
+								<SaveIcon className="mr-2 h-4 w-4" />
+								Save Changes
+							</Button>
+						</div>
+					</form>
+				</Form>
+			</SettingsActionGuard>
 		</div>
 	);
 }
