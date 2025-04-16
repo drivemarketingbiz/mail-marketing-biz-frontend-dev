@@ -182,6 +182,7 @@ export function TeamPermissions({
 
 	// Handle save permissions
 	const handleSavePermissions = async (role: TeamRole) => {
+		// Create a unique set of permissions to avoid duplicates
 		const permissionsArray = Object.entries(permissionsMap[role]).map(
 			([permission, enabled]) => ({
 				permission: permission as TeamPermission,
@@ -189,12 +190,28 @@ export function TeamPermissions({
 			})
 		);
 
+		// Ensure no duplicates by using a map of permission names
+		const uniquePermissions = permissionsArray.reduce(
+			(
+				acc: {
+					[key: string]: { permission: TeamPermission; enabled: boolean };
+				},
+				curr
+			) => {
+				acc[curr.permission] = curr;
+				return acc;
+			},
+			{}
+		);
+
+		const finalPermissionsArray = Object.values(uniquePermissions);
+
 		setUpdatingRoles((prev) => ({ ...prev, [role]: true }));
 
 		try {
 			const requestData = {
 				params: {},
-				body: { permissions: permissionsArray },
+				body: { permissions: finalPermissionsArray },
 			};
 
 			if (role === TeamRole.ADMIN) {
