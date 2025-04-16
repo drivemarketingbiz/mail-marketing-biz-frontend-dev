@@ -17,6 +17,7 @@ interface UserContextType {
 	activeAccount: {
 		type: "user" | "team";
 		id: string;
+		isOwnerAccount: boolean;
 	} | null;
 	switchToAccount: (type: "user" | "team", id: string) => void;
 }
@@ -29,6 +30,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 	const [activeAccount, setActiveAccount] = useState<{
 		type: "user" | "team";
 		id: string;
+		isOwnerAccount: boolean;
 	} | null>(null);
 
 	// Fetch current user
@@ -61,6 +63,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 			setActiveAccount({
 				type: "user",
 				id: userData.data.id,
+				isOwnerAccount: false,
 			});
 		}
 	}, [userData?.data, activeAccount]);
@@ -69,47 +72,15 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 	const switchToAccount = (type: "user" | "team", id: string) => {
 		console.log(`Switching to account: ${type} ${id}`);
 
-		// If switching to a team, check if the user is the owner
-		if (type === "team") {
-			const team = teamsData?.data?.find((t) => t.id === id);
-			const membership = teamMembershipsData?.data?.find(
-				(m) => m.teamId === id
+		// If it's a personal account, just switch directly
+		if (type === "user") {
+			setActiveAccount({ type, id, isOwnerAccount: false });
+			localStorage.setItem(
+				"activeAccount",
+				JSON.stringify({ type, id, isOwnerAccount: false })
 			);
 
-			// If user is the team owner, don't allow switching - it's the same as their personal account
-			if (
-				team?.ownerId === userData?.data?.id ||
-				(membership && (membership as any).isOwner)
-			) {
-				console.log(
-					"Cannot switch to a team you own - it's the same as your personal account"
-				);
-				return; // Exit without switching
-			}
-		}
-
-		setActiveAccount({ type, id });
-
-		// Store the active account in localStorage for persistence
-		localStorage.setItem("activeAccount", JSON.stringify({ type, id }));
-
-		// If we're switching to a team account, we need to set the team context
-		if (type === "team") {
-			console.log(`Setting activeTeamId cookie to: ${id}`);
-			// Set a cookie to indicate the active team for the backend
-			try {
-				setCookie("activeTeamId", id, {
-					path: "/",
-					sameSite: "lax", // Use lax for same-site
-					secure: window.location.protocol === "https:",
-					maxAge: 30 * 24 * 60 * 60, // 30 days
-				});
-			} catch (error) {
-				console.error("Error setting team cookie:", error);
-			}
-		} else {
-			console.log(`Clearing activeTeamId cookie`);
-			// Remove the team cookie when switching back to user account
+			// Clear the team cookie
 			try {
 				setCookie("activeTeamId", "", {
 					path: "/",
@@ -120,6 +91,47 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 			} catch (error) {
 				console.error("Error clearing team cookie:", error);
 			}
+
+			// Invalidate and reset the query cache
+			queryClient.clear();
+			window.location.reload();
+			return;
+		}
+
+		// If switching to a team, check if the user is the owner
+		const team = teamsData?.data?.find((t) => t.id === id);
+		const membership = teamMembershipsData?.data?.find((m) => m.teamId === id);
+		const isOwner =
+			team?.ownerId === userData?.data?.id ||
+			(membership && (membership as any).isOwner);
+
+		setActiveAccount({
+			type,
+			id,
+			isOwnerAccount: isOwner,
+		} as any);
+
+		// Store the active account in localStorage for persistence
+		localStorage.setItem(
+			"activeAccount",
+			JSON.stringify({
+				type,
+				id,
+				isOwnerAccount: isOwner,
+			})
+		);
+
+		// For any team account (whether owned or not), set the activeTeamId cookie
+		console.log(`Setting activeTeamId cookie to: ${id}`);
+		try {
+			setCookie("activeTeamId", id, {
+				path: "/",
+				sameSite: "lax",
+				secure: window.location.protocol === "https:",
+				maxAge: 30 * 24 * 60 * 60, // 30 days
+			});
+		} catch (error) {
+			console.error("Error setting team cookie:", error);
 		}
 
 		console.log(
@@ -139,35 +151,6 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 			try {
 				const parsedAccount = JSON.parse(savedAccount);
 
-				// If switching to a team, check if the user is the owner
-				if (
-					parsedAccount.type === "team" &&
-					userData?.data &&
-					teamsData?.data
-				) {
-					const team = teamsData.data.find((t) => t.id === parsedAccount.id);
-					const membership = teamMembershipsData?.data?.find(
-						(m) => m.teamId === parsedAccount.id
-					);
-
-					// If user is the team owner, don't allow switching - use personal account instead
-					if (
-						team?.ownerId === userData.data.id ||
-						(membership && (membership as any).isOwner)
-					) {
-						console.log(
-							"Cannot switch to a team you own - using personal account instead"
-						);
-						setActiveAccount({
-							type: "user",
-							id: userData.data.id,
-						});
-						return;
-					}
-				}
-
-				setActiveAccount(parsedAccount);
-
 				// Set the team cookie if needed
 				if (parsedAccount.type === "team") {
 					try {
@@ -184,6 +167,9 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 						);
 					}
 				}
+
+				// Set the active account state
+				setActiveAccount(parsedAccount);
 			} catch (e) {
 				console.error("Failed to parse saved account", e);
 			}

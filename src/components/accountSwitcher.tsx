@@ -41,10 +41,9 @@ export default function AccountSwitcher() {
 			const team = teams.find((t) => t.id === activeAccount.id);
 			if (!team) return null;
 
-			// Find the membership to determine if user is owner
-			const membership = teamMemberships.find((m) => m.teamId === team.id);
+			// Check if user is the owner
 			const isOwner =
-				team.ownerId === user.id || (membership && (membership as any).isOwner);
+				team.ownerId === user.id || (activeAccount as any).isOwnerAccount;
 
 			return {
 				name: team.name,
@@ -60,7 +59,12 @@ export default function AccountSwitcher() {
 	if (!activeAccountDetails) return null;
 
 	// Group teams by ownership
-	const memberTeams = teamMemberships.filter((m) => !(m as any).isOwner);
+	const ownedTeams = teams.filter((team) => team.ownerId === user.id);
+	const memberTeams = teamMemberships.filter(
+		(m) => !ownedTeams.some((t) => t.id === m.teamId)
+	);
+
+	const hasOwnedTeams = ownedTeams.length > 0;
 	const hasMemberTeams = memberTeams.length > 0;
 
 	return (
@@ -121,12 +125,46 @@ export default function AccountSwitcher() {
 					</div>
 				</DropdownMenuItem>
 
+				{/* Owned Teams */}
+				{hasOwnedTeams && (
+					<>
+						<DropdownMenuSeparator />
+						<DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+							Your Teams
+						</DropdownMenuLabel>
+						{ownedTeams.map((team) => (
+							<DropdownMenuItem
+								key={team.id}
+								className={`flex items-center gap-2 ${
+									activeAccount?.type === "team" &&
+									activeAccount?.id === team.id
+										? "bg-muted"
+										: ""
+								}`}
+								onClick={() => switchToAccount("team", team.id)}
+							>
+								<Avatar className="h-6 w-6">
+									<AvatarFallback>
+										{team.name.substring(0, 2).toUpperCase()}
+									</AvatarFallback>
+								</Avatar>
+								<div className="flex flex-col">
+									<span className="text-sm font-medium">{team.name}</span>
+									<span className="text-xs text-muted-foreground">
+										Team Owner
+									</span>
+								</div>
+							</DropdownMenuItem>
+						))}
+					</>
+				)}
+
 				{/* Member Teams */}
 				{hasMemberTeams && (
 					<>
 						<DropdownMenuSeparator />
 						<DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-							Teams
+							Member Teams
 						</DropdownMenuLabel>
 						{memberTeams.map((membership) => (
 							<DropdownMenuItem
