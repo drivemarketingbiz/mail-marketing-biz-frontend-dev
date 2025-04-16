@@ -6,13 +6,7 @@ import { useApiQuery } from "@/hooks/useApi";
 import { TeamPermission, TeamRole } from "@/interfaces/team";
 import { Response } from "@/interfaces/response";
 
-// Interface to represent the permissions cache for each role
-interface PermissionCache {
-	[TeamRole.ADMIN]: Record<TeamPermission, boolean>;
-	[TeamRole.MEMBER]: Record<TeamPermission, boolean>;
-	[TeamRole.VIEWER]: Record<TeamPermission, boolean>;
-}
-
+// Updated to store only user permissions instead of all roles
 interface PermissionContextType {
 	checkPermission: (permission: TeamPermission) => boolean;
 	isLoading: boolean;
@@ -29,67 +23,38 @@ export function PermissionProvider({
 	children: React.ReactNode;
 }) {
 	const { user, activeAccount, teamMemberships, teams } = useUser();
-	const [permissionsCache, setPermissionsCache] = useState<PermissionCache>({
-		[TeamRole.ADMIN]: {} as Record<TeamPermission, boolean>,
-		[TeamRole.MEMBER]: {} as Record<TeamPermission, boolean>,
-		[TeamRole.VIEWER]: {} as Record<TeamPermission, boolean>,
-	});
+	// Updated to store only the user's permissions
+	const [userPermissions, setUserPermissions] = useState<
+		Record<TeamPermission, boolean>
+	>({} as Record<TeamPermission, boolean>);
 
 	// Only fetch permissions for team context
 	const isTeamContext = activeAccount?.type === "team";
 	const teamId = isTeamContext ? (activeAccount.id as string) : "";
-	const isOwnerOrAdmin = React.useMemo(() => {
-		if (!isTeamContext || !teamId) return false;
+
+	// Find user's role in the team
+	const userTeamRole = React.useMemo(() => {
+		if (!isTeamContext || !teamId) return null;
 
 		// Check if user is owner
 		const team = teams.find((t) => t.id === teamId);
-		if (team?.ownerId === user?.id) return true;
+		if (team?.ownerId === user?.id) return TeamRole.ADMIN; // Owners have admin privileges
 
-		// Check if user is admin
+		// Get user's role
 		const membership = teamMemberships.find((m) => m.teamId === teamId);
-		return membership?.role === TeamRole.ADMIN;
+		return membership?.role || null;
 	}, [isTeamContext, teamId, teams, user?.id, teamMemberships]);
 
-	// Fetch permissions for all roles
+	// Fetch only the current user's permissions
 	const {
-		data: adminPermissionsData,
-		isFetching: isFetchingAdmin,
-		refetch: refetchAdmin,
+		data: userPermissionsData,
+		isFetching: isFetchingPermissions,
+		refetch: refetchUserPermissions,
 	} = useApiQuery<Response<any>>(
-		["team-permissions", teamId, TeamRole.ADMIN],
-		isTeamContext && teamId
-			? `/teams/${teamId}/permissions/roles/${TeamRole.ADMIN}`
-			: "",
+		["team-user-permissions", teamId],
+		isTeamContext && teamId ? `/teams/${teamId}/permissions` : "",
 		{
-			enabled: isTeamContext && !!teamId && isOwnerOrAdmin,
-		}
-	);
-
-	const {
-		data: memberPermissionsData,
-		isFetching: isFetchingMember,
-		refetch: refetchMember,
-	} = useApiQuery<Response<any>>(
-		["team-permissions", teamId, TeamRole.MEMBER],
-		isTeamContext && teamId
-			? `/teams/${teamId}/permissions/roles/${TeamRole.MEMBER}`
-			: "",
-		{
-			enabled: isTeamContext && !!teamId && isOwnerOrAdmin,
-		}
-	);
-
-	const {
-		data: viewerPermissionsData,
-		isFetching: isFetchingViewer,
-		refetch: refetchViewer,
-	} = useApiQuery<Response<any>>(
-		["team-permissions", teamId, TeamRole.VIEWER],
-		isTeamContext && teamId
-			? `/teams/${teamId}/permissions/roles/${TeamRole.VIEWER}`
-			: "",
-		{
-			enabled: isTeamContext && !!teamId && isOwnerOrAdmin,
+			enabled: isTeamContext && !!teamId && !!userTeamRole,
 		}
 	);
 
@@ -101,15 +66,35 @@ export function PermissionProvider({
 
 		if (!data) return result;
 
-		// Check if data is an array
+		// For the updated detailed format: array of {permission, enabled} objects
+		if (
+			Array.isArray(data) &&
+			data.length > 0 &&
+			"permission" in data[0] &&
+			"enabled" in data[0]
+		) {
+			data.forEach((item) => {
+				const permKey = item.permission as TeamPermission;
+				result[permKey] = Boolean(item.enabled);
+			});
+			return result;
+		}
+
+		// Legacy format handling
+		// Check if data is an array of permission names
 		if (Array.isArray(data)) {
+			// Convert array of permission names to object with enabled=true
 			data.forEach((permission) => {
-				if (
+				if (typeof permission === "string") {
+					// If it's just the permission name
+					result[permission as TeamPermission] = true;
+				} else if (
 					permission &&
 					typeof permission === "object" &&
 					"permission" in permission &&
 					"enabled" in permission
 				) {
+					// If it's a permission object
 					const permKey = permission.permission as TeamPermission;
 					result[permKey] = Boolean(permission.enabled);
 				}
@@ -131,43 +116,18 @@ export function PermissionProvider({
 		return result;
 	};
 
-	// Update permissions cache when data changes
+	// Update permissions when data changes
 	useEffect(() => {
-		if (adminPermissionsData?.data) {
-			const adminPerms = processPermissionsData(adminPermissionsData.data);
-			setPermissionsCache((prev) => ({
-				...prev,
-				[TeamRole.ADMIN]: adminPerms,
-			}));
+		if (userPermissionsData?.data) {
+			const permissions = processPermissionsData(userPermissionsData.data);
+			setUserPermissions(permissions);
 		}
-	}, [adminPermissionsData]);
+	}, [userPermissionsData]);
 
-	useEffect(() => {
-		if (memberPermissionsData?.data) {
-			const memberPerms = processPermissionsData(memberPermissionsData.data);
-			setPermissionsCache((prev) => ({
-				...prev,
-				[TeamRole.MEMBER]: memberPerms,
-			}));
-		}
-	}, [memberPermissionsData]);
-
-	useEffect(() => {
-		if (viewerPermissionsData?.data) {
-			const viewerPerms = processPermissionsData(viewerPermissionsData.data);
-			setPermissionsCache((prev) => ({
-				...prev,
-				[TeamRole.VIEWER]: viewerPerms,
-			}));
-		}
-	}, [viewerPermissionsData]);
-
-	// Function to refetch all permissions
+	// Function to refetch permissions
 	const refetchPermissions = () => {
-		if (isTeamContext && teamId && isOwnerOrAdmin) {
-			refetchAdmin();
-			refetchMember();
-			refetchViewer();
+		if (isTeamContext && teamId && userTeamRole) {
+			refetchUserPermissions();
 		}
 	};
 
@@ -181,34 +141,24 @@ export function PermissionProvider({
 		// Check if user is a team owner
 		const team = teams.find((t) => t.id === teamId);
 		if (team?.ownerId === user?.id) {
-			return true;
+			return true; // Team owners have all permissions
 		}
 
-		// Find user's role in the team
+		// Admin users have all permissions by default, unless explicitly set to false
 		const membership = teamMemberships.find((m) => m.teamId === teamId);
-		if (!membership) {
-			return false;
+		if (membership?.role === TeamRole.ADMIN) {
+			return userPermissions[permission] !== false; // If undefined or true, return true
 		}
 
-		// Check cached permissions for the user's role
-		const role = membership.role;
-
-		// Admin users have all permissions by default, but we can override with specific settings
-		if (role === TeamRole.ADMIN) {
-			return permissionsCache[role][permission] !== false; // If undefined or true, return true
-		}
-
-		// For other roles, check the specific permission from the cache
-		return !!permissionsCache[role][permission];
+		// For other roles, check the specific permission
+		return !!userPermissions[permission];
 	};
-
-	const isLoading = isFetchingAdmin || isFetchingMember || isFetchingViewer;
 
 	return (
 		<PermissionContext.Provider
 			value={{
 				checkPermission,
-				isLoading,
+				isLoading: isFetchingPermissions,
 				refetchPermissions,
 			}}
 		>
