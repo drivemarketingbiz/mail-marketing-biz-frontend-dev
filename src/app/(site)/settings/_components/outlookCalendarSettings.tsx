@@ -21,6 +21,7 @@ import {
 	Shield,
 	Info,
 	AlertCircle,
+	Users,
 } from "lucide-react";
 import { Response } from "@/interfaces/response";
 import { Badge } from "@/components/ui/badge";
@@ -277,26 +278,30 @@ export default function OutlookCalendarSettings() {
 							</div>
 						</div>
 
-						<div className="grid grid-cols-2 gap-3">
-							<div className="p-3 bg-primary/5 rounded-lg border border-primary/10">
-								<div className="flex items-center gap-2">
-									<CalendarDays className="h-4 w-4 text-primary" />
-									<p className="text-sm font-medium">Event Sync</p>
-								</div>
-								<p className="text-xs text-muted-foreground mt-1">
-									Your events will sync automatically with your marketing
-									campaigns
-								</p>
-							</div>
-							<div className="p-3 bg-primary/5 rounded-lg border border-primary/10">
-								<div className="flex items-center gap-2">
-									<Shield className="h-4 w-4 text-primary" />
-									<p className="text-sm font-medium">Privacy Protected</p>
-								</div>
-								<p className="text-xs text-muted-foreground mt-1">
-									We only access calendar data needed for scheduling
-								</p>
-							</div>
+						<Alert className="bg-blue-500/5 border-blue-500/20">
+							<Users className="h-4 w-4 text-blue-500" />
+							<AlertTitle className="text-sm font-medium">
+								Team Calendar Sync
+							</AlertTitle>
+							<AlertDescription className="text-xs">
+								Your calendar is automatically synced with your team. Team
+								members can view your availability when scheduling.
+							</AlertDescription>
+						</Alert>
+
+						<div className="flex items-center justify-between">
+							<Button
+								size="sm"
+								type="button"
+								variant="outline"
+								className="w-full text-destructive border-destructive/20 hover:bg-destructive/5"
+								onClick={() => disconnectCalendar({ params: {}, body: {} })}
+								disabled={disconnecting}
+								loading={disconnecting}
+								icon={<Unlink className="h-4 w-4" />}
+							>
+								Disconnect
+							</Button>
 						</div>
 					</div>
 				) : (
@@ -343,24 +348,7 @@ export default function OutlookCalendarSettings() {
 					isConnected ? "bg-background/80 border-t border-border/50" : ""
 				)}
 			>
-				{isConnected ? (
-					<Button
-						variant="destructive"
-						size="sm"
-						onClick={() => disconnectCalendar({ params: {}, body: {} })}
-						disabled={disconnecting}
-						className="flex items-center gap-2"
-					>
-						{disconnecting ? (
-							<>Disconnecting...</>
-						) : (
-							<>
-								<Unlink className="h-4 w-4" />
-								Disconnect Calendar
-							</>
-						)}
-					</Button>
-				) : (
+				{isConnected ? null : (
 					<Button
 						onClick={handleOutlookLogin}
 						disabled={connecting || !process.env.NEXT_PUBLIC_OUTLOOK_CLIENT_ID}
