@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion } from "framer-motion";
 import { FiCornerUpLeft, FiCornerUpRight } from "react-icons/fi";
-import { RiKey2Line, RiLogoutCircleLine } from "react-icons/ri";
+import { RiLogoutCircleLine } from "react-icons/ri";
 import { RiMenuFill } from "react-icons/ri";
 import { deleteCookie } from "cookies-next";
 import { Badge } from "@/components/ui/badge";
@@ -89,7 +89,7 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 		name: "System",
 		items: [
 			{ icon: IoSettings, label: "Settings", href: "/settings" },
-			{ icon: RiKey2Line, label: "API Keys", href: "/api-keys" },
+			// { icon: RiKey2Line, label: "API Keys", href: "/api-keys" },
 		],
 	},
 ];
