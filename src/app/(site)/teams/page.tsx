@@ -7,7 +7,9 @@ import { HiOutlineMail } from "react-icons/hi";
 import { TeamsTable } from "./_components/teamsTable";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
-import { TeamStats } from "@/interfaces/team";
+import { TeamPermission, TeamStats } from "@/interfaces/team";
+import { PermissionAlert } from "@/components/permissionAlert";
+import { PermissionContainer } from "@/components/permissionContainer";
 
 export default function Teams() {
 	const { data: teamsStats, isFetching: isFetchingTeamsStats } = useApiQuery<
@@ -37,11 +39,29 @@ export default function Teams() {
 
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
-			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
-				{KPIs.map((kpi, index) => (
-					<KPICard kpi={kpi} key={index} loading={isFetchingTeamsStats} />
-				))}
-			</div>
+			{/* Permission alert for team management */}
+			<PermissionAlert
+				permission={TeamPermission.MANAGE_TEAM_SETTINGS}
+				requirePermission={false}
+				title="Limited Access"
+				variant="default"
+				className="w-full"
+			>
+				You have limited access to team management features. Contact your team
+				administrator for increased permissions.
+			</PermissionAlert>
+
+			<PermissionContainer
+				permission={TeamPermission.VIEW_SETTINGS}
+				requirePermission={true}
+				className="w-full"
+			>
+				<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+					{KPIs.map((kpi, index) => (
+						<KPICard kpi={kpi} key={index} loading={isFetchingTeamsStats} />
+					))}
+				</div>
+			</PermissionContainer>
 
 			<TeamsTable />
 		</div>

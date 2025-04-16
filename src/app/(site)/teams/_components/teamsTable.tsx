@@ -43,6 +43,12 @@ import { useForm } from "react-hook-form";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "next/navigation";
+import { PermissionButton } from "@/components/permissionButton";
+import { PermissionMenuItem } from "@/components/permissionMenuItem";
+import { PermissionContainer } from "@/components/permissionContainer";
+import { PermissionPlaceholder } from "@/components/permissionPlaceholder";
+import { TeamPermission } from "@/interfaces/team";
+import { ShieldIcon } from "lucide-react";
 
 export function TeamsTable() {
 	const [teamToDelete, setTeamToDelete] = useState<TeamSummary | null>(null);
@@ -220,14 +226,15 @@ export function TeamsTable() {
 								className="h-8"
 								placeholder="Enter new name"
 							/>
-							<Button
+							<PermissionButton
 								variant="ghost"
 								size="sm"
+								permission={TeamPermission.MANAGE_TEAM_SETTINGS}
 								onClick={() => handleUpdateName(team)}
 								disabled={isUpdating}
 							>
 								Save
-							</Button>
+							</PermissionButton>
 							<Button
 								variant="ghost"
 								size="sm"
@@ -301,31 +308,40 @@ export function TeamsTable() {
 								Copy ID
 							</DropdownMenuItem>
 							<DropdownMenuSeparator />
-							{(team.isOwner || team.role === "admin") && (
-								<DropdownMenuItem
-									onClick={() => {
-										setEditingTeam(team);
-										setNewName(team.name);
-									}}
-								>
-									Edit Name
-								</DropdownMenuItem>
-							)}
-							<Link href={`/teams/${team.id}`}>
-								<DropdownMenuItem>View Details</DropdownMenuItem>
-							</Link>
-							<Link href={`/teams/${team.id}/members`}>
-								<DropdownMenuItem>Manage Members</DropdownMenuItem>
-							</Link>
+
+							<PermissionMenuItem
+								permission={TeamPermission.MANAGE_TEAM_SETTINGS}
+								onClick={() => {
+									setEditingTeam(team);
+									setNewName(team.name);
+								}}
+							>
+								Edit Name
+							</PermissionMenuItem>
+
+							<PermissionMenuItem permission={TeamPermission.VIEW_SETTINGS}>
+								<Link href={`/teams/${team.id}`} className="w-full">
+									View Details
+								</Link>
+							</PermissionMenuItem>
+
+							<PermissionMenuItem
+								permission={TeamPermission.MANAGE_MEMBER_ROLES}
+							>
+								<Link href={`/teams/${team.id}/members`} className="w-full">
+									Manage Members
+								</Link>
+							</PermissionMenuItem>
+
 							<DropdownMenuSeparator />
-							{team.isOwner && (
-								<DropdownMenuItem
-									onClick={() => setTeamToDelete(team)}
-									className="text-destructive"
-								>
-									Delete
-								</DropdownMenuItem>
-							)}
+
+							<PermissionMenuItem
+								permission={TeamPermission.MANAGE_TEAM_SETTINGS}
+								onClick={() => setTeamToDelete(team)}
+								className="text-destructive"
+							>
+								Delete
+							</PermissionMenuItem>
 						</DropdownMenuContent>
 					</DropdownMenu>
 				);
@@ -394,122 +410,140 @@ export function TeamsTable() {
 					refresh={refetch}
 					title="Teams"
 					action={
-						<Dialog
-							open={isCreateDialogOpen}
-							onOpenChange={(open) => {
-								setIsCreateDialogOpen(open);
-								if (!open) reset();
-							}}
-						>
-							<DialogTrigger asChild>
-								<Button className="flex items-center gap-1.5 bg-primary hover:bg-primary/90 text-white font-medium">
+						<PermissionContainer
+							permission={TeamPermission.MANAGE_TEAM_SETTINGS}
+							fallback={
+								<Button
+									variant="outline"
+									disabled
+									className="flex items-center gap-1.5 opacity-70"
+								>
 									<PlusCircle className="h-4 w-4" />
 									<span>Create Team</span>
 								</Button>
-							</DialogTrigger>
-							<DialogContent className="sm:max-w-md">
-								<DialogHeader>
-									<DialogTitle className="text-xl">Create New Team</DialogTitle>
-									<DialogDescription>
-										Create a new team to collaborate with your colleagues. Teams
-										help organize your work and manage access to resources.
-									</DialogDescription>
-								</DialogHeader>
-								<form
-									onSubmit={handleSubmit(onCreateTeam)}
-									className="space-y-6"
-									onKeyDown={handleKeyDown}
-								>
-									<div className="space-y-2">
-										<Label htmlFor="name" className="text-sm font-medium">
-											Team Name <span className="text-destructive">*</span>
-										</Label>
-										<Input
-											id="name"
-											placeholder="Enter team name"
-											autoFocus
-											className={`w-full ${
-												errors.name
-													? "border-destructive focus-visible:ring-destructive"
-													: ""
-											}`}
-											{...register("name", {
-												required: "Team name is required",
-												minLength: {
-													value: 2,
-													message: "Team name must be at least 2 characters",
-												},
-												maxLength: {
-													value: 50,
-													message: "Team name cannot exceed 50 characters",
-												},
-											})}
-										/>
-										{errors.name && (
-											<p className="text-sm text-destructive mt-1">
-												{errors.name.message}
-											</p>
-										)}
-									</div>
-									<div className="space-y-2">
-										<div className="flex justify-between items-center">
-											<Label
-												htmlFor="description"
-												className="text-sm font-medium"
-											>
-												Description (Optional)
+							}
+						>
+							<Dialog
+								open={isCreateDialogOpen}
+								onOpenChange={(open) => {
+									setIsCreateDialogOpen(open);
+									if (!open) reset();
+								}}
+							>
+								<DialogTrigger asChild>
+									<Button className="flex items-center gap-1.5 bg-primary hover:bg-primary/90 text-white font-medium">
+										<PlusCircle className="h-4 w-4" />
+										<span>Create Team</span>
+									</Button>
+								</DialogTrigger>
+								<DialogContent className="sm:max-w-md">
+									<DialogHeader>
+										<DialogTitle className="text-xl">
+											Create New Team
+										</DialogTitle>
+										<DialogDescription>
+											Create a new team to collaborate with your colleagues.
+											Teams help organize your work and manage access to
+											resources.
+										</DialogDescription>
+									</DialogHeader>
+									<form
+										onSubmit={handleSubmit(onCreateTeam)}
+										className="space-y-6"
+										onKeyDown={handleKeyDown}
+									>
+										<div className="space-y-2">
+											<Label htmlFor="name" className="text-sm font-medium">
+												Team Name <span className="text-destructive">*</span>
 											</Label>
-											<span className="text-xs text-muted-foreground">
-												{watch("description")?.length || 0}/200
-											</span>
-										</div>
-										<Textarea
-											id="description"
-											placeholder="Describe the purpose of this team"
-											className="resize-none min-h-[100px]"
-											{...register("description", {
-												maxLength: {
-													value: 200,
-													message: "Description cannot exceed 200 characters",
-												},
-											})}
-										/>
-										{errors.description && (
-											<p className="text-sm text-destructive mt-1">
-												{errors.description.message}
-											</p>
-										)}
-									</div>
-									<div className="flex justify-end gap-3 pt-2">
-										<Button
-											type="button"
-											variant="outline"
-											onClick={() => {
-												setIsCreateDialogOpen(false);
-												reset();
-											}}
-											className="px-4"
-										>
-											Cancel
-										</Button>
-										<Button
-											type="submit"
-											disabled={isCreating || !isDirty || !isValid}
-											className="px-4 bg-primary hover:bg-primary/90"
-										>
-											{isCreating ? (
-												<>
-													<span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"></span>
-													Creating...
-												</>
-											) : (
-												"Create Team"
+											<Input
+												id="name"
+												placeholder="Enter team name"
+												autoFocus
+												className={`w-full ${
+													errors.name
+														? "border-destructive focus-visible:ring-destructive"
+														: ""
+												}`}
+												{...register("name", {
+													required: "Team name is required",
+													minLength: {
+														value: 2,
+														message: "Team name must be at least 2 characters",
+													},
+													maxLength: {
+														value: 50,
+														message: "Team name cannot exceed 50 characters",
+													},
+												})}
+											/>
+											{errors.name && (
+												<p className="text-sm text-destructive mt-1">
+													{errors.name.message}
+												</p>
 											)}
-										</Button>
-									</div>
-								</form>
-							</DialogContent>
-						</Dialog>
+										</div>
+										<div className="space-y-2">
+											<div className="flex justify-between items-center">
+												<Label
+													htmlFor="description"
+													className="text-sm font-medium"
+												>
+													Description (Optional)
+												</Label>
+												<span className="text-xs text-muted-foreground">
+													{watch("description")?.length || 0}/200
+												</span>
+											</div>
+											<Textarea
+												id="description"
+												placeholder="Describe the purpose of this team"
+												className="resize-none min-h-[100px]"
+												{...register("description", {
+													maxLength: {
+														value: 200,
+														message: "Description cannot exceed 200 characters",
+													},
+												})}
+											/>
+											{errors.description && (
+												<p className="text-sm text-destructive mt-1">
+													{errors.description.message}
+												</p>
+											)}
+										</div>
+										<div className="flex justify-end gap-3 pt-2">
+											<Button
+												type="button"
+												variant="outline"
+												onClick={() => {
+													setIsCreateDialogOpen(false);
+													reset();
+												}}
+												className="px-4"
+											>
+												Cancel
+											</Button>
+											<PermissionButton
+												type="submit"
+												permission={TeamPermission.MANAGE_TEAM_SETTINGS}
+												disabled={isCreating || !isDirty || !isValid}
+												className="px-4 bg-primary hover:bg-primary/90"
+											>
+												{isCreating ? (
+													<>
+														<span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"></span>
+														Creating...
+													</>
+												) : (
+													"Create Team"
+												)}
+											</PermissionButton>
+										</div>
+									</form>
+								</DialogContent>
+							</Dialog>
+						</PermissionContainer>
 					}
 				/>
 			</div>
@@ -577,10 +611,21 @@ export function TeamsTable() {
 								>
 									Go to Team
 								</Button>
-								<Button
+								<PermissionButton
 									type="submit"
+									permission={TeamPermission.INVITE_MEMBERS}
 									disabled={isInviting || !inviteEmail.trim()}
 									className="px-4 bg-primary hover:bg-primary/90"
+									fallback={
+										<Button
+											disabled={true}
+											className="px-4 bg-muted text-muted-foreground"
+											title="You don't have permission to invite members"
+										>
+											<ShieldIcon className="mr-2 h-4 w-4" />
+											Invite Member
+										</Button>
+									}
 								>
 									{isInviting ? (
 										<>
@@ -593,7 +638,7 @@ export function TeamsTable() {
 											Invite Member
 										</>
 									)}
-								</Button>
+								</PermissionButton>
 							</div>
 						</div>
 					</form>
@@ -614,13 +659,29 @@ export function TeamsTable() {
 					</AlertDialogHeader>
 					<AlertDialogFooter>
 						<AlertDialogCancel>Cancel</AlertDialogCancel>
-						<AlertDialogAction
+						<PermissionButton
+							permission={TeamPermission.MANAGE_TEAM_SETTINGS}
 							onClick={handleDeleteConfirm}
 							disabled={isDeleting}
 							className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+							fallback={
+								<Button
+									disabled={true}
+									className="bg-muted text-muted-foreground cursor-not-allowed"
+								>
+									Delete
+								</Button>
+							}
 						>
-							Delete
-						</AlertDialogAction>
+							{isDeleting ? (
+								<>
+									<span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"></span>
+									Deleting...
+								</>
+							) : (
+								"Delete"
+							)}
+						</PermissionButton>
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>

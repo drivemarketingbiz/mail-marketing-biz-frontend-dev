@@ -41,6 +41,7 @@ import {
 import { TeamPermissions } from "./_components/teamPermissions";
 import { useUser } from "@/providers/userProvider";
 import { Separator } from "@/components/ui/separator";
+import { PermissionButton } from "@/components/permissionButton";
 
 export default function TeamDetail() {
 	const params = useParams();
@@ -184,13 +185,14 @@ export default function TeamDetail() {
 					</div>
 				</div>
 				<div className="flex gap-2">
-					<Button
+					<PermissionButton
+						permission={TeamPermission.INVITE_MEMBERS}
 						onClick={() => setIsInviteDialogOpen(true)}
 						className="flex items-center gap-1"
 					>
 						<UserPlus className="h-4 w-4" />
 						<span className="hidden sm:inline">Invite Member</span>
-					</Button>
+					</PermissionButton>
 					<Button
 						variant="outline"
 						onClick={handleEditClick}
