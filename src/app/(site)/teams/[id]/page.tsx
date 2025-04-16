@@ -40,7 +40,6 @@ import {
 } from "@/components/ui/select";
 import { TeamPermissions } from "./_components/teamPermissions";
 import { useUser } from "@/providers/userProvider";
-import { PermissionGuard } from "./_components/permissionGuard";
 import { Separator } from "@/components/ui/separator";
 
 export default function TeamDetail() {
@@ -185,33 +184,21 @@ export default function TeamDetail() {
 					</div>
 				</div>
 				<div className="flex gap-2">
-					<PermissionGuard
-						teamId={teamId}
-						permission={TeamPermission.INVITE_MEMBERS}
-						fallback={null}
+					<Button
+						onClick={() => setIsInviteDialogOpen(true)}
+						className="flex items-center gap-1"
 					>
-						<Button
-							onClick={() => setIsInviteDialogOpen(true)}
-							className="flex items-center gap-1"
-						>
-							<UserPlus className="h-4 w-4" />
-							<span className="hidden sm:inline">Invite Member</span>
-						</Button>
-					</PermissionGuard>
-					<PermissionGuard
-						teamId={teamId}
-						permission={TeamPermission.MANAGE_TEAM_SETTINGS}
-						fallback={null}
+						<UserPlus className="h-4 w-4" />
+						<span className="hidden sm:inline">Invite Member</span>
+					</Button>
+					<Button
+						variant="outline"
+						onClick={handleEditClick}
+						className="flex items-center gap-1"
 					>
-						<Button
-							variant="outline"
-							onClick={handleEditClick}
-							className="flex items-center gap-1"
-						>
-							<Edit className="h-4 w-4" />
-							<span className="hidden sm:inline">Edit</span>
-						</Button>
-					</PermissionGuard>
+						<Edit className="h-4 w-4" />
+						<span className="hidden sm:inline">Edit</span>
+					</Button>
 				</div>
 			</div>
 

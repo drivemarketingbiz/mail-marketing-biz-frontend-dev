@@ -46,7 +46,6 @@ import {
 } from "@/components/ui/select";
 import { format } from "date-fns";
 import React from "react";
-import { PermissionGuard } from "./permissionGuard";
 import { TeamPermission } from "@/interfaces/team";
 
 interface TeamMembersTableProps {
@@ -242,32 +241,23 @@ export function TeamMembersTable({ teamId }: TeamMembersTableProps) {
 						</DropdownMenuTrigger>
 						<DropdownMenuContent align="end">
 							<DropdownMenuLabel>Actions</DropdownMenuLabel>
-							<PermissionGuard
-								teamId={teamId}
-								permission={TeamPermission.MANAGE_MEMBER_ROLES}
+
+							<DropdownMenuItem
+								onClick={() => {
+									setMemberToEdit(member);
+									updateForm.reset({ role: member.role });
+								}}
 							>
-								<DropdownMenuItem
-									onClick={() => {
-										setMemberToEdit(member);
-										updateForm.reset({ role: member.role });
-									}}
-								>
-									Change Role
-								</DropdownMenuItem>
-							</PermissionGuard>
+								Change Role
+							</DropdownMenuItem>
 							<DropdownMenuSeparator />
 							{!isCurrentUser && (
-								<PermissionGuard
-									teamId={teamId}
-									permission={TeamPermission.REMOVE_MEMBERS}
+								<DropdownMenuItem
+									onClick={() => setMemberToRemove(member)}
+									className="text-destructive"
 								>
-									<DropdownMenuItem
-										onClick={() => setMemberToRemove(member)}
-										className="text-destructive"
-									>
-										Remove
-									</DropdownMenuItem>
-								</PermissionGuard>
+									Remove
+								</DropdownMenuItem>
 							)}
 						</DropdownMenuContent>
 					</DropdownMenu>
