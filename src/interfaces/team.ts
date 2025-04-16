@@ -11,25 +11,56 @@ export enum TeamPermission {
    REMOVE_MEMBERS = 'remove_members',
    MANAGE_MEMBER_ROLES = 'manage_member_roles',
 
-   // Content permissions
-   VIEW_CONTENT = 'view_content',
-   CREATE_CONTENT = 'create_content',
-   EDIT_CONTENT = 'edit_content',
-   DELETE_CONTENT = 'delete_content',
+   // Data Collection permissions
+   VIEW_SCRAPING = 'view_scraping',
+   CREATE_SCRAPING = 'create_scraping',
+   EDIT_SCRAPING = 'edit_scraping',
+   DELETE_SCRAPING = 'delete_scraping',
 
-   // Campaign permissions
-   VIEW_CAMPAIGNS = 'view_campaigns',
-   CREATE_CAMPAIGNS = 'create_campaigns',
-   EDIT_CAMPAIGNS = 'edit_campaigns',
-   DELETE_CAMPAIGNS = 'delete_campaigns',
+   VIEW_CONTACTS = 'view_contacts',
+   CREATE_CONTACTS = 'create_contacts',
+   EDIT_CONTACTS = 'edit_contacts',
+   DELETE_CONTACTS = 'delete_contacts',
 
-   // Analytics permissions
-   VIEW_ANALYTICS = 'view_analytics',
-   EXPORT_ANALYTICS = 'export_analytics',
+   VIEW_LEAD_FORMS = 'view_lead_forms',
+   CREATE_LEAD_FORMS = 'create_lead_forms',
+   EDIT_LEAD_FORMS = 'edit_lead_forms',
+   DELETE_LEAD_FORMS = 'delete_lead_forms',
 
-   // Billing permissions
-   MANAGE_BILLING = 'manage_billing',
-   VIEW_BILLING = 'view_billing'
+   VIEW_MEETINGS = 'view_meetings',
+   CREATE_MEETINGS = 'create_meetings',
+   EDIT_MEETINGS = 'edit_meetings',
+   DELETE_MEETINGS = 'delete_meetings',
+
+   VIEW_CONVERSATIONS = 'view_conversations',
+   CREATE_CONVERSATIONS = 'create_conversations',
+   EDIT_CONVERSATIONS = 'edit_conversations',
+   DELETE_CONVERSATIONS = 'delete_conversations',
+
+   // Email Operations permissions
+   VIEW_EMAIL_VERIFICATION = 'view_email_verification',
+   CREATE_EMAIL_VERIFICATION = 'create_email_verification',
+   EDIT_EMAIL_VERIFICATION = 'edit_email_verification',
+   DELETE_EMAIL_VERIFICATION = 'delete_email_verification',
+
+   VIEW_EMAIL_CAMPAIGNS = 'view_email_campaigns',
+   CREATE_EMAIL_CAMPAIGNS = 'create_email_campaigns',
+   EDIT_EMAIL_CAMPAIGNS = 'edit_email_campaigns',
+   DELETE_EMAIL_CAMPAIGNS = 'delete_email_campaigns',
+
+   VIEW_CONNECT_EMAIL = 'view_connect_email',
+   CREATE_CONNECT_EMAIL = 'create_connect_email',
+   EDIT_CONNECT_EMAIL = 'edit_connect_email',
+   DELETE_CONNECT_EMAIL = 'delete_connect_email',
+
+   VIEW_WARMUP_EMAIL = 'view_warmup_email',
+   CREATE_WARMUP_EMAIL = 'create_warmup_email',
+   EDIT_WARMUP_EMAIL = 'edit_warmup_email',
+   DELETE_WARMUP_EMAIL = 'delete_warmup_email',
+
+   // System permissions
+   VIEW_SETTINGS = 'view_settings',
+   EDIT_SETTINGS = 'edit_settings'
 }
 
 export interface TeamRolePermission {

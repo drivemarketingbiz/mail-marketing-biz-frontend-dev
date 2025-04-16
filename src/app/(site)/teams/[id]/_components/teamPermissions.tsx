@@ -227,20 +227,56 @@ export function TeamPermissions({
 			TeamPermission.REMOVE_MEMBERS,
 			TeamPermission.MANAGE_MEMBER_ROLES,
 		],
-		Content: [
-			TeamPermission.VIEW_CONTENT,
-			TeamPermission.CREATE_CONTENT,
-			TeamPermission.EDIT_CONTENT,
-			TeamPermission.DELETE_CONTENT,
+		"Data Collection": [
+			// Scraping
+			TeamPermission.VIEW_SCRAPING,
+			TeamPermission.CREATE_SCRAPING,
+			TeamPermission.EDIT_SCRAPING,
+			TeamPermission.DELETE_SCRAPING,
+			// Contacts
+			TeamPermission.VIEW_CONTACTS,
+			TeamPermission.CREATE_CONTACTS,
+			TeamPermission.EDIT_CONTACTS,
+			TeamPermission.DELETE_CONTACTS,
+			// Lead Forms
+			TeamPermission.VIEW_LEAD_FORMS,
+			TeamPermission.CREATE_LEAD_FORMS,
+			TeamPermission.EDIT_LEAD_FORMS,
+			TeamPermission.DELETE_LEAD_FORMS,
+			// Meetings
+			TeamPermission.VIEW_MEETINGS,
+			TeamPermission.CREATE_MEETINGS,
+			TeamPermission.EDIT_MEETINGS,
+			TeamPermission.DELETE_MEETINGS,
+			// Conversations
+			TeamPermission.VIEW_CONVERSATIONS,
+			TeamPermission.CREATE_CONVERSATIONS,
+			TeamPermission.EDIT_CONVERSATIONS,
+			TeamPermission.DELETE_CONVERSATIONS,
 		],
-		Campaigns: [
-			TeamPermission.VIEW_CAMPAIGNS,
-			TeamPermission.CREATE_CAMPAIGNS,
-			TeamPermission.EDIT_CAMPAIGNS,
-			TeamPermission.DELETE_CAMPAIGNS,
+		"Email Operations": [
+			// Email Verification
+			TeamPermission.VIEW_EMAIL_VERIFICATION,
+			TeamPermission.CREATE_EMAIL_VERIFICATION,
+			TeamPermission.EDIT_EMAIL_VERIFICATION,
+			TeamPermission.DELETE_EMAIL_VERIFICATION,
+			// Email Campaigns
+			TeamPermission.VIEW_EMAIL_CAMPAIGNS,
+			TeamPermission.CREATE_EMAIL_CAMPAIGNS,
+			TeamPermission.EDIT_EMAIL_CAMPAIGNS,
+			TeamPermission.DELETE_EMAIL_CAMPAIGNS,
+			// Connect Email
+			TeamPermission.VIEW_CONNECT_EMAIL,
+			TeamPermission.CREATE_CONNECT_EMAIL,
+			TeamPermission.EDIT_CONNECT_EMAIL,
+			TeamPermission.DELETE_CONNECT_EMAIL,
+			// Warmup Email
+			TeamPermission.VIEW_WARMUP_EMAIL,
+			TeamPermission.CREATE_WARMUP_EMAIL,
+			TeamPermission.EDIT_WARMUP_EMAIL,
+			TeamPermission.DELETE_WARMUP_EMAIL,
 		],
-		Analytics: [TeamPermission.VIEW_ANALYTICS, TeamPermission.EXPORT_ANALYTICS],
-		Billing: [TeamPermission.MANAGE_BILLING, TeamPermission.VIEW_BILLING],
+		System: [TeamPermission.VIEW_SETTINGS, TeamPermission.EDIT_SETTINGS],
 	};
 
 	// Format permission name for display
