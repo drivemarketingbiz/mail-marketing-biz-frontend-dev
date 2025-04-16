@@ -76,6 +76,9 @@ export function EmailSequence({
 	}, [emailSteps.length]);
 
 	const addStep = () => {
+		// Preserve existing form values by getting current steps from form
+		const currentSteps = form.getValues("steps") || [];
+
 		const newStep = {
 			id: uuidv4(),
 			subject: "",
@@ -94,10 +97,10 @@ export function EmailSequence({
 				: [],
 		};
 
-		const updatedSteps = [...emailSteps, newStep];
+		const updatedSteps = [...currentSteps, newStep];
 		setEmailSteps(updatedSteps);
 
-		// Update form values
+		// Update form values - this will preserve all existing values
 		form.setValue("steps", updatedSteps);
 	};
 

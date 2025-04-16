@@ -176,6 +176,13 @@ export function SmsMessages({ form, index, smsEnabled }: SmsMessagesProps) {
 												className="h-24"
 												maxLength={160}
 												{...field}
+												onChange={(e) => {
+													field.onChange(e.target.value);
+													form.setValue(
+														`steps.${index}.smsMessages.${messageIndex}.body`,
+														e.target.value
+													);
+												}}
 											/>
 										</FormControl>
 										<FormDescription className="text-xs">
