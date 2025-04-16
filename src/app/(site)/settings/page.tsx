@@ -5,7 +5,7 @@ import PageHeader from "@/components/pageheader";
 import SettingsTabs from "./_components/settingsTabs";
 import { useSettingsPermission } from "./layout";
 import { AlertCircle, ShieldAlert, ShieldCheck } from "lucide-react";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function Settings() {
 	const { canEdit } = useSettingsPermission();
@@ -17,16 +17,21 @@ export default function Settings() {
 					title="Settings"
 					description="Manage your account preferences and integrations"
 				/>
-				{!canEdit && (
-					<Alert className="bg-muted/40 border-muted">
-						<ShieldAlert className="h-4 w-4 text-muted-foreground" />
+				{!canEdit ? (
+					<Alert variant="default" className="bg-muted/40 border-muted">
+						<ShieldAlert className="h-4 w-4 text-amber-500" />
+						<AlertTitle className="text-sm font-medium text-amber-500">
+							Read-Only Mode
+						</AlertTitle>
 						<AlertDescription className="text-muted-foreground text-sm">
-							You have view-only access to settings. Contact your team
-							administrator to request edit permissions.
+							You have view-only access to settings. You can browse settings but
+							cannot make changes. Contact your team administrator to request
+							edit permissions.
 						</AlertDescription>
 					</Alert>
+				) : (
+					<Separator />
 				)}
-				<Separator />
 				<SettingsTabs />
 			</div>
 		</div>
