@@ -8,6 +8,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { WebSocketProvider } from "@/providers/websocketProvider";
 import { UserProvider } from "@/providers/userProvider";
+import { PermissionProvider } from "@/providers/permissionProvider";
 
 import ogImage from "./opengraph-image.png";
 import twitterOgImage from "./twitter-opengraph-image.png";
@@ -81,8 +82,10 @@ export default function RootLayout({
 						>
 							<WebSocketProvider>
 								<UserProvider>
-									{children}
-									<Toaster />
+									<PermissionProvider>
+										{children}
+										<Toaster />
+									</PermissionProvider>
 								</UserProvider>
 							</WebSocketProvider>
 						</GoogleOAuthProvider>
