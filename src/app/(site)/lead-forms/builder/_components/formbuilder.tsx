@@ -66,6 +66,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Info } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { TeamSummary } from "@/interfaces/team";
 
 const formSchema = z.object({
 	name: z.string().min(2, "Form name must be at least 2 characters"),
@@ -98,6 +99,12 @@ const formSchema = z.object({
 					}),
 					locationType: z.string().optional(),
 					locationValue: z.string().optional(),
+					teamScheduling: z
+						.object({
+							enabled: z.boolean().default(false),
+							teamId: z.string().optional(),
+						})
+						.optional(),
 				})
 				.optional(),
 			isLink: z.boolean().optional(),
@@ -373,6 +380,8 @@ export default function FormBuilder({
 		"/contacts"
 	);
 
+	const teamsList = useApiQuery<Response<TeamSummary[]>>(["teams"], "/teams");
+
 	const form = useForm<z.infer<typeof formSchema>>({
 		resolver: zodResolver(formSchema),
 		values: {
@@ -406,6 +415,12 @@ export default function FormBuilder({
 											(element.settings as any)?.locationType ?? "none",
 										locationValue:
 											(element.settings as any)?.locationValue ?? "",
+										teamScheduling: {
+											enabled:
+												(element.settings as any)?.teamScheduling?.enabled ??
+												false,
+											teamId: (element.settings as any)?.teamScheduling?.teamId,
+										},
 									},
 							  }
 							: {}),
@@ -553,6 +568,7 @@ export default function FormBuilder({
 								},
 								locationType: element.calendarConfig?.locationType,
 								locationValue: element.calendarConfig?.locationValue,
+								teamScheduling: element.calendarConfig?.teamScheduling,
 						  }
 						: element.type === "multipleChoice"
 						? {
@@ -630,6 +646,10 @@ export default function FormBuilder({
 							availableHours: {
 								start: "09:00",
 								end: "17:00",
+							},
+							teamScheduling: {
+								enabled: false,
+								teamId: undefined,
 							},
 					  }
 					: undefined,

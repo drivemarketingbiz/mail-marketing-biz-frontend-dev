@@ -25,6 +25,8 @@ import { useErrorToast } from "@/hooks/useErrorToast";
 import { Response } from "@/interfaces/response";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useState, useEffect, useRef } from "react";
+import { TeamSummary } from "@/interfaces/team";
+import Link from "next/link";
 
 interface GoogleMeetLinkResponse {
 	meetLink: string;
@@ -61,6 +63,10 @@ export type ElementType = {
 		};
 		locationType?: "google" | "zoom" | "phone" | "none";
 		locationValue?: string;
+		teamScheduling?: {
+			enabled: boolean;
+			teamId?: string;
+		};
 	};
 };
 
@@ -90,6 +96,11 @@ export function ElementProperties({
 	const { data: calendarConnection } = useApiQuery<
 		Response<GoogleCalendarConnection>
 	>(["google-calendar"], "/settings/google-calendar");
+
+	// Fetch teams for dropdown
+	const { data: teamsData, isLoading: isLoadingTeams } = useApiQuery<
+		Response<TeamSummary[]>
+	>(["teams-owned"], "/teams/owned");
 
 	const isGoogleCalendarConnected = !!calendarConnection?.data?.isActive;
 
@@ -732,6 +743,198 @@ export function ElementProperties({
 								</div>
 							</div>
 						)}
+
+						<div className="space-y-4 border-t pt-4 mt-2">
+							<div className="flex items-start flex-col justify-between">
+								<div className="flex items-center justify-between w-full">
+									<Label className="text-sm font-medium flex gap-1 items-center">
+										Team Scheduling
+										<span className="inline-flex items-center justify-center rounded-full bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary">
+											New
+										</span>
+									</Label>
+									<Switch
+										checked={
+											element.calendarConfig?.teamScheduling?.enabled || false
+										}
+										disabled={isLoadingTeams || teamsData?.data?.length === 0}
+										onCheckedChange={(checked) => {
+											// If turning on and teams exist, auto-select the first team
+											const firstTeamId =
+												teamsData?.data && teamsData.data.length > 0
+													? teamsData.data[0].id
+													: undefined;
+
+											// Always allow enabling/disabling the switch in the UI
+											onUpdate(element.id, {
+												calendarConfig: {
+													duration: element.calendarConfig?.duration || 30,
+													description:
+														element.calendarConfig?.description || "",
+													availableDays: element.calendarConfig
+														?.availableDays || [1, 2, 3, 4, 5],
+													availableHours: element.calendarConfig
+														?.availableHours || {
+														start: "09:00",
+														end: "17:00",
+													},
+													locationType: element.calendarConfig?.locationType,
+													locationValue: element.calendarConfig?.locationValue,
+													teamScheduling: {
+														enabled: checked,
+														// Auto-select first team when enabling, clear when disabling
+														teamId: checked
+															? element.calendarConfig?.teamScheduling
+																	?.teamId || firstTeamId
+															: undefined,
+													},
+												},
+											});
+
+											// Notify the user of auto-selection if applicable
+											if (
+												checked &&
+												firstTeamId &&
+												!element.calendarConfig?.teamScheduling?.teamId
+											) {
+												const teamName = teamsData?.data?.find(
+													(team) => team.id === firstTeamId
+												)?.name;
+												toast({
+													title: "Team auto-selected",
+													description: `"${teamName}" has been selected for team scheduling.`,
+												});
+											}
+										}}
+									/>
+								</div>
+
+								{!isLoadingTeams && teamsData?.data?.length === 0 && (
+									<p className="text-xs text-muted-foreground mt-0.5">
+										No teams available.{" "}
+										<Link href="/teams" className="text-primary underline">
+											Create a team
+										</Link>{" "}
+										first to enable team scheduling.
+									</p>
+								)}
+							</div>
+
+							{element.calendarConfig?.teamScheduling?.enabled && (
+								<div className="space-y-2">
+									<Label className="text-sm font-medium">Select Team</Label>
+									<div className="space-y-4">
+										{isLoadingTeams ? (
+											<div className="flex items-center space-x-2 p-2">
+												<div className="h-4 w-4 animate-spin rounded-full border-b-2 border-primary"></div>
+												<p className="text-sm text-muted-foreground">
+													Loading teams...
+												</p>
+											</div>
+										) : teamsData?.data?.length ? (
+											<Select
+												value={
+													element.calendarConfig.teamScheduling.teamId || ""
+												}
+												onValueChange={(value) => {
+													if (value) {
+														onUpdate(element.id, {
+															calendarConfig: {
+																duration:
+																	element.calendarConfig?.duration || 30,
+																description:
+																	element.calendarConfig?.description || "",
+																availableDays: element.calendarConfig
+																	?.availableDays || [1, 2, 3, 4, 5],
+																availableHours: element.calendarConfig
+																	?.availableHours || {
+																	start: "09:00",
+																	end: "17:00",
+																},
+																locationType:
+																	element.calendarConfig?.locationType,
+																locationValue:
+																	element.calendarConfig?.locationValue,
+																teamScheduling: {
+																	enabled: true,
+																	teamId: value,
+																},
+															},
+														});
+													} else {
+														// If no team is selected, disable team scheduling
+														onUpdate(element.id, {
+															calendarConfig: {
+																duration:
+																	element.calendarConfig?.duration || 30,
+																description:
+																	element.calendarConfig?.description || "",
+																availableDays: element.calendarConfig
+																	?.availableDays || [1, 2, 3, 4, 5],
+																availableHours: element.calendarConfig
+																	?.availableHours || {
+																	start: "09:00",
+																	end: "17:00",
+																},
+																locationType:
+																	element.calendarConfig?.locationType,
+																locationValue:
+																	element.calendarConfig?.locationValue,
+																teamScheduling: {
+																	enabled: false,
+																	teamId: value,
+																},
+															},
+														});
+													}
+												}}
+											>
+												<SelectTrigger>
+													<SelectValue placeholder="Select a team" />
+												</SelectTrigger>
+												<SelectContent>
+													{teamsData?.data?.map((team) => (
+														<SelectItem key={team.id} value={team.id}>
+															{team.name}
+														</SelectItem>
+													))}
+												</SelectContent>
+											</Select>
+										) : (
+											<div className="p-4 rounded-lg border bg-amber-50/50 border-amber-200">
+												<div className="flex flex-col gap-2">
+													<p className="text-sm text-amber-800">
+														You don't have any teams that you've created.
+													</p>
+													<p className="text-xs text-amber-700">
+														To use team scheduling, first create a team in the
+														Teams section.
+													</p>
+													<Button
+														variant="outline"
+														size="sm"
+														className="mt-1 w-fit"
+														onClick={() => window.open("/teams", "_blank")}
+													>
+														Create a Team
+													</Button>
+												</div>
+											</div>
+										)}
+
+										<p className="text-xs text-muted-foreground">
+											When team scheduling is enabled, appointments will be
+											automatically assigned to team members in a round-robin
+											fashion.
+										</p>
+										<p className="text-xs text-muted-foreground mt-1">
+											Note: Only teams you've created are available for
+											selection.
+										</p>
+									</div>
+								</div>
+							)}
+						</div>
 
 						<div className="space-y-2">
 							<Label className="text-sm font-medium">

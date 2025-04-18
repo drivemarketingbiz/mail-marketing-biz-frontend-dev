@@ -67,6 +67,7 @@ export default function OutlookCalendarSyncButton({
 				variant="outline"
 				className="w-full"
 				disabled
+				type="button"
 				icon={<CalendarDays className="h-4 w-4" />}
 			>
 				Connect Outlook Calendar to sync
@@ -79,6 +80,7 @@ export default function OutlookCalendarSyncButton({
 			<Button
 				variant="outline"
 				className="w-full"
+				type="button"
 				onClick={() => syncOutlookCalendar({ params: {}, body: {} })}
 				loading={isSyncing}
 				icon={<CalendarDays className="h-4 w-4" />}

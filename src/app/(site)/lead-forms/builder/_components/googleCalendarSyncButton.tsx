@@ -67,6 +67,7 @@ export default function GoogleCalendarSyncButton({
 				variant="outline"
 				className="w-full"
 				disabled
+				type="button"
 				icon={<CalendarDays className="h-4 w-4" />}
 			>
 				Connect Google Calendar to sync
@@ -79,6 +80,7 @@ export default function GoogleCalendarSyncButton({
 			<Button
 				variant="outline"
 				className="w-full"
+				type="button"
 				onClick={() => syncGoogleCalendar({ params: {}, body: {} })}
 				loading={isSyncing}
 				icon={<CalendarDays className="h-4 w-4" />}
