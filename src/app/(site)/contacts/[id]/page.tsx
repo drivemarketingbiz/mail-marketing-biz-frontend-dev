@@ -471,6 +471,10 @@ export default function ContactDetails() {
 			header: "Username",
 		},
 		{
+			accessorKey: "instagramId",
+			header: "Instagram ID",
+		},
+		{
 			accessorKey: "createdAt",
 			header: "Created At",
 			cell: ({ row }) => {

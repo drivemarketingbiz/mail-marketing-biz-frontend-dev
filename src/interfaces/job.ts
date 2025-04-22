@@ -108,6 +108,7 @@ export interface Username {
    id: string;
    name: string;
    username: string;
+   instagramId: string;
    createdAt: string;
    updatedAt: string;
 }
