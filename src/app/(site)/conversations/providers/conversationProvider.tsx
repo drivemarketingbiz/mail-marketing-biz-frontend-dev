@@ -301,7 +301,7 @@ export function ConversationProvider({
 
 	const { mutate: archiveConversationMutation } = useApiMutation<
 		Response<any>,
-		null,
+		{},
 		{ id: string }
 	>((params) => `/sms/conversations/${params.id}/archive`, "POST", {
 		onSuccess: () => {
@@ -318,7 +318,7 @@ export function ConversationProvider({
 
 	const { mutate: unarchiveConversationMutation } = useApiMutation<
 		Response<any>,
-		null,
+		{},
 		{ id: string }
 	>((params) => `/sms/conversations/${params.id}/unarchive`, "POST", {
 		onSuccess: () => {
@@ -554,7 +554,7 @@ export function ConversationProvider({
 				archiveConversationMutation(
 					{
 						params: { id: conversationId },
-						body: null,
+						body: {},
 					},
 					{
 						onSuccess: () => resolve(),
@@ -590,7 +590,7 @@ export function ConversationProvider({
 				unarchiveConversationMutation(
 					{
 						params: { id: conversationId },
-						body: null,
+						body: {},
 					},
 					{
 						onSuccess: () => resolve(),

@@ -79,6 +79,16 @@ export interface FormSettingsResponse {
    trackingPixels?: {
       [stepNumber: string]: string;
    };
+   textReminders?: Array<{
+      id: string;
+      timing: {
+         value: number;
+         unit: 'minutes' | 'hours' | 'days';
+         type: 'before';
+      };
+      message: string;
+      enabled: boolean;
+   }>;
 }
 
 export interface FormEmbedSettingsResponse {

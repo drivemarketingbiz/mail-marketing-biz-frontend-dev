@@ -67,6 +67,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Info } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { TeamSummary } from "@/interfaces/team";
+import { TextRemindersConfig } from "./textRemindersConfig";
 
 const formSchema = z.object({
 	name: z.string().min(2, "Form name must be at least 2 characters"),
@@ -133,6 +134,20 @@ const formSchema = z.object({
 			})
 			.optional(),
 		trackingPixels: z.record(z.string(), z.string()).optional(),
+		textReminders: z
+			.array(
+				z.object({
+					id: z.string(),
+					timing: z.object({
+						value: z.number().min(1).max(72),
+						unit: z.enum(["minutes", "hours", "days"]),
+						type: z.enum(["before"]),
+					}),
+					message: z.string().min(1, "Reminder message is required"),
+					enabled: z.boolean().default(true),
+				})
+			)
+			.optional(),
 	}),
 	contactListId: z.string().optional().nullable(),
 });
@@ -457,6 +472,7 @@ export default function FormBuilder({
 					delay: 3,
 				},
 				trackingPixels: formData?.data?.form.settings.trackingPixels ?? {},
+				textReminders: formData?.data?.form.settings.textReminders ?? [],
 			},
 			webhookUrl: formData?.data?.form.settings.webhookUrl ?? "",
 			contactListId: formData?.data?.form.contactListId ?? null,
@@ -603,6 +619,7 @@ export default function FormBuilder({
 				description: data.settings.description,
 				popup: data.settings.popup,
 				trackingPixels: data.settings.trackingPixels,
+				textReminders: data.settings.textReminders,
 			},
 			contactListId: data.contactListId,
 		};
@@ -1424,39 +1441,55 @@ export default function FormBuilder({
 											</div>
 										</div>
 
-										{Number(contactLists.data?.data?.length) > 0 && (
-											<FormField
-												control={form.control}
-												name="contactListId"
-												render={({ field }) => (
-													<FormItem>
-														<FormLabel>Contact List (Optional)</FormLabel>
-														<Select
-															onValueChange={field.onChange}
-															defaultValue={field.value ?? ""}
-														>
-															<FormControl>
-																<SelectTrigger>
-																	<SelectValue placeholder="Select a contact list" />
-																</SelectTrigger>
-															</FormControl>
-															<SelectContent>
-																{contactLists.data?.data?.map((list) => (
-																	<SelectItem key={list.id} value={list.id}>
-																		{list.name}
-																	</SelectItem>
-																))}
-															</SelectContent>
-														</Select>
-														<FormDescription>
-															Choose a list where you want to save the
-															submissions
-														</FormDescription>
-														<FormMessage />
-													</FormItem>
-												)}
+										<div className="space-y-4 mt-6">
+											<TextRemindersConfig
+												reminders={form.watch("settings.textReminders") || []}
+												onRemindersChange={(reminders) => {
+													form.setValue("settings.textReminders", reminders, {
+														shouldValidate: true,
+													});
+												}}
+												hasCalendarElement={form
+													.watch("elements")
+													.some((element) => element.type === "calendar")}
 											/>
-										)}
+										</div>
+
+										<div className="mt-6">
+											{Number(contactLists.data?.data?.length) > 0 && (
+												<FormField
+													control={form.control}
+													name="contactListId"
+													render={({ field }) => (
+														<FormItem>
+															<FormLabel>Contact List (Optional)</FormLabel>
+															<Select
+																onValueChange={field.onChange}
+																defaultValue={field.value ?? ""}
+															>
+																<FormControl>
+																	<SelectTrigger>
+																		<SelectValue placeholder="Select a contact list" />
+																	</SelectTrigger>
+																</FormControl>
+																<SelectContent>
+																	{contactLists.data?.data?.map((list) => (
+																		<SelectItem key={list.id} value={list.id}>
+																			{list.name}
+																		</SelectItem>
+																	))}
+																</SelectContent>
+															</Select>
+															<FormDescription>
+																Choose a list where you want to save the
+																submissions
+															</FormDescription>
+															<FormMessage />
+														</FormItem>
+													)}
+												/>
+											)}
+										</div>
 									</div>
 								)}
 							</div>
