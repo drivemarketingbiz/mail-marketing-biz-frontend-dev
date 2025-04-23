@@ -16,9 +16,7 @@ import {
 	Card,
 	CardContent,
 	CardDescription,
-	CardHeader,
 	CardTitle,
-	CardFooter,
 } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -29,7 +27,6 @@ import {
 	MessageCircle,
 	CalendarClock,
 	Edit,
-	Bell,
 	Check,
 	ChevronDown,
 	User,
@@ -146,17 +143,6 @@ export function TextRemindersConfig({
 		onRemindersChange([...reminders, reminder]);
 	};
 
-	// Helper function to update a specific reminder
-	const updateReminder = (id: string, updates: Partial<TextReminder>) => {
-		const updatedReminders = reminders.map((reminder) => {
-			if (reminder.id === id) {
-				return { ...reminder, ...updates };
-			}
-			return reminder;
-		});
-		onRemindersChange(updatedReminders);
-	};
-
 	// Helper function to remove a reminder
 	const removeReminder = (id: string) => {
 		const updatedReminders = reminders.filter((reminder) => reminder.id !== id);
@@ -174,11 +160,6 @@ export function TextRemindersConfig({
 			onRemindersChange(updatedReminders);
 		}
 		setReminderDialog({ open: false, mode: "add", reminder: null });
-	};
-
-	// Helper function to get a human-readable timing description
-	const getTimingDescription = (reminder: TextReminder): string => {
-		return `${reminder.timing.value} ${reminder.timing.unit} before the appointment`;
 	};
 
 	if (!hasCalendarElement) {
@@ -533,25 +514,6 @@ export function TextRemindersConfig({
 														Insert dynamic content
 													</div>
 													<div className="p-1">
-														<Button
-															type="button"
-															variant="ghost"
-															size="sm"
-															onClick={() => insertVariable("{name}")}
-															className="w-full justify-start h-9 px-2 text-left font-normal"
-														>
-															<div className="flex items-center gap-2 w-full">
-																<div className="bg-primary/10 p-1 rounded">
-																	<User className="h-3 w-3 text-primary" />
-																</div>
-																<div className="flex-1">
-																	<div className="text-sm">Lead's name</div>
-																	<div className="text-xs text-muted-foreground font-mono">
-																		{"{name}"}
-																	</div>
-																</div>
-															</div>
-														</Button>
 														<Button
 															type="button"
 															variant="ghost"
