@@ -30,15 +30,27 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Bell, MessageSquare, Phone, AlertCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import {
+	parsePhoneNumberFromString,
+	AsYouType,
+	isValidPhoneNumber,
+} from "libphonenumber-js";
 
 const notificationSchema = z.object({
-	phoneNumber: z.string().optional(),
+	phoneNumber: z
+		.string()
+		.optional()
+		.refine((val) => !val || isValidPhoneNumber(val), {
+			message:
+				"Please enter a valid phone number with country code (e.g. +1 555 123 4567)",
+		}),
 	receiveLeadSmsNotifications: z.boolean().default(true),
 });
 
 export default function NotificationSettings() {
 	const { toast } = useToast();
 	const [phoneNumberRequired, setPhoneNumberRequired] = useState(false);
+	const [formattedPhoneNumber, setFormattedPhoneNumber] = useState("");
 
 	const {
 		data: userData,
@@ -49,7 +61,6 @@ export default function NotificationSettings() {
 	const form = useForm<z.infer<typeof notificationSchema>>({
 		resolver: zodResolver(notificationSchema),
 		defaultValues: {
-			phoneNumber: userData?.data?.phoneNumber || "",
 			receiveLeadSmsNotifications:
 				userData?.data?.receiveLeadSmsNotifications ?? true,
 		},
@@ -76,6 +87,11 @@ export default function NotificationSettings() {
 				phoneNumber: userData.data.phoneNumber || "",
 				receiveLeadSmsNotifications: shouldReceiveNotifications,
 			});
+
+			// Format the initial phone number if it exists
+			if (userData.data.phoneNumber) {
+				setFormattedPhoneNumber(userData.data.phoneNumber);
+			}
 		}
 	}, [userData, form]);
 
@@ -114,15 +130,38 @@ export default function NotificationSettings() {
 			return;
 		}
 
+		// Get the validated and formatted phone number if available
+		const phoneNumberValue = values.phoneNumber
+			? parsePhoneNumberFromString(values.phoneNumber)?.format("E.164") ||
+			  values.phoneNumber
+			: "";
+
 		// If there's no phone number, ensure notifications are turned off
 		const updatedValues = {
 			...values,
-			receiveLeadSmsNotifications: values.phoneNumber
+			phoneNumber: phoneNumberValue,
+			receiveLeadSmsNotifications: phoneNumberValue
 				? values.receiveLeadSmsNotifications
 				: false,
 		};
 
 		saveNotificationSettings({ params: {}, body: updatedValues });
+	};
+
+	// Handle phone number input changes with live formatting
+	const handlePhoneNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const value = e.target.value;
+
+		// Format the phone number as the user types
+		const asYouType = new AsYouType();
+		const formatted = asYouType.input(value);
+		setFormattedPhoneNumber(formatted);
+
+		// Save the formatted value to the form
+		form.setValue("phoneNumber", formatted, {
+			shouldValidate: true,
+			shouldDirty: true,
+		});
 	};
 
 	// Show loading state while fetching data
@@ -169,11 +208,13 @@ export default function NotificationSettings() {
 												</div>
 												<FormDescription>
 													Your phone number for receiving SMS notifications
+													(include country code, e.g. +1)
 												</FormDescription>
 												<FormControl>
 													<Input
 														placeholder="+1 (555) 123-4567"
-														{...field}
+														value={formattedPhoneNumber}
+														onChange={handlePhoneNumberChange}
 														className={
 															phoneNumberRequired ? "border-red-500" : ""
 														}
