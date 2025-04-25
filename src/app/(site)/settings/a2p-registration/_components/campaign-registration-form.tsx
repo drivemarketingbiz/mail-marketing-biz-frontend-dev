@@ -43,6 +43,7 @@ interface CampaignRegistrationFormProps {
 	onBack: () => void;
 	isLoading: boolean;
 	brandName?: string;
+	isResubmission?: boolean;
 }
 
 interface CampaignUseCase {
@@ -58,6 +59,7 @@ export function CampaignRegistrationForm({
 	onBack,
 	isLoading,
 	brandName,
+	isResubmission = false,
 }: CampaignRegistrationFormProps) {
 	const form = useForm<CampaignRegistrationFormValues>({
 		resolver: zodResolver(campaignRegistrationSchema),
@@ -594,7 +596,13 @@ export function CampaignRegistrationForm({
 								Cancel
 							</Button>
 							<Button type="submit" disabled={isLoading}>
-								{isLoading ? "Creating..." : "Create"}
+								{isLoading
+									? isResubmission
+										? "Resubmitting..."
+										: "Creating..."
+									: isResubmission
+									? "Resubmit"
+									: "Create"}
 							</Button>
 						</div>
 					</form>

@@ -5,7 +5,7 @@ import { useApiMutation } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { A2PRegistrationResponse } from "@/interfaces/a2p-registration";
 import { CampaignRegistrationFormValues, A2PRegistrationFormValues } from "./schema";
-import { CAMPAIGN_REGISTRATION_API, CAMPAIGN_REGISTRATION_STATUS_API } from "./a2pConstants";
+import { CAMPAIGN_REGISTRATION_API, CAMPAIGN_REGISTRATION_STATUS_API, CAMPAIGN_RESUBMISSION_API } from "./a2pConstants";
 import { ToastFunction } from "./toastTypes";
 
 interface UseCampaignRegistrationProps {
@@ -78,6 +78,59 @@ export function useCampaignRegistration({
       },
    });
 
+   // Campaign Resubmission mutation
+   const {
+      mutate: resubmitCampaignRegistration,
+      isPending: isResubmittingCampaign,
+   } = useApiMutation<
+      Response<A2PRegistrationResponse>,
+      CampaignRegistrationFormValues,
+      void
+   >(CAMPAIGN_RESUBMISSION_API, "POST", {
+      onSuccess: (response) => {
+         console.log("Campaign resubmitted:", response);
+         const data = response.data;
+
+         // Save form data locally
+         setFormData((prev: Partial<A2PRegistrationFormValues>) => ({
+            ...prev,
+            campaignRegistration: data.campaignRegistrationData,
+         }));
+
+         // Move to the campaign status step
+         setCurrentStep(7);
+
+         // Refetch registration data to ensure we have the latest state
+         refetchRegistrationData();
+
+         toast({
+            title: "Campaign Resubmitted",
+            description:
+               "Your campaign has been resubmitted successfully. You can now check the campaign status.",
+            variant: "default",
+         });
+      },
+      onError: (error) => {
+         console.error("Error resubmitting campaign:", error);
+
+         // Show a more specific error message if available
+         let errorMessage = "Failed to resubmit campaign. Please try again.";
+         if (
+            error.response?.data &&
+            typeof error.response.data === "object" &&
+            "message" in error.response.data
+         ) {
+            errorMessage = error.response.data.message as string;
+         }
+
+         toast({
+            title: "Error",
+            description: errorMessage,
+            variant: "destructive",
+         });
+      },
+   });
+
    // Campaign Registration status check
    const {
       mutate: checkCampaignRegistrationStatus,
@@ -107,8 +160,7 @@ export function useCampaignRegistration({
                toast({
                   title: "Campaign Registration Failed",
                   description:
-                     response.data.campaignRegistrationError ||
-                     "Your campaign registration has failed. Please try again.",
+                     "Your campaign registration has failed. Please review the error details and try again.",
                   variant: "destructive",
                });
             } else if (response.data.campaignRegistrationStatus === "pending") {
@@ -174,15 +226,27 @@ export function useCampaignRegistration({
 
    const handleCampaignRegistrationSubmit = (data: CampaignRegistrationFormValues) => {
       const isUpdate = registrationData?.data?.isCampaignRegistrationCompleted;
-      saveCampaignRegistration({
-         params: isUpdate ? { update: true } : {},
-         body: data,
-      });
+
+      // If we're in the status page and status is "failed", use resubmit
+      if (currentStep === 7 && registrationData?.data?.campaignRegistrationStatus === "failed") {
+         resubmitCampaignRegistration({
+            params: undefined,
+            body: data,
+         });
+      } else {
+         // Otherwise use the regular save
+         saveCampaignRegistration({
+            params: isUpdate ? { update: true } : {},
+            body: data,
+         });
+      }
    };
 
    return {
       saveCampaignRegistration,
       isSavingCampaignRegistration,
+      resubmitCampaignRegistration,
+      isResubmittingCampaign,
       checkCampaignRegistrationStatus,
       isCheckingCampaignStatus,
       handleCampaignRegistrationSubmit,

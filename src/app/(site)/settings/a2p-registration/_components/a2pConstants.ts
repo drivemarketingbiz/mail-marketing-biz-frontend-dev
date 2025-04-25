@@ -9,6 +9,7 @@ export const BRAND_REGISTRATION_API = `${A2P_REGISTRATION_API}/brand-registratio
 export const BRAND_REGISTRATION_STATUS_API = `${BRAND_REGISTRATION_API}/status`;
 export const CAMPAIGN_REGISTRATION_API = `${A2P_REGISTRATION_API}/campaign-registration`;
 export const CAMPAIGN_REGISTRATION_STATUS_API = `${CAMPAIGN_REGISTRATION_API}/status`;
+export const CAMPAIGN_RESUBMISSION_API = `${CAMPAIGN_REGISTRATION_API}/resubmit`;
 
 // Step definitions
 export const steps = [

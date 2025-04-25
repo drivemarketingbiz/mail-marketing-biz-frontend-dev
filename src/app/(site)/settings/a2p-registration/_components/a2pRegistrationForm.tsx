@@ -69,6 +69,7 @@ export default function A2PRegistrationForm() {
 		isCheckingCampaignStatus,
 		handleCampaignRegistrationSubmit,
 		checkCampaignRegistrationStatus,
+		isResubmittingCampaign,
 	} = useCampaignRegistration({
 		currentStep,
 		setCurrentStep,
@@ -385,8 +386,13 @@ export default function A2PRegistrationForm() {
 						}
 						isCheckingStatus={isCheckingCampaignStatus}
 						onResubmit={handleCampaignRegistrationSubmit}
-						isResubmitting={isSavingCampaignRegistration}
+						isResubmitting={
+							isResubmittingCampaign || isSavingCampaignRegistration
+						}
 						campaignRegistrationData={formData.campaignRegistration}
+						brandName={
+							registrationData?.data?.customerProfileData?.legalBusinessName
+						}
 						onTryAgain={() => {
 							// Reset campaign registration status and go back to campaign registration form
 							setFormData((prev) => ({

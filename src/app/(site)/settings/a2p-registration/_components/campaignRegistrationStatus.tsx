@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CampaignRegistrationFormValues } from "./schema";
+import { CampaignRegistrationModal } from "./campaignRegistrationModal";
 
 interface CampaignRegistrationStatusProps {
 	status: string;
@@ -15,6 +16,7 @@ interface CampaignRegistrationStatusProps {
 	isResubmitting?: boolean;
 	campaignRegistrationData?: CampaignRegistrationFormValues;
 	onTryAgain?: () => void;
+	brandName?: string;
 }
 
 export function CampaignRegistrationStatus({
@@ -26,167 +28,155 @@ export function CampaignRegistrationStatus({
 	isResubmitting,
 	campaignRegistrationData,
 	onTryAgain,
+	brandName,
 }: CampaignRegistrationStatusProps) {
-	// Helper function to display guidance based on specific error messages
-	const getErrorGuidance = (error: string) => {
-		if (error.includes("campaign use case") || error.includes("use case")) {
-			return (
-				<div className="mt-2 text-sm text-gray-700 bg-blue-50 border border-blue-200 rounded-md p-4 max-w-md mx-auto">
-					<p className="font-medium mb-1">How to fix this:</p>
-					<ol className="list-decimal pl-4 space-y-1">
-						<li>
-							Select a different campaign use case that better matches your
-							intended use
-						</li>
-						<li>
-							Ensure the campaign description clearly aligns with the selected
-							use case
-						</li>
-					</ol>
-				</div>
-			);
-		} else if (
-			error.includes("sample message") ||
-			error.includes("message content")
-		) {
-			return (
-				<div className="mt-2 text-sm text-gray-700 bg-blue-50 border border-blue-200 rounded-md p-4 max-w-md mx-auto">
-					<p className="font-medium mb-1">How to fix this:</p>
-					<ol className="list-decimal pl-4 space-y-1">
-						<li>
-							Provide sample messages that clearly demonstrate your intended use
-							case
-						</li>
-						<li>
-							Ensure your sample messages don't contain prohibited content
-							(gambling, loans, adult content, etc.)
-						</li>
-						<li>Use real examples of messages you plan to send</li>
-					</ol>
-				</div>
-			);
-		}
+	const [isModalOpen, setIsModalOpen] = useState(false);
 
-		return (
-			<div className="mt-2 text-sm text-gray-700 bg-blue-50 border border-blue-200 rounded-md p-4 max-w-md mx-auto">
-				<p className="font-medium mb-1">What to do next:</p>
-				<ol className="list-decimal pl-4 space-y-1">
-					<li>
-						Click "Try Again" below to return to the campaign registration form
-					</li>
-					<li>
-						Review and correct any information mentioned in the error message
-					</li>
-					<li>
-						Make sure your campaign details comply with 10DLC messaging
-						guidelines
-					</li>
-				</ol>
-			</div>
-		);
+	const handleFixCampaign = () => {
+		setIsModalOpen(true);
+	};
+
+	const handleModalClose = () => {
+		setIsModalOpen(false);
+	};
+
+	const handleResubmit = (data: CampaignRegistrationFormValues) => {
+		if (onResubmit) {
+			onResubmit(data);
+		}
+		setIsModalOpen(false);
 	};
 
 	return (
-		<Card className="p-6">
-			<div className="text-center space-y-6">
-				<h3 className="text-xl font-semibold">Campaign Status</h3>
+		<>
+			<Card className="p-6">
+				<div className="text-center space-y-6">
+					<h3 className="text-xl font-semibold">Campaign Status</h3>
 
-				<div className="flex flex-col items-center justify-center space-y-4">
-					<div className="flex items-center flex-col space-y-2">
-						<div
-							className={cn(
-								"px-3 py-1 rounded-full text-sm font-medium capitalize",
-								{
-									"bg-yellow-100 text-yellow-800": status === "pending",
-									"bg-green-100 text-green-800": status === "approved",
-									"bg-red-100 text-red-800": status === "failed",
-								}
-							)}
-						>
-							{status}
-						</div>
-						{status === "failed" && error && (
-							<>
-								<div className="bg-red-50 border border-red-200 rounded-md p-4 max-w-md">
-									<p className="text-red-600 text-sm font-medium">
-										<span className="font-bold">
-											Campaign Registration Feedback:
-										</span>{" "}
-										{error}
-									</p>
-								</div>
-								{getErrorGuidance(error)}
-							</>
+					<div
+						className={cn(
+							"px-3 py-1 rounded-full text-sm font-medium capitalize mx-auto w-fit",
+							{
+								"bg-yellow-100 text-yellow-800": status === "pending",
+								"bg-green-100 text-green-800": status === "approved",
+								"bg-red-100 text-red-800": status === "failed",
+							}
 						)}
-						{status === "pending" && (
-							<div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 max-w-md">
-								<p className="text-yellow-700 text-sm">
-									Your campaign registration is being processed. This takes 1-3
-									business days.
-								</p>
-							</div>
-						)}
-						{status === "approved" && (
-							<div className="bg-green-50 border border-green-200 rounded-md p-4 max-w-md">
-								<p className="text-green-700 text-sm">
-									Your campaign has been approved! You can now use your approved
-									brand and campaign for messaging.
-								</p>
-							</div>
-						)}
+					>
+						{status}
 					</div>
 
-					<div className="flex items-center space-x-4 mt-6">
+					{status === "failed" && (
+						<>
+							<div className="bg-red-50 border border-red-200 rounded-md p-4 max-w-md mx-auto">
+								<p className="text-red-600 text-sm font-medium">
+									<span className="font-bold">
+										Campaign Registration Feedback:
+									</span>{" "}
+									{error &&
+										(error.includes("\n") ? (
+											<div className="mt-2 text-left">
+												{error.split("\n").map((line, index) => (
+													<div key={index} className={index > 0 ? "mt-2" : ""}>
+														{line}
+													</div>
+												))}
+											</div>
+										) : (
+											error
+										))}
+								</p>
+							</div>
+
+							<div className="bg-blue-50 border border-blue-200 rounded-md p-4 max-w-md mx-auto">
+								<h4 className="font-medium text-gray-900 mb-2 text-center">
+									What to do next:
+								</h4>
+								<ol className="list-decimal pl-7 text-sm text-gray-700 space-y-1 text-left">
+									<li>
+										Click "Fix Campaign" below to review and correct your
+										campaign registration
+									</li>
+									<li>
+										Review and correct any information mentioned in the error
+										message
+									</li>
+									<li>
+										Make sure your campaign details comply with 10DLC messaging
+										guidelines
+									</li>
+									<li>
+										If you need more help, visit{" "}
+										<a
+											href="https://www.twilio.com/docs/messaging/a2p-10dlc"
+											className="text-blue-600 underline"
+											target="_blank"
+											rel="noopener noreferrer"
+										>
+											Twilio's documentation
+										</a>
+									</li>
+								</ol>
+							</div>
+						</>
+					)}
+
+					{status === "pending" && (
+						<div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 max-w-md mx-auto">
+							<p className="text-yellow-700 text-sm">
+								Your campaign registration is being processed. This takes 1-3
+								business days.
+							</p>
+						</div>
+					)}
+
+					{status === "approved" && (
+						<div className="bg-green-50 border border-green-200 rounded-md p-4 max-w-md mx-auto">
+							<p className="text-green-700 text-sm">
+								Your campaign has been approved! You can now use your approved
+								brand and campaign for messaging. 10DLC Phone numbers can be
+								added to the Messaging Service.
+							</p>
+						</div>
+					)}
+
+					<div className="mt-6">
 						{status === "pending" && (
 							<Button
 								variant="outline"
 								onClick={onCheckStatus}
 								disabled={isCheckingStatus}
-								className="min-w-[150px]"
+								className="min-w-[150px] mx-auto"
 							>
 								{isCheckingStatus ? "Checking..." : "Check Status"}
 							</Button>
 						)}
 
-						{status === "approved" && (
-							<div className="bg-green-50 border border-green-200 rounded-md p-4 max-w-md">
-								<p className="text-green-700 text-sm">
-									Congratulations! Your A2P registration is now complete. You
-									can now use your approved brand and campaign for messaging.
-									10DLC Phone numbers can be added to the Messaging Service.
-								</p>
-							</div>
-						)}
-
 						{status === "failed" && (
-							<>
-								{campaignRegistrationData &&
-								typeof campaignRegistrationData === "object" &&
-								campaignRegistrationData.campaignUseCase ? (
-									<Button
-										variant="default"
-										onClick={() =>
-											onResubmit && onResubmit(campaignRegistrationData)
-										}
-										className="min-w-[150px]"
-										disabled={isResubmitting}
-									>
-										{isResubmitting ? "Submitting..." : "Resubmit"}
-									</Button>
-								) : (
-									<Button
-										variant="default"
-										onClick={onTryAgain}
-										className="min-w-[150px]"
-									>
-										Try Again
-									</Button>
-								)}
-							</>
+							<Button
+								variant="default"
+								onClick={handleFixCampaign}
+								className="min-w-[150px] bg-blue-500 hover:bg-blue-600 text-white mx-auto"
+							>
+								Fix Campaign
+							</Button>
 						)}
 					</div>
 				</div>
-			</div>
-		</Card>
+			</Card>
+
+			{/* Modal for fixing campaign registration */}
+			{campaignRegistrationData && (
+				<CampaignRegistrationModal
+					isOpen={isModalOpen}
+					onClose={handleModalClose}
+					onSubmit={handleResubmit}
+					defaultValues={campaignRegistrationData}
+					isLoading={isResubmitting || false}
+					error={error}
+					brandName={brandName}
+				/>
+			)}
+		</>
 	);
 }
