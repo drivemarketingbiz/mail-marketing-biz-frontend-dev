@@ -11,7 +11,7 @@ export default function ShortUrlRedirect() {
 	const router = useRouter();
 	const hash = params.hash as string;
 
-	const { data, isLoading, error } = useApiQuery<Response<string>>(
+	const { data, error } = useApiQuery<Response<string>>(
 		["short-url", hash],
 		`/s/${hash}`
 	);
