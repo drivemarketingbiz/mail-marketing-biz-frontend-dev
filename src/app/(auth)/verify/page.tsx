@@ -11,6 +11,7 @@ import { siteConfig } from "@/config/site";
 export default function MagicLinkCallback() {
 	const searchParams = useSearchParams();
 	const showErrorToast = useErrorToast();
+	const redirectUrl = searchParams.get("redirect") || "";
 
 	const token = searchParams.get("token") || "";
 
@@ -31,7 +32,7 @@ export default function MagicLinkCallback() {
 		if (tokenData) {
 			setCookie("authToken", tokenData.data.access_token);
 
-			window.location.href = siteConfig.redirectUrl;
+			window.location.href = redirectUrl || siteConfig.redirectUrl;
 		} else if (isError) {
 			showErrorToast(error);
 		}
