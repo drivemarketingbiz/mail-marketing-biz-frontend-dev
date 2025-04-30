@@ -43,6 +43,17 @@ export interface Contact {
    };
    metadata?: Record<string, any>;
    notes?: string;
+   contactNotes?: ContactNote[];
+}
+
+export interface ContactNote {
+   id: string;
+   content: string;
+   createdAt: string;
+   createdBy: {
+      id: string;
+      name: string;
+   };
 }
 
 export interface ScrapingJob {
