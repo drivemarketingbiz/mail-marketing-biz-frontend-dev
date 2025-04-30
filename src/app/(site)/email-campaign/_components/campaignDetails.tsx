@@ -10,16 +10,19 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { Email } from "@/interfaces/email";
+import { TwilioCredentials } from "@/interfaces/twilio";
 import { MdOutlineCampaign } from "react-icons/md";
 import { UseFormReturn } from "react-hook-form";
 import { z } from "zod";
 import Link from "next/link";
+import { AlertTriangle } from "lucide-react";
 
 interface CampaignDetailsProps {
 	form: UseFormReturn<any>;
 	emailConnections: Email[] | undefined;
 	isLoadingEmailConnections: boolean;
 	campaignFormSchema: z.ZodType<any, any>;
+	twilioNumber?: TwilioCredentials;
 }
 
 export function CampaignDetails({
@@ -27,7 +30,11 @@ export function CampaignDetails({
 	emailConnections,
 	isLoadingEmailConnections,
 	campaignFormSchema,
+	twilioNumber,
 }: CampaignDetailsProps) {
+	// Check if Twilio phone number is not active
+	const isTwilioNumberInactive = twilioNumber && !twilioNumber.isActive;
+
 	return (
 		<Card className="p-6">
 			<div className="flex items-center justify-between mb-6">
@@ -203,12 +210,30 @@ export function CampaignDetails({
 									<FormMessage />
 									<div className="text-sm text-muted-foreground">
 										Send only SMS messages (no emails)
+										{isTwilioNumberInactive && (
+											<div className="flex items-center gap-1 text-yellow-600 mt-1">
+												<AlertTriangle className="h-3.5 w-3.5" />
+												<span>
+													Unavailable -{" "}
+													<a href="/settings?tab=sms" className="underline">
+														Twilio number not active
+													</a>
+												</span>
+											</div>
+										)}
 									</div>
 								</div>
 								<FormControl>
 									<Switch
 										checked={field.value}
-										onCheckedChange={field.onChange}
+										onCheckedChange={(checked) => {
+											if (isTwilioNumberInactive && checked) {
+												// Do not allow enabling SMS Only if Twilio number is inactive
+												return;
+											}
+											field.onChange(checked);
+										}}
+										disabled={isTwilioNumberInactive}
 									/>
 								</FormControl>
 							</FormItem>

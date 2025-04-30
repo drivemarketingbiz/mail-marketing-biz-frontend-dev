@@ -561,6 +561,7 @@ export function CampaignForm({
 								emailConnections={emailConnections?.data}
 								isLoadingEmailConnections={isLoadingEmailConnections}
 								campaignFormSchema={campaignFormSchema}
+								twilioNumber={twilioSettings?.data}
 							/>
 
 							<RecipientSelector
@@ -575,6 +576,7 @@ export function CampaignForm({
 								setEmailSteps={setEmailSteps}
 								smsOnly={form.watch("smsOnly")}
 								twilioConfigured={!!twilioSettings?.data}
+								twilioNumber={twilioSettings?.data}
 							/>
 
 							<ScheduleSettings form={form} />

@@ -15,10 +15,20 @@ import { VariableSelector } from "@/components/variable-selector";
 import { EmailPreviewDialog } from "@/components/email-preview-dialog";
 import { SmsMessages } from "./smsMessages";
 import { UseFormReturn } from "react-hook-form";
-import { PlusIcon, X, EyeIcon, Clock, Mail, ArrowDown } from "lucide-react";
+import {
+	PlusIcon,
+	X,
+	EyeIcon,
+	Clock,
+	Mail,
+	ArrowDown,
+	AlertTriangle,
+} from "lucide-react";
 import React, { useState, useRef, useEffect } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { cn } from "@/lib/utils";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { TwilioCredentials } from "@/interfaces/twilio";
 
 interface EmailSequenceProps {
 	form: UseFormReturn<any>;
@@ -54,6 +64,7 @@ interface EmailSequenceProps {
 	>;
 	smsOnly: boolean;
 	twilioConfigured: boolean;
+	twilioNumber?: TwilioCredentials;
 }
 
 export function EmailSequence({
@@ -62,9 +73,13 @@ export function EmailSequence({
 	setEmailSteps,
 	smsOnly,
 	twilioConfigured,
+	twilioNumber,
 }: EmailSequenceProps) {
 	const [previewStep, setPreviewStep] = useState<number | null>(null);
 	const editorRefs = useRef<Map<number, React.RefObject<EditorRef>>>(new Map());
+
+	// Check if Twilio phone number is not active
+	const isTwilioNumberInactive = twilioNumber && !twilioNumber.isActive;
 
 	// Initialize refs for each step
 	useEffect(() => {
@@ -74,6 +89,13 @@ export function EmailSequence({
 			}
 		});
 	}, [emailSteps.length]);
+
+	// If SMS-only is enabled and Twilio number is inactive, disable SMS-only mode
+	useEffect(() => {
+		if (smsOnly && isTwilioNumberInactive) {
+			form.setValue("smsOnly", false);
+		}
+	}, [smsOnly, isTwilioNumberInactive]);
 
 	const addStep = () => {
 		// Preserve existing form values by getting current steps from form
@@ -118,6 +140,30 @@ export function EmailSequence({
 
 	return (
 		<div className="space-y-6">
+			{isTwilioNumberInactive && (
+				<Alert
+					variant="default"
+					className="mb-4 border-yellow-300 bg-yellow-50"
+				>
+					<AlertTriangle className="h-4 w-4 text-yellow-600" />
+					<AlertTitle className="text-yellow-800">
+						Twilio Phone Number Not Active
+					</AlertTitle>
+					<AlertDescription className="text-yellow-700">
+						Your Twilio phone number is not active. You cannot create SMS-only
+						campaigns or enable SMS steps until your Twilio number is active.
+						Please visit your
+						<a
+							href="/settings?tab=sms"
+							className="font-medium underline ml-1 text-yellow-800"
+						>
+							Twilio settings
+						</a>{" "}
+						to activate your phone number.
+					</AlertDescription>
+				</Alert>
+			)}
+
 			<Card className="p-6 rounded-2xl">
 				<div className="flex items-center justify-between mb-6">
 					<div>
@@ -396,13 +442,27 @@ export function EmailSequence({
 															<FormMessage />
 															<div className="text-sm text-muted-foreground">
 																Send SMS messages along with this email
+																{isTwilioNumberInactive && (
+																	<span className="text-yellow-600 ml-1">
+																		(Unavailable -{" "}
+																		<a
+																			href="/settings?tab=sms"
+																			className="underline"
+																		>
+																			Twilio number not active
+																		</a>
+																		)
+																	</span>
+																)}
 															</div>
 														</div>
 														<FormControl>
 															<Switch
 																checked={smsOnly || field.value}
-																disabled={smsOnly}
+																disabled={smsOnly || isTwilioNumberInactive}
 																onCheckedChange={(checked) => {
+																	if (isTwilioNumberInactive) return;
+
 																	field.onChange(checked);
 																	const newSteps = [...emailSteps];
 																	newSteps[index].smsEnabled = checked;
