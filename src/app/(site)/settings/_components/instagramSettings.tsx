@@ -165,7 +165,9 @@ export default function InstagramSettings() {
 		// Construct the Facebook OAuth URL (Instagram uses Facebook's OAuth)
 		const instagramAuthUrl = `https://www.facebook.com/v17.0/dialog/oauth?client_id=${appId}&redirect_uri=${encodeURIComponent(
 			cleanRedirectUri
-		)}&scope=${permissions.join(",")}&response_type=code&state=instagram`;
+		)}&scope=${permissions.join(
+			","
+		)}&response_type=code&state=instagram&auth_type=rerequest`;
 
 		console.log("Redirecting to Instagram auth:", instagramAuthUrl);
 

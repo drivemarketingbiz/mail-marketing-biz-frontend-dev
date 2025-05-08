@@ -153,7 +153,9 @@ export default function FacebookSettings() {
 
 		const facebookAuthUrl = `https://www.facebook.com/v17.0/dialog/oauth?client_id=${appId}&redirect_uri=${encodeURIComponent(
 			cleanRedirectUri
-		)}&scope=${permissions.join(",")}&response_type=code&state=facebook`;
+		)}&scope=${permissions.join(
+			","
+		)}&response_type=code&state=facebook&auth_type=rerequest`;
 
 		console.log("Redirecting to Facebook auth:", facebookAuthUrl);
 
