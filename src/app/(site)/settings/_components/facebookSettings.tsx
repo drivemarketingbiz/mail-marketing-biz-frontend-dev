@@ -146,6 +146,10 @@ export default function FacebookSettings() {
 			"pages_manage_metadata",
 			"pages_read_engagement",
 			"pages_messaging",
+			"pages_show_list",
+			"pages_manage_engagement",
+			"public_profile",
+			"email",
 		];
 
 		const cleanRedirectUri =
@@ -279,30 +283,71 @@ export default function FacebookSettings() {
 							</div>
 						</div>
 
-						<Alert className="bg-blue-500/5 border-blue-500/20">
-							<MessageSquare className="h-4 w-4 text-blue-500" />
-							<AlertTitle className="text-sm font-medium">
-								Facebook Messaging
-							</AlertTitle>
-							<AlertDescription className="text-xs">
-								You can now receive and respond to messages from your Facebook
-								business page directly from this platform.
-							</AlertDescription>
-						</Alert>
+						{facebookConnection.data.isActive ? (
+							<Alert className="bg-blue-500/5 border-blue-500/20">
+								<MessageSquare className="h-4 w-4 text-blue-500" />
+								<AlertTitle className="text-sm font-medium">
+									Facebook Messaging
+								</AlertTitle>
+								<AlertDescription className="text-xs">
+									You can now receive and respond to messages from your Facebook
+									business page directly from this platform.
+								</AlertDescription>
+							</Alert>
+						) : (
+							<Alert className="bg-amber-500/5 border-amber-500/20">
+								<AlertCircle className="h-4 w-4 text-amber-500" />
+								<AlertTitle className="text-sm font-medium">
+									Connection Issue
+								</AlertTitle>
+								<AlertDescription className="text-xs">
+									Your Facebook account needs to be reconnected. Facebook may
+									have revoked permissions or your token has expired.
+								</AlertDescription>
+							</Alert>
+						)}
 
 						<div className="flex items-center justify-between">
-							<Button
-								size="sm"
-								type="button"
-								variant="outline"
-								className="w-full text-destructive border-destructive/20 hover:bg-destructive/5"
-								onClick={() => disconnectFacebook({ params: {}, body: {} })}
-								disabled={disconnecting}
-								loading={disconnecting}
-								icon={<Unlink className="h-4 w-4" />}
-							>
-								Disconnect
-							</Button>
+							{facebookConnection.data.isActive ? (
+								<Button
+									size="sm"
+									type="button"
+									variant="outline"
+									className="w-full text-destructive border-destructive/20 hover:bg-destructive/5"
+									onClick={() => disconnectFacebook({ params: {}, body: {} })}
+									disabled={disconnecting}
+									loading={disconnecting}
+									icon={<Unlink className="h-4 w-4" />}
+								>
+									Disconnect
+								</Button>
+							) : (
+								<div className="flex gap-3 w-full">
+									<Button
+										size="sm"
+										type="button"
+										variant="default"
+										className="flex-1"
+										onClick={handleFacebookLogin}
+										disabled={connecting}
+										loading={connecting}
+									>
+										Reconnect
+									</Button>
+									<Button
+										size="sm"
+										type="button"
+										variant="outline"
+										className="flex-1 text-destructive border-destructive/20 hover:bg-destructive/5"
+										onClick={() => disconnectFacebook({ params: {}, body: {} })}
+										disabled={disconnecting}
+										loading={disconnecting}
+										icon={<Unlink className="h-4 w-4" />}
+									>
+										Disconnect
+									</Button>
+								</div>
+							)}
 						</div>
 					</div>
 				) : (
