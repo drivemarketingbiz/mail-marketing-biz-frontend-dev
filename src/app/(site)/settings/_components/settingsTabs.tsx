@@ -16,6 +16,8 @@ import OutlookCalendarSettings from "./outlookCalendarSettings";
 import SignInLinkSettings from "./signInLinkSettings";
 import NotificationSettings from "./notificationSettings";
 import BlackoutDatesSettings from "./blackoutDatesSettings";
+import FacebookSettings from "./facebookSettings";
+import InstagramSettings from "./instagramSettings";
 import {
 	UserCog,
 	MessageSquare,
@@ -29,7 +31,6 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SettingsActionGuard } from "@/components/settingsActionGuard";
-import { useSettingsPermission } from "../layout";
 
 type SettingsTab = {
 	id: string;
@@ -44,7 +45,6 @@ function SettingsTabsContent() {
 	const searchParams = useSearchParams();
 	const tabParam = searchParams.get("tab");
 	const [activeTab, setActiveTab] = useState<string>(tabParam || "account");
-	const { canEdit } = useSettingsPermission();
 
 	// Update the URL when the active tab changes
 	const handleTabChange = (tabId: string) => {
@@ -195,6 +195,20 @@ function SettingsTabsContent() {
 				{activeTab === "integrations" && (
 					<div className="space-y-8">
 						<div className="flex flex-col gap-4">
+							<h3 className="text-lg font-medium">Social Media Integrations</h3>
+							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+								<SettingsActionGuard>
+									<FacebookSettings />
+								</SettingsActionGuard>
+								<SettingsActionGuard>
+									<InstagramSettings />
+								</SettingsActionGuard>
+							</div>
+						</div>
+
+						<Separator />
+
+						<div className="flex flex-col gap-4">
 							<h3 className="text-lg font-medium">Connected Integrations</h3>
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 								<SettingsActionGuard>
@@ -262,7 +276,6 @@ function SettingsTabsContent() {
 	);
 }
 
-// Main component that wraps the content with Suspense
 export default function SettingsTabs() {
 	return (
 		<Suspense
