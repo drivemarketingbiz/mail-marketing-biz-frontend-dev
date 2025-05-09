@@ -223,13 +223,15 @@ export default function FacebookConversationPage() {
 			</div>
 
 			<div className="grid h-[calc(100vh-12rem)] grid-cols-12 gap-4 w-full">
-				{/* Left sidebar */}
 				<div className="col-span-3 overflow-y-auto">
 					<FacebookSidebar
 						conversations={conversations}
 						pages={pagesData?.data || []}
 						activeConversationId={conversationId}
 						isSingleConversationView={true}
+						onRefreshConversations={() => {
+							window.location.reload();
+						}}
 					/>
 				</div>
 
