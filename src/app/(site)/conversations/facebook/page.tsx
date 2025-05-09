@@ -1,12 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle, Facebook, MessageSquare } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import PageHeader from "@/components/pageheader";
 import { WebSocketStatus } from "@/components/websocket-status";
 import { FacebookSidebar } from "../_components/facebookSidebar";
@@ -48,15 +46,6 @@ export default function FacebookConversationsPage() {
 
 	const pages = pagesData?.data || [];
 	const conversations = conversationsData?.data?.conversations || [];
-
-	// Connect Facebook function
-	const connectFacebook = () => {
-		const appId = process.env.NEXT_PUBLIC_FACEBOOK_APP_ID;
-		const redirectUri = `${window.location.origin}/integrations/facebook/callback`;
-		const scope = "pages_messaging,pages_show_list,pages_read_engagement,email";
-
-		window.location.href = `https://www.facebook.com/v17.0/dialog/oauth?client_id=${appId}&redirect_uri=${redirectUri}&scope=${scope}&response_type=code`;
-	};
 
 	if (isFetchingPages || isFetchingConversations) {
 		return (
@@ -125,10 +114,6 @@ export default function FacebookConversationsPage() {
 								Connect your Facebook Page to see and respond to your Facebook
 								conversations directly from here.
 							</p>
-							<Button onClick={connectFacebook} className="mt-2">
-								<Facebook className="mr-2 h-4 w-4" />
-								Connect Facebook
-							</Button>
 						</div>
 					</div>
 				</div>
