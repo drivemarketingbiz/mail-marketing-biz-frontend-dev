@@ -151,7 +151,7 @@ export function FacebookSidebar({
 							<SelectValue placeholder="All Facebook Pages" />
 						</SelectTrigger>
 						<SelectContent>
-							<SelectItem value="">All Facebook Pages</SelectItem>
+							<SelectItem value="all">All Facebook Pages</SelectItem>
 							{pages.map((page) => (
 								<SelectItem key={page.pageId} value={page.pageId}>
 									{page.pageName}
