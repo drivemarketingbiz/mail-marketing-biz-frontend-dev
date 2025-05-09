@@ -250,17 +250,14 @@ export function ConversationProvider({
 		"/sms/conversations"
 	);
 
-	const {
-		data: archivedConversations,
-		isFetching: isFetchingArchivedConversations,
-		refetch: refetchArchivedConversations,
-	} = useApiQuery<Response<Conversation[]>>(
-		["archivedConversations"],
-		"/sms/conversations/archived",
-		{
-			enabled: !!initialConversationId, // Enable fetching archived conversations if we have an initialConversationId
-		}
-	);
+	const { data: archivedConversations, refetch: refetchArchivedConversations } =
+		useApiQuery<Response<Conversation[]>>(
+			["archivedConversations"],
+			"/sms/conversations/archived",
+			{
+				enabled: !!initialConversationId,
+			}
+		);
 
 	const {
 		data: conversationMessages,
