@@ -1,11 +1,27 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ConversationProvider } from "./providers/conversationProvider";
 import ConversationsContent from "./_components/conversationsContent";
 import PageHeader from "@/components/pageheader";
 import { WebSocketStatus } from "@/components/websocket-status";
+import { Button } from "@/components/ui/button";
+import { Facebook, MessageSquare } from "lucide-react";
 
 export default function ConversationsPage() {
+	const router = useRouter();
+	const [activeFilter, setActiveFilter] = useState<"sms" | "facebook">("sms");
+
+	const handleFilterChange = (filter: "sms" | "facebook") => {
+		if (filter === "facebook") {
+			// Redirect to the Facebook conversations page
+			router.push("/conversations/facebook");
+		} else {
+			setActiveFilter(filter);
+		}
+	};
+
 	return (
 		<ConversationProvider>
 			<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6">
@@ -13,7 +29,31 @@ export default function ConversationsPage() {
 					<PageHeader backButton title="Conversations" />
 					<WebSocketStatus />
 				</div>
-				<ConversationsContent />
+
+				<div className="w-full flex flex-col gap-4">
+					<div className="flex gap-2">
+						<Button
+							variant={activeFilter === "sms" ? "default" : "outline"}
+							size="sm"
+							onClick={() => handleFilterChange("sms")}
+							className="flex items-center"
+						>
+							<MessageSquare className="mr-2 h-4 w-4" />
+							SMS
+						</Button>
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() => handleFilterChange("facebook")}
+							className="flex items-center"
+						>
+							<Facebook className="mr-2 h-4 w-4" />
+							Facebook
+						</Button>
+					</div>
+
+					<ConversationsContent />
+				</div>
 			</div>
 		</ConversationProvider>
 	);
