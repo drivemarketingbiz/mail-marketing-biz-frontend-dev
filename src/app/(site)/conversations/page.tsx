@@ -39,8 +39,8 @@ export default function ConversationsPage() {
 							size="sm"
 							onClick={() => handleFilterChange("sms")}
 							className="flex items-center"
+							icon={<MessageSquare className="h-4 w-4" />}
 						>
-							<MessageSquare className="mr-2 h-4 w-4" />
 							SMS
 						</Button>
 						<Button
