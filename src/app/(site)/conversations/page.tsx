@@ -7,18 +7,24 @@ import ConversationsContent from "./_components/conversationsContent";
 import PageHeader from "@/components/pageheader";
 import { WebSocketStatus } from "@/components/websocket-status";
 import { Button } from "@/components/ui/button";
-import { Facebook, Instagram, MessageSquare } from "lucide-react";
+import { Facebook, Instagram, Mail, MessageSquare } from "lucide-react";
 
 export default function ConversationsPage() {
 	const router = useRouter();
-	const [activeFilter, setActiveFilter] = useState<"sms" | "facebook">("sms");
+	const [activeFilter, setActiveFilter] = useState<
+		"sms" | "facebook" | "email"
+	>("sms");
 
-	const handleFilterChange = (filter: "sms" | "facebook" | "instagram") => {
+	const handleFilterChange = (
+		filter: "sms" | "facebook" | "instagram" | "email"
+	) => {
 		if (filter === "facebook") {
 			// Redirect to the Facebook conversations page
 			router.push("/conversations/facebook");
 		} else if (filter === "instagram") {
 			router.push("/conversations/instagram");
+		} else if (filter === "email") {
+			router.push("/conversations/emails");
 		} else {
 			setActiveFilter(filter);
 		}
@@ -60,6 +66,15 @@ export default function ConversationsPage() {
 							icon={<Instagram className="h-4 w-4" />}
 						>
 							Instagram
+						</Button>
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() => handleFilterChange("email")}
+							className="flex items-center"
+							icon={<Mail className="h-4 w-4" />}
+						>
+							Email
 						</Button>
 					</div>
 
