@@ -46,6 +46,9 @@ function SettingsTabsContent() {
 	const tabParam = searchParams.get("tab");
 	const [activeTab, setActiveTab] = useState<string>(tabParam || "account");
 
+	const code = searchParams.get("code");
+	const state = searchParams.get("state");
+
 	// Update the URL when the active tab changes
 	const handleTabChange = (tabId: string) => {
 		setActiveTab(tabId);
@@ -58,6 +61,12 @@ function SettingsTabsContent() {
 			setActiveTab(tabParam);
 		}
 	}, [tabParam, activeTab]);
+
+	useEffect(() => {
+		if (code && state && state === "instagram") {
+			router.push(`/settings?tab=integrations&code=${code}&state=${state}`);
+		}
+	}, [code, state]);
 
 	const tabs: SettingsTab[] = [
 		{
