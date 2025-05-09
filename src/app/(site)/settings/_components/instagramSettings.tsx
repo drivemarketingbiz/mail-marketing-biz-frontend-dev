@@ -128,7 +128,7 @@ export default function InstagramSettings() {
 				},
 			});
 		}
-	}, [searchParams, redirectUri, connectInstagram]);
+	}, [searchParams]);
 
 	const handleInstagramLogin = () => {
 		if (!redirectUri) {
