@@ -7,16 +7,18 @@ import ConversationsContent from "./_components/conversationsContent";
 import PageHeader from "@/components/pageheader";
 import { WebSocketStatus } from "@/components/websocket-status";
 import { Button } from "@/components/ui/button";
-import { Facebook, MessageSquare } from "lucide-react";
+import { Facebook, Instagram, MessageSquare } from "lucide-react";
 
 export default function ConversationsPage() {
 	const router = useRouter();
 	const [activeFilter, setActiveFilter] = useState<"sms" | "facebook">("sms");
 
-	const handleFilterChange = (filter: "sms" | "facebook") => {
+	const handleFilterChange = (filter: "sms" | "facebook" | "instagram") => {
 		if (filter === "facebook") {
 			// Redirect to the Facebook conversations page
 			router.push("/conversations/facebook");
+		} else if (filter === "instagram") {
+			router.push("/conversations/instagram");
 		} else {
 			setActiveFilter(filter);
 		}
@@ -46,9 +48,18 @@ export default function ConversationsPage() {
 							size="sm"
 							onClick={() => handleFilterChange("facebook")}
 							className="flex items-center"
+							icon={<Facebook className="h-4 w-4" />}
 						>
-							<Facebook className="mr-2 h-4 w-4" />
 							Facebook
+						</Button>
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() => handleFilterChange("instagram")}
+							className="flex items-center"
+							icon={<Instagram className="h-4 w-4" />}
+						>
+							Instagram
 						</Button>
 					</div>
 

@@ -8,6 +8,8 @@ import { AlertCircle, Instagram, MessageSquare } from "lucide-react";
 import PageHeader from "@/components/pageheader";
 import { WebSocketStatus } from "@/components/websocket-status";
 import { InstagramSidebar } from "../_components/instagramSidebar";
+import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
 
 interface InstagramAccount {
 	id: string;
@@ -21,6 +23,8 @@ interface InstagramAccount {
 }
 
 export default function InstagramConversationsPage() {
+	const router = useRouter();
+
 	// Fetch Instagram account
 	const {
 		data: accountData,
@@ -64,28 +68,6 @@ export default function InstagramConversationsPage() {
 		);
 	}
 
-	if (accountError || conversationsError) {
-		return (
-			<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6">
-				<div className="w-full flex items-center justify-between">
-					<PageHeader backButton title="Instagram Conversations" />
-					<WebSocketStatus />
-				</div>
-				<div className="flex h-[calc(100vh-12rem)] items-center justify-center w-full">
-					<Alert variant="destructive" className="max-w-md">
-						<AlertCircle className="h-4 w-4" />
-						<AlertTitle>Error</AlertTitle>
-						<AlertDescription>
-							{accountError?.message ||
-								conversationsError?.message ||
-								"Failed to load Instagram data"}
-						</AlertDescription>
-					</Alert>
-				</div>
-			</div>
-		);
-	}
-
 	// No Instagram account connected
 	if (!account) {
 		return (
@@ -112,8 +94,37 @@ export default function InstagramConversationsPage() {
 								Connect your Instagram Professional account to see and respond
 								to your Instagram conversations directly from here.
 							</p>
+							<Button
+								variant="outline"
+								onClick={() => router.push("/settings?tab=integrations")}
+								className="mx-auto"
+							>
+								Connect Instagram
+							</Button>
 						</div>
 					</div>
+				</div>
+			</div>
+		);
+	}
+
+	if (accountError || conversationsError) {
+		return (
+			<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6">
+				<div className="w-full flex items-center justify-between">
+					<PageHeader backButton title="Instagram Conversations" />
+					<WebSocketStatus />
+				</div>
+				<div className="flex h-[calc(100vh-12rem)] items-center justify-center w-full">
+					<Alert variant="destructive" className="max-w-md">
+						<AlertCircle className="h-4 w-4" />
+						<AlertTitle>Error</AlertTitle>
+						<AlertDescription>
+							{accountError?.message ||
+								conversationsError?.message ||
+								"Failed to load Instagram data"}
+						</AlertDescription>
+					</Alert>
 				</div>
 			</div>
 		);
