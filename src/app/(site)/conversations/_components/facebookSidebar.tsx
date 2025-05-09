@@ -144,8 +144,10 @@ export function FacebookSidebar({
 
 				{pages.length > 1 && (
 					<Select
-						value={selectedPageId || ""}
-						onValueChange={(value) => setSelectedPageId(value || null)}
+						value={selectedPageId || "all"}
+						onValueChange={(value) =>
+							setSelectedPageId(value === "all" ? null : value)
+						}
 					>
 						<SelectTrigger className="mb-3">
 							<SelectValue placeholder="All Facebook Pages" />
