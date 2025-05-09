@@ -50,8 +50,7 @@ export default function InstagramSettings() {
 	const showErrorToast = useErrorToast();
 	const searchParams = useSearchParams();
 
-	const redirectUri =
-		"https://bc51-103-150-154-66.ngrok-free.app/settings?tab=integrations";
+	const redirectUri = "https://drive.marketing.biz/settings?tab=integrations";
 
 	const { data: instagramConnection, refetch } = useApiQuery<
 		Response<InstagramConnection>
