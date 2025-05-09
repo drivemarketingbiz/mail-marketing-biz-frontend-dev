@@ -64,11 +64,6 @@ export default function FacebookConversationPage() {
 	const conversationId = params.id as string;
 	const pageId = searchParams.get("pageId");
 
-	if (!pageId) {
-		router.push("/conversations");
-		return null;
-	}
-
 	// Get page details
 	const {
 		data: pagesData,
@@ -86,7 +81,7 @@ export default function FacebookConversationPage() {
 		error: messagesError,
 		refetch: refetchMessages,
 	} = useApiQuery<Response<FacebookMessagesResponse>>(
-		["facebookMessages", conversationId, pageId],
+		["facebookMessages", conversationId, pageId as string],
 		`/social-media/facebook/conversations/${conversationId}/messages?pageId=${pageId}`
 	);
 
