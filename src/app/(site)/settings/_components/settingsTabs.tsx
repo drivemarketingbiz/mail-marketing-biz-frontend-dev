@@ -17,6 +17,7 @@ import SignInLinkSettings from "./signInLinkSettings";
 import NotificationSettings from "./notificationSettings";
 import BlackoutDatesSettings from "./blackoutDatesSettings";
 import FacebookSettings from "./facebookSettings";
+import InstagramSettings from "./instagramSettings";
 import {
 	UserCog,
 	MessageSquare,
@@ -198,6 +199,9 @@ function SettingsTabsContent() {
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 								<SettingsActionGuard>
 									<FacebookSettings />
+								</SettingsActionGuard>
+								<SettingsActionGuard>
+									<InstagramSettings />
 								</SettingsActionGuard>
 							</div>
 						</div>
