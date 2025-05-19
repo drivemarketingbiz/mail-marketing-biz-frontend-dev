@@ -46,7 +46,6 @@ const connectEmailSchema = z.object({
 	imapPort: z.coerce.number().min(1, "IMAP Port is required"),
 	imapUsername: z.string().min(1, "IMAP Username is required"),
 	imapPassword: z.string().min(1, "IMAP Password is required"),
-	domainName: z.string().min(1, "Domain name is required"),
 	senderEmail: z.string().email("Invalid email address"),
 	secure: z.boolean().default(true),
 	isDefault: z.boolean().default(false),
@@ -201,7 +200,6 @@ export default function ConnectEmailDialog({
 			form.setValue("smtpPort", provider.smtpPort);
 			form.setValue("imapHost", provider.imapHost);
 			form.setValue("imapPort", provider.imapPort);
-			form.setValue("domainName", provider.domainName);
 			form.setValue("secure", provider.secure);
 
 			// Try to auto-fill username fields if sender email is already entered
@@ -230,7 +228,6 @@ export default function ConnectEmailDialog({
 					form.setValue("smtpPort", provider.smtpPort);
 					form.setValue("imapHost", provider.imapHost);
 					form.setValue("imapPort", provider.imapPort);
-					form.setValue("domainName", provider.domainName);
 					form.setValue("secure", provider.secure);
 					form.setValue("smtpUsername", email);
 					form.setValue("imapUsername", email);
@@ -299,20 +296,6 @@ export default function ConnectEmailDialog({
 										<FormLabel>Connection Name</FormLabel>
 										<FormControl>
 											<Input placeholder="My Email Server" {...field} />
-										</FormControl>
-										<FormMessage />
-									</FormItem>
-								)}
-							/>
-
-							<FormField
-								control={form.control}
-								name="domainName"
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel>Domain Name</FormLabel>
-										<FormControl>
-											<Input placeholder="example.com" {...field} />
 										</FormControl>
 										<FormMessage />
 									</FormItem>
