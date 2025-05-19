@@ -80,6 +80,20 @@ export default function Dashboard() {
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
 			<PageHeader title="Dashboard" />
 
+			<iframe
+				src="http://localhost:5000/api/public/forms/render/5857c9ee-f8f6-4f90-a60e-6c6ba1ce00ba"
+				style={{
+					width: "100%",
+					border: "none",
+					minHeight: "700px",
+					backgroundColor: "white",
+					overflow: "hidden",
+				}}
+				title="Schedule Your Product Demo"
+				loading="lazy"
+				allow="fullscreen"
+			></iframe>
+
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 w-full">
 				{KPIs.map((kpi, index) => (
 					<KPICard kpi={kpi} key={index} loading={isFetchingStats} />
