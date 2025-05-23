@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, Upload, X } from "lucide-react";
+import { FileText } from "lucide-react";
 import {
 	Dialog,
 	DialogContent,
@@ -20,16 +20,20 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { useTickets } from "@/hooks/useTickets";
+import { useApiMutation } from "@/hooks/useApi";
+import { useToast } from "@/components/ui/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
 import {
 	TicketCategory,
 	TicketSeverity,
 	TicketType,
+	CreateTicketRequest,
+	Ticket,
 } from "@/interfaces/ticket";
+import { Response } from "@/interfaces/response";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useState } from "react";
 
 interface SupportCaseModalProps {
 	open: boolean;
@@ -87,7 +91,8 @@ export default function SupportCaseModal({
 	open,
 	onOpenChange,
 }: SupportCaseModalProps) {
-	const { createTicket, isCreating } = useTickets();
+	const queryClient = useQueryClient();
+	const { toast } = useToast();
 
 	const {
 		register,
@@ -108,20 +113,45 @@ export default function SupportCaseModal({
 
 	const watchedValues = watch();
 
+	const { mutate: createTicket, isPending: isCreating } = useApiMutation<
+		Response<Ticket>,
+		CreateTicketRequest,
+		{}
+	>("/tickets", "POST", {
+		onSuccess: () => {
+			toast({
+				title: "Success",
+				description: "Ticket created successfully",
+			});
+			queryClient.invalidateQueries({ queryKey: ["tickets"] });
+			queryClient.invalidateQueries({ queryKey: ["ticket-analytics"] });
+			onOpenChange(false);
+			reset();
+		},
+		onError: (error) => {
+			toast({
+				title: "Error",
+				description: `Failed to create ticket: ${
+					error.response?.data?.meta?.errors?.[0] || error.message
+				}`,
+				variant: "destructive",
+			});
+		},
+	});
+
 	const onSubmit = (data: SupportCaseForm) => {
 		let fullDescription = data.description;
 
 		createTicket({
-			title: data.title,
-			description: fullDescription,
-			category: data.category,
-			severity: data.severity || TicketSeverity.MEDIUM,
-			type: TicketType.USER,
+			params: {},
+			body: {
+				title: data.title,
+				description: fullDescription,
+				category: data.category,
+				severity: data.severity || TicketSeverity.MEDIUM,
+				type: TicketType.USER,
+			},
 		});
-
-		onOpenChange(false);
-
-		reset();
 	};
 
 	const getPriorityBadge = (priority: string) => {
