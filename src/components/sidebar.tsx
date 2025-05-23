@@ -22,6 +22,7 @@ import { MdOutlineImportContacts } from "react-icons/md";
 import { SiFormstack, SiScrapbox } from "react-icons/si";
 import { IoSettings } from "react-icons/io5";
 import { FaAngleRight, FaUsers, FaCalendarAlt } from "react-icons/fa";
+import { HelpCircle } from "lucide-react";
 import Image from "next/image";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
@@ -89,6 +90,7 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 		name: "System",
 		items: [
 			{ icon: IoSettings, label: "Settings", href: "/settings" },
+			{ icon: HelpCircle, label: "Support Center", href: "/support" },
 			// { icon: RiKey2Line, label: "API Keys", href: "/api-keys" },
 		],
 	},
