@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { FileText, Upload, X } from "lucide-react";
 import {
 	Dialog,
@@ -27,11 +26,30 @@ import {
 	TicketSeverity,
 	TicketType,
 } from "@/interfaces/ticket";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useState } from "react";
 
 interface SupportCaseModalProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 }
+
+const supportCaseSchema = z.object({
+	title: z
+		.string()
+		.min(5, "Title must be at least 5 characters")
+		.max(500, "Title must be at most 500 characters"),
+	category: z.nativeEnum(TicketCategory, {
+		required_error: "Please select a category",
+	}),
+	severity: z.nativeEnum(TicketSeverity).optional(),
+	description: z.string().min(10, "Description must be at least 10 characters"),
+	contactMethod: z.string().optional(),
+});
+
+type SupportCaseForm = z.infer<typeof supportCaseSchema>;
 
 const priorities = [
 	{
@@ -73,19 +91,27 @@ export default function SupportCaseModal({
 	onOpenChange,
 }: SupportCaseModalProps) {
 	const { createTicket, isCreating } = useTickets();
-
-	const [formData, setFormData] = useState({
-		subject: "",
-		category: TicketCategory.OTHER,
-		priority: TicketSeverity.MEDIUM,
-		description: "",
-		contactMethod: "email",
-	});
 	const [attachments, setAttachments] = useState<File[]>([]);
 
-	const handleInputChange = (field: string, value: string) => {
-		setFormData((prev) => ({ ...prev, [field]: value }));
-	};
+	const {
+		register,
+		handleSubmit,
+		formState: { errors },
+		setValue,
+		watch,
+		reset,
+	} = useForm<SupportCaseForm>({
+		resolver: zodResolver(supportCaseSchema),
+		defaultValues: {
+			title: "",
+			category: TicketCategory.SUPPORT_REQUEST,
+			severity: TicketSeverity.MEDIUM,
+			description: "",
+			contactMethod: "email",
+		},
+	});
+
+	const watchedValues = watch();
 
 	const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
 		const files = Array.from(event.target.files || []);
@@ -96,14 +122,12 @@ export default function SupportCaseModal({
 		setAttachments((prev) => prev.filter((_, i) => i !== index));
 	};
 
-	const handleSubmit = async (e: React.FormEvent) => {
-		e.preventDefault();
-
+	const onSubmit = async (data: SupportCaseForm) => {
 		// Build comprehensive description
-		let fullDescription = formData.description;
+		let fullDescription = data.description;
 
-		if (formData.contactMethod && formData.contactMethod !== "email") {
-			fullDescription += `\n\n**Preferred Contact Method:** ${formData.contactMethod}`;
+		if (data.contactMethod && data.contactMethod !== "email") {
+			fullDescription += `\n\n**Preferred Contact Method:** ${data.contactMethod}`;
 		}
 
 		if (attachments.length > 0) {
@@ -113,23 +137,17 @@ export default function SupportCaseModal({
 		}
 
 		createTicket({
-			title: formData.subject,
+			title: data.title,
 			description: fullDescription,
-			category: formData.category,
-			severity: formData.priority,
+			category: data.category,
+			severity: data.severity || TicketSeverity.MEDIUM,
 			type: TicketType.USER,
 		});
 
 		onOpenChange(false);
 
 		// Reset form
-		setFormData({
-			subject: "",
-			category: TicketCategory.SUPPORT_REQUEST,
-			priority: TicketSeverity.MEDIUM,
-			description: "",
-			contactMethod: "email",
-		});
+		reset();
 		setAttachments([]);
 	};
 
@@ -154,28 +172,30 @@ export default function SupportCaseModal({
 					</DialogDescription>
 				</DialogHeader>
 
-				<form onSubmit={handleSubmit} className="space-y-6">
+				<form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
 					<div className="space-y-2">
-						<Label htmlFor="subject">Subject *</Label>
+						<Label htmlFor="title">Subject *</Label>
 						<Input
-							id="subject"
+							id="title"
 							placeholder="Brief summary of your issue or question"
-							value={formData.subject}
-							onChange={(e) => handleInputChange("subject", e.target.value)}
-							required
+							{...register("title")}
 						/>
+						{errors.title && (
+							<p className="text-sm text-red-500">{errors.title.message}</p>
+						)}
 					</div>
 
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 						<div className="space-y-2">
 							<Label htmlFor="category">Category *</Label>
 							<Select
-								value={formData.category}
-								onValueChange={(value) => handleInputChange("category", value)}
-								required
+								value={watchedValues.category}
+								onValueChange={(value) =>
+									setValue("category", value as TicketCategory)
+								}
 							>
 								<SelectTrigger>
-									<SelectValue placeholder="What is this about?" />
+									<SelectValue placeholder="Select category" />
 								</SelectTrigger>
 								<SelectContent>
 									{categories.map((category) => (
@@ -185,37 +205,37 @@ export default function SupportCaseModal({
 									))}
 								</SelectContent>
 							</Select>
+							{errors.category && (
+								<p className="text-sm text-red-500">
+									{errors.category.message}
+								</p>
+							)}
 						</div>
+
 						<div className="space-y-2">
-							<Label htmlFor="priority">Priority</Label>
+							<Label htmlFor="severity">Priority *</Label>
 							<Select
-								value={formData.priority}
-								onValueChange={(value) => handleInputChange("priority", value)}
+								value={watchedValues.severity}
+								onValueChange={(value) =>
+									setValue("severity", value as TicketSeverity)
+								}
 							>
 								<SelectTrigger>
-									<SelectValue />
+									<SelectValue placeholder="Select priority" />
 								</SelectTrigger>
 								<SelectContent>
 									{priorities.map((priority) => (
 										<SelectItem key={priority.value} value={priority.value}>
-											<div className="flex items-center gap-2">
-												<div
-													className={`w-2 h-2 rounded-full ${
-														priority.color.includes("blue")
-															? "bg-blue-500"
-															: priority.color.includes("yellow")
-															? "bg-yellow-500"
-															: priority.color.includes("orange")
-															? "bg-orange-500"
-															: "bg-red-500"
-													}`}
-												/>
-												{priority.label}
-											</div>
+											{priority.label}
 										</SelectItem>
 									))}
 								</SelectContent>
 							</Select>
+							{errors.severity && (
+								<p className="text-sm text-red-500">
+									{errors.severity.message}
+								</p>
+							)}
 						</div>
 					</div>
 
@@ -224,20 +244,21 @@ export default function SupportCaseModal({
 						<Textarea
 							id="description"
 							placeholder="Please provide detailed information about your issue or question. Include any relevant context, error messages, or specific steps you've taken."
-							value={formData.description}
-							onChange={(e) => handleInputChange("description", e.target.value)}
+							{...register("description")}
 							rows={6}
-							required
 						/>
+						{errors.description && (
+							<p className="text-sm text-red-500">
+								{errors.description.message}
+							</p>
+						)}
 					</div>
 
 					<div className="space-y-2">
 						<Label htmlFor="contactMethod">Preferred Contact Method</Label>
 						<Select
-							value={formData.contactMethod}
-							onValueChange={(value) =>
-								handleInputChange("contactMethod", value)
-							}
+							value={watchedValues.contactMethod}
+							onValueChange={(value) => setValue("contactMethod", value)}
 						>
 							<SelectTrigger>
 								<SelectValue />
@@ -306,11 +327,12 @@ export default function SupportCaseModal({
 						</ul>
 					</div>
 
-					<div className="flex items-center justify-between pt-4 border-t">
+					<div className="flex justify-between items-center pt-4">
 						<div className="flex items-center gap-2">
-							{formData.priority && getPriorityBadge(formData.priority)}
-							{formData.category && (
-								<Badge variant="outline">{formData.category}</Badge>
+							{watchedValues.severity &&
+								getPriorityBadge(watchedValues.severity)}
+							{watchedValues.category && (
+								<Badge variant="outline">{watchedValues.category}</Badge>
 							)}
 						</div>
 						<div className="flex gap-2">

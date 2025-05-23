@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Bug } from "lucide-react";
 import {
 	Dialog,
@@ -27,11 +26,34 @@ import {
 	TicketSeverity,
 	TicketType,
 } from "@/interfaces/ticket";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 
 interface BugReportModalProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 }
+
+const bugReportSchema = z.object({
+	title: z
+		.string()
+		.min(5, "Title must be at least 5 characters")
+		.max(500, "Title must be at most 500 characters"),
+	category: z.nativeEnum(TicketCategory, {
+		required_error: "Please select a category",
+	}),
+	severity: z.nativeEnum(TicketSeverity, {
+		required_error: "Please select a severity",
+	}),
+	description: z.string().min(10, "Description must be at least 10 characters"),
+	stepsToReproduce: z.string().optional(),
+	expectedBehavior: z.string().optional(),
+	actualBehavior: z.string().optional(),
+	environment: z.string().optional(),
+});
+
+type BugReportForm = z.infer<typeof bugReportSchema>;
 
 const severityOptions = [
 	{
@@ -72,55 +94,16 @@ export default function BugReportModal({
 }: BugReportModalProps) {
 	const { createTicket, isCreating } = useTickets();
 
-	const [formData, setFormData] = useState({
-		title: "",
-		category: TicketCategory.BUG_REPORT,
-		severity: TicketSeverity.MEDIUM,
-		description: "",
-		stepsToReproduce: "",
-		expectedBehavior: "",
-		actualBehavior: "",
-		environment: "",
-	});
-
-	const handleInputChange = (field: string, value: string) => {
-		setFormData((prev) => ({ ...prev, [field]: value }));
-	};
-
-	const handleSubmit = async (e: React.FormEvent) => {
-		e.preventDefault();
-
-		// Build comprehensive description
-		let fullDescription = formData.description;
-
-		if (formData.stepsToReproduce) {
-			fullDescription += `\n\n**Steps to Reproduce:**\n${formData.stepsToReproduce}`;
-		}
-
-		if (formData.expectedBehavior) {
-			fullDescription += `\n\n**Expected Behavior:**\n${formData.expectedBehavior}`;
-		}
-
-		if (formData.actualBehavior) {
-			fullDescription += `\n\n**Actual Behavior:**\n${formData.actualBehavior}`;
-		}
-
-		if (formData.environment) {
-			fullDescription += `\n\n**Environment:**\n${formData.environment}`;
-		}
-
-		createTicket({
-			title: formData.title,
-			description: fullDescription,
-			category: formData.category,
-			severity: formData.severity,
-			type: TicketType.USER,
-		});
-
-		onOpenChange(false);
-
-		// Reset form
-		setFormData({
+	const {
+		register,
+		handleSubmit,
+		formState: { errors },
+		setValue,
+		watch,
+		reset,
+	} = useForm<BugReportForm>({
+		resolver: zodResolver(bugReportSchema),
+		defaultValues: {
 			title: "",
 			category: TicketCategory.BUG_REPORT,
 			severity: TicketSeverity.MEDIUM,
@@ -129,7 +112,43 @@ export default function BugReportModal({
 			expectedBehavior: "",
 			actualBehavior: "",
 			environment: "",
+		},
+	});
+
+	const watchedValues = watch();
+
+	const onSubmit = async (data: BugReportForm) => {
+		// Build comprehensive description
+		let fullDescription = data.description;
+
+		if (data.stepsToReproduce) {
+			fullDescription += `\n\n**Steps to Reproduce:**\n${data.stepsToReproduce}`;
+		}
+
+		if (data.expectedBehavior) {
+			fullDescription += `\n\n**Expected Behavior:**\n${data.expectedBehavior}`;
+		}
+
+		if (data.actualBehavior) {
+			fullDescription += `\n\n**Actual Behavior:**\n${data.actualBehavior}`;
+		}
+
+		if (data.environment) {
+			fullDescription += `\n\n**Environment:**\n${data.environment}`;
+		}
+
+		createTicket({
+			title: data.title,
+			description: fullDescription,
+			category: data.category,
+			severity: data.severity,
+			type: TicketType.USER,
 		});
+
+		onOpenChange(false);
+
+		// Reset form
+		reset();
 	};
 
 	const getSeverityBadge = (severity: string) => {
@@ -155,24 +174,26 @@ export default function BugReportModal({
 					</DialogDescription>
 				</DialogHeader>
 
-				<form onSubmit={handleSubmit} className="space-y-6">
+				<form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 						<div className="space-y-2">
 							<Label htmlFor="title">Bug Title *</Label>
 							<Input
 								id="title"
 								placeholder="Brief description of the issue"
-								value={formData.title}
-								onChange={(e) => handleInputChange("title", e.target.value)}
-								required
+								{...register("title")}
 							/>
+							{errors.title && (
+								<p className="text-sm text-red-500">{errors.title.message}</p>
+							)}
 						</div>
 						<div className="space-y-2">
 							<Label htmlFor="category">Category *</Label>
 							<Select
-								value={formData.category}
-								onValueChange={(value) => handleInputChange("category", value)}
-								required
+								value={watchedValues.category}
+								onValueChange={(value) =>
+									setValue("category", value as TicketCategory)
+								}
 							>
 								<SelectTrigger>
 									<SelectValue placeholder="Select category" />
@@ -185,65 +206,51 @@ export default function BugReportModal({
 									))}
 								</SelectContent>
 							</Select>
+							{errors.category && (
+								<p className="text-sm text-red-500">
+									{errors.category.message}
+								</p>
+							)}
 						</div>
 					</div>
 
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-						<div className="space-y-2">
-							<Label htmlFor="severity">Severity *</Label>
-							<Select
-								value={formData.severity}
-								onValueChange={(value) => handleInputChange("severity", value)}
-								required
-							>
-								<SelectTrigger>
-									<SelectValue placeholder="Select severity" />
-								</SelectTrigger>
-								<SelectContent>
-									{severityOptions.map((severity) => (
-										<SelectItem key={severity.value} value={severity.value}>
-											<div className="flex items-center gap-2">
-												<div
-													className={`w-2 h-2 rounded-full ${
-														severity.color.includes("blue")
-															? "bg-blue-500"
-															: severity.color.includes("yellow")
-															? "bg-yellow-500"
-															: severity.color.includes("orange")
-															? "bg-orange-500"
-															: "bg-red-500"
-													}`}
-												/>
-												{severity.label}
-											</div>
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
-						</div>
-						<div className="space-y-2">
-							<Label htmlFor="environment">Environment</Label>
-							<Input
-								id="environment"
-								placeholder="Browser, OS, device type"
-								value={formData.environment}
-								onChange={(e) =>
-									handleInputChange("environment", e.target.value)
-								}
-							/>
-						</div>
+					<div className="space-y-2">
+						<Label htmlFor="severity">Severity *</Label>
+						<Select
+							value={watchedValues.severity}
+							onValueChange={(value) =>
+								setValue("severity", value as TicketSeverity)
+							}
+						>
+							<SelectTrigger>
+								<SelectValue placeholder="How critical is this issue?" />
+							</SelectTrigger>
+							<SelectContent>
+								{severityOptions.map((severity) => (
+									<SelectItem key={severity.value} value={severity.value}>
+										{severity.label}
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
+						{errors.severity && (
+							<p className="text-sm text-red-500">{errors.severity.message}</p>
+						)}
 					</div>
 
 					<div className="space-y-2">
 						<Label htmlFor="description">Description *</Label>
 						<Textarea
 							id="description"
-							placeholder="Describe the bug and its impact"
-							value={formData.description}
-							onChange={(e) => handleInputChange("description", e.target.value)}
-							rows={3}
-							required
+							placeholder="Describe the bug or issue you encountered. What happened and when did you first notice it?"
+							{...register("description")}
+							rows={4}
 						/>
+						{errors.description && (
+							<p className="text-sm text-red-500">
+								{errors.description.message}
+							</p>
+						)}
 					</div>
 
 					<div className="space-y-2">
@@ -251,10 +258,7 @@ export default function BugReportModal({
 						<Textarea
 							id="stepsToReproduce"
 							placeholder="1. Go to...&#10;2. Click on...&#10;3. Scroll down to..."
-							value={formData.stepsToReproduce}
-							onChange={(e) =>
-								handleInputChange("stepsToReproduce", e.target.value)
-							}
+							{...register("stepsToReproduce")}
 							rows={3}
 						/>
 					</div>
@@ -265,10 +269,7 @@ export default function BugReportModal({
 							<Textarea
 								id="expectedBehavior"
 								placeholder="What should happen?"
-								value={formData.expectedBehavior}
-								onChange={(e) =>
-									handleInputChange("expectedBehavior", e.target.value)
-								}
+								{...register("expectedBehavior")}
 								rows={2}
 							/>
 						</div>
@@ -277,20 +278,27 @@ export default function BugReportModal({
 							<Textarea
 								id="actualBehavior"
 								placeholder="What actually happened?"
-								value={formData.actualBehavior}
-								onChange={(e) =>
-									handleInputChange("actualBehavior", e.target.value)
-								}
+								{...register("actualBehavior")}
 								rows={2}
 							/>
 						</div>
 					</div>
 
-					{formData.severity && (
+					<div className="space-y-2">
+						<Label htmlFor="environment">Environment Details</Label>
+						<Textarea
+							id="environment"
+							placeholder="Browser, operating system, device type, etc."
+							{...register("environment")}
+							rows={2}
+						/>
+					</div>
+
+					{watchedValues.severity && (
 						<div className="p-3 bg-muted/50 rounded-lg">
 							<div className="flex items-center gap-2 mb-2">
 								<span className="text-sm font-medium">Selected Severity:</span>
-								{getSeverityBadge(formData.severity)}
+								{getSeverityBadge(watchedValues.severity)}
 							</div>
 						</div>
 					)}
