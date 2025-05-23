@@ -59,7 +59,6 @@ export function useTickets(filters?: TicketFilters) {
       `/tickets${buildQueryString(filters)}`,
       {
          refetchOnWindowFocus: false,
-         refetchInterval: 30000, // Refetch every 30 seconds
       }
    );
 
@@ -73,7 +72,6 @@ export function useTickets(filters?: TicketFilters) {
       '/tickets/analytics',
       {
          refetchOnWindowFocus: false,
-         refetchInterval: 60000, // Refetch every minute
       }
    );
 

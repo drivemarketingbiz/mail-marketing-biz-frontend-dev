@@ -1,9 +1,8 @@
 "use client";
 
-import { Clock, Bug, FileText, Eye, User } from "lucide-react";
+import { Clock, Bug, FileText, User } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTickets } from "@/hooks/useTickets";
 import { TicketStatus, TicketSeverity } from "@/interfaces/ticket";
@@ -120,7 +119,6 @@ const getStatusUpdate = (ticket: any) => {
 };
 
 export default function RecentReports() {
-	// Get recent tickets for current user - limit to 5 most recent
 	const { tickets, isLoadingTickets } = useTickets({
 		limit: 5,
 		offset: 0,
@@ -182,10 +180,6 @@ export default function RecentReports() {
 						<User className="h-5 w-5 text-primary" />
 						<span>Your Recent Reports</span>
 					</div>
-					<Button variant="outline" size="sm" className="text-xs">
-						<Eye className="h-3 w-3 mr-1" />
-						View All
-					</Button>
 				</CardTitle>
 				<p className="text-sm text-muted-foreground">
 					Your submitted tickets and bug reports
@@ -195,7 +189,7 @@ export default function RecentReports() {
 				{tickets.map((ticket) => (
 					<div
 						key={ticket.id}
-						className="group p-3 rounded-lg border border-border hover:border-primary/30 hover:bg-accent/50 transition-all duration-200 cursor-pointer"
+						className="group p-3 rounded-xl border border-border hover:border-primary/30 hover:bg-accent/50 transition-all duration-200 cursor-pointer"
 					>
 						<div className="flex items-start gap-3">
 							<div className="flex-shrink-0 p-1.5 rounded-md bg-muted">
@@ -252,19 +246,6 @@ export default function RecentReports() {
 						</div>
 					</div>
 				))}
-
-				<div className="pt-3 border-t border-border">
-					<div className="text-center">
-						<Button
-							variant="ghost"
-							size="sm"
-							className="text-xs text-muted-foreground"
-						>
-							View all {tickets.length > 5 ? `${tickets.length - 5} more` : ""}{" "}
-							tickets →
-						</Button>
-					</div>
-				</div>
 			</CardContent>
 		</Card>
 	);
