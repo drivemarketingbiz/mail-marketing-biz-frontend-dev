@@ -46,7 +46,6 @@ const supportCaseSchema = z.object({
 	}),
 	severity: z.nativeEnum(TicketSeverity).optional(),
 	description: z.string().min(10, "Description must be at least 10 characters"),
-	contactMethod: z.string().optional(),
 });
 
 type SupportCaseForm = z.infer<typeof supportCaseSchema>;
@@ -107,7 +106,6 @@ export default function SupportCaseModal({
 			category: TicketCategory.SUPPORT_REQUEST,
 			severity: TicketSeverity.MEDIUM,
 			description: "",
-			contactMethod: "email",
 		},
 	});
 
@@ -123,12 +121,7 @@ export default function SupportCaseModal({
 	};
 
 	const onSubmit = async (data: SupportCaseForm) => {
-		// Build comprehensive description
 		let fullDescription = data.description;
-
-		if (data.contactMethod && data.contactMethod !== "email") {
-			fullDescription += `\n\n**Preferred Contact Method:** ${data.contactMethod}`;
-		}
 
 		if (attachments.length > 0) {
 			fullDescription += `\n\n**Attachments:** ${attachments
@@ -146,7 +139,6 @@ export default function SupportCaseModal({
 
 		onOpenChange(false);
 
-		// Reset form
 		reset();
 		setAttachments([]);
 	};
@@ -252,23 +244,6 @@ export default function SupportCaseModal({
 								{errors.description.message}
 							</p>
 						)}
-					</div>
-
-					<div className="space-y-2">
-						<Label htmlFor="contactMethod">Preferred Contact Method</Label>
-						<Select
-							value={watchedValues.contactMethod}
-							onValueChange={(value) => setValue("contactMethod", value)}
-						>
-							<SelectTrigger>
-								<SelectValue />
-							</SelectTrigger>
-							<SelectContent>
-								<SelectItem value="email">Email</SelectItem>
-								<SelectItem value="chat">Live Chat</SelectItem>
-								<SelectItem value="phone">Phone Call</SelectItem>
-							</SelectContent>
-						</Select>
 					</div>
 
 					<div className="space-y-2">
