@@ -21,6 +21,12 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { useTickets } from "@/hooks/useTickets";
+import {
+	TicketCategory,
+	TicketSeverity,
+	TicketType,
+} from "@/interfaces/ticket";
 
 interface SupportCaseModalProps {
 	open: boolean;
@@ -28,38 +34,55 @@ interface SupportCaseModalProps {
 }
 
 const priorities = [
-	{ value: "low", label: "Low", color: "bg-blue-100 text-blue-700" },
-	{ value: "medium", label: "Medium", color: "bg-yellow-100 text-yellow-700" },
-	{ value: "high", label: "High", color: "bg-orange-100 text-orange-700" },
-	{ value: "urgent", label: "Urgent", color: "bg-red-100 text-red-700" },
+	{
+		value: TicketSeverity.LOW,
+		label: "Low",
+		color: "bg-blue-100 text-blue-700",
+	},
+	{
+		value: TicketSeverity.MEDIUM,
+		label: "Medium",
+		color: "bg-yellow-100 text-yellow-700",
+	},
+	{
+		value: TicketSeverity.HIGH,
+		label: "High",
+		color: "bg-orange-100 text-orange-700",
+	},
+	{
+		value: TicketSeverity.CRITICAL,
+		label: "Urgent",
+		color: "bg-red-100 text-red-700",
+	},
 ];
 
 const categories = [
-	"Account Setup",
-	"Billing & Payments",
-	"API Integration",
-	"Email Verification",
-	"Data Export",
-	"Team Management",
-	"Feature Request",
-	"General Question",
-	"Technical Support",
-	"Other",
+	{ value: TicketCategory.ACCOUNT_ISSUE, label: "Account Setup" },
+	{ value: TicketCategory.BILLING_INQUIRY, label: "Billing & Payments" },
+	{ value: TicketCategory.TECHNICAL_ISSUE, label: "API Integration" },
+	{ value: TicketCategory.TECHNICAL_ISSUE, label: "Email Verification" },
+	{ value: TicketCategory.SUPPORT_REQUEST, label: "Data Export" },
+	{ value: TicketCategory.ACCOUNT_ISSUE, label: "Team Management" },
+	{ value: TicketCategory.FEATURE_REQUEST, label: "Feature Request" },
+	{ value: TicketCategory.SUPPORT_REQUEST, label: "General Question" },
+	{ value: TicketCategory.TECHNICAL_ISSUE, label: "Technical Support" },
+	{ value: TicketCategory.OTHER, label: "Other" },
 ];
 
 export default function SupportCaseModal({
 	open,
 	onOpenChange,
 }: SupportCaseModalProps) {
+	const { createTicket, isCreating } = useTickets();
+
 	const [formData, setFormData] = useState({
 		subject: "",
-		category: "",
-		priority: "medium",
+		category: TicketCategory.SUPPORT_REQUEST,
+		priority: TicketSeverity.MEDIUM,
 		description: "",
 		contactMethod: "email",
 	});
 	const [attachments, setAttachments] = useState<File[]>([]);
-	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	const handleInputChange = (field: string, value: string) => {
 		setFormData((prev) => ({ ...prev, [field]: value }));
@@ -76,22 +99,35 @@ export default function SupportCaseModal({
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
-		setIsSubmitting(true);
 
-		// TODO: Implement support case submission
-		console.log("Submitting support case:", formData, attachments);
+		// Build comprehensive description
+		let fullDescription = formData.description;
 
-		// Simulate API call
-		await new Promise((resolve) => setTimeout(resolve, 2000));
+		if (formData.contactMethod && formData.contactMethod !== "email") {
+			fullDescription += `\n\n**Preferred Contact Method:** ${formData.contactMethod}`;
+		}
 
-		setIsSubmitting(false);
+		if (attachments.length > 0) {
+			fullDescription += `\n\n**Attachments:** ${attachments
+				.map((f) => f.name)
+				.join(", ")}`;
+		}
+
+		createTicket({
+			title: formData.subject,
+			description: fullDescription,
+			category: formData.category,
+			severity: formData.priority,
+			type: TicketType.USER,
+		});
+
 		onOpenChange(false);
 
 		// Reset form
 		setFormData({
 			subject: "",
-			category: "",
-			priority: "medium",
+			category: TicketCategory.SUPPORT_REQUEST,
+			priority: TicketSeverity.MEDIUM,
 			description: "",
 			contactMethod: "email",
 		});
@@ -144,8 +180,8 @@ export default function SupportCaseModal({
 								</SelectTrigger>
 								<SelectContent>
 									{categories.map((category) => (
-										<SelectItem key={category} value={category}>
-											{category}
+										<SelectItem key={category.value} value={category.value}>
+											{category.label}
 										</SelectItem>
 									))}
 								</SelectContent>
@@ -286,8 +322,8 @@ export default function SupportCaseModal({
 							>
 								Cancel
 							</Button>
-							<Button type="submit" disabled={isSubmitting}>
-								{isSubmitting ? "Creating Case..." : "Create Support Case"}
+							<Button type="submit" disabled={isCreating}>
+								{isCreating ? "Creating Case..." : "Create Support Case"}
 							</Button>
 						</div>
 					</div>

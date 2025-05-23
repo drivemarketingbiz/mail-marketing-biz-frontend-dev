@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bug, Upload, X } from "lucide-react";
+import { Bug } from "lucide-react";
 import {
 	Dialog,
 	DialogContent,
@@ -21,91 +21,123 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { useTickets } from "@/hooks/useTickets";
+import {
+	TicketCategory,
+	TicketSeverity,
+	TicketType,
+} from "@/interfaces/ticket";
 
 interface BugReportModalProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 }
 
-const priorities = [
-	{ value: "low", label: "Low", color: "bg-blue-100 text-blue-700" },
-	{ value: "medium", label: "Medium", color: "bg-yellow-100 text-yellow-700" },
-	{ value: "high", label: "High", color: "bg-orange-100 text-orange-700" },
-	{ value: "critical", label: "Critical", color: "bg-red-100 text-red-700" },
+const severityOptions = [
+	{
+		value: TicketSeverity.LOW,
+		label: "Low",
+		color: "bg-blue-100 text-blue-700",
+	},
+	{
+		value: TicketSeverity.MEDIUM,
+		label: "Medium",
+		color: "bg-yellow-100 text-yellow-700",
+	},
+	{
+		value: TicketSeverity.HIGH,
+		label: "High",
+		color: "bg-orange-100 text-orange-700",
+	},
+	{
+		value: TicketSeverity.CRITICAL,
+		label: "Critical",
+		color: "bg-red-100 text-red-700",
+	},
 ];
 
-const categories = [
-	"API Issue",
-	"UI/UX Bug",
-	"Performance Issue",
-	"Authentication Problem",
-	"Data Export Issue",
-	"Email Verification Bug",
-	"Billing Issue",
-	"Other",
+const categoryOptions = [
+	{ value: TicketCategory.BUG_REPORT, label: "Bug Report" },
+	{ value: TicketCategory.TECHNICAL_ISSUE, label: "Technical Issue" },
+	{ value: TicketCategory.FEATURE_REQUEST, label: "Feature Request" },
+	{ value: TicketCategory.ACCOUNT_ISSUE, label: "Account Issue" },
+	{ value: TicketCategory.BILLING_INQUIRY, label: "Billing Issue" },
+	{ value: TicketCategory.SUPPORT_REQUEST, label: "General Support" },
+	{ value: TicketCategory.OTHER, label: "Other" },
 ];
 
 export default function BugReportModal({
 	open,
 	onOpenChange,
 }: BugReportModalProps) {
+	const { createTicket, isCreating } = useTickets();
+
 	const [formData, setFormData] = useState({
 		title: "",
-		category: "",
-		priority: "",
+		category: TicketCategory.BUG_REPORT,
+		severity: TicketSeverity.MEDIUM,
 		description: "",
 		stepsToReproduce: "",
 		expectedBehavior: "",
 		actualBehavior: "",
 		environment: "",
 	});
-	const [attachments, setAttachments] = useState<File[]>([]);
-	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	const handleInputChange = (field: string, value: string) => {
 		setFormData((prev) => ({ ...prev, [field]: value }));
 	};
 
-	const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-		const files = Array.from(event.target.files || []);
-		setAttachments((prev) => [...prev, ...files]);
-	};
-
-	const removeAttachment = (index: number) => {
-		setAttachments((prev) => prev.filter((_, i) => i !== index));
-	};
-
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
-		setIsSubmitting(true);
 
-		// TODO: Implement bug report submission
-		console.log("Submitting bug report:", formData, attachments);
+		// Build comprehensive description
+		let fullDescription = formData.description;
 
-		// Simulate API call
-		await new Promise((resolve) => setTimeout(resolve, 2000));
+		if (formData.stepsToReproduce) {
+			fullDescription += `\n\n**Steps to Reproduce:**\n${formData.stepsToReproduce}`;
+		}
 
-		setIsSubmitting(false);
+		if (formData.expectedBehavior) {
+			fullDescription += `\n\n**Expected Behavior:**\n${formData.expectedBehavior}`;
+		}
+
+		if (formData.actualBehavior) {
+			fullDescription += `\n\n**Actual Behavior:**\n${formData.actualBehavior}`;
+		}
+
+		if (formData.environment) {
+			fullDescription += `\n\n**Environment:**\n${formData.environment}`;
+		}
+
+		createTicket({
+			title: formData.title,
+			description: fullDescription,
+			category: formData.category,
+			severity: formData.severity,
+			type: TicketType.USER,
+		});
+
 		onOpenChange(false);
 
 		// Reset form
 		setFormData({
 			title: "",
-			category: "",
-			priority: "",
+			category: TicketCategory.BUG_REPORT,
+			severity: TicketSeverity.MEDIUM,
 			description: "",
 			stepsToReproduce: "",
 			expectedBehavior: "",
 			actualBehavior: "",
 			environment: "",
 		});
-		setAttachments([]);
 	};
 
-	const getPriorityBadge = (priority: string) => {
-		const p = priorities.find((p) => p.value === priority);
-		return p ? (
-			<Badge className={`${p.color} border-0`}>{p.label}</Badge>
+	const getSeverityBadge = (severity: string) => {
+		const severityOption = severityOptions.find((s) => s.value === severity);
+		return severityOption ? (
+			<Badge className={`${severityOption.color} border-0`}>
+				{severityOption.label}
+			</Badge>
 		) : null;
 	};
 
@@ -146,9 +178,9 @@ export default function BugReportModal({
 									<SelectValue placeholder="Select category" />
 								</SelectTrigger>
 								<SelectContent>
-									{categories.map((category) => (
-										<SelectItem key={category} value={category}>
-											{category}
+									{categoryOptions.map((category) => (
+										<SelectItem key={category.value} value={category.value}>
+											{category.label}
 										</SelectItem>
 									))}
 								</SelectContent>
@@ -158,31 +190,31 @@ export default function BugReportModal({
 
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 						<div className="space-y-2">
-							<Label htmlFor="priority">Priority *</Label>
+							<Label htmlFor="severity">Severity *</Label>
 							<Select
-								value={formData.priority}
-								onValueChange={(value) => handleInputChange("priority", value)}
+								value={formData.severity}
+								onValueChange={(value) => handleInputChange("severity", value)}
 								required
 							>
 								<SelectTrigger>
-									<SelectValue placeholder="Select priority" />
+									<SelectValue placeholder="Select severity" />
 								</SelectTrigger>
 								<SelectContent>
-									{priorities.map((priority) => (
-										<SelectItem key={priority.value} value={priority.value}>
+									{severityOptions.map((severity) => (
+										<SelectItem key={severity.value} value={severity.value}>
 											<div className="flex items-center gap-2">
 												<div
 													className={`w-2 h-2 rounded-full ${
-														priority.color.includes("blue")
+														severity.color.includes("blue")
 															? "bg-blue-500"
-															: priority.color.includes("yellow")
+															: severity.color.includes("yellow")
 															? "bg-yellow-500"
-															: priority.color.includes("orange")
+															: severity.color.includes("orange")
 															? "bg-orange-500"
 															: "bg-red-500"
 													}`}
 												/>
-												{priority.label}
+												{severity.label}
 											</div>
 										</SelectItem>
 									))}
@@ -206,7 +238,7 @@ export default function BugReportModal({
 						<Label htmlFor="description">Description *</Label>
 						<Textarea
 							id="description"
-							placeholder="Detailed description of the bug"
+							placeholder="Describe the bug and its impact"
 							value={formData.description}
 							onChange={(e) => handleInputChange("description", e.target.value)}
 							rows={3}
@@ -215,16 +247,15 @@ export default function BugReportModal({
 					</div>
 
 					<div className="space-y-2">
-						<Label htmlFor="stepsToReproduce">Steps to Reproduce *</Label>
+						<Label htmlFor="stepsToReproduce">Steps to Reproduce</Label>
 						<Textarea
 							id="stepsToReproduce"
-							placeholder="1. Go to...&#10;2. Click on...&#10;3. See error..."
+							placeholder="1. Go to...&#10;2. Click on...&#10;3. Scroll down to..."
 							value={formData.stepsToReproduce}
 							onChange={(e) =>
 								handleInputChange("stepsToReproduce", e.target.value)
 							}
-							rows={4}
-							required
+							rows={3}
 						/>
 					</div>
 
@@ -233,12 +264,12 @@ export default function BugReportModal({
 							<Label htmlFor="expectedBehavior">Expected Behavior</Label>
 							<Textarea
 								id="expectedBehavior"
-								placeholder="What should have happened?"
+								placeholder="What should happen?"
 								value={formData.expectedBehavior}
 								onChange={(e) =>
 									handleInputChange("expectedBehavior", e.target.value)
 								}
-								rows={3}
+								rows={2}
 							/>
 						</div>
 						<div className="space-y-2">
@@ -250,73 +281,31 @@ export default function BugReportModal({
 								onChange={(e) =>
 									handleInputChange("actualBehavior", e.target.value)
 								}
-								rows={3}
+								rows={2}
 							/>
 						</div>
 					</div>
 
-					<div className="space-y-2">
-						<Label htmlFor="attachments">Attachments</Label>
-						<div className="flex items-center gap-2">
-							<Input
-								id="attachments"
-								type="file"
-								multiple
-								accept="image/*,.pdf,.txt,.log"
-								onChange={handleFileUpload}
-								className="hidden"
-							/>
-							<Button
-								type="button"
-								variant="outline"
-								onClick={() => document.getElementById("attachments")?.click()}
-							>
-								<Upload className="h-4 w-4 mr-2" />
-								Add Files
-							</Button>
-							<span className="text-sm text-muted-foreground">
-								Screenshots, logs, or relevant files
-							</span>
-						</div>
-						{attachments.length > 0 && (
-							<div className="flex flex-wrap gap-2 mt-2">
-								{attachments.map((file, index) => (
-									<div
-										key={index}
-										className="flex items-center gap-2 bg-gray-100 rounded-lg px-3 py-1"
-									>
-										<span className="text-sm">{file.name}</span>
-										<Button
-											type="button"
-											variant="ghost"
-											size="sm"
-											className="h-4 w-4 p-0"
-											onClick={() => removeAttachment(index)}
-										>
-											<X className="h-3 w-3" />
-										</Button>
-									</div>
-								))}
+					{formData.severity && (
+						<div className="p-3 bg-muted/50 rounded-lg">
+							<div className="flex items-center gap-2 mb-2">
+								<span className="text-sm font-medium">Selected Severity:</span>
+								{getSeverityBadge(formData.severity)}
 							</div>
-						)}
-					</div>
+						</div>
+					)}
 
-					<div className="flex items-center justify-between pt-4 border-t">
-						<div className="flex items-center gap-2">
-							{formData.priority && getPriorityBadge(formData.priority)}
-						</div>
-						<div className="flex gap-2">
-							<Button
-								type="button"
-								variant="outline"
-								onClick={() => onOpenChange(false)}
-							>
-								Cancel
-							</Button>
-							<Button type="submit" disabled={isSubmitting}>
-								{isSubmitting ? "Submitting..." : "Submit Bug Report"}
-							</Button>
-						</div>
+					<div className="flex justify-end gap-2 pt-4">
+						<Button
+							type="button"
+							variant="outline"
+							onClick={() => onOpenChange(false)}
+						>
+							Cancel
+						</Button>
+						<Button type="submit" disabled={isCreating}>
+							{isCreating ? "Submitting..." : "Submit Bug Report"}
+						</Button>
 					</div>
 				</form>
 			</DialogContent>
