@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Clock, Bug, FileText, User } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -7,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useApiQuery } from "@/hooks/useApi";
 import { TicketStatus, TicketSeverity, type Ticket } from "@/interfaces/ticket";
 import { Response } from "@/interfaces/response";
+import TicketDetailModal from "./ticket-detail-modal";
 
 const getStatusBadge = (status: string) => {
 	const statusConfig = {
@@ -120,6 +122,9 @@ const getStatusUpdate = (ticket: any) => {
 };
 
 export default function RecentReports() {
+	const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
+	const [isTicketDetailOpen, setIsTicketDetailOpen] = useState(false);
+
 	const buildQueryString = (filters: { limit: number; offset: number }) => {
 		const params = new URLSearchParams();
 		params.append("limit", filters.limit.toString());
@@ -138,6 +143,11 @@ export default function RecentReports() {
 	);
 
 	const tickets = ticketsData?.data?.tickets || [];
+
+	const handleTicketClick = (ticketId: string) => {
+		setSelectedTicketId(ticketId);
+		setIsTicketDetailOpen(true);
+	};
 
 	if (isLoadingTickets) {
 		return (
@@ -188,80 +198,89 @@ export default function RecentReports() {
 	}
 
 	return (
-		<Card>
-			<CardHeader className="pb-4">
-				<CardTitle className="flex items-center justify-between">
-					<div className="flex items-center gap-2">
-						<User className="h-5 w-5 text-primary" />
-						<span>Your Recent Reports</span>
-					</div>
-				</CardTitle>
-				<p className="text-sm text-muted-foreground">
-					Your submitted tickets and bug reports
-				</p>
-			</CardHeader>
-			<CardContent className="space-y-3">
-				{tickets.map((ticket) => (
-					<div
-						key={ticket.id}
-						className="group p-3 rounded-xl border border-border hover:border-primary/30 hover:bg-accent/50 transition-all duration-200 cursor-pointer"
-					>
-						<div className="flex items-start gap-3">
-							<div className="flex-shrink-0 p-1.5 rounded-md bg-muted">
-								<Bug className="h-3.5 w-3.5 text-red-600" />
-							</div>
-							<div className="flex-1 min-w-0 space-y-1">
-								<div className="flex items-start justify-between">
-									<div className="flex-1 min-w-0">
-										<h4 className="text-sm font-medium text-foreground line-clamp-1">
-											{ticket.title}
-										</h4>
-										<p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
-											{ticket.description}
-										</p>
-									</div>
+		<>
+			<Card>
+				<CardHeader className="pb-4">
+					<CardTitle className="flex items-center justify-between">
+						<div className="flex items-center gap-2">
+							<User className="h-5 w-5 text-primary" />
+							<span>Your Recent Reports</span>
+						</div>
+					</CardTitle>
+					<p className="text-sm text-muted-foreground">
+						Your submitted tickets and bug reports
+					</p>
+				</CardHeader>
+				<CardContent className="space-y-3">
+					{tickets.map((ticket) => (
+						<div
+							key={ticket.id}
+							className="group p-3 rounded-xl border border-border hover:border-primary/30 hover:bg-accent/50 transition-all duration-200 cursor-pointer"
+							onClick={() => handleTicketClick(ticket.id)}
+						>
+							<div className="flex items-start gap-3">
+								<div className="flex-shrink-0 p-1.5 rounded-md bg-muted">
+									<Bug className="h-3.5 w-3.5 text-red-600" />
 								</div>
-
-								<div className="flex items-center justify-between flex-wrap gap-2">
-									<div className="flex items-center gap-2">
-										{getStatusBadge(ticket.status)}
-										{getPriorityBadge(ticket.severity)}
+								<div className="flex-1 min-w-0 space-y-1">
+									<div className="flex items-start justify-between">
+										<div className="flex-1 min-w-0">
+											<h4 className="text-sm font-medium text-foreground line-clamp-1">
+												{ticket.title}
+											</h4>
+											<p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
+												{ticket.description}
+											</p>
+										</div>
 									</div>
-									<div className="flex items-center gap-1 text-xs text-muted-foreground">
-										<span className="font-mono text-xs">
-											#{ticket.id.slice(-8)}
-										</span>
-										{ticket.occurrenceCount > 1 && (
-											<Badge variant="secondary" className="text-xs ml-1">
-												{ticket.occurrenceCount}x
+
+									<div className="flex items-center justify-between flex-wrap gap-2">
+										<div className="flex items-center gap-2">
+											{getStatusBadge(ticket.status)}
+											{getPriorityBadge(ticket.severity)}
+										</div>
+										<div className="flex items-center gap-1 text-xs text-muted-foreground">
+											<span className="font-mono text-xs">
+												#{ticket.id.slice(-8)}
+											</span>
+											{ticket.occurrenceCount > 1 && (
+												<Badge variant="secondary" className="text-xs ml-1">
+													{ticket.occurrenceCount}x
+												</Badge>
+											)}
+										</div>
+									</div>
+
+									<div className="text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded">
+										<span className="font-medium">Latest update: </span>
+										{getStatusUpdate(ticket)}
+									</div>
+
+									<div className="flex items-center justify-between text-xs text-muted-foreground pt-1">
+										<div className="flex items-center gap-1">
+											<Clock className="h-3 w-3" />
+											<span>
+												Submitted {formatRelativeTime(ticket.createdAt)}
+											</span>
+										</div>
+										{ticket.category && (
+											<Badge variant="outline" className="text-xs">
+												{ticket.category.replace(/_/g, " ").toLowerCase()}
 											</Badge>
 										)}
 									</div>
 								</div>
-
-								<div className="text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded">
-									<span className="font-medium">Latest update: </span>
-									{getStatusUpdate(ticket)}
-								</div>
-
-								<div className="flex items-center justify-between text-xs text-muted-foreground pt-1">
-									<div className="flex items-center gap-1">
-										<Clock className="h-3 w-3" />
-										<span>
-											Submitted {formatRelativeTime(ticket.createdAt)}
-										</span>
-									</div>
-									{ticket.category && (
-										<Badge variant="outline" className="text-xs">
-											{ticket.category.replace(/_/g, " ").toLowerCase()}
-										</Badge>
-									)}
-								</div>
 							</div>
 						</div>
-					</div>
-				))}
-			</CardContent>
-		</Card>
+					))}
+				</CardContent>
+			</Card>
+
+			<TicketDetailModal
+				open={isTicketDetailOpen}
+				onOpenChange={setIsTicketDetailOpen}
+				ticketId={selectedTicketId}
+			/>
+		</>
 	);
 }
