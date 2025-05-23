@@ -29,7 +29,6 @@ export enum TicketCategory {
    RATE_LIMIT_ERROR = 'rate_limit_error',
    TIMEOUT_ERROR = 'timeout_error',
    UNKNOWN_ERROR = 'unknown_error',
-   // User-reported categories
    BUG_REPORT = 'bug_report',
    FEATURE_REQUEST = 'feature_request',
    SUPPORT_REQUEST = 'support_request',

@@ -64,7 +64,6 @@ const categories = [
 	{ value: TicketCategory.SUPPORT_REQUEST, label: "Data Export" },
 	{ value: TicketCategory.ACCOUNT_ISSUE, label: "Team Management" },
 	{ value: TicketCategory.FEATURE_REQUEST, label: "Feature Request" },
-	{ value: TicketCategory.SUPPORT_REQUEST, label: "General Question" },
 	{ value: TicketCategory.TECHNICAL_ISSUE, label: "Technical Support" },
 	{ value: TicketCategory.OTHER, label: "Other" },
 ];
@@ -77,7 +76,7 @@ export default function SupportCaseModal({
 
 	const [formData, setFormData] = useState({
 		subject: "",
-		category: TicketCategory.SUPPORT_REQUEST,
+		category: TicketCategory.OTHER,
 		priority: TicketSeverity.MEDIUM,
 		description: "",
 		contactMethod: "email",
