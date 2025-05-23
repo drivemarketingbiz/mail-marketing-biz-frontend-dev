@@ -74,14 +74,12 @@ const priorities = [
 ];
 
 const categories = [
-	{ value: TicketCategory.ACCOUNT_ISSUE, label: "Account Setup" },
+	{ value: TicketCategory.ACCOUNT_ISSUE, label: "Account & Setup" },
 	{ value: TicketCategory.BILLING_INQUIRY, label: "Billing & Payments" },
-	{ value: TicketCategory.TECHNICAL_ISSUE, label: "API Integration" },
-	{ value: TicketCategory.TECHNICAL_ISSUE, label: "Email Verification" },
-	{ value: TicketCategory.SUPPORT_REQUEST, label: "Data Export" },
-	{ value: TicketCategory.ACCOUNT_ISSUE, label: "Team Management" },
-	{ value: TicketCategory.FEATURE_REQUEST, label: "Feature Request" },
 	{ value: TicketCategory.TECHNICAL_ISSUE, label: "Technical Support" },
+	{ value: TicketCategory.FEATURE_REQUEST, label: "Feature Request" },
+	{ value: TicketCategory.BUG_REPORT, label: "Bug Report" },
+	{ value: TicketCategory.SUPPORT_REQUEST, label: "General Support" },
 	{ value: TicketCategory.OTHER, label: "Other" },
 ];
 
@@ -90,7 +88,6 @@ export default function SupportCaseModal({
 	onOpenChange,
 }: SupportCaseModalProps) {
 	const { createTicket, isCreating } = useTickets();
-	const [attachments, setAttachments] = useState<File[]>([]);
 
 	const {
 		register,
@@ -111,23 +108,8 @@ export default function SupportCaseModal({
 
 	const watchedValues = watch();
 
-	const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-		const files = Array.from(event.target.files || []);
-		setAttachments((prev) => [...prev, ...files]);
-	};
-
-	const removeAttachment = (index: number) => {
-		setAttachments((prev) => prev.filter((_, i) => i !== index));
-	};
-
-	const onSubmit = async (data: SupportCaseForm) => {
+	const onSubmit = (data: SupportCaseForm) => {
 		let fullDescription = data.description;
-
-		if (attachments.length > 0) {
-			fullDescription += `\n\n**Attachments:** ${attachments
-				.map((f) => f.name)
-				.join(", ")}`;
-		}
 
 		createTicket({
 			title: data.title,
@@ -140,7 +122,6 @@ export default function SupportCaseModal({
 		onOpenChange(false);
 
 		reset();
-		setAttachments([]);
 	};
 
 	const getPriorityBadge = (priority: string) => {
@@ -166,7 +147,7 @@ export default function SupportCaseModal({
 
 				<form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
 					<div className="space-y-2">
-						<Label htmlFor="title">Subject *</Label>
+						<Label htmlFor="title">Subject</Label>
 						<Input
 							id="title"
 							placeholder="Brief summary of your issue or question"
@@ -179,7 +160,7 @@ export default function SupportCaseModal({
 
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 						<div className="space-y-2">
-							<Label htmlFor="category">Category *</Label>
+							<Label htmlFor="category">Category</Label>
 							<Select
 								value={watchedValues.category}
 								onValueChange={(value) =>
@@ -205,7 +186,7 @@ export default function SupportCaseModal({
 						</div>
 
 						<div className="space-y-2">
-							<Label htmlFor="severity">Priority *</Label>
+							<Label htmlFor="severity">Priority</Label>
 							<Select
 								value={watchedValues.severity}
 								onValueChange={(value) =>
@@ -232,7 +213,7 @@ export default function SupportCaseModal({
 					</div>
 
 					<div className="space-y-2">
-						<Label htmlFor="description">Description *</Label>
+						<Label htmlFor="description">Description</Label>
 						<Textarea
 							id="description"
 							placeholder="Please provide detailed information about your issue or question. Include any relevant context, error messages, or specific steps you've taken."
@@ -243,52 +224,6 @@ export default function SupportCaseModal({
 							<p className="text-sm text-red-500">
 								{errors.description.message}
 							</p>
-						)}
-					</div>
-
-					<div className="space-y-2">
-						<Label htmlFor="attachments">Attachments</Label>
-						<div className="flex items-center gap-2">
-							<Input
-								id="attachments"
-								type="file"
-								multiple
-								accept="image/*,.pdf,.txt,.log,.csv,.xlsx"
-								onChange={handleFileUpload}
-								className="hidden"
-							/>
-							<Button
-								type="button"
-								variant="outline"
-								onClick={() => document.getElementById("attachments")?.click()}
-							>
-								<Upload className="h-4 w-4 mr-2" />
-								Add Files
-							</Button>
-							<span className="text-sm text-muted-foreground">
-								Screenshots, documents, or relevant files
-							</span>
-						</div>
-						{attachments.length > 0 && (
-							<div className="flex flex-wrap gap-2 mt-2">
-								{attachments.map((file, index) => (
-									<div
-										key={index}
-										className="flex items-center gap-2 bg-gray-100 rounded-lg px-3 py-1"
-									>
-										<span className="text-sm">{file.name}</span>
-										<Button
-											type="button"
-											variant="ghost"
-											size="sm"
-											className="h-4 w-4 p-0"
-											onClick={() => removeAttachment(index)}
-										>
-											<X className="h-3 w-3" />
-										</Button>
-									</div>
-								))}
-							</div>
 						)}
 					</div>
 
@@ -318,8 +253,8 @@ export default function SupportCaseModal({
 							>
 								Cancel
 							</Button>
-							<Button type="submit" disabled={isCreating}>
-								{isCreating ? "Creating Case..." : "Create Support Case"}
+							<Button type="submit" disabled={isCreating} loading={isCreating}>
+								Create Support Case
 							</Button>
 						</div>
 					</div>
