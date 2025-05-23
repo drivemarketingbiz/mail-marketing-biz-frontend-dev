@@ -11,7 +11,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
-import BugReportModal from "./bug-report-modal";
 import SupportCaseModal from "./support-case-modal";
 
 const supportActions = [
@@ -23,15 +22,6 @@ const supportActions = [
 		action: "Create Ticket",
 		type: "support-case",
 		primary: true,
-	},
-	{
-		icon: Bug,
-		title: "Report Bug",
-		description: "Report technical issues or bugs",
-		availability: "4 hour response",
-		action: "Report Issue",
-		type: "bug-report",
-		primary: false,
 	},
 	{
 		icon: MessageCircle,
@@ -46,19 +36,14 @@ const supportActions = [
 ];
 
 export default function ContactOptions() {
-	const [isBugReportOpen, setIsBugReportOpen] = useState(false);
 	const [isSupportCaseOpen, setIsSupportCaseOpen] = useState(false);
 
 	const handleActionClick = (actionType: string) => {
 		switch (actionType) {
-			case "bug-report":
-				setIsBugReportOpen(true);
-				break;
 			case "support-case":
 				setIsSupportCaseOpen(true);
 				break;
 			case "live-chat":
-				// TODO: Implement chat functionality
 				console.log("Opening live chat...");
 				break;
 			default:
@@ -182,11 +167,6 @@ export default function ContactOptions() {
 					</div>
 				</CardContent>
 			</Card>
-
-			<BugReportModal
-				open={isBugReportOpen}
-				onOpenChange={setIsBugReportOpen}
-			/>
 
 			<SupportCaseModal
 				open={isSupportCaseOpen}
