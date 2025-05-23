@@ -4,8 +4,9 @@ import { Clock, Bug, FileText, User } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useTickets } from "@/hooks/useTickets";
-import { TicketStatus, TicketSeverity } from "@/interfaces/ticket";
+import { useApiQuery } from "@/hooks/useApi";
+import { TicketStatus, TicketSeverity, type Ticket } from "@/interfaces/ticket";
+import { Response } from "@/interfaces/response";
 
 const getStatusBadge = (status: string) => {
 	const statusConfig = {
@@ -119,10 +120,24 @@ const getStatusUpdate = (ticket: any) => {
 };
 
 export default function RecentReports() {
-	const { tickets, isLoadingTickets } = useTickets({
-		limit: 5,
-		offset: 0,
-	});
+	const buildQueryString = (filters: { limit: number; offset: number }) => {
+		const params = new URLSearchParams();
+		params.append("limit", filters.limit.toString());
+		params.append("offset", filters.offset.toString());
+		return `?${params.toString()}`;
+	};
+
+	const { data: ticketsData, isLoading: isLoadingTickets } = useApiQuery<
+		Response<{ tickets: Ticket[]; total: number }>
+	>(
+		["tickets", JSON.stringify({ limit: 5, offset: 0 })],
+		`/tickets${buildQueryString({ limit: 5, offset: 0 })}`,
+		{
+			refetchOnWindowFocus: false,
+		}
+	);
+
+	const tickets = ticketsData?.data?.tickets || [];
 
 	if (isLoadingTickets) {
 		return (

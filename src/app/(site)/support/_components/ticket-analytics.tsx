@@ -1,6 +1,6 @@
 "use client";
 
-import { useTickets } from "@/hooks/useTickets";
+import { useApiQuery } from "@/hooks/useApi";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -8,11 +8,11 @@ import {
 	TrendingUp,
 	Clock,
 	AlertTriangle,
-	CheckCircle,
 	Activity,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TicketSeverity, TicketStatus } from "@/interfaces/ticket";
+import { TicketSeverity, type TicketAnalytics } from "@/interfaces/ticket";
+import { Response } from "@/interfaces/response";
 
 interface TicketAnalyticsProps {
 	showFullDashboard?: boolean;
@@ -69,7 +69,13 @@ const formatDuration = (hours: number) => {
 export default function TicketAnalytics({
 	showFullDashboard = false,
 }: TicketAnalyticsProps) {
-	const { analytics, isLoadingAnalytics } = useTickets();
+	const { data: analyticsData, isLoading: isLoadingAnalytics } = useApiQuery<
+		Response<TicketAnalytics>
+	>(["ticket-analytics"], "/tickets/analytics", {
+		refetchOnWindowFocus: false,
+	});
+
+	const analytics = analyticsData?.data;
 
 	if (isLoadingAnalytics) {
 		return (
