@@ -1,7 +1,19 @@
 "use client";
 
-import { ColumnDef } from "@tanstack/react-table";
+import { useState, useEffect, useCallback } from "react";
+import { useApiQuery } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
 import { DataTable } from "@/components/dataTable";
+import { ColumnDef } from "@tanstack/react-table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+	Eye,
+	Mail,
+	MessageSquare,
+	MoreHorizontal,
+	TagIcon,
+} from "lucide-react";
 import {
 	Select,
 	SelectContent,
@@ -9,202 +21,184 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
-import { useApiQuery, useApiMutation } from "@/hooks/useApi";
-import { Response } from "@/interfaces/response";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { useToast } from "@/components/ui/use-toast";
-import { useErrorToast } from "@/hooks/useErrorToast";
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { MoreHorizontal, TagIcon } from "lucide-react";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuLabel,
-	DropdownMenuSeparator,
 	DropdownMenuTrigger,
+	DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
+
+import EmailDialog from "../_components/email-dialog";
+import SmsDialog from "../_components/sms-dialog";
+import { StatusDropdown } from "../_components/status-dropdown";
+import Link from "next/link";
+import { Contact, ContactStatus } from "@/interfaces/contact";
+import { Skeleton } from "@/components/ui/skeleton";
+import { FaListUl } from "react-icons/fa";
 import { IoCloudUploadOutline } from "react-icons/io5";
 import CSVUploadDialog from "./csvUploadDialog";
-import { FaListUl } from "react-icons/fa";
 
-interface ContactList {
-	id: string;
-	name: string;
-	totalCount: number;
-	status: "active" | "processing";
-	type: "scraped" | "manual";
-	phoneNumber?: string;
+interface PaginatedResponse {
+	data: Contact[];
+	meta: {
+		total: number;
+		page: number;
+		limit: number;
+		totalPages: number;
+	};
 }
 
-export function ContactsTable() {
-	const [status, setStatus] = useState("all");
-	const [contactToDelete, setContactToDelete] = useState<ContactList | null>(
-		null
-	);
-	const [editingContact, setEditingContact] = useState<ContactList | null>(
-		null
-	);
-	const [newName, setNewName] = useState("");
+export default function ContactsTable() {
+	const [verificationStatus, setVerificationStatus] = useState("all");
+	const [statusFilter, setStatusFilter] = useState<string | null>(null);
+	const [page, setPage] = useState(1);
+	const [limit, setLimit] = useState(10);
+	const [totalContacts, setTotalContacts] = useState(0);
+	const [totalPages, setTotalPages] = useState(1);
+	const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
+	const [isSmsDialogOpen, setIsSmsDialogOpen] = useState(false);
+	const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
+	const [contacts, setContacts] = useState<Contact[]>([]);
 	const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
-	const { toast } = useToast();
-	const showErrorToast = useErrorToast();
+
+	const queryString = `/contacts/all-contacts?page=${page}&limit=${limit}&verificationStatus=${verificationStatus}${
+		statusFilter ? `&statusId=${statusFilter}` : ""
+	}`;
 
 	const {
-		data: contactsSummary,
+		data: allContactsResponse,
 		isFetching,
 		refetch,
-	} = useApiQuery<Response<ContactList[]>>(
-		["contacts-summary"],
-		"/contacts/summary"
+	} = useApiQuery<Response<PaginatedResponse>>(
+		[
+			"all-contacts",
+			page.toString(),
+			limit.toString(),
+			verificationStatus,
+			statusFilter || "null",
+		],
+		queryString
 	);
 
-	const { mutate: deleteContactMutate, isPending: isDeleting } = useApiMutation<
-		Response<void>,
-		void,
-		{ id: string }
-	>((params) => `/contacts/${params.id}`, "DELETE", {
-		onSuccess: () => {
-			toast({
-				title: "Contact list deleted",
-				description: "The contact list has been deleted successfully.",
-			});
-			setContactToDelete(null);
-			refetch();
-		},
-		onError: (error) => {
-			showErrorToast(error);
-		},
-	});
+	const { data: statusesResponse, isFetching: isLoadingStatuses } = useApiQuery<
+		Response<ContactStatus[]>
+	>(["contact-statuses"], "/contacts/statuses");
 
-	const { mutate: updateContactMutate, isPending: isUpdating } = useApiMutation<
-		Response<ContactList>,
-		{ name: string },
-		{ id: string }
-	>((params) => `/contacts/${params.id}`, "PATCH", {
-		onSuccess: () => {
-			toast({
-				title: "Contact list updated",
-				description: "The contact list has been updated successfully.",
-			});
-			setEditingContact(null);
-			setNewName("");
-			refetch();
-		},
-		onError: (error) => {
-			showErrorToast(error);
-		},
-	});
+	useEffect(() => {
+		if (allContactsResponse?.data) {
+			setContacts(allContactsResponse.data.data);
 
-	const handleDeleteConfirm = () => {
-		if (!contactToDelete) return;
-
-		deleteContactMutate({
-			params: { id: contactToDelete.id },
-			body: undefined,
-		});
-	};
-
-	const handleUpdateName = (contact: ContactList) => {
-		if (!newName.trim()) {
-			toast({
-				title: "Invalid name",
-				description: "Please enter a valid name for the contact list.",
-				variant: "destructive",
-			});
-			return;
+			if (allContactsResponse.data.meta) {
+				setTotalContacts(allContactsResponse.data.meta.total);
+				setTotalPages(allContactsResponse.data.meta.totalPages);
+			}
 		}
+	}, [allContactsResponse]);
 
-		updateContactMutate({
-			params: { id: contact.id },
-			body: { name: newName.trim() },
-		});
-	};
+	// Handle status change for a contact
+	const handleStatusChange = useCallback(
+		(contactId: string, newStatus: ContactStatus | null) => {
+			setContacts((prevContacts) =>
+				prevContacts.map((contact) =>
+					contact.id === contactId
+						? { ...contact, status: newStatus || undefined }
+						: contact
+				)
+			);
+		},
+		[]
+	);
 
 	const truncateText = (text: string, maxLength: number) => {
 		if (text.length <= maxLength) return text;
 		return text.slice(0, maxLength) + "...";
 	};
 
-	const columns: ColumnDef<ContactList>[] = [
+	const columns: ColumnDef<Contact>[] = [
 		{
 			accessorKey: "name",
 			header: "Name",
 			cell: ({ row }) => {
 				const contact = row.original;
-				if (editingContact?.id === contact.id) {
-					return (
-						<div className="flex items-center gap-2">
-							<Input
-								key={contact.id}
-								autoFocus
-								value={newName}
-								onChange={(e) => setNewName(e.target.value)}
-								className="h-8"
-								placeholder="Enter new name"
-							/>
-							<Button
-								variant="ghost"
-								size="sm"
-								onClick={() => handleUpdateName(contact)}
-								disabled={isUpdating}
-							>
-								Save
-							</Button>
-							<Button
-								variant="ghost"
-								size="sm"
-								onClick={() => setEditingContact(null)}
-							>
-								Cancel
-							</Button>
-						</div>
-					);
-				}
-
 				return (
 					<Link
-						href={`/contacts/${contact.id}`}
-						className="capitalize hover:underline"
+						href={`/contacts/${contact.contactList.id}/contact-view/${contact.id}`}
+						className="hover:underline text-primary"
 					>
-						{truncateText(contact.name, 50)}
+						{contact.name || "No Name"}
 					</Link>
 				);
 			},
 		},
 		{
-			accessorKey: "totalCount",
-			header: "Total Count",
+			accessorKey: "email",
+			header: "Email",
 		},
 		{
-			accessorKey: "type",
-			header: "Type",
+			accessorKey: "phoneNumber",
+			header: "Phone Number",
+			cell: ({ row }) => row.original.phoneNumber || "-",
+		},
+		{
+			accessorKey: "contactList.name",
+			header: "Contact List",
 			cell: ({ row }) => {
-				return <p className="capitalize">{row.original.type}</p>;
+				const listName = row.original.contactList?.name || "N/A";
+				const contactListId = row.original.contactList?.id;
+
+				if (!contactListId) {
+					return <span>{listName}</span>;
+				}
+
+				return (
+					<Link
+						href={`/contacts/${contactListId}`}
+						className="hover:underline text-primary"
+						title={listName}
+					>
+						{truncateText(listName, 30)}
+					</Link>
+				);
 			},
 		},
 		{
 			accessorKey: "status",
 			header: "Status",
 			cell: ({ row }) => {
-				const status = row.original.status;
+				const contact = row.original;
 				return (
-					<Badge variant={status === "active" ? "default" : "secondary"}>
-						{status}
+					<div className="w-[150px]">
+						<StatusDropdown
+							contactId={contact.id}
+							currentStatus={contact.status}
+							onStatusChange={(newStatus) =>
+								handleStatusChange(contact.id, newStatus)
+							}
+						/>
+					</div>
+				);
+			},
+		},
+		{
+			accessorKey: "isVerified",
+			header: "Verification Status",
+			cell: ({ row }) => {
+				const isVerified = row.original.isVerified;
+				return (
+					<Badge variant={isVerified ? "default" : "secondary"}>
+						{isVerified ? "Verified" : "Unverified"}
 					</Badge>
+				);
+			},
+		},
+		{
+			accessorKey: "createdAt",
+			header: "Created At",
+			cell: ({ row }) => {
+				return (
+					<span>{new Date(row.original.createdAt).toLocaleDateString()}</span>
 				);
 			},
 		},
@@ -223,32 +217,36 @@ export function ContactsTable() {
 						</DropdownMenuTrigger>
 						<DropdownMenuContent align="end">
 							<DropdownMenuLabel>Actions</DropdownMenuLabel>
-							<DropdownMenuItem
-								onClick={() => navigator.clipboard.writeText(contact.id)}
+							<Link
+								href={`/contacts/${contact.contactList.id}/contact-view/${contact.id}`}
+								className="w-full"
 							>
-								Copy ID
-							</DropdownMenuItem>
+								<DropdownMenuItem className="flex items-center gap-2">
+									<Eye className="h-4 w-4" />
+									View Contact Details
+								</DropdownMenuItem>
+							</Link>
 							<DropdownMenuSeparator />
 							<DropdownMenuItem
 								onClick={() => {
-									setEditingContact(contact);
-									setNewName(contact.name);
+									setSelectedContact(contact);
+									setIsEmailDialogOpen(true);
 								}}
+								className="flex items-center gap-2"
 							>
-								Edit Name
+								<Mail className="h-4 w-4" />
+								Send Email
 							</DropdownMenuItem>
-							<Link href={`/contacts/${contact.id}`}>
-								<DropdownMenuItem>View Details</DropdownMenuItem>
-							</Link>
-							<Link href={`/contacts/${contact.id}/webhooks`}>
-								<DropdownMenuItem>Webhooks</DropdownMenuItem>
-							</Link>
-							<DropdownMenuSeparator />
 							<DropdownMenuItem
-								onClick={() => setContactToDelete(contact)}
-								className="text-destructive"
+								onClick={() => {
+									setSelectedContact(contact);
+									setIsSmsDialogOpen(true);
+								}}
+								className="flex items-center gap-2"
+								disabled={!contact.phoneNumber}
 							>
-								Delete List
+								<MessageSquare className="h-4 w-4" />
+								Send SMS
 							</DropdownMenuItem>
 						</DropdownMenuContent>
 					</DropdownMenu>
@@ -257,22 +255,67 @@ export function ContactsTable() {
 		},
 	];
 
-	const filteredData = contactsSummary?.data.filter((contact: ContactList) =>
-		status.toLowerCase() === "all"
-			? true
-			: contact.status.toLowerCase() === status.toLowerCase()
-	);
+	const handlePageChange = (newPage: number) => {
+		setPage(newPage);
+	};
+
+	const handleLimitChange = (newLimit: number) => {
+		setLimit(newLimit);
+		setPage(1); // Reset to first page when changing limit
+	};
+
+	const handleVerificationStatusChange = (newStatus: string) => {
+		setVerificationStatus(newStatus);
+		setPage(1); // Reset to first page when changing filter
+	};
+
+	const handleStatusFilterChange = (newStatus: string) => {
+		setStatusFilter(newStatus === "all" ? null : newStatus);
+		setPage(1); // Reset to first page when changing filter
+	};
 
 	const filterComponent = (
-		<div className="flex space-x-2">
-			<Select value={status} onValueChange={setStatus}>
-				<SelectTrigger className="w-[150px]">
-					<SelectValue placeholder="Status" />
+		<div className="flex flex-col sm:flex-row gap-2">
+			<Select
+				value={verificationStatus}
+				onValueChange={handleVerificationStatusChange}
+				disabled={isFetching}
+			>
+				<SelectTrigger className="w-[180px]">
+					<SelectValue placeholder="Verification Status" />
 				</SelectTrigger>
 				<SelectContent>
 					<SelectItem value="all">All</SelectItem>
-					<SelectItem value="active">Active</SelectItem>
-					<SelectItem value="processing">Processing</SelectItem>
+					<SelectItem value="verified">Verified</SelectItem>
+					<SelectItem value="unverified">Unverified</SelectItem>
+				</SelectContent>
+			</Select>
+
+			<Select
+				value={statusFilter || "all"}
+				onValueChange={handleStatusFilterChange}
+				disabled={isLoadingStatuses || isFetching}
+			>
+				<SelectTrigger className="w-[180px]">
+					{isLoadingStatuses ? (
+						<Skeleton className="h-4 w-full" />
+					) : (
+						<SelectValue placeholder="Status" />
+					)}
+				</SelectTrigger>
+				<SelectContent>
+					<SelectItem value="all">All Statuses</SelectItem>
+					{statusesResponse?.data?.map((status) => (
+						<SelectItem key={status.id} value={status.id}>
+							<div className="flex items-center gap-2">
+								<div
+									className="w-2 h-2 rounded-full"
+									style={{ backgroundColor: status.color }}
+								/>
+								{status.name}
+							</div>
+						</SelectItem>
+					))}
 				</SelectContent>
 			</Select>
 		</div>
@@ -281,18 +324,25 @@ export function ContactsTable() {
 	return (
 		<>
 			<DataTable
-				title="Contacts List"
+				title={`Total Contacts: ${totalContacts}`}
 				columns={columns}
-				data={filteredData ?? []}
+				data={contacts}
 				filterComponent={filterComponent}
 				refresh={refetch}
 				loading={isFetching}
+				pagination={{
+					currentPage: page,
+					totalPages: totalPages,
+					onPageChange: handlePageChange,
+					pageSize: limit,
+					onPageSizeChange: handleLimitChange,
+				}}
 				action={
 					<div className="flex items-center gap-2">
-						<Link href="/contacts/all">
+						<Link href="/contacts/lists">
 							<Button variant="outline" className="flex items-center gap-2">
 								<FaListUl className="h-4 w-4" />
-								View All Contacts
+								View Contact Lists
 							</Button>
 						</Link>
 						<Link href="/contacts/status-management">
@@ -315,38 +365,24 @@ export function ContactsTable() {
 					</div>
 				}
 			/>
+
+			<EmailDialog
+				isOpen={isEmailDialogOpen}
+				onClose={() => setIsEmailDialogOpen(false)}
+				contact={selectedContact}
+			/>
+
+			<SmsDialog
+				isOpen={isSmsDialogOpen}
+				onClose={() => setIsSmsDialogOpen(false)}
+				contact={selectedContact}
+			/>
+
 			<CSVUploadDialog
 				isOpen={isUploadDialogOpen}
 				onClose={() => setIsUploadDialogOpen(false)}
 				onSuccess={refetch}
 			/>
-			<AlertDialog
-				open={!!contactToDelete}
-				onOpenChange={() => setContactToDelete(null)}
-			>
-				<AlertDialogContent>
-					<AlertDialogHeader>
-						<AlertDialogTitle>
-							Are you sure you want to delete the contact list "
-							{contactToDelete?.name}"?
-						</AlertDialogTitle>
-						<AlertDialogDescription>
-							This action will delete the contact list and all associated
-							contacts. This action cannot be undone.
-						</AlertDialogDescription>
-					</AlertDialogHeader>
-					<AlertDialogFooter>
-						<AlertDialogCancel>Cancel</AlertDialogCancel>
-						<AlertDialogAction
-							className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-							onClick={handleDeleteConfirm}
-							disabled={isDeleting}
-						>
-							{isDeleting ? "Deleting..." : "Delete"}
-						</AlertDialogAction>
-					</AlertDialogFooter>
-				</AlertDialogContent>
-			</AlertDialog>
 		</>
 	);
 }

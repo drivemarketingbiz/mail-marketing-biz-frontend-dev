@@ -348,7 +348,6 @@ export default function AllContacts() {
 				}}
 			/>
 
-			{/* Use the reusable dialog components */}
 			<EmailDialog
 				isOpen={isEmailDialogOpen}
 				onClose={() => setIsEmailDialogOpen(false)}

@@ -5,9 +5,9 @@ import PageHeader from "@/components/pageheader";
 import { GoUnverified } from "react-icons/go";
 import { RiProgress8Fill } from "react-icons/ri";
 import { MdOutlineVerifiedUser } from "react-icons/md";
-import { ContactsTable } from "./_components/contactsTable";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
+import ContactsTable from "./_components/contactsTable";
 
 interface ContactStats {
 	totalContactLists: {
