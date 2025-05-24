@@ -202,82 +202,13 @@ function SettingsTabsContent() {
 				)}
 
 				{activeTab === "integrations" && (
-					<div className="space-y-8">
-						<div className="flex flex-col gap-4">
-							<h3 className="text-lg font-medium">Social Media Integrations</h3>
-							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-								<SettingsActionGuard>
-									<FacebookSettings />
-								</SettingsActionGuard>
-								<SettingsActionGuard>
-									<InstagramSettings />
-								</SettingsActionGuard>
-							</div>
-						</div>
-
-						<Separator />
-
-						<div className="flex flex-col gap-4">
-							<h3 className="text-lg font-medium">Connected Integrations</h3>
-							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-								<SettingsActionGuard>
-									<GoogleCalendarSettings />
-								</SettingsActionGuard>
-								<SettingsActionGuard>
-									<OutlookCalendarSettings />
-								</SettingsActionGuard>
-							</div>
-							<SettingsActionGuard>
-								<BlackoutDatesSettings />
-							</SettingsActionGuard>
-						</div>
-
-						<Separator />
-
-						<div className="flex flex-col gap-4">
-							<h3 className="text-lg font-medium">Available Integrations</h3>
-							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-								{/* Integration Request Card */}
-								<Card className="border border-dashed hover:border-primary/50 transition-all group">
-									<CardHeader className="pb-2">
-										<div className="flex justify-between items-start">
-											<div className="bg-muted p-2 rounded-lg">
-												<ExternalLink className="h-5 w-5 text-muted-foreground" />
-											</div>
-										</div>
-										<CardTitle className="text-base mt-3">
-											Request Integration
-										</CardTitle>
-										<CardDescription>
-											Don't see what you need? Let us know!
-										</CardDescription>
-									</CardHeader>
-									<CardContent className="pb-2 text-sm text-muted-foreground">
-										<p>
-											We're constantly adding new integrations. If you need a
-											specific integration, let us know and we'll prioritize it.
-										</p>
-									</CardContent>
-									<CardFooter>
-										<SettingsActionGuard>
-											<Button
-												variant="outline"
-												className="w-full text-sm"
-												onClick={() =>
-													window.open(
-														"mailto:support@example.com?subject=Integration Request",
-														"_blank"
-													)
-												}
-											>
-												<Mail className="h-3.5 w-3.5 mr-2" />
-												Request Integration
-											</Button>
-										</SettingsActionGuard>
-									</CardFooter>
-								</Card>
-							</div>
-						</div>
+					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+						<SettingsActionGuard>
+							<FacebookSettings />
+						</SettingsActionGuard>
+						<SettingsActionGuard>
+							<InstagramSettings />
+						</SettingsActionGuard>
 					</div>
 				)}
 			</div>
