@@ -595,6 +595,8 @@ const Sidebar = () => {
 		)
 	);
 
+	SidebarContent.displayName = "SidebarContent";
+
 	return (
 		<>
 			{/* Mobile Sidebar */}
