@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeProvider as CustomThemeProvider } from "@/contexts/theme-context";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
 import ReactQueryProvider from "@/providers/ReactQueryProvider";
@@ -83,8 +84,10 @@ export default function RootLayout({
 							<WebSocketProvider>
 								<UserProvider>
 									<PermissionProvider>
-										{children}
-										<Toaster />
+										<CustomThemeProvider>
+											{children}
+											<Toaster />
+										</CustomThemeProvider>
 									</PermissionProvider>
 								</UserProvider>
 							</WebSocketProvider>

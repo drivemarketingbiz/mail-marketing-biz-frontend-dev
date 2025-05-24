@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
 	Card,
 	CardContent,
@@ -20,7 +20,7 @@ import {
 	Paintbrush,
 	Wand2,
 } from "lucide-react";
-import { useToast } from "@/components/ui/use-toast";
+import { useTheme } from "@/hooks/use-theme";
 
 type ColorToken = {
 	name: string;
@@ -200,90 +200,143 @@ const predefinedPalettes: ColorPalette[] = [
 		description: "Clean, professional blue theme",
 		colors: {
 			"--primary": "210 100% 56%",
-			"--ring": "210 100% 56%",
+			"--primary-foreground": "0 0% 100%",
+			"--secondary": "210 70% 95%",
+			"--secondary-foreground": "210 50% 20%",
+			"--accent": "210 60% 90%",
+			"--accent-foreground": "210 50% 20%",
+			"--destructive": "0 100% 50%",
+			"--destructive-foreground": "210 20% 95%",
 		},
 	},
 	{
 		name: "Forest Green",
-		description: "Natural, earthy green theme",
+		description: "Natural, calming green theme",
 		colors: {
 			"--primary": "142 76% 36%",
-			"--ring": "142 76% 36%",
+			"--primary-foreground": "0 0% 100%",
+			"--secondary": "142 30% 95%",
+			"--secondary-foreground": "142 50% 20%",
+			"--accent": "142 50% 85%",
+			"--accent-foreground": "142 50% 20%",
+			"--destructive": "0 100% 50%",
+			"--destructive-foreground": "142 20% 95%",
 		},
 	},
 	{
 		name: "Sunset Orange",
 		description: "Warm, energetic orange theme",
 		colors: {
-			"--primary": "20 90% 48%",
-			"--ring": "20 90% 48%",
+			"--primary": "25 95% 53%",
+			"--primary-foreground": "0 0% 100%",
+			"--secondary": "25 70% 95%",
+			"--secondary-foreground": "25 50% 20%",
+			"--accent": "25 60% 90%",
+			"--accent-foreground": "25 50% 20%",
+			"--destructive": "0 100% 50%",
+			"--destructive-foreground": "25 20% 95%",
 		},
 	},
 	{
 		name: "Royal Purple",
 		description: "Elegant, sophisticated purple theme",
 		colors: {
-			"--primary": "263 70% 50%",
-			"--ring": "263 70% 50%",
+			"--primary": "271 91% 65%",
+			"--primary-foreground": "0 0% 100%",
+			"--secondary": "271 30% 95%",
+			"--secondary-foreground": "271 50% 20%",
+			"--accent": "271 50% 90%",
+			"--accent-foreground": "271 50% 20%",
+			"--destructive": "0 100% 50%",
+			"--destructive-foreground": "271 20% 95%",
 		},
 	},
 	{
-		name: "Ruby Red",
-		description: "Bold, powerful red theme",
+		name: "Crimson Red",
+		description: "Bold, attention-grabbing red theme",
 		colors: {
-			"--primary": "346 77% 49%",
-			"--ring": "346 77% 49%",
+			"--primary": "348 83% 47%",
+			"--primary-foreground": "0 0% 100%",
+			"--secondary": "348 30% 95%",
+			"--secondary-foreground": "348 50% 20%",
+			"--accent": "348 50% 90%",
+			"--accent-foreground": "348 50% 20%",
+			"--destructive": "0 100% 50%",
+			"--destructive-foreground": "348 20% 95%",
 		},
 	},
 	{
-		name: "Slate Gray",
-		description: "Minimal, neutral gray theme",
+		name: "Midnight Dark",
+		description: "Professional dark theme",
 		colors: {
-			"--primary": "215 20% 65%",
-			"--ring": "215 20% 65%",
+			"--primary": "210 100% 56%",
+			"--primary-foreground": "0 0% 100%",
+			"--secondary": "217 32% 17%",
+			"--secondary-foreground": "0 0% 100%",
+			"--background": "224 71% 4%",
+			"--foreground": "213 31% 91%",
+			"--card": "224 71% 4%",
+			"--card-foreground": "213 31% 91%",
+			"--muted": "223 47% 11%",
+			"--muted-foreground": "215 20% 65%",
+			"--accent": "216 34% 17%",
+			"--accent-foreground": "210 40% 98%",
+			"--border": "216 34% 17%",
+			"--input": "216 34% 17%",
 		},
 	},
 ];
 
 function hslToHex(hsl: string): string {
-	const [h, s, l] = hsl.split(" ").map((v) => parseFloat(v.replace("%", "")));
+	const [h, s, l] = hsl.split(" ").map((val, idx) => {
+		if (idx === 0) return parseInt(val);
+		return parseInt(val.replace("%", ""));
+	});
+
+	const hNorm = h / 360;
 	const sNorm = s / 100;
 	const lNorm = l / 100;
 
 	const c = (1 - Math.abs(2 * lNorm - 1)) * sNorm;
-	const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+	const x = c * (1 - Math.abs(((hNorm * 6) % 2) - 1));
 	const m = lNorm - c / 2;
 
-	let r, g, b;
+	let r = 0,
+		g = 0,
+		b = 0;
 
-	if (0 <= h && h < 60) {
+	if (0 <= hNorm * 6 && hNorm * 6 < 1) {
 		r = c;
 		g = x;
 		b = 0;
-	} else if (60 <= h && h < 120) {
+	} else if (1 <= hNorm * 6 && hNorm * 6 < 2) {
 		r = x;
 		g = c;
 		b = 0;
-	} else if (120 <= h && h < 180) {
+	} else if (2 <= hNorm * 6 && hNorm * 6 < 3) {
 		r = 0;
 		g = c;
 		b = x;
-	} else if (180 <= h && h < 240) {
+	} else if (3 <= hNorm * 6 && hNorm * 6 < 4) {
 		r = 0;
 		g = x;
 		b = c;
-	} else if (240 <= h && h < 300) {
+	} else if (4 <= hNorm * 6 && hNorm * 6 < 5) {
 		r = x;
 		g = 0;
 		b = c;
-	} else {
+	} else if (5 <= hNorm * 6 && hNorm * 6 < 6) {
 		r = c;
 		g = 0;
 		b = x;
 	}
 
+	r = Math.round((r + m) * 255);
+	g = Math.round((g + m) * 255);
+	b = Math.round((b + m) * 255);
+
 	const toHex = (val: number) => {
-		const hex = Math.round((val + m) * 255).toString(16);
+		const hex = val.toString(16);
 		return hex.length === 1 ? "0" + hex : hex;
 	};
 
@@ -299,9 +352,10 @@ function hexToHsl(hex: string): string {
 	const min = Math.min(r, g, b);
 	const diff = max - min;
 	const sum = max + min;
-	const l = sum / 2;
 
-	let h, s;
+	let h = 0;
+	let s = 0;
+	const l = sum / 2;
 
 	if (diff === 0) {
 		h = s = 0;
@@ -318,8 +372,6 @@ function hexToHsl(hex: string): string {
 			case b:
 				h = (r - g) / diff + 4;
 				break;
-			default:
-				h = 0;
 		}
 		h /= 6;
 	}
@@ -330,71 +382,86 @@ function hexToHsl(hex: string): string {
 }
 
 export default function ColorPalette() {
+	const { preferences, loading, updateColorToken, applyPalette, resetTheme } =
+		useTheme();
 	const [colorTokens, setColorTokens] =
 		useState<ColorCategory[]>(defaultColorTokens);
 	const [copiedStates, setCopiedStates] = useState<Record<string, boolean>>({});
-	const { toast } = useToast();
 
-	// Apply colors to CSS variables
-	const applyColors = (colors: ColorCategory[]) => {
-		const root = document.documentElement;
-		colors.forEach((category) => {
-			category.colors.forEach((color) => {
-				root.style.setProperty(color.cssVar, color.currentHsl);
-			});
-		});
-	};
+	// Ref to store timeout for debouncing
+	const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-	// Update color tokens and apply to CSS
-	const updateColorTokens = (newTokens: ColorCategory[]) => {
-		setColorTokens(newTokens);
-		applyColors(newTokens);
-	};
+	useEffect(() => {
+		if (preferences?.themePreferences?.colorTokens) {
+			const updatedTokens = colorTokens.map((category) => ({
+				...category,
+				colors: category.colors.map((color) => ({
+					...color,
+					currentHsl:
+						preferences.themePreferences.colorTokens[color.cssVar] ||
+						color.defaultHsl,
+				})),
+			}));
+			setColorTokens(updatedTokens);
+		}
+	}, [preferences]);
 
-	// Handle individual color change
+	// Debounced API call function
+	const debouncedUpdateColorToken = useCallback(
+		(cssVar: string, hslValue: string) => {
+			// Clear existing timeout
+			if (debounceTimeoutRef.current) {
+				clearTimeout(debounceTimeoutRef.current);
+			}
+
+			// Set new timeout
+			debounceTimeoutRef.current = setTimeout(() => {
+				updateColorToken(cssVar, hslValue);
+			}, 500); // 500ms delay
+		},
+		[updateColorToken]
+	);
+
+	// Cleanup timeout on unmount
+	useEffect(() => {
+		return () => {
+			if (debounceTimeoutRef.current) {
+				clearTimeout(debounceTimeoutRef.current);
+			}
+		};
+	}, []);
+
 	const handleColorChange = (
 		categoryIndex: number,
 		colorIndex: number,
 		newHsl: string
 	) => {
+		// Update UI immediately for responsive feedback
 		const newTokens = [...colorTokens];
 		newTokens[categoryIndex].colors[colorIndex].currentHsl = newHsl;
-		updateColorTokens(newTokens);
+		setColorTokens(newTokens);
+
+		// Debounce the API call
+		const cssVar = newTokens[categoryIndex].colors[colorIndex].cssVar;
+		debouncedUpdateColorToken(cssVar, newHsl);
 	};
 
-	// Apply predefined palette
-	const applyPalette = (palette: ColorPalette) => {
-		const newTokens = colorTokens.map((category) => ({
-			...category,
-			colors: category.colors.map((color) => ({
-				...color,
-				currentHsl: palette.colors[color.cssVar] || color.currentHsl,
-			})),
-		}));
-		updateColorTokens(newTokens);
-		toast({
-			title: "Palette Applied",
-			description: `${palette.name} theme has been applied successfully.`,
-		});
+	const handlePaletteApply = async (palette: ColorPalette) => {
+		await applyPalette(palette);
 	};
 
-	// Reset to defaults
-	const resetToDefaults = () => {
-		const newTokens = colorTokens.map((category) => ({
+	const handleReset = async () => {
+		await resetTheme();
+		const resetTokens = colorTokens.map((category) => ({
 			...category,
 			colors: category.colors.map((color) => ({
 				...color,
 				currentHsl: color.defaultHsl,
 			})),
 		}));
-		updateColorTokens(newTokens);
-		toast({
-			title: "Colors Reset",
-			description: "All colors have been reset to their default values.",
-		});
+		setColorTokens(resetTokens);
 	};
 
-	// Copy to clipboard
 	const copyToClipboard = async (text: string, key: string) => {
 		try {
 			await navigator.clipboard.writeText(text);
@@ -407,10 +474,15 @@ export default function ColorPalette() {
 		}
 	};
 
-	// Apply colors on mount
-	useEffect(() => {
-		applyColors(colorTokens);
-	}, []);
+	if (loading) {
+		return (
+			<div className="flex items-center justify-center h-64">
+				<div className="text-muted-foreground">
+					Loading theme preferences...
+				</div>
+			</div>
+		);
+	}
 
 	return (
 		<div className="space-y-6">
@@ -428,7 +500,7 @@ export default function ColorPalette() {
 					</TabsList>
 					<Button
 						variant="outline"
-						onClick={resetToDefaults}
+						onClick={handleReset}
 						className="flex items-center gap-2"
 					>
 						<RotateCcw className="h-4 w-4" />
@@ -626,7 +698,7 @@ export default function ColorPalette() {
 										<Button
 											variant="outline"
 											size="sm"
-											onClick={() => applyPalette(palette)}
+											onClick={() => handlePaletteApply(palette)}
 											className="w-full"
 										>
 											Apply Palette
