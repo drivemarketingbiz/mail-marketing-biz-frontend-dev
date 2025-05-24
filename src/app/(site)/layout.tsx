@@ -8,11 +8,11 @@ export default function SiteLayout({
 	children: ReactNode;
 }>) {
 	return (
-		<main className="w-full h-screen flex items-start flex-col md:flex-row bg-white">
+		<main className="w-full h-screen flex items-start flex-col md:flex-row">
 			<Sidebar />
 			<div className="w-full h-full flex flex-col">
 				<Topbar />
-				<div className="w-full h-full overflow-y-auto overflow-x-hidden bg-gray-100 flex flex-col p-6 items-start">
+				<div className="w-full h-full overflow-y-auto overflow-x-hidden bg-background flex flex-col p-6 items-start">
 					{children}
 				</div>
 			</div>

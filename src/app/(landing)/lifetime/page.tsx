@@ -95,7 +95,7 @@ export default function LifetimeDeals() {
 									className={`flex flex-col p-8 rounded-xl border-2 transition-all duration-300 ${
 										plan.id === "enterprise"
 											? "border-primary/5 bg-primary/5"
-											: "border-gray-200 bg-white"
+											: "border-gray-200 bg-background"
 									}`}
 								>
 									<div className="flex items-center gap-3 mb-6">
@@ -150,7 +150,7 @@ export default function LifetimeDeals() {
 							{benefits.map((benefit, index) => (
 								<div
 									key={index}
-									className="bg-white/40 p-8 rounded-xl transition-all duration-300 border"
+									className="bg-background/40 p-8 rounded-xl transition-all duration-300 border"
 								>
 									<div className="w-14 h-14 bg-orange-200 rounded-xl flex items-center justify-center mb-6">
 										{benefit.icon}
@@ -167,7 +167,7 @@ export default function LifetimeDeals() {
 					</div>
 
 					{/* Value Comparison Section */}
-					<div className="py-20 px-6 bg-white">
+					<div className="py-20 px-6 bg-background">
 						<div className="max-w-6xl mx-auto space-y-12">
 							<h2 className="text-3xl md:text-5xl font-bold text-center text-primary mb-16">
 								Lifetime vs Subscription
@@ -280,7 +280,10 @@ export default function LifetimeDeals() {
 
 							<div className="grid md:grid-cols-2 gap-8">
 								{testimonials.map((testimonial, index) => (
-									<div key={index} className="bg-white p-8 rounded-xl border">
+									<div
+										key={index}
+										className="bg-background p-8 rounded-xl border"
+									>
 										<div className="flex flex-col gap-6">
 											<p className="text-gray-600 italic">
 												"{testimonial.quote}"
@@ -310,7 +313,7 @@ export default function LifetimeDeals() {
 					</div>
 
 					{/* FAQ Section */}
-					<div className="py-20 px-6 bg-white">
+					<div className="py-20 px-6 bg-background">
 						<div className="max-w-4xl mx-auto space-y-12">
 							<h2 className="text-3xl md:text-5xl font-bold text-center text-primary mb-16">
 								Frequently Asked Questions
@@ -332,7 +335,10 @@ export default function LifetimeDeals() {
 					{/* Final CTA Section */}
 					<div className="py-20 px-6 bg-primary text-white text-center">
 						<div className="max-w-3xl mx-auto space-y-8 flex items-center flex-col">
-							<Badge variant="secondary" className="bg-white/10 text-white">
+							<Badge
+								variant="secondary"
+								className="bg-background/10 text-white"
+							>
 								Limited Time Offer
 							</Badge>
 							<h2 className="text-3xl md:text-5xl font-bold">
@@ -346,7 +352,7 @@ export default function LifetimeDeals() {
 								<Link href="mailto:contact@taimoor.xyz">
 									<Button
 										size="lg"
-										className="bg-white text-primary hover:bg-white/90 px-8 py-6 text-lg"
+										className="bg-background text-primary hover:bg-background/90 px-8 py-6 text-lg"
 									>
 										Secure Your Lifetime Deal{" "}
 										<ArrowRightIcon className="w-5 h-5 ml-2" />

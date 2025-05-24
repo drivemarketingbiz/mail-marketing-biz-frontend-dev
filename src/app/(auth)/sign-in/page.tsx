@@ -291,7 +291,7 @@ export default function SignIn() {
 
 						<div className="relative flex items-center justify-center my-4">
 							<Separator className="absolute w-full" />
-							<span className="relative bg-white px-2 text-xs text-gray-500">
+							<span className="relative bg-background px-2 text-xs text-gray-500">
 								OR CONTINUE WITH
 							</span>
 						</div>
@@ -323,8 +323,8 @@ export default function SignIn() {
 			{/* Right side - Features */}
 			<div className="lg:w-2/3 bg-primary p-8 lg:p-16 flex flex-col justify-center items-center text-white relative overflow-hidden">
 				{/* Abstract shapes in background */}
-				<div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl -mr-48 -mt-48"></div>
-				<div className="absolute bottom-0 left-0 w-96 h-96 bg-white/10 rounded-full blur-3xl -ml-48 -mb-48"></div>
+				<div className="absolute top-0 right-0 w-96 h-96 bg-background/10 rounded-full blur-3xl -mr-48 -mt-48"></div>
+				<div className="absolute bottom-0 left-0 w-96 h-96 bg-background/10 rounded-full blur-3xl -ml-48 -mb-48"></div>
 
 				<div className="relative z-10 max-w-lg">
 					<div className="mb-10">
@@ -341,9 +341,9 @@ export default function SignIn() {
 						{features.map((feature, index) => (
 							<div
 								key={index}
-								className="flex items-start space-x-4 bg-white/10 p-4 rounded-xl backdrop-blur-sm transition-all duration-300 hover:bg-white/20"
+								className="flex items-start space-x-4 bg-background/10 p-4 rounded-xl backdrop-blur-sm transition-all duration-300 hover:bg-background/20"
 							>
-								<div className="mt-1 bg-white/20 p-2 rounded-lg">
+								<div className="mt-1 bg-background/20 p-2 rounded-lg">
 									<feature.icon className="h-5 w-5 text-white" />
 								</div>
 								<div>

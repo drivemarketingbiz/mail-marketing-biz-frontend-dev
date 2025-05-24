@@ -44,7 +44,7 @@ const Topbar = () => {
 	};
 
 	return (
-		<div className="w-full bg-background p-2 sm:p-4 flex items-center justify-between border-b">
+		<div className="w-full bg-primary/5 p-2 h-16 flex items-center justify-between border-b">
 			<div className="flex items-center gap-2">
 				<div className="hidden md:block">
 					<AccountSwitcher />
@@ -91,7 +91,7 @@ const Topbar = () => {
 							{group.items.map((item) => (
 								<CommandItem
 									key={item.href}
-									onSelect={() => handleSearch(item.href)}
+									onSelect={() => handleSearch(item.href ?? "")}
 								>
 									<item.icon className="mr-2 h-5 w-4" />
 									{item.label}

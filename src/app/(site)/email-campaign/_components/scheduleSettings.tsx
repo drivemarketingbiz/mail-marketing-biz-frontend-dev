@@ -264,7 +264,7 @@ export function ScheduleSettings({ form }: ScheduleSettingsProps) {
 										<span>500</span>
 									</div>
 
-									<div className="bg-white p-3 rounded-lg border border-blue-100">
+									<div className="bg-background p-3 rounded-lg border border-blue-100">
 										<div className="flex items-center justify-between">
 											<p className="text-sm font-medium text-blue-700 flex items-center gap-2">
 												<Zap className="h-4 w-4" />
@@ -313,7 +313,7 @@ export function ScheduleSettings({ form }: ScheduleSettingsProps) {
 														className={cn(
 															"w-full pl-3 text-left font-normal border-2 h-11 rounded-lg",
 															!field.value && "text-muted-foreground",
-															field.value && "border-blue-200 bg-white"
+															field.value && "border-blue-200 bg-background"
 														)}
 													>
 														{field.value ? (
@@ -362,7 +362,7 @@ export function ScheduleSettings({ form }: ScheduleSettingsProps) {
 													<SelectTrigger
 														className={cn(
 															"w-[80px] rounded-lg border-2",
-															hours && "border-blue-200 bg-white"
+															hours && "border-blue-200 bg-background"
 														)}
 													>
 														<SelectValue placeholder="Hour" />
@@ -384,7 +384,7 @@ export function ScheduleSettings({ form }: ScheduleSettingsProps) {
 													<SelectTrigger
 														className={cn(
 															"w-[80px] rounded-lg border-2",
-															minutes && "border-blue-200 bg-white"
+															minutes && "border-blue-200 bg-background"
 														)}
 													>
 														<SelectValue placeholder="Min" />
@@ -409,7 +409,7 @@ export function ScheduleSettings({ form }: ScheduleSettingsProps) {
 													<SelectTrigger
 														className={cn(
 															"w-[80px] rounded-lg border-2",
-															period && "border-blue-200 bg-white"
+															period && "border-blue-200 bg-background"
 														)}
 													>
 														<SelectValue placeholder="AM/PM" />
@@ -435,7 +435,7 @@ export function ScheduleSettings({ form }: ScheduleSettingsProps) {
 
 						{form.watch("scheduleDate.date") &&
 							form.watch("scheduleDate.time") && (
-								<div className="bg-white p-3 rounded-lg border border-blue-100 mt-4">
+								<div className="bg-background p-3 rounded-lg border border-blue-100 mt-4">
 									<p className="text-sm font-medium text-blue-700 flex items-center gap-2">
 										<Zap className="h-4 w-4" />
 										Campaign will start on:

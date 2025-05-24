@@ -71,7 +71,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({
 				<button
 					className={`px-4 py-2 rounded-full border w-full font-semibold mt-auto flex items-center justify-center gap-2 transition-all duration-300 ${
 						popular
-							? "bg-accent text-accent-foreground hover:bg-white hover:text-primary"
+							? "bg-accent text-accent-foreground hover:bg-background hover:text-primary"
 							: "hover:bg-primary hover:text-primary-foreground"
 					}`}
 					onClick={handleCheckout}

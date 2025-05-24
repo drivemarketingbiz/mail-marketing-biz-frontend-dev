@@ -69,7 +69,10 @@ export default function EmailVerification() {
 						</h2>
 						<div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
 							{features.map((feature, index) => (
-								<div key={index} className="bg-white p-6 rounded-lg space-y-4">
+								<div
+									key={index}
+									className="bg-background p-6 rounded-lg space-y-4"
+								>
 									<div className="w-12 h-12 bg-[#DEF4C6] rounded-lg flex items-center justify-center">
 										{feature.icon}
 									</div>

@@ -91,7 +91,7 @@ export default function ResetPassword() {
 	if (!token) {
 		return (
 			<div className="min-h-screen bg-primary/5 flex items-center justify-center">
-				<div className="bg-white p-8 rounded-lg shadow-sm max-w-md w-full">
+				<div className="bg-background p-8 rounded-lg shadow-sm max-w-md w-full">
 					<h1 className="text-2xl font-bold text-red-500 mb-4">
 						Invalid Reset Link
 					</h1>

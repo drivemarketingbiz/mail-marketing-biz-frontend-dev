@@ -101,7 +101,7 @@ export default function Contact() {
 
 						<div className="w-full max-w-6xl mx-auto grid md:grid-cols-2 gap-12 mt-8">
 							{/* Contact Form */}
-							<div className="bg-white p-8 rounded-lg shadow-sm">
+							<div className="bg-background p-8 rounded-lg shadow-sm">
 								<h2 className="text-2xl font-bold text-primary mb-6">
 									Send us a Message
 								</h2>
@@ -214,7 +214,7 @@ export default function Contact() {
 									<div className="space-y-6">
 										{contactInfo.map((info, index) => (
 											<div key={index} className="flex gap-4">
-												<div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center shrink-0">
+												<div className="w-12 h-12 bg-background rounded-lg flex items-center justify-center shrink-0">
 													{info.icon}
 												</div>
 												<div>

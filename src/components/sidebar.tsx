@@ -619,7 +619,7 @@ const Sidebar = () => {
 			{/* Desktop Sidebar */}
 			<motion.div
 				className={cn(
-					"fixed md:relative inset-y-0 h-full left-0 z-40 hidden md:flex flex-col bg-background text-foreground border-r shadow-sm",
+					"fixed md:relative inset-y-0 h-full left-0 z-40 hidden md:flex flex-col bg-primary/5 text-foreground border-r shadow-sm",
 					isCollapsed ? "w-16" : "w-[280px]"
 				)}
 				animate={{ width: isCollapsed ? 64 : 280 }}

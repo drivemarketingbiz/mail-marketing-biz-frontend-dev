@@ -180,7 +180,7 @@ export default function TwilioSettings() {
 
 	return (
 		<>
-			<div className="space-y-4 bg-white p-4 rounded-2xl border border-gray-300">
+			<div className="space-y-4 bg-background p-4 rounded-2xl border border-gray-300">
 				{hasPhoneNumber && (
 					<div className="flex justify-end">
 						<Badge

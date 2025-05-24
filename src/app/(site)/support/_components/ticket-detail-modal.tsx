@@ -164,14 +164,14 @@ const Timeline = ({ events }: { events: TimelineEvent[] }) => {
 
 					{/* Timeline node */}
 					<div
-						className={`relative z-10 flex items-center justify-center w-8 h-8 rounded-full bg-white border-2 ${event.color} flex-shrink-0`}
+						className={`relative z-10 flex items-center justify-center w-8 h-8 rounded-full bg-background border-2 ${event.color} flex-shrink-0`}
 					>
 						<event.icon className="h-3.5 w-3.5" />
 					</div>
 
 					{/* Event content */}
 					<div className="flex-1 ml-4">
-						<div className="bg-white border border-gray-100 rounded-lg p-4">
+						<div className="bg-background border border-gray-100 rounded-lg p-4">
 							<div className="flex items-center justify-between mb-2">
 								<h4 className="font-medium text-sm text-gray-900">
 									{event.title}
@@ -304,7 +304,7 @@ export default function TicketDetailModal({
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className="max-w-5xl p-0">
 				{/* Header */}
-				<div className="border-b bg-white">
+				<div className="border-b bg-background">
 					<DialogHeader className="p-6 pb-4">
 						<div className="flex items-start justify-between">
 							<div className="flex-1">
@@ -373,7 +373,7 @@ export default function TicketDetailModal({
 											<Calendar className="h-4 w-4 text-gray-500" />
 											<h3 className="font-medium text-gray-900">Information</h3>
 										</div>
-										<div className="bg-white border rounded-lg p-4">
+										<div className="bg-background border rounded-lg p-4">
 											<div className="grid grid-cols-2 gap-4 text-sm">
 												<div>
 													<span className="text-gray-500">Created:</span>

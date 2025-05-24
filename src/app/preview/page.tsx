@@ -263,7 +263,7 @@ export default function PreviewPage() {
 						) : (
 							<Input
 								{...register(element.id)}
-								className="bg-white"
+								className="bg-background"
 								placeholder={
 									element.placeholder || `Enter ${element.label.toLowerCase()}`
 								}
@@ -289,7 +289,7 @@ export default function PreviewPage() {
 						<Input
 							{...register(element.id)}
 							type="email"
-							className="bg-white"
+							className="bg-background"
 							placeholder={element.placeholder || "your@email.com"}
 						/>
 						{errors[element.id] && (
@@ -311,7 +311,7 @@ export default function PreviewPage() {
 						</Label>
 						<Input
 							{...register(element.id)}
-							className="bg-white"
+							className="bg-background"
 							placeholder={element.placeholder || "(555) 000-0000"}
 							type="tel"
 							onChange={(e) => {
@@ -414,26 +414,26 @@ export default function PreviewPage() {
 						<div className="space-y-3">
 							<Input
 								{...register(`${element.id}.street1`)}
-								className="bg-white"
+								className="bg-background"
 								placeholder="Street Address"
 							/>
 							{element.addressConfig?.showStreet2 && (
 								<Input
 									{...register(`${element.id}.street2`)}
-									className="bg-white"
+									className="bg-background"
 									placeholder="Apartment, suite, etc."
 								/>
 							)}
 							<div className="grid grid-cols-2 gap-3">
 								<Input
 									{...register(`${element.id}.city`)}
-									className="bg-white"
+									className="bg-background"
 									placeholder="City"
 								/>
 								{(element.addressConfig?.requireState || true) && (
 									<Input
 										{...register(`${element.id}.state`)}
-										className="bg-white"
+										className="bg-background"
 										placeholder="State/Province"
 									/>
 								)}
@@ -442,14 +442,14 @@ export default function PreviewPage() {
 								{(element.addressConfig?.requireZip || true) && (
 									<Input
 										{...register(`${element.id}.zip`)}
-										className="bg-white"
+										className="bg-background"
 										placeholder="ZIP/Postal Code"
 									/>
 								)}
 								{element.addressConfig?.requireCountry && (
 									<Input
 										{...register(`${element.id}.country`)}
-										className="bg-white"
+										className="bg-background"
 										placeholder="Country"
 									/>
 								)}
@@ -526,7 +526,7 @@ export default function PreviewPage() {
 			</div>
 
 			<div className="min-h-screen flex items-center justify-center p-6 pt-16">
-				<div className="w-full max-w-[500px] bg-white border border-zinc-200 rounded-lg p-8 shadow-sm">
+				<div className="w-full max-w-[500px] bg-background border border-zinc-200 rounded-lg p-8 shadow-sm">
 					{previewData.showTitle !== false && (
 						<div className="mb-8">
 							<h2 className="text-2xl font-semibold text-zinc-900">

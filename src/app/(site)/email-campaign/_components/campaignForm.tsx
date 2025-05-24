@@ -585,7 +585,7 @@ export function CampaignForm({
 						<div className="lg:col-span-4">
 							<div className="space-y-6 sticky top-6">
 								{/* Campaign Summary Card */}
-								<div className="p-6 bg-white rounded-2xl border border-gray-300">
+								<div className="p-6 bg-background rounded-2xl border border-gray-300">
 									<h3 className="text-lg font-semibold mb-4">
 										Campaign Summary
 									</h3>
