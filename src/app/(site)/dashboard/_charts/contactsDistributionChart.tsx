@@ -15,8 +15,7 @@ import { Response } from "@/interfaces/response";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { PlusIcon } from "lucide-react";
-
-const COLORS = ["#1d8fff", "#90c4ff"];
+import { useChartColorPalette } from "@/hooks/use-chart-colors";
 
 interface Distribution {
 	verified: number;
@@ -28,6 +27,9 @@ const ContactsDistributionChart: React.FC = () => {
 		["contacts-distribution"],
 		"/contacts/distribution"
 	);
+
+	// Use dynamic chart colors based on current theme
+	const chartColors = useChartColorPalette(2);
 
 	const data = [
 		{ name: "Verified", value: distribution?.data.verified ?? 0 },
@@ -64,7 +66,6 @@ const ContactsDistributionChart: React.FC = () => {
 									cy="50%"
 									labelLine={false}
 									outerRadius={80}
-									fill="#8884d8"
 									dataKey="value"
 									label={({ name, percent }) =>
 										`${name} ${(percent * 100).toFixed(0)}%`
@@ -73,7 +74,7 @@ const ContactsDistributionChart: React.FC = () => {
 									{data.map((entry, index) => (
 										<Cell
 											key={`cell-${index}`}
-											fill={COLORS[index % COLORS.length]}
+											fill={chartColors[index % chartColors.length]}
 										/>
 									))}
 								</Pie>

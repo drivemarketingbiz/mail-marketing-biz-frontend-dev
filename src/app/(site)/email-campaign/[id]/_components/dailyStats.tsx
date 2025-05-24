@@ -22,6 +22,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { useChartColors } from "@/hooks/use-chart-colors";
 
 interface DailyStatsProps {
 	campaignId: string;
@@ -45,6 +46,7 @@ interface DailyStatsResponse {
 
 const DailyStats = ({ campaignId, isSmsOnly }: DailyStatsProps) => {
 	const [timeRange, setTimeRange] = useState("7");
+	const { chartColors, lineChartColors } = useChartColors();
 
 	const { data, isLoading } = useApiQuery<Response<DailyStatsResponse>>(
 		["campaign-daily-stats", campaignId, timeRange],
@@ -53,6 +55,15 @@ const DailyStats = ({ campaignId, isSmsOnly }: DailyStatsProps) => {
 
 	const formatDate = (dateStr: string) => {
 		return format(new Date(dateStr), "MMM d");
+	};
+
+	// Get color palette for the 5 areas
+	const areaColors = {
+		sent: chartColors[0], // Primary color
+		opened: chartColors[1], // Secondary variation
+		clicked: chartColors[2], // Tertiary variation
+		replied: chartColors[3], // Fourth variation
+		failed: lineChartColors.danger, // Destructive color for failed
 	};
 
 	const getChartData = () => {
@@ -138,30 +149,62 @@ const DailyStats = ({ campaignId, isSmsOnly }: DailyStatsProps) => {
 									<linearGradient id="colorSent" x1="0" y1="0" x2="0" y2="1">
 										<stop
 											offset="5%"
-											stopColor="hsl(var(--primary))"
+											stopColor={areaColors.sent}
 											stopOpacity={0.8}
 										/>
 										<stop
 											offset="95%"
-											stopColor="hsl(var(--primary))"
+											stopColor={areaColors.sent}
 											stopOpacity={0.1}
 										/>
 									</linearGradient>
 									<linearGradient id="colorOpened" x1="0" y1="0" x2="0" y2="1">
-										<stop offset="5%" stopColor="#10b981" stopOpacity={0.8} />
-										<stop offset="95%" stopColor="#10b981" stopOpacity={0.1} />
+										<stop
+											offset="5%"
+											stopColor={areaColors.opened}
+											stopOpacity={0.8}
+										/>
+										<stop
+											offset="95%"
+											stopColor={areaColors.opened}
+											stopOpacity={0.1}
+										/>
 									</linearGradient>
 									<linearGradient id="colorClicked" x1="0" y1="0" x2="0" y2="1">
-										<stop offset="5%" stopColor="#3b82f6" stopOpacity={0.8} />
-										<stop offset="95%" stopColor="#3b82f6" stopOpacity={0.1} />
+										<stop
+											offset="5%"
+											stopColor={areaColors.clicked}
+											stopOpacity={0.8}
+										/>
+										<stop
+											offset="95%"
+											stopColor={areaColors.clicked}
+											stopOpacity={0.1}
+										/>
 									</linearGradient>
 									<linearGradient id="colorReplied" x1="0" y1="0" x2="0" y2="1">
-										<stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.8} />
-										<stop offset="95%" stopColor="#8b5cf6" stopOpacity={0.1} />
+										<stop
+											offset="5%"
+											stopColor={areaColors.replied}
+											stopOpacity={0.8}
+										/>
+										<stop
+											offset="95%"
+											stopColor={areaColors.replied}
+											stopOpacity={0.1}
+										/>
 									</linearGradient>
 									<linearGradient id="colorFailed" x1="0" y1="0" x2="0" y2="1">
-										<stop offset="5%" stopColor="#ef4444" stopOpacity={0.8} />
-										<stop offset="95%" stopColor="#ef4444" stopOpacity={0.1} />
+										<stop
+											offset="5%"
+											stopColor={areaColors.failed}
+											stopOpacity={0.8}
+										/>
+										<stop
+											offset="95%"
+											stopColor={areaColors.failed}
+											stopOpacity={0.1}
+										/>
 									</linearGradient>
 								</defs>
 								<CartesianGrid strokeDasharray="3 3" />
@@ -173,7 +216,7 @@ const DailyStats = ({ campaignId, isSmsOnly }: DailyStatsProps) => {
 									type="monotone"
 									dataKey="sent"
 									name="Sent"
-									stroke="hsl(var(--primary))"
+									stroke={areaColors.sent}
 									fillOpacity={1}
 									fill="url(#colorSent)"
 								/>
@@ -181,7 +224,7 @@ const DailyStats = ({ campaignId, isSmsOnly }: DailyStatsProps) => {
 									type="monotone"
 									dataKey="opened"
 									name="Opened"
-									stroke="#10b981"
+									stroke={areaColors.opened}
 									fillOpacity={1}
 									fill="url(#colorOpened)"
 								/>
@@ -189,7 +232,7 @@ const DailyStats = ({ campaignId, isSmsOnly }: DailyStatsProps) => {
 									type="monotone"
 									dataKey="clicked"
 									name="Clicked"
-									stroke="#3b82f6"
+									stroke={areaColors.clicked}
 									fillOpacity={1}
 									fill="url(#colorClicked)"
 								/>
@@ -197,7 +240,7 @@ const DailyStats = ({ campaignId, isSmsOnly }: DailyStatsProps) => {
 									type="monotone"
 									dataKey="replied"
 									name="Replied"
-									stroke="#8b5cf6"
+									stroke={areaColors.replied}
 									fillOpacity={1}
 									fill="url(#colorReplied)"
 								/>
@@ -205,7 +248,7 @@ const DailyStats = ({ campaignId, isSmsOnly }: DailyStatsProps) => {
 									type="monotone"
 									dataKey="failed"
 									name="Failed"
-									stroke="#ef4444"
+									stroke={areaColors.failed}
 									fillOpacity={1}
 									fill="url(#colorFailed)"
 								/>

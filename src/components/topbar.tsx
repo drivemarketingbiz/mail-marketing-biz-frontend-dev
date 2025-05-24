@@ -44,7 +44,7 @@ const Topbar = () => {
 	};
 
 	return (
-		<div className="w-full bg-primary/5 p-2 h-16 flex items-center justify-between border-b">
+		<div className="w-full bg-background p-4 h-16 flex items-center justify-between border-b">
 			<div className="flex items-center gap-2">
 				<div className="hidden md:block">
 					<AccountSwitcher />

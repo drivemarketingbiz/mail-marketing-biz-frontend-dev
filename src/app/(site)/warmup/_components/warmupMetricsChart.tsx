@@ -12,12 +12,15 @@ import {
 	Legend,
 } from "recharts";
 import { format } from "date-fns";
+import { useChartColors } from "@/hooks/use-chart-colors";
 
 interface WarmupMetricsChartProps {
 	data: TimeBasedMetrics[];
 }
 
 export default function WarmupMetricsChart({ data }: WarmupMetricsChartProps) {
+	const { lineChartColors } = useChartColors();
+
 	const formatDate = (dateStr: string) => {
 		return format(new Date(dateStr), "MMM d, yyyy");
 	};
@@ -59,7 +62,7 @@ export default function WarmupMetricsChart({ data }: WarmupMetricsChartProps) {
 						type="monotone"
 						dataKey="emailsSent"
 						name="Emails Sent"
-						stroke="hsl(var(--primary))"
+						stroke={lineChartColors.primary}
 						strokeWidth={2}
 						dot={false}
 					/>
@@ -68,7 +71,7 @@ export default function WarmupMetricsChart({ data }: WarmupMetricsChartProps) {
 						type="monotone"
 						dataKey="emailsOpened"
 						name="Emails Opened"
-						stroke="#90c4ff"
+						stroke={lineChartColors.secondary}
 						strokeWidth={2}
 						dot={false}
 					/>
@@ -77,7 +80,7 @@ export default function WarmupMetricsChart({ data }: WarmupMetricsChartProps) {
 						type="monotone"
 						dataKey="emailsReplied"
 						name="Emails Replied"
-						stroke="#2563eb"
+						stroke={lineChartColors.success}
 						strokeWidth={2}
 						dot={false}
 					/>
@@ -86,7 +89,7 @@ export default function WarmupMetricsChart({ data }: WarmupMetricsChartProps) {
 						type="monotone"
 						dataKey="averageSpamScore"
 						name="Spam Score"
-						stroke="#ef4444"
+						stroke={lineChartColors.danger}
 						strokeWidth={2}
 						dot={false}
 					/>

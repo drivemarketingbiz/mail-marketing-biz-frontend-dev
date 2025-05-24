@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { PlusIcon } from "lucide-react";
+import { useChartColors } from "@/hooks/use-chart-colors";
 
 interface DistributionChartProps {
 	distribution?: {
@@ -26,6 +27,8 @@ interface DistributionChartProps {
 export default function DistributionChart({
 	distribution,
 }: DistributionChartProps) {
+	const { primary } = useChartColors();
+
 	const hasData =
 		distribution && Object.values(distribution).some((value) => value > 0);
 
@@ -76,8 +79,8 @@ export default function DistributionChart({
 								<Radar
 									name="Distribution"
 									dataKey="total"
-									stroke="#1d8fff"
-									fill="#1d8fff"
+									stroke={primary}
+									fill={primary}
 									fillOpacity={0.6}
 								/>
 							</RadarChart>
