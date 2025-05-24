@@ -3,8 +3,8 @@
 import {
 	createContext,
 	useContext,
-	useEffect,
-	useState,
+	useLayoutEffect,
+	useRef,
 	ReactNode,
 } from "react";
 import { useToast } from "@/components/ui/use-toast";
@@ -14,7 +14,6 @@ import {
 	useUpdateThemePreferences,
 	useResetThemePreferences,
 	type ColorTokens,
-	type ThemePreferences,
 	type UserPreferences,
 } from "@/hooks/use-theme-preferences";
 
@@ -39,6 +38,7 @@ interface ThemeProviderProps {
 export function ThemeProvider({ children }: ThemeProviderProps) {
 	const { toast } = useToast();
 	const queryClient = useQueryClient();
+	const appliedThemeRef = useRef<string>("");
 
 	const {
 		data: preferencesData,
@@ -52,6 +52,12 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 	const preferences = preferencesData?.data || null;
 
 	const applyColorsToCSS = (colorTokens: ColorTokens) => {
+		// Check if SSR styles exist and remove them first
+		const ssrStyleElement = document.getElementById("ssr-theme-styles");
+		if (ssrStyleElement) {
+			ssrStyleElement.remove();
+		}
+
 		let existingStyleElement = document.getElementById("user-theme-overrides");
 		if (existingStyleElement) {
 			existingStyleElement.remove();
@@ -70,9 +76,17 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 		document.head.appendChild(styleElement);
 	};
 
-	useEffect(() => {
+	useLayoutEffect(() => {
 		if (preferences?.themePreferences?.colorTokens) {
-			applyColorsToCSS(preferences.themePreferences.colorTokens);
+			const currentThemeHash = JSON.stringify(
+				preferences.themePreferences.colorTokens
+			);
+
+			// Only apply if this is a different theme than what we've already applied
+			if (appliedThemeRef.current !== currentThemeHash) {
+				applyColorsToCSS(preferences.themePreferences.colorTokens);
+				appliedThemeRef.current = currentThemeHash;
+			}
 		}
 	}, [preferences]);
 
@@ -156,6 +170,10 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 						if (existingStyleElement) {
 							existingStyleElement.remove();
 						}
+
+						// Clear the applied theme reference
+						appliedThemeRef.current = "";
+
 						resolve();
 					},
 					onError: (error) => {

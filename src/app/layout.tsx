@@ -10,6 +10,7 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 import { WebSocketProvider } from "@/providers/websocketProvider";
 import { UserProvider } from "@/providers/userProvider";
 import { PermissionProvider } from "@/providers/permissionProvider";
+import ServerThemeStyles from "@/components/server-theme-styles";
 
 import ogImage from "./opengraph-image.png";
 import twitterOgImage from "./twitter-opengraph-image.png";
@@ -70,6 +71,9 @@ export default function RootLayout({
 }>) {
 	return (
 		<html lang="en">
+			<head>
+				<ServerThemeStyles />
+			</head>
 			<body className={`${font.className} overflow-y-hidden`}>
 				<ThemeProvider
 					attribute="class"
