@@ -11,6 +11,10 @@ export interface User {
    activeSubscriptionId: string | null;
    lastLoginAt: string;
    emailVerifiedAt: string;
+   globalRole?: 'super_admin' | 'admin' | 'user';
+   isSuspended?: boolean;
+   suspendedAt?: string;
+   suspendedReason?: string;
    createdAt: string;
    updatedAt: string;
    activeTeam?: {
