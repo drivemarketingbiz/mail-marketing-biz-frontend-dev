@@ -17,7 +17,7 @@ export function adminHeader({ user }: AdminHeaderProps) {
 	};
 
 	return (
-		<header className="bg-white shadow-sm border-b border-gray-200 px-6 py-4">
+		<header className="border-b h-16 px-6 py-2">
 			<div className="flex items-center justify-between">
 				<div>
 					<h2 className="text-xl font-semibold text-gray-900">
