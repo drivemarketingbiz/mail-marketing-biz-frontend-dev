@@ -224,19 +224,28 @@ export default function UserDetailsPage() {
 		<div className="space-y-6">
 			<div className="flex items-center justify-between">
 				<div className="flex items-center space-x-4">
-					<Button variant="ghost" onClick={() => router.push("/admin/users")}>
-						<ArrowLeft className="h-4 w-4 mr-2" />
+					<Button
+						variant="ghost"
+						onClick={() => router.push("/admin/users")}
+						icon={<ArrowLeft className="h-4 w-4" />}
+					>
 						Back to Users
 					</Button>
 				</div>
 				<div className="flex items-center space-x-2">
-					<Button variant="outline" onClick={handleChangeRole}>
-						<UserCog className="h-4 w-4 mr-2" />
+					<Button
+						variant="outline"
+						onClick={handleChangeRole}
+						icon={<UserCog className="h-4 w-4" />}
+					>
 						Change Role
 					</Button>
 					{isSuspended ? (
-						<Button variant="outline" onClick={handleUnsuspendUser}>
-							<CheckCircle className="h-4 w-4 mr-2" />
+						<Button
+							variant="outline"
+							onClick={handleUnsuspendUser}
+							icon={<CheckCircle className="h-4 w-4" />}
+						>
 							Unsuspend
 						</Button>
 					) : (
@@ -244,8 +253,8 @@ export default function UserDetailsPage() {
 							variant="outline"
 							onClick={handleSuspendUser}
 							disabled={isSuperAdmin}
+							icon={<Ban className="h-4 w-4" />}
 						>
-							<Ban className="h-4 w-4 mr-2" />
 							Suspend
 						</Button>
 					)}
@@ -253,15 +262,14 @@ export default function UserDetailsPage() {
 						variant="destructive"
 						onClick={handleDeleteUser}
 						disabled={isSuperAdmin}
+						icon={<Trash2 className="h-4 w-4" />}
 					>
-						<Trash2 className="h-4 w-4 mr-2" />
 						Delete User
 					</Button>
 				</div>
 			</div>
 
 			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-				{/* Left Column - Profile & Account Status */}
 				<div className="space-y-6">
 					<UserProfileCard
 						user={user}
@@ -276,7 +284,6 @@ export default function UserDetailsPage() {
 					<UserActiveTeamCard user={user} />
 				</div>
 
-				{/* Right Column - Detailed Information */}
 				<div className="lg:col-span-2 space-y-6">
 					<UserAccountDetailsCard user={user} />
 
