@@ -16,29 +16,12 @@ import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { deleteCookie } from "cookies-next";
-import { FaAngleRight, FaAngleDown, FaHome, FaBolt } from "react-icons/fa";
+import { FaAngleRight, FaAngleDown, FaHome } from "react-icons/fa";
 import {
 	RiDashboardFill,
 	RiLogoutCircleFill,
 	RiMenuFill,
-	RiSettings3Fill,
-	RiMailFill,
-	RiDatabase2Fill,
-	RiFileTextFill,
-	RiGlobalFill,
-	RiShieldFill,
 	RiUser3Fill,
-	RiTeamFill,
-	RiEyeFill,
-	RiUserSettingsFill,
-	RiShieldCheckFill,
-	RiErrorWarningFill,
-	RiArchiveFill,
-	RiNotification3Fill,
-	RiBankCard2Fill,
-	RiMessage3Fill,
-	RiCalendarEventFill,
-	RiCustomerService2Fill,
 } from "react-icons/ri";
 import Image from "next/image";
 import { siteConfig } from "@/config/site";
@@ -85,161 +68,6 @@ export const adminSidebarGroups: { name: string; items: AdminSidebarItem[] }[] =
 					icon: RiUser3Fill,
 					label: "Users",
 					href: "/admin/users",
-				},
-				{
-					icon: RiTeamFill,
-					label: "Teams",
-					isExpandable: true,
-					subItems: [
-						{
-							icon: RiEyeFill,
-							label: "All Teams",
-							href: "/admin/teams",
-						},
-						{
-							icon: RiUserSettingsFill,
-							label: "Team Settings",
-							href: "/admin/teams/settings",
-						},
-						{
-							icon: RiArchiveFill,
-							label: "Archived Teams",
-							href: "/admin/teams/archived",
-						},
-					],
-				},
-			],
-		},
-		{
-			name: "Content & Communication",
-			items: [
-				{
-					icon: RiMailFill,
-					label: "Email Management",
-					isExpandable: true,
-					subItems: [
-						{
-							icon: RiEyeFill,
-							label: "Email Overview",
-							href: "/admin/emails",
-						},
-						{
-							icon: FaBolt,
-							label: "Email Campaigns",
-							href: "/admin/emails/campaigns",
-						},
-						{
-							icon: RiSettings3Fill,
-							label: "SMTP Settings",
-							href: "/admin/emails/smtp",
-						},
-						{
-							icon: RiErrorWarningFill,
-							label: "Blocked Emails",
-							href: "/admin/emails/blocked",
-						},
-					],
-				},
-				{
-					icon: RiMessage3Fill,
-					label: "Communications",
-					isExpandable: true,
-					subItems: [
-						{
-							icon: RiNotification3Fill,
-							label: "Notifications",
-							href: "/admin/communications/notifications",
-						},
-						{
-							icon: RiMessage3Fill,
-							label: "System Messages",
-							href: "/admin/communications/messages",
-						},
-						{
-							icon: RiCustomerService2Fill,
-							label: "Support Tickets",
-							href: "/admin/communications/support",
-						},
-					],
-				},
-			],
-		},
-		{
-			name: "System",
-			items: [
-				{
-					icon: RiDatabase2Fill,
-					label: "Data Management",
-					isExpandable: true,
-					subItems: [
-						{
-							icon: RiDatabase2Fill,
-							label: "Database Status",
-							href: "/admin/data/database",
-						},
-						{
-							icon: RiArchiveFill,
-							label: "Backups",
-							href: "/admin/data/backups",
-						},
-						{
-							icon: RiFileTextFill,
-							label: "Audit Logs",
-							href: "/admin/data/logs",
-						},
-					],
-					superAdminOnly: true,
-				},
-				{
-					icon: RiBankCard2Fill,
-					label: "Billing & Plans",
-					isExpandable: true,
-					subItems: [
-						{
-							icon: RiBankCard2Fill,
-							label: "Subscription Overview",
-							href: "/admin/billing",
-						},
-						{
-							icon: RiEyeFill,
-							label: "Payment History",
-							href: "/admin/billing/payments",
-						},
-						{
-							icon: RiSettings3Fill,
-							label: "Plan Settings",
-							href: "/admin/billing/plans",
-						},
-					],
-					superAdminOnly: true,
-				},
-				{
-					icon: RiSettings3Fill,
-					label: "System Settings",
-					isExpandable: true,
-					subItems: [
-						{
-							icon: RiGlobalFill,
-							label: "General Settings",
-							href: "/admin/settings/general",
-						},
-						{
-							icon: RiShieldFill,
-							label: "Security Settings",
-							href: "/admin/settings/security",
-						},
-						{
-							icon: RiMailFill,
-							label: "Email Templates",
-							href: "/admin/settings/email-templates",
-						},
-						{
-							icon: RiCalendarEventFill,
-							label: "Maintenance Mode",
-							href: "/admin/settings/maintenance",
-							superAdminOnly: true,
-						},
-					],
 				},
 			],
 		},
@@ -669,7 +497,6 @@ const AdminSidebar = ({ user }: AdminSidebarProps) => {
 
 	return (
 		<>
-			{/* Mobile Sidebar */}
 			<Sheet>
 				<SheetTrigger asChild>
 					<Button
@@ -688,7 +515,6 @@ const AdminSidebar = ({ user }: AdminSidebarProps) => {
 				</SheetContent>
 			</Sheet>
 
-			{/* Desktop Sidebar */}
 			<motion.div
 				className={cn(
 					"fixed md:relative inset-y-0 h-full left-0 z-40 hidden md:flex flex-col bg-secondary/50 text-foreground border-r shadow-sm",
