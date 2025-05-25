@@ -16,33 +16,9 @@ import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { deleteCookie } from "cookies-next";
-import {
-	FaAngleRight,
-	FaAngleDown,
-	FaHome,
-	FaUsers,
-	FaUserFriends,
-	FaShieldAlt,
-	FaDatabase,
-	FaEnvelope,
-	FaFile,
-	FaLock,
-	FaGlobe,
-	FaCog,
-	FaEye,
-	FaUserCog,
-	FaExclamationTriangle,
-	FaArchive,
-	FaBell,
-	FaCreditCard,
-	FaComments,
-	FaCalendarAlt,
-	FaBolt,
-	FaQuestionCircle,
-} from "react-icons/fa";
+import { FaAngleRight, FaAngleDown, FaHome, FaBolt } from "react-icons/fa";
 import {
 	RiDashboardFill,
-	RiPulseFill,
 	RiLogoutCircleFill,
 	RiMenuFill,
 	RiSettings3Fill,
@@ -99,11 +75,6 @@ export const adminSidebarGroups: { name: string; items: AdminSidebarItem[] }[] =
 					icon: RiDashboardFill,
 					label: "Dashboard",
 					href: "/admin",
-				},
-				{
-					icon: RiPulseFill,
-					label: "System Activity",
-					href: "/admin/activity",
 				},
 			],
 		},
