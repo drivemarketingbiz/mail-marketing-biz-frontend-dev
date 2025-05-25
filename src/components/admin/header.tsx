@@ -17,17 +17,8 @@ export function adminHeader({ user }: AdminHeaderProps) {
 	};
 
 	return (
-		<header className="border-b h-16 px-6 py-2">
-			<div className="flex items-center justify-between">
-				<div>
-					<h2 className="text-xl font-semibold text-gray-900">
-						System Administration
-					</h2>
-					<p className="text-sm text-gray-500">
-						Manage users, teams, and system settings
-					</p>
-				</div>
-
+		<header className="border-b h-16 px-6 py-3">
+			<div className="flex items-center justify-end">
 				<div className="flex items-center space-x-4">
 					<div className="flex items-center space-x-3">
 						<Avatar className="h-8 w-8">
