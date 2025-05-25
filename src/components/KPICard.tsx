@@ -46,7 +46,7 @@ export function KPICard({ kpi, loading = false }: KPICardProps) {
 									) : kpi.change && kpi.change < 0 ? (
 										<ArrowDownIcon className="inline h-3 w-3 sm:h-4 sm:w-4 mr-1" />
 									) : null}
-									{kpi.change && Math.abs(kpi.change)}%
+									{kpi.change && Math.abs(kpi.change).toFixed(1)}%
 								</span>
 							)}
 						</div>
