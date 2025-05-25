@@ -62,6 +62,11 @@ interface DataTableProps<TData, TValue> {
 	className?: string;
 	rowClassName?: (row: { original: TData }) => string;
 	pagination?: PaginationProps;
+	searchProps?: {
+		value: string;
+		onChange: (value: string) => void;
+		placeholder?: string;
+	};
 }
 
 export function DataTable<TData, TValue>({
@@ -75,6 +80,7 @@ export function DataTable<TData, TValue>({
 	className,
 	rowClassName,
 	pagination,
+	searchProps,
 }: DataTableProps<TData, TValue>) {
 	const [sorting, setSorting] = React.useState<SortingState>([]);
 	const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
@@ -227,9 +233,15 @@ export function DataTable<TData, TValue>({
 			<CardContent className="overflow-x-auto">
 				<div className="flex flex-col md:flex-row items-start gap-2 md:items-center py-4">
 					<Input
-						placeholder="Filter all columns..."
-						value={globalFilter ?? ""}
-						onChange={(event) => setGlobalFilter(String(event.target.value))}
+						placeholder={searchProps?.placeholder || "Filter all columns..."}
+						value={searchProps ? searchProps.value : globalFilter ?? ""}
+						onChange={(event) => {
+							if (searchProps) {
+								searchProps.onChange(event.target.value);
+							} else {
+								setGlobalFilter(String(event.target.value));
+							}
+						}}
 						className="w-[250px]"
 						disabled={loading}
 					/>
@@ -341,10 +353,11 @@ export function DataTable<TData, TValue>({
 										colSpan={columns.length}
 										className="h-24 text-center"
 									>
-										{globalFilter ? (
+										{searchProps?.value || globalFilter ? (
 											<div className="flex flex-col items-center justify-center text-muted-foreground">
 												<p>
-													No results found for <b>{globalFilter}</b>
+													No results found for{" "}
+													<b>{searchProps?.value || globalFilter}</b>
 												</p>
 												<p className="text-sm">
 													Try adjusting your search or filters

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { DataTable } from "@/components/dataTable";
 import { ColumnDef } from "@tanstack/react-table";
@@ -70,6 +70,8 @@ export default function AdminUsersPage() {
 	const [limit, setLimit] = useState(20);
 	const [roleFilter, setRoleFilter] = useState("all");
 	const [statusFilter, setStatusFilter] = useState("all");
+	const [searchQuery, setSearchQuery] = useState("");
+	const [debouncedSearch, setDebouncedSearch] = useState("");
 
 	const [selectedUser, setSelectedUser] = useState<User | null>(null);
 	const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
@@ -82,13 +84,41 @@ export default function AdminUsersPage() {
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
+	// Debounce search query
+	useEffect(() => {
+		const timer = setTimeout(() => {
+			setDebouncedSearch(searchQuery);
+		}, 300);
+
+		return () => clearTimeout(timer);
+	}, [searchQuery]);
+
+	// Reset to page 1 when search changes
+	useEffect(() => {
+		setPage(1);
+	}, [debouncedSearch]);
+
+	// Build query parameters
+	const queryParams = useMemo(() => {
+		const params = new URLSearchParams({
+			page: page.toString(),
+			limit: limit.toString(),
+		});
+
+		if (debouncedSearch.trim()) {
+			params.set("search", debouncedSearch.trim());
+		}
+
+		return params.toString();
+	}, [page, limit, debouncedSearch]);
+
 	const {
 		data: usersData,
 		isFetching,
 		refetch,
 	} = useApiQuery<Response<PaginatedUsersResponse>>(
-		["admin-users", page.toString(), limit.toString()],
-		`/admin/users?page=${page}&limit=${limit}`
+		["admin-users", queryParams],
+		`/admin/users?${queryParams}`
 	);
 
 	const updateRoleMutation = useApiMutation(
@@ -403,18 +433,21 @@ export default function AdminUsersPage() {
 		</div>
 	);
 
-	const filteredUsers =
-		usersData?.data?.users?.filter((user) => {
-			const roleMatch =
-				roleFilter === "all" ||
-				user.globalRole === roleFilter ||
-				(roleFilter === "user" && !user.globalRole);
-			const statusMatch =
-				statusFilter === "all" ||
-				(statusFilter === "active" && !user.isSuspended) ||
-				(statusFilter === "suspended" && user.isSuspended);
-			return roleMatch && statusMatch;
-		}) || [];
+	// Use users directly from API since filtering is now done on the server
+	const users = usersData?.data?.users || [];
+
+	// Apply only role and status filters on the client side (these are small filter sets)
+	const filteredUsers = users.filter((user) => {
+		const roleMatch =
+			roleFilter === "all" ||
+			user.globalRole === roleFilter ||
+			(roleFilter === "user" && !user.globalRole);
+		const statusMatch =
+			statusFilter === "all" ||
+			(statusFilter === "active" && !user.isSuspended) ||
+			(statusFilter === "suspended" && user.isSuspended);
+		return roleMatch && statusMatch;
+	});
 
 	const totalPages = Math.ceil((usersData?.data?.total || 0) / limit);
 
@@ -441,6 +474,11 @@ export default function AdminUsersPage() {
 					onPageChange: setPage,
 					pageSize: limit,
 					onPageSizeChange: setLimit,
+				}}
+				searchProps={{
+					value: searchQuery,
+					onChange: setSearchQuery,
+					placeholder: "Search users by name or email...",
 				}}
 			/>
 
