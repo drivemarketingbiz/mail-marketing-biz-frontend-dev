@@ -22,6 +22,7 @@ import {
 	RiLogoutCircleFill,
 	RiMenuFill,
 	RiUser3Fill,
+	RiPlayCircleFill,
 } from "react-icons/ri";
 import Image from "next/image";
 import { siteConfig } from "@/config/site";
@@ -58,6 +59,11 @@ export const adminSidebarGroups: { name: string; items: AdminSidebarItem[] }[] =
 					icon: RiDashboardFill,
 					label: "Dashboard",
 					href: "/admin",
+				},
+				{
+					icon: RiPlayCircleFill,
+					label: "Onboarding",
+					href: "/admin/onboarding",
 				},
 			],
 		},
