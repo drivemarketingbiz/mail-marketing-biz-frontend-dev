@@ -2,6 +2,11 @@
 
 import AdminKpiCards from "./_components/adminKpiCards";
 import PageHeader from "@/components/pageheader";
+import UserGrowthChart from "./_charts/userGrowthChart";
+import SystemActivityChart from "./_charts/systemActivityChart";
+import UserDistributionChart from "./_charts/userDistributionChart";
+import CampaignPerformanceChart from "./_charts/campaignPerformanceChart";
+import SystemHealthChart from "./_charts/systemHealthChart";
 
 export default function AdminDashboard() {
 	return (
@@ -12,6 +17,20 @@ export default function AdminDashboard() {
 			/>
 
 			<AdminKpiCards />
+
+			<div className="w-full space-y-6">
+				<div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+					<UserGrowthChart />
+					<SystemActivityChart />
+				</div>
+
+				<UserDistributionChart />
+
+				<div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+					<CampaignPerformanceChart />
+					<SystemHealthChart />
+				</div>
+			</div>
 		</div>
 	);
 }
