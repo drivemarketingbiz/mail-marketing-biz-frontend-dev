@@ -84,29 +84,7 @@ export const adminSidebarGroups: { name: string; items: AdminSidebarItem[] }[] =
 				{
 					icon: RiUser3Fill,
 					label: "Users",
-					isExpandable: true,
-					subItems: [
-						{
-							icon: RiEyeFill,
-							label: "All Users",
-							href: "/admin/users",
-						},
-						{
-							icon: RiUserSettingsFill,
-							label: "User Roles",
-							href: "/admin/users/roles",
-						},
-						{
-							icon: RiShieldCheckFill,
-							label: "Permissions",
-							href: "/admin/users/permissions",
-						},
-						{
-							icon: RiErrorWarningFill,
-							label: "Suspended Users",
-							href: "/admin/users/suspended",
-						},
-					],
+					href: "/admin/users",
 				},
 				{
 					icon: RiTeamFill,
