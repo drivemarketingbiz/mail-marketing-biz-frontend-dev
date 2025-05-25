@@ -1,16 +1,17 @@
 "use client";
 
+import AdminKpiCards from "./_components/adminKpiCards";
+import PageHeader from "@/components/pageheader";
+
 export default function AdminDashboard() {
 	return (
-		<div className="space-y-8">
-			<div>
-				<h1 className="text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
-					Admin Dashboard
-				</h1>
-				<p className="text-gray-600 mt-2">
-					Monitor system performance and key metrics
-				</p>
-			</div>
+		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
+			<PageHeader
+				title="Admin Dashboard"
+				description="Monitor system performance and key metrics"
+			/>
+
+			<AdminKpiCards />
 		</div>
 	);
 }
