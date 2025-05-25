@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { DataTable } from "@/components/dataTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
@@ -64,13 +65,13 @@ interface PaginatedUsersResponse {
 }
 
 export default function AdminUsersPage() {
+	const router = useRouter();
 	const [page, setPage] = useState(1);
 	const [limit, setLimit] = useState(20);
 	const [roleFilter, setRoleFilter] = useState("all");
 	const [statusFilter, setStatusFilter] = useState("all");
 
 	const [selectedUser, setSelectedUser] = useState<User | null>(null);
-	const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 	const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
 	const [isSuspendModalOpen, setIsSuspendModalOpen] = useState(false);
 	const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
@@ -170,8 +171,7 @@ export default function AdminUsersPage() {
 	};
 
 	const handleViewUser = (user: User) => {
-		setSelectedUser(user);
-		setIsViewModalOpen(true);
+		router.push(`/admin/users/${user.id}`);
 	};
 
 	const handleChangeRole = (user: User) => {
@@ -444,145 +444,7 @@ export default function AdminUsersPage() {
 				}}
 			/>
 
-			{/* View User Modal */}
-			<Dialog open={isViewModalOpen} onOpenChange={setIsViewModalOpen}>
-				<DialogContent className="max-w-2xl">
-					<DialogHeader>
-						<DialogTitle>User Details</DialogTitle>
-						<DialogDescription>
-							Complete information about{" "}
-							{selectedUser && formatUserName(selectedUser)}
-						</DialogDescription>
-					</DialogHeader>
-					{selectedUser && (
-						<div className="space-y-4">
-							<div className="flex items-center space-x-4">
-								<Avatar className="h-16 w-16">
-									<AvatarImage
-										src={selectedUser.picture}
-										alt={formatUserName(selectedUser)}
-									/>
-									<AvatarFallback>{getInitials(selectedUser)}</AvatarFallback>
-								</Avatar>
-								<div>
-									<h3 className="text-lg font-semibold">
-										{formatUserName(selectedUser)}
-									</h3>
-									<p className="text-muted-foreground">{selectedUser.email}</p>
-									<div className="flex items-center space-x-2 mt-1">
-										<Badge
-											variant={getRoleBadgeVariant(selectedUser.globalRole)}
-											className="capitalize"
-										>
-											{(selectedUser.globalRole || "user").replace("_", " ")}
-										</Badge>
-										<Badge
-											variant={getStatusBadgeVariant(selectedUser.isSuspended)}
-										>
-											{selectedUser.isSuspended ? "Suspended" : "Active"}
-										</Badge>
-									</div>
-								</div>
-							</div>
-
-							<div className="grid grid-cols-2 gap-4">
-								<div>
-									<Label className="text-sm font-medium">Phone Number</Label>
-									<p className="text-sm text-muted-foreground">
-										{selectedUser.phoneNumber || "Not provided"}
-									</p>
-								</div>
-								<div>
-									<Label className="text-sm font-medium">Timezone</Label>
-									<p className="text-sm text-muted-foreground">
-										{selectedUser.timezone}
-									</p>
-								</div>
-								<div>
-									<Label className="text-sm font-medium">Created</Label>
-									<p className="text-sm text-muted-foreground">
-										{format(new Date(selectedUser.createdAt), "PPP")}
-									</p>
-								</div>
-								<div>
-									<Label className="text-sm font-medium">Last Login</Label>
-									<p className="text-sm text-muted-foreground">
-										{selectedUser.lastLoginAt
-											? format(new Date(selectedUser.lastLoginAt), "PPP")
-											: "Never"}
-									</p>
-								</div>
-								<div>
-									<Label className="text-sm font-medium">Email Verified</Label>
-									<p className="text-sm text-muted-foreground">
-										{selectedUser.emailVerifiedAt
-											? format(new Date(selectedUser.emailVerifiedAt), "PPP")
-											: "Not verified"}
-									</p>
-								</div>
-								<div>
-									<Label className="text-sm font-medium">
-										SMS Notifications
-									</Label>
-									<p className="text-sm text-muted-foreground">
-										{selectedUser.receiveLeadSmsNotifications
-											? "Enabled"
-											: "Disabled"}
-									</p>
-								</div>
-							</div>
-
-							{selectedUser.isSuspended && (
-								<div className="bg-red-50 border border-red-200 rounded-lg p-4">
-									<div className="flex items-center space-x-2">
-										<Ban className="h-4 w-4 text-red-600" />
-										<span className="font-medium text-red-900">
-											Account Suspended
-										</span>
-									</div>
-									<div className="mt-2 space-y-1">
-										<p className="text-sm text-red-700">
-											<strong>Suspended on:</strong>{" "}
-											{selectedUser.suspendedAt
-												? format(new Date(selectedUser.suspendedAt), "PPP")
-												: "Unknown"}
-										</p>
-										{selectedUser.suspendedReason && (
-											<p className="text-sm text-red-700">
-												<strong>Reason:</strong> {selectedUser.suspendedReason}
-											</p>
-										)}
-									</div>
-								</div>
-							)}
-
-							{selectedUser.activeTeam && (
-								<div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-									<div className="flex items-center space-x-2">
-										<Shield className="h-4 w-4 text-blue-600" />
-										<span className="font-medium text-blue-900">
-											Active Team
-										</span>
-									</div>
-									<div className="mt-2 space-y-1">
-										<p className="text-sm text-blue-700">
-											<strong>Team:</strong> {selectedUser.activeTeam.name}
-										</p>
-										<p className="text-sm text-blue-700">
-											<strong>Role:</strong> {selectedUser.activeTeam.role}
-										</p>
-										<p className="text-sm text-blue-700">
-											<strong>Owner:</strong>{" "}
-											{selectedUser.activeTeam.isOwner ? "Yes" : "No"}
-										</p>
-									</div>
-								</div>
-							)}
-						</div>
-					)}
-				</DialogContent>
-			</Dialog>
-
+			{/* Change Role Modal */}
 			<Dialog open={isRoleModalOpen} onOpenChange={setIsRoleModalOpen}>
 				<DialogContent>
 					<DialogHeader>
@@ -621,6 +483,7 @@ export default function AdminUsersPage() {
 				</DialogContent>
 			</Dialog>
 
+			{/* Suspend User Modal */}
 			<Dialog open={isSuspendModalOpen} onOpenChange={setIsSuspendModalOpen}>
 				<DialogContent>
 					<DialogHeader>
@@ -660,6 +523,7 @@ export default function AdminUsersPage() {
 				</DialogContent>
 			</Dialog>
 
+			{/* Delete User Confirmation */}
 			<AlertDialog
 				open={isDeleteConfirmOpen}
 				onOpenChange={setIsDeleteConfirmOpen}
