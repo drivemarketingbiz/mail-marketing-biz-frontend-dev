@@ -25,6 +25,7 @@ import { UserActiveTeamCard } from "./_components/user-active-team-card";
 import { UserAccountDetailsCard } from "./_components/user-account-details-card";
 import { UserSubscriptionCard } from "./_components/user-subscription-card";
 import { UserSecurityCard } from "./_components/user-security-card";
+import { UserSsoLinkCard } from "./_components/user-sso-link-card";
 import { UserAdditionalInfoCard } from "./_components/user-additional-info-card";
 import { UserActionModals } from "./_components/user-action-modals";
 
@@ -294,6 +295,8 @@ export default function UserDetailsPage() {
 						getRoleBadgeVariant={getRoleBadgeVariant}
 						getStatusBadgeVariant={getStatusBadgeVariant}
 					/>
+
+					<UserSsoLinkCard user={user} />
 
 					<UserAdditionalInfoCard
 						user={user}
