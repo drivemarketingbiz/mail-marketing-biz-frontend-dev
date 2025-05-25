@@ -60,11 +60,6 @@ export const adminSidebarGroups: { name: string; items: AdminSidebarItem[] }[] =
 					label: "Dashboard",
 					href: "/admin",
 				},
-				{
-					icon: RiPlayCircleFill,
-					label: "Onboarding",
-					href: "/admin/onboarding",
-				},
 			],
 		},
 		{
