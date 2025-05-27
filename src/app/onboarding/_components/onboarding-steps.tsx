@@ -6,6 +6,7 @@ import { OnboardingSteps } from "@/enums";
 import BusinessFoundationStep from "./business-foundation-step/business-foundation-step";
 import CustomerPsychologyStep from "./customer-psychology-step/customer-psychology-step";
 import OffersIncentivesStep from "./offers-incentives-step/offers-incentives-step";
+import WebsiteBenefitsStep from "./website-benefits-step/website-benefits-step";
 
 interface Step {
 	id: string;
@@ -88,6 +89,10 @@ const OnboardingStepsComponent: React.FC<OnboardingStepsProps> = ({
 
 		if (activeStep === OnboardingSteps.OFFERS_INCENTIVES) {
 			return <OffersIncentivesStep onStepChange={onStepChange} />;
+		}
+
+		if (activeStep === OnboardingSteps.WEBSITE_BENEFITS) {
+			return <WebsiteBenefitsStep onStepChange={onStepChange} />;
 		}
 
 		return (
