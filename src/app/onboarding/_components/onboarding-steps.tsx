@@ -136,7 +136,7 @@ const OnboardingStepsComponent: React.FC<OnboardingStepsProps> = ({
 				{getCurrentStepContent()}
 			</div>
 
-			<div className="hidden lg:flex w-[25%] flex-col h-full items-start justify-start bg-card px-10 py-16 border-l border-border">
+			<div className="hidden lg:flex w-[25%] flex-col h-full items-start justify-start bg-card px-10 py-10 border-l border-border">
 				<div className="mb-8">
 					<h2 className="text-xl font-semibold text-foreground mb-2">
 						Let's get you started
