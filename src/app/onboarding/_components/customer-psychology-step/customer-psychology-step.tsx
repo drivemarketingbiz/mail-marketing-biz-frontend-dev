@@ -49,9 +49,7 @@ const CustomerPsychologyStep: React.FC<CustomerPsychologyStepProps> = ({
 		},
 		customerAction: {
 			preferredAction: "",
-			reasonForChoice: "",
 			followUpProcess: "",
-			additionalDetails: "",
 		},
 	});
 
@@ -71,11 +69,7 @@ const CustomerPsychologyStep: React.FC<CustomerPsychologyStepProps> = ({
 		}
 		if (currentQuestion.id === "customerAction") {
 			const action = formData.customerAction;
-			return (
-				action.preferredAction &&
-				action.reasonForChoice &&
-				action.followUpProcess
-			);
+			return action.preferredAction && action.followUpProcess;
 		}
 		return false;
 	};

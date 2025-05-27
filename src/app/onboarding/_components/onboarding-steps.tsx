@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 import { OnboardingSteps } from "@/enums";
 import BusinessFoundationStep from "./business-foundation-step/business-foundation-step";
 import CustomerPsychologyStep from "./customer-psychology-step/customer-psychology-step";
+import OffersIncentivesStep from "./offers-incentives-step/offers-incentives-step";
 
 interface Step {
 	id: string;
@@ -83,6 +84,10 @@ const OnboardingStepsComponent: React.FC<OnboardingStepsProps> = ({
 
 		if (activeStep === OnboardingSteps.CUSTOMER_PSYCHOLOGY) {
 			return <CustomerPsychologyStep onStepChange={onStepChange} />;
+		}
+
+		if (activeStep === OnboardingSteps.OFFERS_INCENTIVES) {
+			return <OffersIncentivesStep onStepChange={onStepChange} />;
 		}
 
 		return (
