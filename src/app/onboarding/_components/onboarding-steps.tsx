@@ -7,6 +7,7 @@ import BusinessFoundationStep from "./business-foundation-step/business-foundati
 import CustomerPsychologyStep from "./customer-psychology-step/customer-psychology-step";
 import OffersIncentivesStep from "./offers-incentives-step/offers-incentives-step";
 import WebsiteBenefitsStep from "./website-benefits-step/website-benefits-step";
+import BrandingStep from "./branding-step/branding-step";
 
 interface Step {
 	id: string;
@@ -93,6 +94,10 @@ const OnboardingStepsComponent: React.FC<OnboardingStepsProps> = ({
 
 		if (activeStep === OnboardingSteps.WEBSITE_BENEFITS) {
 			return <WebsiteBenefitsStep onStepChange={onStepChange} />;
+		}
+
+		if (activeStep === OnboardingSteps.BRANDING) {
+			return <BrandingStep onStepChange={onStepChange} />;
 		}
 
 		return (
