@@ -24,7 +24,6 @@ const ServiceFormStep: React.FC<ServiceFormStepProps> = ({
 }) => {
 	return (
 		<div className="space-y-6 w-full max-w-2xl mx-auto">
-			{/* Service Category */}
 			<div className="space-y-2">
 				<label className="text-sm font-medium text-foreground">
 					Service Category
@@ -46,7 +45,6 @@ const ServiceFormStep: React.FC<ServiceFormStepProps> = ({
 				</Select>
 			</div>
 
-			{/* Specific Service */}
 			{formData.serviceCategory && (
 				<div className="space-y-2">
 					<label className="text-sm font-medium text-foreground">
@@ -72,7 +70,6 @@ const ServiceFormStep: React.FC<ServiceFormStepProps> = ({
 				</div>
 			)}
 
-			{/* Additional Details */}
 			<div className="space-y-2">
 				<label className="text-sm font-medium text-foreground">
 					Additional Service Details (Optional)

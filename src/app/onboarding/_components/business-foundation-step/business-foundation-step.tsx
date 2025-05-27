@@ -374,7 +374,7 @@ const BusinessFoundationStep: React.FC<BusinessFoundationStepProps> = ({
 							disabled={currentQuestionIndex === 0}
 							className="text-sm"
 						>
-							<ArrowLeft className="w-4 h-4 mr-2" />
+							<ArrowLeft className="w-4 h-4" />
 							Back
 						</Button>
 
@@ -386,7 +386,7 @@ const BusinessFoundationStep: React.FC<BusinessFoundationStepProps> = ({
 							{currentQuestionIndex === questions.length - 1
 								? "Continue to Customer Psychology"
 								: "Continue"}
-							<ChevronRight className="w-4 h-4 ml-2" />
+							<ChevronRight className="w-4 h-4" />
 						</Button>
 					</div>
 				</div>

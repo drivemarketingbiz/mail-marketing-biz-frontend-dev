@@ -152,7 +152,7 @@ const AudienceFormStep: React.FC<AudienceFormStepProps> = ({
 									key={interest}
 									type="button"
 									onClick={() => onAddInterest(interest)}
-									className="text-xs p-2 text-left border rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
+									className="text-sm p-2 text-left border rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
 									disabled={formData.interests.length >= 5}
 								>
 									{interest}

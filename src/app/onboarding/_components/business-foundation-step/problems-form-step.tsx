@@ -58,7 +58,7 @@ const ProblemsFormStep: React.FC<ProblemsFormStepProps> = ({
 									key={problem}
 									type="button"
 									onClick={() => onAddProblem(problem)}
-									className="text-xs p-3 text-left border rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
+									className="text-sm p-3 text-left border rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
 									disabled={formData.selectedProblems.length >= 4}
 								>
 									{problem}

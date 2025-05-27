@@ -91,7 +91,7 @@ const TimelineFormStep: React.FC<TimelineFormStepProps> = ({
 									key={milestone}
 									type="button"
 									onClick={() => onAddMilestone(milestone)}
-									className="text-xs p-3 text-left border rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
+									className="text-sm p-3 text-left border rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
 									disabled={formData.milestones.length >= 4}
 								>
 									{milestone}

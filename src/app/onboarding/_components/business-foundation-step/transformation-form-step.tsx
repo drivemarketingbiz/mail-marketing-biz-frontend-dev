@@ -64,7 +64,7 @@ const TransformationFormStep: React.FC<TransformationFormStepProps> = ({
 									key={transformation}
 									type="button"
 									onClick={() => onAddTransformation(transformation)}
-									className="text-xs p-3 text-left border rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
+									className="text-sm p-3 text-left border rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
 									disabled={formData.selectedTransformations.length >= 3}
 								>
 									{transformation}
