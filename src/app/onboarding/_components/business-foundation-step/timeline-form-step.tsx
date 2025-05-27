@@ -9,7 +9,11 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { X } from "lucide-react";
-import { ResultsTimeline, timeframeOptions, milestoneOptions } from "./types";
+import {
+	ResultsTimeline,
+	timeframeOptions,
+	milestoneOptions,
+} from "./business-foundation-types";
 
 interface TimelineFormStepProps {
 	formData: ResultsTimeline;

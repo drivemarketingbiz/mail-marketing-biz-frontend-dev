@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ChevronRight, ArrowLeft } from "lucide-react";
 
-import ProgressIndicator from "./progress-indicator";
+import ProgressIndicator from "../progress-indicator";
 import ServiceFormStep from "./service-form-step";
 import AudienceFormStep from "./audience-form-step";
 import ProblemsFormStep from "./problems-form-step";
@@ -21,7 +21,7 @@ import {
 	TransformationExperience,
 	ResultsTimeline,
 	questions,
-} from "./types";
+} from "./business-foundation-types";
 import { OnboardingSteps } from "@/enums";
 
 interface BusinessFoundationStepProps {

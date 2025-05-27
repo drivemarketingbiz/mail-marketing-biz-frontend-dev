@@ -3,7 +3,7 @@
 import React from "react";
 import { Check } from "lucide-react";
 import { OnboardingSteps } from "@/enums";
-import BusinessFoundationStep from "./business-foundation-step";
+import BusinessFoundationStep from "./business-foundation-step/business-foundation-step";
 
 interface Step {
 	id: string;

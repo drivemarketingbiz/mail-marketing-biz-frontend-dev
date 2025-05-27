@@ -7,7 +7,11 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { ServiceOffering, serviceCategories, specificServices } from "./types";
+import {
+	ServiceOffering,
+	serviceCategories,
+	specificServices,
+} from "./business-foundation-types";
 
 interface ServiceFormStepProps {
 	formData: ServiceOffering;

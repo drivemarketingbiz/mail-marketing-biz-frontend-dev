@@ -16,7 +16,7 @@ import {
 	incomeLevels,
 	locationTypes,
 	businessTypes,
-} from "./types";
+} from "./business-foundation-types";
 
 interface AudienceFormStepProps {
 	formData: TargetAudience;
