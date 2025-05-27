@@ -1,13 +1,7 @@
 import React from "react";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { CustomerAction, actionPreferences } from "./customer-psychology-types";
+import { CustomerAction } from "./customer-psychology-types";
+import { Check } from "lucide-react";
 
 interface ActionFormStepProps {
 	formData: CustomerAction;
@@ -21,82 +15,68 @@ const ActionFormStep: React.FC<ActionFormStepProps> = ({
 	return (
 		<div className="space-y-6 w-full max-w-2xl mx-auto">
 			<div className="space-y-2">
-				<label className="text-sm font-medium text-foreground">
-					What's your preferred customer action? *
-				</label>
-				<Select
-					value={formData.preferredAction}
-					onValueChange={(value) => onActionChange("preferredAction", value)}
-				>
-					<SelectTrigger className="w-full h-12">
-						<SelectValue placeholder="Select your preferred action" />
-					</SelectTrigger>
-					<SelectContent>
-						{actionPreferences.map((action) => (
-							<SelectItem key={action} value={action}>
-								{action}
-							</SelectItem>
-						))}
-					</SelectContent>
-				</Select>
+				<div className="grid grid-cols-2 gap-4 mt-2">
+					<div
+						className={`border rounded-lg p-5 cursor-pointer transition-all ${
+							formData.preferredAction === "Fill out a simple form"
+								? "border-primary bg-primary/5 ring-2 ring-primary/20"
+								: "border-border hover:border-primary/30 hover:bg-muted/20"
+						}`}
+						onClick={() =>
+							onActionChange("preferredAction", "Fill out a simple form")
+						}
+					>
+						<div className="flex justify-between items-start mb-3">
+							<div className="text-lg font-medium">Simple Form</div>
+							{formData.preferredAction === "Fill out a simple form" && (
+								<div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+									<Check className="w-3 h-3 text-white" />
+								</div>
+							)}
+						</div>
+						<p className="text-sm text-muted-foreground">
+							Quick, efficient, and scales easily
+						</p>
+					</div>
+
+					<div
+						className={`border rounded-lg p-5 cursor-pointer transition-all ${
+							formData.preferredAction === "Schedule a discovery call"
+								? "border-primary bg-primary/5 ring-2 ring-primary/20"
+								: "border-border hover:border-primary/30 hover:bg-muted/20"
+						}`}
+						onClick={() =>
+							onActionChange("preferredAction", "Schedule a discovery call")
+						}
+					>
+						<div className="flex justify-between items-start mb-3">
+							<div className="text-lg font-medium">Discovery Call</div>
+							{formData.preferredAction === "Schedule a discovery call" && (
+								<div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+									<Check className="w-3 h-3 text-white" />
+								</div>
+							)}
+						</div>
+						<p className="text-sm text-muted-foreground">
+							Personal touch, better for high-ticket items
+						</p>
+					</div>
+					<p className="text-xs text-muted-foreground">
+						Note: Calls will always cost you more
+					</p>
+				</div>
 			</div>
 
 			<div className="space-y-2">
 				<label className="text-sm font-medium text-foreground">
-					Why do you prefer this approach? *
-				</label>
-				<Textarea
-					value={formData.reasonForChoice}
-					onChange={(e) => onActionChange("reasonForChoice", e.target.value)}
-					placeholder="Explain why this approach works best for your business - does it allow for better qualification, higher conversion, easier scaling, etc..."
-					className="w-full text-base min-h-[120px] resize-none px-6 py-4 rounded-xl leading-relaxed border-primary/20 focus:border-primary/40 focus:ring-2 focus:ring-primary/10 focus:outline-none transition-all duration-200"
-				/>
-			</div>
-
-			<div className="space-y-2">
-				<label className="text-sm font-medium text-foreground">
-					What happens after they take this action? *
+					Follow-up process (Optional)
 				</label>
 				<Textarea
 					value={formData.followUpProcess}
 					onChange={(e) => onActionChange("followUpProcess", e.target.value)}
-					placeholder="Describe your follow-up process - do you send them information, book a call, provide access to something, etc..."
-					className="w-full text-base min-h-[120px] resize-none px-6 py-4 rounded-xl leading-relaxed border-primary/20 focus:border-primary/40 focus:ring-2 focus:ring-primary/10 focus:outline-none transition-all duration-200"
-				/>
-			</div>
-
-			<div className="space-y-2">
-				<label className="text-sm font-medium text-foreground">
-					Additional Details (Optional)
-				</label>
-				<Textarea
-					value={formData.additionalDetails}
-					onChange={(e) => onActionChange("additionalDetails", e.target.value)}
-					placeholder="Any other details about your sales process, customer journey, or conversion strategy..."
+					placeholder="Briefly describe what happens after customers contact you..."
 					className="w-full text-base min-h-[100px] resize-none px-6 py-4 rounded-xl leading-relaxed border-primary/20 focus:border-primary/40 focus:ring-2 focus:ring-primary/10 focus:outline-none transition-all duration-200"
 				/>
-			</div>
-
-			<div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-2">
-				<h4 className="text-sm font-medium text-blue-900">💡 Pro Tips:</h4>
-				<ul className="text-xs text-blue-800 space-y-1">
-					<li>
-						• Forms work well for lead generation and when you need to qualify
-						prospects
-					</li>
-					<li>
-						• Calls work better for high-ticket services and when personal
-						connection is key
-					</li>
-					<li>
-						• Consider offering multiple options to accommodate different
-						customer preferences
-					</li>
-					<li>
-						• The easier you make the first step, the more leads you'll
-						typically get
-					</li>
-				</ul>
 			</div>
 		</div>
 	);

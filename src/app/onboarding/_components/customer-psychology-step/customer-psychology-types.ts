@@ -21,9 +21,9 @@ export interface ProofGuarantees {
 
 export interface CustomerAction {
    preferredAction: string;
-   reasonForChoice: string;
    followUpProcess: string;
-   additionalDetails: string;
+   reasonForChoice?: string;
+   additionalDetails?: string;
 }
 
 export interface CustomerPsychologyFormData {
@@ -101,15 +101,7 @@ export const proofTypes = [
 // Customer action preferences
 export const actionPreferences = [
    "Fill out a simple form",
-   "Schedule a discovery call",
-   "Book a consultation",
-   "Start with a free trial",
-   "Download a resource first",
-   "Watch a demo video",
-   "Take a quick assessment",
-   "Join a webinar",
-   "Get a custom quote",
-   "Speak with a specialist"
+   "Schedule a discovery call"
 ];
 
 export const customerPsychologyQuestions: CustomerPsychologyQuestion[] = [
@@ -134,7 +126,7 @@ export const customerPsychologyQuestions: CustomerPsychologyQuestion[] = [
    {
       id: "customerAction",
       question: "Do you want customers to just fill out a form or schedule a call?",
-      subtitle: "Calls will always cost you more!",
+      subtitle: "Choose between forms (efficient) or calls (more resource-intensive)",
       type: "action"
    }
 ]; 

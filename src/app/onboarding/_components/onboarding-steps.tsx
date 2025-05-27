@@ -78,19 +78,11 @@ const OnboardingStepsComponent: React.FC<OnboardingStepsProps> = ({
 		if (!currentStep) return null;
 
 		if (activeStep === OnboardingSteps.BUSINESS_FOUNDATION) {
-			return (
-				<div className="flex flex-col justify-center h-full py-10">
-					<BusinessFoundationStep onStepChange={onStepChange} />
-				</div>
-			);
+			return <BusinessFoundationStep onStepChange={onStepChange} />;
 		}
 
 		if (activeStep === OnboardingSteps.CUSTOMER_PSYCHOLOGY) {
-			return (
-				<div className="flex flex-col justify-center h-full py-10">
-					<CustomerPsychologyStep onStepChange={onStepChange} />
-				</div>
-			);
+			return <CustomerPsychologyStep onStepChange={onStepChange} />;
 		}
 
 		return (
@@ -115,11 +107,11 @@ const OnboardingStepsComponent: React.FC<OnboardingStepsProps> = ({
 
 	return (
 		<div className="w-full h-full flex">
-			<div className="w-full lg:w-[75%] h-full flex items-center justify-center bg-background p-10">
+			<div className="w-full lg:w-[75%] flex items-start h-full justify-center bg-background px-10 py-20">
 				{getCurrentStepContent()}
 			</div>
 
-			<div className="hidden lg:flex w-[25%] flex-col h-full items-start justify-center bg-card px-10 py-8 border-l border-border">
+			<div className="hidden lg:flex w-[25%] flex-col h-full items-start justify-start bg-card px-10 py-16 border-l border-border">
 				<div className="mb-8">
 					<h2 className="text-xl font-semibold text-foreground mb-2">
 						Setup Progress
