@@ -3,6 +3,7 @@
 import React from "react";
 import { Check } from "lucide-react";
 import { OnboardingSteps } from "@/enums";
+import BusinessFoundationStep from "./business-foundation-step";
 
 interface Step {
 	id: string;
@@ -13,6 +14,7 @@ interface Step {
 interface OnboardingStepsProps {
 	activeStep: string;
 	steps?: Step[];
+	onStepChange?: (step: string) => void;
 }
 
 const defaultSteps: Step[] = [
@@ -60,6 +62,7 @@ const defaultSteps: Step[] = [
 const OnboardingStepsComponent: React.FC<OnboardingStepsProps> = ({
 	activeStep,
 	steps = defaultSteps,
+	onStepChange,
 }) => {
 	const getStepStatus = (stepId: string) => {
 		const stepIndex = steps.findIndex((step) => step.id === stepId);
@@ -72,6 +75,14 @@ const OnboardingStepsComponent: React.FC<OnboardingStepsProps> = ({
 	const getCurrentStepContent = () => {
 		const currentStep = steps.find((step) => step.id === activeStep);
 		if (!currentStep) return null;
+
+		if (activeStep === OnboardingSteps.BUSINESS_FOUNDATION) {
+			return (
+				<div className="flex flex-col justify-center h-full py-10">
+					<BusinessFoundationStep onStepChange={onStepChange} />
+				</div>
+			);
+		}
 
 		return (
 			<div className="flex flex-col items-center justify-center h-full">
