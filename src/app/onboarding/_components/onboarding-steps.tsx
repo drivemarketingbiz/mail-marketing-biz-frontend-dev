@@ -8,6 +8,7 @@ import CustomerPsychologyStep from "./customer-psychology-step/customer-psycholo
 import OffersIncentivesStep from "./offers-incentives-step/offers-incentives-step";
 import WebsiteBenefitsStep from "./website-benefits-step/website-benefits-step";
 import BrandingStep from "./branding-step/branding-step";
+import ContentSocialProofStep from "./content-social-proof-step/content-social-proof-step";
 
 interface Step {
 	id: string;
@@ -98,6 +99,10 @@ const OnboardingStepsComponent: React.FC<OnboardingStepsProps> = ({
 
 		if (activeStep === OnboardingSteps.BRANDING) {
 			return <BrandingStep onStepChange={onStepChange} />;
+		}
+
+		if (activeStep === OnboardingSteps.CONTENT_SOCIAL_PROOF) {
+			return <ContentSocialProofStep onStepChange={onStepChange} />;
 		}
 
 		return (
