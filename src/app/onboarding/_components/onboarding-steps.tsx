@@ -4,6 +4,7 @@ import React from "react";
 import { Check } from "lucide-react";
 import { OnboardingSteps } from "@/enums";
 import BusinessFoundationStep from "./business-foundation-step/business-foundation-step";
+import CustomerPsychologyStep from "./customer-psychology-step/customer-psychology-step";
 
 interface Step {
 	id: string;
@@ -80,6 +81,14 @@ const OnboardingStepsComponent: React.FC<OnboardingStepsProps> = ({
 			return (
 				<div className="flex flex-col justify-center h-full py-10">
 					<BusinessFoundationStep onStepChange={onStepChange} />
+				</div>
+			);
+		}
+
+		if (activeStep === OnboardingSteps.CUSTOMER_PSYCHOLOGY) {
+			return (
+				<div className="flex flex-col justify-center h-full py-10">
+					<CustomerPsychologyStep onStepChange={onStepChange} />
 				</div>
 			);
 		}
