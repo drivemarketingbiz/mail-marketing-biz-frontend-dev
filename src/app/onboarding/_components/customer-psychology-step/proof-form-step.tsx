@@ -69,7 +69,7 @@ const ProofFormStep: React.FC<ProofFormStepProps> = ({
 									key={proof}
 									type="button"
 									onClick={() => onAddProof(proof)}
-									className="text-xs p-3 text-left border rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
+									className="text-sm p-3 text-left border rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
 								>
 									{proof}
 								</button>
@@ -78,7 +78,7 @@ const ProofFormStep: React.FC<ProofFormStepProps> = ({
 				</div>
 			</div>
 
-			<div className="space-y-3">
+			<div className="space-y-2">
 				<label className="text-sm font-medium text-foreground">
 					Specific Guarantees You Offer
 				</label>

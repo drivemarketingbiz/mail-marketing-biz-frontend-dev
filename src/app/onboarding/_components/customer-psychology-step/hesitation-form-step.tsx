@@ -65,7 +65,7 @@ const HesitationFormStep: React.FC<HesitationFormStepProps> = ({
 									key={hesitation}
 									type="button"
 									onClick={() => onAddHesitation(hesitation)}
-									className="text-xs p-3 text-left border rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
+									className="text-sm p-3 text-left border rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
 								>
 									{hesitation}
 								</button>

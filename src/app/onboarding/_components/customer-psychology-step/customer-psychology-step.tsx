@@ -268,7 +268,7 @@ const CustomerPsychologyStep: React.FC<CustomerPsychologyStepProps> = ({
 	};
 
 	return (
-		<div className="max-w-4xl w-[600px] mx-auto">
+		<div className="max-w-4xl w-[700px] mx-auto">
 			<ProgressIndicator
 				currentStep={currentQuestionIndex}
 				totalSteps={customerPsychologyQuestions.length}

@@ -56,7 +56,7 @@ const FirstStepFormStep: React.FC<FirstStepFormStepProps> = ({
 									key={step}
 									type="button"
 									onClick={() => onAddStep(step)}
-									className="text-xs p-3 text-left border rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
+									className="text-sm p-3 text-left border rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
 								>
 									{step}
 								</button>

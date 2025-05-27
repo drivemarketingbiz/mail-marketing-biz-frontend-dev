@@ -134,7 +134,7 @@ export const customerPsychologyQuestions: CustomerPsychologyQuestion[] = [
    {
       id: "customerAction",
       question: "Do you want customers to just fill out a form or schedule a call?",
-      subtitle: "The right call-to-action can make or break conversions",
+      subtitle: "Calls will always cost you more!",
       type: "action"
    }
 ]; 
