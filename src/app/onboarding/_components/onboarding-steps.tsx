@@ -114,10 +114,10 @@ const OnboardingStepsComponent: React.FC<OnboardingStepsProps> = ({
 			<div className="hidden lg:flex w-[25%] flex-col h-full items-start justify-start bg-card px-10 py-16 border-l border-border">
 				<div className="mb-8">
 					<h2 className="text-xl font-semibold text-foreground mb-2">
-						Setup Progress
+						Let's get you started
 					</h2>
 					<p className="text-sm text-muted-foreground">
-						Complete all steps to finish your onboarding
+						Help us understand your business and your customers
 					</p>
 				</div>
 
