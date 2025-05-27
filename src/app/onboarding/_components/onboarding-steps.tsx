@@ -9,6 +9,7 @@ import OffersIncentivesStep from "./offers-incentives-step/offers-incentives-ste
 import WebsiteBenefitsStep from "./website-benefits-step/website-benefits-step";
 import BrandingStep from "./branding-step/branding-step";
 import ContentSocialProofStep from "./content-social-proof-step/content-social-proof-step";
+import TechnicalSetupStep from "./technical-setup-step/technical-setup-step";
 
 interface Step {
 	id: string;
@@ -103,6 +104,10 @@ const OnboardingStepsComponent: React.FC<OnboardingStepsProps> = ({
 
 		if (activeStep === OnboardingSteps.CONTENT_SOCIAL_PROOF) {
 			return <ContentSocialProofStep onStepChange={onStepChange} />;
+		}
+
+		if (activeStep === OnboardingSteps.TECHNICAL_SETUP) {
+			return <TechnicalSetupStep onStepChange={onStepChange} />;
 		}
 
 		return (
