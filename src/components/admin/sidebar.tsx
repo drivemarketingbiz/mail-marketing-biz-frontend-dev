@@ -22,7 +22,6 @@ import {
 	FaHome,
 	FaList,
 	FaGem,
-	FaCogs,
 } from "react-icons/fa";
 import {
 	RiDashboardFill,
@@ -91,11 +90,6 @@ export const adminSidebarGroups: { name: string; items: AdminSidebarItem[] }[] =
 							icon: FaList,
 							label: "All Subscriptions",
 							href: "/admin/subscriptions",
-						},
-						{
-							icon: FaCogs,
-							label: "Manage Subscription",
-							href: "/admin/subscriptions/manage",
 						},
 					],
 				},
