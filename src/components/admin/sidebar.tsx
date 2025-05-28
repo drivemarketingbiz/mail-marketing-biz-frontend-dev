@@ -16,7 +16,14 @@ import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { deleteCookie } from "cookies-next";
-import { FaAngleRight, FaAngleDown, FaHome } from "react-icons/fa";
+import {
+	FaAngleRight,
+	FaAngleDown,
+	FaHome,
+	FaList,
+	FaGem,
+	FaCogs,
+} from "react-icons/fa";
 import {
 	RiDashboardFill,
 	RiLogoutCircleFill,
@@ -69,6 +76,28 @@ export const adminSidebarGroups: { name: string; items: AdminSidebarItem[] }[] =
 					icon: RiUser3Fill,
 					label: "Users",
 					href: "/admin/users",
+				},
+			],
+		},
+		{
+			name: "Subscription Management",
+			items: [
+				{
+					icon: FaGem,
+					label: "Subscriptions",
+					isExpandable: true,
+					subItems: [
+						{
+							icon: FaList,
+							label: "All Subscriptions",
+							href: "/admin/subscriptions",
+						},
+						{
+							icon: FaCogs,
+							label: "Manage Subscription",
+							href: "/admin/subscriptions/manage",
+						},
+					],
 				},
 			],
 		},
