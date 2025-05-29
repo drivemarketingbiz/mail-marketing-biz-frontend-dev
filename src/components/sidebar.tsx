@@ -48,7 +48,7 @@ import { useUser } from "@/providers/userProvider";
 type SidebarSubItem = {
 	icon: React.ComponentType<any>;
 	label: string;
-	href: string;
+	href?: string;
 	badge?: number | undefined;
 	subItems?: SidebarSubItem[];
 };
@@ -94,7 +94,6 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 					{
 						icon: FaCalendarAlt,
 						label: "Calendar",
-						href: "/calendar",
 						subItems: [
 							{ icon: FaUsers, label: "Teams", href: "/teams" },
 							{ icon: FaList, label: "Meetings", href: "/meetings" },
