@@ -27,41 +27,13 @@ export interface Question {
    type: "sms-email" | "meta-ads";
 }
 
-// SMS Providers
-export const smsProviders = [
-   {
-      name: "Twilio",
-      id: "twilio",
-      description: "Popular SMS service with global coverage",
-      a2pRequired: true
-   },
-   {
-      name: "AWS SNS",
-      id: "aws-sns",
-      description: "Amazon's SMS service",
-      a2pRequired: true
-   },
-   {
-      name: "MessageBird",
-      id: "messagebird",
-      description: "European SMS provider",
-      a2pRequired: true
-   },
-   {
-      name: "Plivo",
-      id: "plivo",
-      description: "Cloud communication platform",
-      a2pRequired: true
-   },
-   {
-      name: "Other",
-      id: "other",
-      description: "Custom SMS provider",
-      a2pRequired: true
-   }
-];
+export const smsProvider = {
+   name: "Twilio",
+   id: "twilio",
+   description: "Industry-leading SMS service with global coverage and reliable delivery",
+   a2pRequired: true
+};
 
-// Email Providers
 export const emailProviders = [
    {
       name: "Gmail",
@@ -97,7 +69,7 @@ export const questions: Question[] = [
    {
       id: "sms-email",
       question: "Setup SMS & Email",
-      subtitle: "Configure A2P registration for SMS and connect your email accounts for seamless communication",
+      subtitle: "Configure your Twilio SMS service and connect your email accounts for seamless communication",
       type: "sms-email"
    },
    {

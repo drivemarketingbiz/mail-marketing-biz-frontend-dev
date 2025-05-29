@@ -13,6 +13,7 @@ import {
 	SMSEmailSetup,
 	MetaAdsConnection,
 	questions,
+	smsProvider,
 } from "./technical-setup-types";
 
 interface TechnicalSetupStepProps {
@@ -25,7 +26,7 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 	const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 	const [formData, setFormData] = useState<TechnicalSetupFormData>({
 		smsEmail: {
-			smsProvider: "",
+			smsProvider: smsProvider.id, // Default to Twilio
 			phoneNumber: "",
 			isA2PRegistered: false,
 			emailProvider: "",

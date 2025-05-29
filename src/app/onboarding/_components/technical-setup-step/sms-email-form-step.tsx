@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/select";
 import {
 	MessageSquare,
-	Mail,
 	CheckCircle,
 	AlertCircle,
 	ExternalLink,
@@ -18,7 +17,7 @@ import {
 } from "lucide-react";
 import {
 	SMSEmailSetup,
-	smsProviders,
+	smsProvider,
 	emailProviders,
 } from "./technical-setup-types";
 
@@ -34,9 +33,13 @@ const SMSEmailFormStep: React.FC<SMSEmailFormStepProps> = ({
 	formData,
 	onSMSEmailChange,
 }) => {
-	const selectedSMSProvider = smsProviders.find(
-		(p) => p.id === formData.smsProvider
-	);
+	// Automatically set Twilio as the SMS provider
+	useEffect(() => {
+		if (!formData.smsProvider) {
+			onSMSEmailChange("smsProvider", smsProvider.id);
+		}
+	}, [formData.smsProvider, onSMSEmailChange]);
+
 	const selectedEmailProvider = emailProviders.find(
 		(p) => p.id === formData.emailProvider
 	);
@@ -72,62 +75,44 @@ const SMSEmailFormStep: React.FC<SMSEmailFormStepProps> = ({
 		<div className="space-y-8 w-full max-w-2xl mx-auto">
 			{/* SMS Setup Section */}
 			<div className="space-y-6">
-				<div className="flex items-center gap-2">
-					<MessageSquare className="w-5 h-5 text-primary" />
-					<h3 className="text-lg font-semibold text-foreground">
-						SMS Configuration
-					</h3>
-				</div>
-
-				{/* SMS Provider Selection */}
-				<div className="space-y-3">
-					<label className="text-sm font-medium text-foreground">
-						Choose SMS Provider
-					</label>
-					<Select
-						value={formData.smsProvider}
-						onValueChange={(value) => onSMSEmailChange("smsProvider", value)}
-					>
-						<SelectTrigger className="w-full h-12">
-							<SelectValue placeholder="Select your SMS provider" />
-						</SelectTrigger>
-						<SelectContent className="max-h-64">
-							{smsProviders.map((provider) => (
-								<SelectItem key={provider.id} value={provider.id}>
-									<div className="flex flex-col">
-										<span className="font-medium">{provider.name}</span>
-										<span className="text-xs text-muted-foreground">
-											{provider.description}
-										</span>
-									</div>
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
+				{/* Twilio Provider Info */}
+				<div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
+					<div className="flex items-center gap-3">
+						<div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+							<MessageSquare className="w-5 h-5 text-primary" />
+						</div>
+						<div>
+							<h4 className="text-sm font-semibold text-foreground">
+								{smsProvider.name}
+							</h4>
+							<p className="text-xs text-muted-foreground">
+								{smsProvider.description}
+							</p>
+						</div>
+					</div>
 				</div>
 
 				{/* Phone Number Input */}
-				{formData.smsProvider && (
-					<div className="space-y-3">
-						<label className="text-sm font-medium text-foreground">
-							Business Phone Number
-						</label>
-						<div className="relative">
-							<Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-							<Input
-								value={formData.phoneNumber}
-								onChange={(e) =>
-									onSMSEmailChange("phoneNumber", e.target.value)
-								}
-								placeholder="+1 (555) 123-4567"
-								className="w-full h-12 pl-10"
-							/>
-						</div>
+				<div className="space-y-3">
+					<label className="text-sm font-medium text-foreground">
+						Business Phone Number
+					</label>
+					<div className="relative">
+						<Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+						<Input
+							value={formData.phoneNumber}
+							onChange={(e) => onSMSEmailChange("phoneNumber", e.target.value)}
+							placeholder="+1 (555) 123-4567"
+							className="w-full h-12 pl-10"
+						/>
 					</div>
-				)}
+					<p className="text-xs text-muted-foreground">
+						Enter the phone number you'll use for SMS marketing campaigns
+					</p>
+				</div>
 
 				{/* A2P Registration */}
-				{formData.smsProvider && formData.phoneNumber && (
+				{formData.phoneNumber && (
 					<div className="bg-muted/30 border border-primary/20 rounded-xl p-4">
 						<div className="flex items-start gap-3">
 							{formData.isA2PRegistered ? (
@@ -144,14 +129,14 @@ const SMSEmailFormStep: React.FC<SMSEmailFormStepProps> = ({
 								{formData.isA2PRegistered ? (
 									<p className="text-xs text-muted-foreground">
 										Your phone number is registered for Application-to-Person
-										messaging and ready to send SMS.
+										messaging with Twilio and ready to send SMS campaigns.
 									</p>
 								) : (
 									<>
 										<p className="text-xs text-muted-foreground mb-3">
-											A2P (Application-to-Person) registration is required for
-											business SMS messaging to ensure deliverability and
-											compliance.
+											A2P (Application-to-Person) registration with Twilio is
+											required for business SMS messaging to ensure
+											deliverability and compliance.
 										</p>
 										<Button
 											onClick={handleA2PRegistration}
@@ -170,13 +155,6 @@ const SMSEmailFormStep: React.FC<SMSEmailFormStepProps> = ({
 
 			{/* Email Setup Section */}
 			<div className="space-y-6">
-				<div className="flex items-center gap-2">
-					<Mail className="w-5 h-5 text-primary" />
-					<h3 className="text-lg font-semibold text-foreground">
-						Email Configuration
-					</h3>
-				</div>
-
 				{/* Email Provider Selection */}
 				<div className="space-y-3">
 					<label className="text-sm font-medium text-foreground">
@@ -272,18 +250,14 @@ const SMSEmailFormStep: React.FC<SMSEmailFormStepProps> = ({
 				</h3>
 				<div className="space-y-2">
 					<div className="flex items-center gap-2 text-sm">
-						{formData.smsProvider &&
-						formData.phoneNumber &&
-						formData.isA2PRegistered ? (
+						{formData.phoneNumber && formData.isA2PRegistered ? (
 							<CheckCircle className="w-4 h-4 text-green-500" />
 						) : (
 							<AlertCircle className="w-4 h-4 text-amber-500" />
 						)}
 						<span className="text-muted-foreground">SMS Setup:</span>
 						<span className="font-medium">
-							{formData.smsProvider &&
-							formData.phoneNumber &&
-							formData.isA2PRegistered
+							{formData.phoneNumber && formData.isA2PRegistered
 								? "Complete"
 								: "Incomplete"}
 						</span>
