@@ -8,6 +8,8 @@ import { AlertCircle, Facebook, MessageSquare } from "lucide-react";
 import PageHeader from "@/components/pageheader";
 import { WebSocketStatus } from "@/components/websocket-status";
 import { FacebookSidebar } from "../_components/facebookSidebar";
+import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
 
 interface FacebookPage {
 	accessToken: string;
@@ -23,7 +25,8 @@ interface FacebookPage {
 }
 
 export default function FacebookConversationsPage() {
-	// Fetch Facebook pages
+	const router = useRouter();
+
 	const {
 		data: pagesData,
 		isFetching: isFetchingPages,
@@ -33,7 +36,6 @@ export default function FacebookConversationsPage() {
 		"/social-media/facebook/pages"
 	);
 
-	// Fetch Facebook conversations
 	const {
 		data: conversationsData,
 		isFetching: isFetchingConversations,
@@ -114,6 +116,14 @@ export default function FacebookConversationsPage() {
 								Connect your Facebook Page to see and respond to your Facebook
 								conversations directly from here.
 							</p>
+
+							<Button
+								variant="outline"
+								onClick={() => router.push("/settings?tab=integrations")}
+								className="mx-auto"
+							>
+								Connect Facebook
+							</Button>
 						</div>
 					</div>
 				</div>
