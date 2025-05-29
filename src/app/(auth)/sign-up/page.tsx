@@ -34,7 +34,7 @@ import { siteConfig } from "@/config/site";
 import { useRouter } from "next/navigation";
 
 // Feature Icons
-const TeamIcon = ({ className }: { className?: string }) => (
+const LeadFormsIcon = ({ className }: { className?: string }) => (
 	<svg
 		className={className}
 		width="24"
@@ -46,14 +46,14 @@ const TeamIcon = ({ className }: { className?: string }) => (
 		strokeLinecap="round"
 		strokeLinejoin="round"
 	>
-		<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-		<circle cx="9" cy="7" r="4" />
-		<path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-		<path d="M16 3.13a4 4 0 0 1 0 7.75" />
+		<rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+		<path d="M8 12h8" />
+		<path d="M8 16h6" />
+		<path d="M8 8h8" />
 	</svg>
 );
 
-const RocketIcon = ({ className }: { className?: string }) => (
+const CalendarIcon = ({ className }: { className?: string }) => (
 	<svg
 		className={className}
 		width="24"
@@ -65,14 +65,19 @@ const RocketIcon = ({ className }: { className?: string }) => (
 		strokeLinecap="round"
 		strokeLinejoin="round"
 	>
-		<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
-		<path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
-		<path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
-		<path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+		<rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+		<line x1="16" x2="16" y1="2" y2="6" />
+		<line x1="8" x2="8" y1="2" y2="6" />
+		<line x1="3" x2="21" y1="10" y2="10" />
+		<path d="M8 14h.01" />
+		<path d="M12 14h.01" />
+		<path d="M16 14h.01" />
+		<path d="M8 18h.01" />
+		<path d="M12 18h.01" />
 	</svg>
 );
 
-const SecurityIcon = ({ className }: { className?: string }) => (
+const SmsIcon = ({ className }: { className?: string }) => (
 	<svg
 		className={className}
 		width="24"
@@ -84,12 +89,14 @@ const SecurityIcon = ({ className }: { className?: string }) => (
 		strokeLinecap="round"
 		strokeLinejoin="round"
 	>
-		<rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-		<path d="M7 11V7a5 5 0 0 1 10 0v4" />
+		<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+		<path d="M8 10h.01" />
+		<path d="M12 10h.01" />
+		<path d="M16 10h.01" />
 	</svg>
 );
 
-const SupportIcon = ({ className }: { className?: string }) => (
+const EmailNurturingIcon = ({ className }: { className?: string }) => (
 	<svg
 		className={className}
 		width="24"
@@ -101,7 +108,10 @@ const SupportIcon = ({ className }: { className?: string }) => (
 		strokeLinecap="round"
 		strokeLinejoin="round"
 	>
-		<path d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0z" />
+		<rect width="20" height="16" x="2" y="4" rx="2" />
+		<path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+		<path d="M16 19h6" />
+		<path d="M19 16v6" />
 	</svg>
 );
 
@@ -402,27 +412,27 @@ export default function SignUp() {
 
 const features = [
 	{
-		title: "Powerful Lead Generation",
+		title: "Lead Forms",
 		description:
-			"Collect millions of emails from various social media platforms effortlessly.",
-		icon: RocketIcon,
+			"Create beautiful, high-converting forms to capture leads seamlessly across all your marketing channels.",
+		icon: LeadFormsIcon,
 	},
 	{
-		title: "Smart Email Verification",
+		title: "Booking Calendar",
 		description:
-			"Ensure your leads are valid with our advanced email verification system.",
-		icon: SecurityIcon,
+			"Let prospects schedule meetings with you automatically using our integrated calendar system.",
+		icon: CalendarIcon,
 	},
 	{
-		title: "Efficient Cold Outreach",
+		title: "SMS Conversations",
 		description:
-			"Reach potential customers quickly with our streamlined outreach tools.",
-		icon: TeamIcon,
+			"Engage with leads instantly through SMS and turn conversations into conversions.",
+		icon: SmsIcon,
 	},
 	{
-		title: "Comprehensive Analytics",
+		title: "Email Nurturing",
 		description:
-			"Track your campaign performance with detailed, actionable insights.",
-		icon: SupportIcon,
+			"Automate personalized email sequences to nurture leads and guide them through your sales funnel.",
+		icon: EmailNurturingIcon,
 	},
 ];

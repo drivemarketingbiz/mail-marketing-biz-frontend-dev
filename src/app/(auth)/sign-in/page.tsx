@@ -34,7 +34,69 @@ const signInSchema = z.object({
 });
 
 // Feature Icons
-const EmailIcon = ({ className }: { className?: string }) => (
+const LeadFormsIcon = ({ className }: { className?: string }) => (
+	<svg
+		className={className}
+		width="24"
+		height="24"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth="2"
+		strokeLinecap="round"
+		strokeLinejoin="round"
+	>
+		<rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+		<path d="M8 12h8" />
+		<path d="M8 16h6" />
+		<path d="M8 8h8" />
+	</svg>
+);
+
+const CalendarIcon = ({ className }: { className?: string }) => (
+	<svg
+		className={className}
+		width="24"
+		height="24"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth="2"
+		strokeLinecap="round"
+		strokeLinejoin="round"
+	>
+		<rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+		<line x1="16" x2="16" y1="2" y2="6" />
+		<line x1="8" x2="8" y1="2" y2="6" />
+		<line x1="3" x2="21" y1="10" y2="10" />
+		<path d="M8 14h.01" />
+		<path d="M12 14h.01" />
+		<path d="M16 14h.01" />
+		<path d="M8 18h.01" />
+		<path d="M12 18h.01" />
+	</svg>
+);
+
+const SmsIcon = ({ className }: { className?: string }) => (
+	<svg
+		className={className}
+		width="24"
+		height="24"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth="2"
+		strokeLinecap="round"
+		strokeLinejoin="round"
+	>
+		<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+		<path d="M8 10h.01" />
+		<path d="M12 10h.01" />
+		<path d="M16 10h.01" />
+	</svg>
+);
+
+const EmailNurturingIcon = ({ className }: { className?: string }) => (
 	<svg
 		className={className}
 		width="24"
@@ -48,62 +110,8 @@ const EmailIcon = ({ className }: { className?: string }) => (
 	>
 		<rect width="20" height="16" x="2" y="4" rx="2" />
 		<path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-	</svg>
-);
-
-const VerifyIcon = ({ className }: { className?: string }) => (
-	<svg
-		className={className}
-		width="24"
-		height="24"
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		strokeWidth="2"
-		strokeLinecap="round"
-		strokeLinejoin="round"
-	>
-		<path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
-		<path d="m9 12 2 2 4-4" />
-	</svg>
-);
-
-const OutreachIcon = ({ className }: { className?: string }) => (
-	<svg
-		className={className}
-		width="24"
-		height="24"
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		strokeWidth="2"
-		strokeLinecap="round"
-		strokeLinejoin="round"
-	>
-		<path d="M5 16v2" />
-		<path d="M19 16v2" />
-		<rect width="20" height="8" x="2" y="2" rx="2" />
-		<rect width="20" height="8" x="2" y="14" rx="2" />
-		<path d="M6 10v4" />
-		<path d="M12 10v4" />
-		<path d="M18 10v4" />
-	</svg>
-);
-
-const AnalyticsIcon = ({ className }: { className?: string }) => (
-	<svg
-		className={className}
-		width="24"
-		height="24"
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		strokeWidth="2"
-		strokeLinecap="round"
-		strokeLinejoin="round"
-	>
-		<path d="M3 3v18h18" />
-		<path d="m19 9-5 5-4-4-3 3" />
+		<path d="M16 19h6" />
+		<path d="M19 16v6" />
 	</svg>
 );
 
@@ -361,27 +369,27 @@ export default function SignIn() {
 
 const features = [
 	{
-		title: "Powerful Lead Generation",
+		title: "Lead Forms",
 		description:
-			"Collect millions of emails from various social media platforms effortlessly.",
-		icon: EmailIcon,
+			"Create beautiful, high-converting forms to capture leads seamlessly across all your marketing channels.",
+		icon: LeadFormsIcon,
 	},
 	{
-		title: "Smart Email Verification",
+		title: "Booking Calendar",
 		description:
-			"Ensure your leads are valid with our advanced email verification system.",
-		icon: VerifyIcon,
+			"Let prospects schedule meetings with you automatically using our integrated calendar system.",
+		icon: CalendarIcon,
 	},
 	{
-		title: "Efficient Cold Outreach",
+		title: "SMS Conversations",
 		description:
-			"Reach potential customers quickly with our streamlined outreach tools.",
-		icon: OutreachIcon,
+			"Engage with leads instantly through SMS and turn conversations into conversions.",
+		icon: SmsIcon,
 	},
 	{
-		title: "Comprehensive Analytics",
+		title: "Email Nurturing",
 		description:
-			"Track your campaign performance with detailed analytics and insights.",
-		icon: AnalyticsIcon,
+			"Automate personalized email sequences to nurture leads and guide them through your sales funnel.",
+		icon: EmailNurturingIcon,
 	},
 ];
