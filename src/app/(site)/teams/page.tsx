@@ -10,6 +10,7 @@ import { Response } from "@/interfaces/response";
 import { TeamPermission, TeamStats } from "@/interfaces/team";
 import { PermissionAlert } from "@/components/permissionAlert";
 import { PermissionContainer } from "@/components/permissionContainer";
+import PageHeader from "@/components/pageheader";
 
 export default function Teams() {
 	const { data: teamsStats, isFetching: isFetchingTeamsStats } = useApiQuery<
@@ -39,7 +40,9 @@ export default function Teams() {
 
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
-			{/* Permission alert for team management */}
+			<div className="w-full flex items-center justify-between">
+				<PageHeader title="Teams" description="View and manage your teams" />
+			</div>
 			<PermissionAlert
 				permission={TeamPermission.MANAGE_TEAM_SETTINGS}
 				requirePermission={false}

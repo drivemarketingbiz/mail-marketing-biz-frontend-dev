@@ -25,6 +25,7 @@ import {
 	MdOutlineImportContacts,
 	MdEmail,
 	MdMarkEmailRead,
+	MdChecklist,
 } from "react-icons/md";
 import { SiFormstack, SiScrapbox } from "react-icons/si";
 import { IoSettings, IoColorPaletteOutline } from "react-icons/io5";
@@ -33,6 +34,7 @@ import {
 	FaAngleDown,
 	FaUsers,
 	FaCalendarAlt,
+	FaList,
 } from "react-icons/fa";
 import { HelpCircle } from "lucide-react";
 import { BiSolidLeaf } from "react-icons/bi";
@@ -89,13 +91,13 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 						label: "Conversations",
 						href: "/conversations",
 					},
-					{ icon: FaUsers, label: "Meetings", href: "/meetings" },
 					{
 						icon: FaCalendarAlt,
 						label: "Calendar",
 						href: "/calendar",
 						subItems: [
-							{ icon: FaUsers, label: "Teams Settings", href: "/teams" },
+							{ icon: FaUsers, label: "Teams", href: "/teams" },
+							{ icon: FaList, label: "Meetings", href: "/meetings" },
 						],
 					},
 				],

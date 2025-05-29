@@ -350,15 +350,12 @@ export function TeamsTable() {
 	];
 
 	const searchFilter = (
-		<div className="flex items-center border rounded-md px-3 py-1">
-			<Search className="h-4 w-4 mr-2 opacity-50" />
-			<Input
-				placeholder="Search teams..."
-				value={searchTerm}
-				onChange={(e) => setSearchTerm(e.target.value)}
-				className="border-0 p-0 focus-visible:ring-0 focus-visible:ring-offset-0"
-			/>
-		</div>
+		<Input
+			placeholder="Search teams..."
+			value={searchTerm}
+			onChange={(e) => setSearchTerm(e.target.value)}
+			className="w-fit"
+		/>
 	);
 
 	// Handle keyboard shortcuts
@@ -400,8 +397,6 @@ export function TeamsTable() {
 	return (
 		<>
 			<div className="w-full">
-				<div className="flex justify-between items-center mb-4"></div>
-
 				<DataTable
 					columns={columns}
 					data={teamsSummary?.data || []}
