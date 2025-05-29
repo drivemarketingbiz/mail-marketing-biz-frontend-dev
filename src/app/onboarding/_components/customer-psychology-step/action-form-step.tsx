@@ -1,5 +1,4 @@
 import React from "react";
-import { Textarea } from "@/components/ui/textarea";
 import { CustomerAction } from "./customer-psychology-types";
 import { Check } from "lucide-react";
 
@@ -14,8 +13,8 @@ const ActionFormStep: React.FC<ActionFormStepProps> = ({
 }) => {
 	return (
 		<div className="space-y-6 w-full max-w-2xl mx-auto">
-			<div className="space-y-2">
-				<div className="grid grid-cols-2 gap-4 mt-2">
+			<div className="space-y-4">
+				<div className="grid grid-cols-2 gap-4">
 					<div
 						className={`border rounded-lg p-5 cursor-pointer transition-all ${
 							formData.preferredAction === "Fill out a simple form"
@@ -61,22 +60,11 @@ const ActionFormStep: React.FC<ActionFormStepProps> = ({
 							Personal touch, better for high-ticket items
 						</p>
 					</div>
-					<p className="text-xs text-muted-foreground">
-						Note: Calls will always cost you more
-					</p>
 				</div>
-			</div>
 
-			<div className="space-y-2">
-				<label className="text-sm font-medium text-foreground">
-					Follow-up process (Optional)
-				</label>
-				<Textarea
-					value={formData.followUpProcess}
-					onChange={(e) => onActionChange("followUpProcess", e.target.value)}
-					placeholder="Briefly describe what happens after customers contact you..."
-					className="w-full text-base min-h-[100px] resize-none px-6 py-4 rounded-xl leading-relaxed border-primary/20 focus:border-primary/40 focus:ring-2 focus:ring-primary/10 focus:outline-none transition-all duration-200"
-				/>
+				<p className="text-xs text-muted-foreground text-center">
+					Note: Scheduled calls cost 3-5x more than forms
+				</p>
 			</div>
 		</div>
 	);

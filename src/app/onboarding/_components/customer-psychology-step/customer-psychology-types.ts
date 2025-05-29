@@ -21,7 +21,6 @@ export interface ProofGuarantees {
 
 export interface CustomerAction {
    preferredAction: string;
-   followUpProcess: string;
    reasonForChoice?: string;
    additionalDetails?: string;
 }
