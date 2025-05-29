@@ -340,8 +340,8 @@ export default function SignIn() {
 							Supercharge Your Lead Generation
 						</h2>
 						<p className="text-white/80 text-lg mb-8">
-							Join thousands of marketers who are already using{" "}
-							{siteConfig.name} to grow their business.
+							Join hundreds of business owners supercharging their lead
+							generation. Get 1,000 free SMS conversations!
 						</p>
 					</div>
 

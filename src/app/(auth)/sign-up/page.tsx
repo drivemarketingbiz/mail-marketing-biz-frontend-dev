@@ -229,8 +229,8 @@ export default function SignUp() {
 						Create your account
 					</h1>
 					<p className="text-lg text-gray-600 mb-8">
-						Join thousands of marketers and entrepreneurs to supercharge your
-						lead generation with {siteConfig.name}.
+						Join hundreds of business owners supercharging their lead
+						generation. Get 1,000 free SMS conversations!
 					</p>
 				</div>
 
