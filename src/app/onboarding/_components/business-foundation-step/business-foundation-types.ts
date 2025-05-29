@@ -224,31 +224,6 @@ export const businessTypes = [
    "Service Providers", "B2B Companies", "B2C Companies"
 ];
 
-// Problem Options
-export const problemOptions = [
-   "Lack of quality leads",
-   "Low website traffic",
-   "Poor conversion rates",
-   "High customer acquisition costs",
-   "Inconsistent revenue",
-   "Time management issues",
-   "Overwhelmed by competition",
-   "Poor online visibility",
-   "Difficulty scaling business",
-   "Cash flow problems",
-   "Lack of brand awareness",
-   "Ineffective marketing strategies",
-   "Low customer retention",
-   "Operational inefficiencies",
-   "Stress and burnout",
-   "Lack of digital presence",
-   "Poor customer experience",
-   "Pricing challenges",
-   "Team productivity issues",
-   "Technology challenges"
-];
-
-// Transformation Options
 export const transformationOptions = [
    "Financial freedom",
    "Increased revenue",
@@ -336,7 +311,7 @@ export const questions: Question[] = [
    {
       id: "problemSolved",
       question: "What specific problem does your product/service solve?",
-      subtitle: "Select the main problems your customers face (choose 2-4)",
+      subtitle: "	Think about the main challenges your customers face before working with you. Be specific and focus on 2-4 key problems.",
       type: "problems",
    },
    {
