@@ -79,6 +79,7 @@ export interface FormSettingsResponse {
    trackingPixels?: {
       [stepNumber: string]: string;
    };
+   confirmationTrackingPixel?: string;
    textReminders?: Array<{
       id: string;
       timing: {

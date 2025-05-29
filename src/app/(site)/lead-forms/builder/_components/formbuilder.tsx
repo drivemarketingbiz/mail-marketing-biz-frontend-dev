@@ -19,7 +19,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { useToast } from "@/components/ui/use-toast";
-import { LuLayoutTemplate, LuSettings2 } from "react-icons/lu";
+import { LuLayoutTemplate, LuSettings2, LuCode2 } from "react-icons/lu";
 import { RiDragMove2Line } from "react-icons/ri";
 import { HiOutlineTemplate, HiOutlineHome } from "react-icons/hi";
 import { IoTextOutline, IoMailOutline } from "react-icons/io5";
@@ -134,6 +134,7 @@ const formSchema = z.object({
 			})
 			.optional(),
 		trackingPixels: z.record(z.string(), z.string()).optional(),
+		confirmationTrackingPixel: z.string().optional(),
 		textReminders: z
 			.array(
 				z.object({
@@ -379,6 +380,7 @@ export default function FormBuilder({
 	const [showTwilioAlert, setShowTwilioAlert] = useState(false);
 	const [stepsDialogOpen, setStepsDialogOpen] = useState(false);
 	const [activeTab, setActiveTab] = useState<string>("embed");
+	const [smsBannerDismissed, setSmsBannerDismissed] = useState(false);
 	const queryClient = useQueryClient();
 
 	const params = useParams();
@@ -472,6 +474,8 @@ export default function FormBuilder({
 					delay: 3,
 				},
 				trackingPixels: formData?.data?.form.settings.trackingPixels ?? {},
+				confirmationTrackingPixel:
+					formData?.data?.form.settings.confirmationTrackingPixel ?? "",
 				textReminders: formData?.data?.form.settings.textReminders ?? [],
 			},
 			webhookUrl: formData?.data?.form.settings.webhookUrl ?? "",
@@ -548,7 +552,10 @@ export default function FormBuilder({
 		}
 	}, [twilioSettings, isTwilioSettingsLoading]);
 
-	// set the theme if edit mode
+	const dismissSmsBanner = () => {
+		setSmsBannerDismissed(true);
+	};
+
 	useEffect(() => {
 		if (editMode) {
 			setSelectedTheme(
@@ -619,6 +626,7 @@ export default function FormBuilder({
 				description: data.settings.description,
 				popup: data.settings.popup,
 				trackingPixels: data.settings.trackingPixels,
+				confirmationTrackingPixel: data.settings.confirmationTrackingPixel,
 				textReminders: data.settings.textReminders,
 			},
 			contactListId: data.contactListId,
@@ -933,12 +941,13 @@ export default function FormBuilder({
 			</AlertDialog>
 
 			{!isTwilioSettingsLoading &&
-				(!twilioSettings?.data || !twilioSettings.data?.isActive) && (
+				(!twilioSettings?.data || !twilioSettings.data?.isActive) &&
+				!smsBannerDismissed && (
 					<div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-md flex items-start">
 						<div className="text-amber-500 mr-3 mt-0.5">
 							<Info size={18} />
 						</div>
-						<div>
+						<div className="flex-1">
 							<h4 className="text-sm font-medium text-amber-800">
 								Limited SMS Functionality
 							</h4>
@@ -952,6 +961,26 @@ export default function FormBuilder({
 								</button>
 							</p>
 						</div>
+						<button
+							onClick={dismissSmsBanner}
+							className="text-amber-500 hover:text-amber-700 transition-colors ml-2"
+							aria-label="Dismiss SMS banner"
+						>
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								width="18"
+								height="18"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="2"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+							>
+								<line x1="18" y1="6" x2="6" y2="18"></line>
+								<line x1="6" y1="6" x2="18" y2="18"></line>
+							</svg>
+						</button>
 					</div>
 				)}
 
@@ -963,15 +992,6 @@ export default function FormBuilder({
 					</p>
 				</div>
 				<div className="flex items-center gap-3">
-					<Button
-						variant="outline"
-						onClick={() => setStepsDialogOpen(true)}
-						className="flex items-center gap-2"
-						disabled={form.watch("elements").length === 0}
-					>
-						<LuLayoutTemplate className="w-4 h-4" />
-						Form Steps
-					</Button>
 					<Button
 						variant="outline"
 						onClick={handlePreviewClick}
@@ -992,8 +1012,7 @@ export default function FormBuilder({
 
 			<Form {...form}>
 				<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-					<div className="grid grid-cols-12 gap-6 h-[calc(100vh-12rem)] bg-gradient-to-b from-muted/50 to-muted/30 rounded-lg">
-						{/* Left Sidebar - Elements */}
+					<div className="grid grid-cols-12 gap-6 h-[calc(100vh-12rem)] rounded-lg">
 						<Card className="col-span-3 overflow-hidden bg-background/60 backdrop-blur supports-[backdrop-filter]:bg-background/60 overflow-y-auto">
 							<div className="p-4 border-b bg-background">
 								<div className="flex items-center gap-2 text-primary">
@@ -1027,6 +1046,96 @@ export default function FormBuilder({
 										</div>
 									))}
 								</div>
+
+								{form.watch("elements").length > 0 && (
+									<div className="p-4 space-y-3">
+										<div className="flex items-center justify-between">
+											<h4 className="font-medium text-sm text-muted-foreground">
+												Form Steps
+											</h4>
+											<Button
+												variant="outline"
+												size="sm"
+												onClick={() => setStepsDialogOpen(true)}
+												className="h-7 px-2 text-xs"
+											>
+												Configure
+											</Button>
+										</div>
+
+										{(() => {
+											const elements = form.watch("elements");
+											const maxStep = Math.max(
+												...elements.map((e) => e.stepNumber || 1).concat([1])
+											);
+											const stepCounts = elements.reduce((acc, element) => {
+												const step = element.stepNumber || 1;
+												acc[step] = (acc[step] || 0) + 1;
+												return acc;
+											}, {} as Record<number, number>);
+
+											return (
+												<div className="space-y-2">
+													{Array.from({ length: maxStep }, (_, i) => i + 1).map(
+														(stepNum) => (
+															<div
+																key={stepNum}
+																className="flex items-center justify-between p-2 bg-muted/30 rounded-md"
+															>
+																<div className="flex items-center gap-2">
+																	<div className="w-5 h-5 bg-primary/20 text-primary rounded-full flex items-center justify-center text-xs font-medium">
+																		{stepNum}
+																	</div>
+																	<span className="text-xs font-medium">
+																		Step {stepNum}
+																	</span>
+																</div>
+																<span className="text-xs text-muted-foreground">
+																	{stepCounts[stepNum] || 0} fields
+																</span>
+															</div>
+														)
+													)}
+
+													{(() => {
+														const trackingPixels =
+															form.watch("settings.trackingPixels") || {};
+														const confirmationPixel =
+															form.watch(
+																"settings.confirmationTrackingPixel"
+															) || "";
+														const activeStepPixels = Object.keys(
+															trackingPixels
+														).filter((step) => trackingPixels[step].trim());
+														const hasConfirmationPixel =
+															confirmationPixel.trim().length > 0;
+														const totalActivePixels =
+															activeStepPixels.length +
+															(hasConfirmationPixel ? 1 : 0);
+
+														if (totalActivePixels > 0) {
+															return (
+																<div className="mt-2 p-2 bg-blue-50 dark:bg-blue-950/30 rounded-md">
+																	<div className="flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400">
+																		<LuCode2 className="w-3 h-3" />
+																		<span>
+																			Tracking: {activeStepPixels.length} step
+																			{activeStepPixels.length === 1 ? "" : "s"}
+																			{hasConfirmationPixel && (
+																				<> + confirmation</>
+																			)}
+																		</span>
+																	</div>
+																</div>
+															);
+														}
+														return null;
+													})()}
+												</div>
+											);
+										})()}
+									</div>
+								)}
 
 								<div className="p-4 space-y-3">
 									<h4 className="font-medium text-sm text-muted-foreground mb-2">
@@ -1093,7 +1202,6 @@ export default function FormBuilder({
 							</div>
 						</Card>
 
-						{/* Center - Form Preview */}
 						<Card
 							className="col-span-6 overflow-hidden bg-background/60 backdrop-blur supports-[backdrop-filter]:bg-background/60 overflow-y-auto"
 							style={
@@ -1376,6 +1484,31 @@ export default function FormBuilder({
 													</FormControl>
 													<FormDescription className="text-xs">
 														Redirect users after form submission (optional)
+													</FormDescription>
+													<FormMessage />
+												</FormItem>
+											)}
+										/>
+
+										<FormField
+											control={form.control}
+											name="settings.confirmationTrackingPixel"
+											render={({ field }) => (
+												<FormItem>
+													<FormLabel className="text-sm font-medium flex items-center gap-2">
+														<LuCode2 className="w-4 h-4" />
+														Confirmation Tracking Pixel
+													</FormLabel>
+													<FormControl>
+														<Textarea
+															placeholder="Paste your tracking pixel code here..."
+															className="text-sm min-h-[120px] bg-background font-mono"
+															{...field}
+														/>
+													</FormControl>
+													<FormDescription className="text-xs">
+														This code executes when the form is successfully
+														submitted. No redirect required.
 													</FormDescription>
 													<FormMessage />
 												</FormItem>
