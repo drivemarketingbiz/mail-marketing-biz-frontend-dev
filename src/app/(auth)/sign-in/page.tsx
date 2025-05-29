@@ -222,8 +222,8 @@ export default function SignIn() {
 					>
 						<Image
 							src="/images/logo.png"
-							width={50}
-							height={50}
+							width={80}
+							height={80}
 							alt="Logo"
 							className="drop-shadow-sm"
 						/>

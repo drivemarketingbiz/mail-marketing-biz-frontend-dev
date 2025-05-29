@@ -140,8 +140,6 @@ export default function SignUp() {
 		},
 	});
 
-	const { toast } = useToast();
-
 	const showErrorToast = useErrorToast();
 
 	const { mutate: signupWithGoogle, isPending: signingupWithGoogle } =
@@ -221,8 +219,8 @@ export default function SignUp() {
 					>
 						<Image
 							src="/images/logo.png"
-							width={50}
-							height={50}
+							width={80}
+							height={80}
 							alt="Logo"
 							className="drop-shadow-sm"
 						/>

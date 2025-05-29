@@ -61,7 +61,7 @@ export default function ForgotPassword() {
 			<div className="lg:w-1/3 p-8 lg:p-16 flex flex-col justify-center items-center">
 				<div className="w-full max-w-md">
 					<Link href="/" className="block mb-4">
-						<Image src="/images/logo.png" width={40} height={40} alt="Logo" />
+						<Image src="/images/logo.png" width={80} height={80} alt="Logo" />
 					</Link>
 					<h1 className="text-4xl font-bold mb-4 text-primary">
 						Forgot Password
