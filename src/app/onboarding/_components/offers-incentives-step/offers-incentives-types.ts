@@ -26,7 +26,6 @@ export interface Question {
 // Free Value Offer Types
 export const freeValueOfferTypes = [
    "Discount/Percentage Off",
-   "Free Consultation/Audit",
    "Free Trial/Sample",
    "Free Digital Resource",
    "Free Training/Webinar",
@@ -36,90 +35,6 @@ export const freeValueOfferTypes = [
    "Free Assessment",
    "Free Setup/Installation",
 ];
-
-// Specific offers based on type
-export const specificFreeValueOffers = {
-   "Discount/Percentage Off": [
-      "10% off first purchase",
-      "15% off first month",
-      "20% off for new customers",
-      "25% off annual plans",
-      "30% off first order",
-      "50% off starter package",
-   ],
-   "Free Consultation/Audit": [
-      "30-minute strategy session",
-      "Free business audit",
-      "Free website review",
-      "Free marketing consultation",
-      "Free financial review",
-      "Free health assessment",
-   ],
-   "Free Trial/Sample": [
-      "7-day free trial",
-      "14-day free trial",
-      "30-day free trial",
-      "Free product sample",
-      "Free demo session",
-      "Free test drive",
-   ],
-   "Free Digital Resource": [
-      "Free ebook",
-      "Free course module",
-      "Free blueprint",
-      "Free checklist",
-      "Free guide",
-      "Free video series",
-   ],
-   "Free Training/Webinar": [
-      "Live masterclass",
-      "Free workshop",
-      "Training series",
-      "Educational webinar",
-      "Skills bootcamp",
-      "Expert panel discussion",
-   ],
-   "Free Template/Tool": [
-      "Ready-to-use templates",
-      "Free planning tools",
-      "Custom calculators",
-      "Spreadsheet templates",
-      "Design templates",
-      "Automation templates",
-   ],
-   "Buy One Get One": [
-      "BOGO 50% off second item",
-      "Buy one service, get consultation free",
-      "Buy one month, get one week free",
-      "Buy one product, get shipping free",
-      "Buy package, get bonus session",
-      "Purchase plan, get upgrade free",
-   ],
-   "Free Bonus Content": [
-      "Bonus video content",
-      "Additional resources",
-      "Exclusive member content",
-      "Behind-the-scenes access",
-      "Bonus interviews",
-      "Extended materials",
-   ],
-   "Free Assessment": [
-      "Personality assessment",
-      "Skills evaluation",
-      "Readiness assessment",
-      "Goal analysis",
-      "Current state review",
-      "Opportunity assessment",
-   ],
-   "Free Setup/Installation": [
-      "Free onboarding",
-      "Free initial setup",
-      "Free installation service",
-      "Free account creation",
-      "Free system configuration",
-      "Free initial training",
-   ],
-};
 
 // Incentive Types
 export const incentiveTypes = [

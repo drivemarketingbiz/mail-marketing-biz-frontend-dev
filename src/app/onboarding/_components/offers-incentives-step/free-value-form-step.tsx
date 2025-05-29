@@ -6,12 +6,9 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import {
-	FreeValueOffer,
-	freeValueOfferTypes,
-	specificFreeValueOffers,
-} from "./offers-incentives-types";
+import { FreeValueOffer, freeValueOfferTypes } from "./offers-incentives-types";
 
 interface FreeValueFormStepProps {
 	formData: FreeValueOffer;
@@ -48,25 +45,14 @@ const FreeValueFormStep: React.FC<FreeValueFormStepProps> = ({
 			{formData.offerType && (
 				<div className="space-y-2">
 					<label className="text-sm font-medium text-foreground">
-						Specific Offer Details
+						Offer Details
 					</label>
-					<Select
+					<Input
 						value={formData.offerDetails}
-						onValueChange={(value) => onFreeValueChange("offerDetails", value)}
-					>
-						<SelectTrigger className="w-full h-12">
-							<SelectValue placeholder="Choose your specific free value offer" />
-						</SelectTrigger>
-						<SelectContent>
-							{specificFreeValueOffers[
-								formData.offerType as keyof typeof specificFreeValueOffers
-							]?.map((offer) => (
-								<SelectItem key={offer} value={offer}>
-									{offer}
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
+						onChange={(e) => onFreeValueChange("offerDetails", e.target.value)}
+						placeholder="Enter your specific offer details (e.g., '20% off first purchase', 'Free 7-day trial')"
+						className="w-full h-12 text-base"
+					/>
 				</div>
 			)}
 
