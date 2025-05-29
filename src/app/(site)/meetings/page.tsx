@@ -38,9 +38,8 @@ interface MeetingStats {
 }
 
 export default function MeetingsPage() {
-	const [currentView, setCurrentView] = useState<ViewType>("list");
+	const [currentView, setCurrentView] = useState<ViewType>("calendar");
 
-	// Fetch all form submissions
 	const { data: submissions, isFetching: isFetchingSubmissions } = useApiQuery<
 		Response<Submission[]>
 	>(["all-form-submissions"], "/forms/submissions/all");

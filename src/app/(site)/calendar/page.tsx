@@ -4,7 +4,6 @@ import { Settings, Calendar, ArrowRight } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { PermissionGuard } from "@/components/permissionGuard";
 import { TeamPermission } from "@/interfaces/team";
-import BlackoutDatesSettings from "@/app/(site)/settings/_components/blackoutDatesSettings";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import Link from "next/link";
@@ -48,7 +47,25 @@ function CalendarContent() {
 					</div>
 				</div>
 
-				<BlackoutDatesSettings />
+				<Alert className="bg-amber-50/50 border-amber-200">
+					<Calendar className="h-4 w-4 text-amber-600" />
+					<AlertDescription className="flex items-center justify-between">
+						<span className="text-amber-800">
+							Availability settings have been moved to the meetings calendar
+							view for better integration
+						</span>
+						<Link href="/meetings">
+							<Button
+								variant="outline"
+								size="sm"
+								className="gap-2 text-amber-600 border-amber-200 hover:bg-amber-50"
+							>
+								Go to Meetings
+								<ArrowRight className="h-4 w-4" />
+							</Button>
+						</Link>
+					</AlertDescription>
+				</Alert>
 			</div>
 		</div>
 	);
