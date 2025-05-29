@@ -26,14 +26,14 @@ export default function OnboardingLayout({
 	return (
 		<main className="w-full h-screen flex flex-col items-start justify-start overflow-hidden">
 			<div className="w-full px-10 py-3 flex items-center justify-between gap-4 bg-white border-b">
-				<div className="flex items-start">
+				<div className="flex items-center gap-2">
 					<Image
 						src={siteConfig.logo}
 						alt={siteConfig.name}
 						width={32}
 						height={32}
 					/>
-					<h1 className="text-2xl font-bold">rive.</h1>
+					<h1 className="text-2xl font-bold">{siteConfig.name}</h1>
 				</div>
 
 				<div className="flex items-center justify-end gap-2">
