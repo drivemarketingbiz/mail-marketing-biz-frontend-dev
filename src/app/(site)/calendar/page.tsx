@@ -1,41 +1,44 @@
 "use client";
 
-import { Settings, Link } from "lucide-react";
+import { Settings, Calendar, ArrowRight } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { PermissionGuard } from "@/components/permissionGuard";
 import { TeamPermission } from "@/interfaces/team";
-import GoogleCalendarSettings from "@/app/(site)/settings/_components/googleCalendarSettings";
-import OutlookCalendarSettings from "@/app/(site)/settings/_components/outlookCalendarSettings";
 import BlackoutDatesSettings from "@/app/(site)/settings/_components/blackoutDatesSettings";
+import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import Link from "next/link";
 
 function CalendarContent() {
 	return (
 		<div className="space-y-6">
-			<div className="space-y-6">
-				<div className="flex items-center gap-3">
-					<div className="bg-blue-500/10 p-2 rounded-lg">
-						<Link className="h-5 w-5 text-blue-600" />
-					</div>
-					<div>
-						<h2 className="text-lg font-semibold">Calendar Connections</h2>
-						<p className="text-sm text-muted-foreground">
-							Connect your external calendars to sync availability
-						</p>
-					</div>
-				</div>
-
-				<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-					<GoogleCalendarSettings />
-					<OutlookCalendarSettings />
-				</div>
-			</div>
+			<Alert className="bg-blue-50/50 border-blue-200">
+				<Calendar className="h-4 w-4 text-blue-600" />
+				<AlertDescription className="flex items-center justify-between">
+					<span className="text-blue-800">
+						Connect your external calendars (Google, Outlook) to sync
+						availability
+					</span>
+					<Link href="/settings?tab=integrations">
+						<Button
+							variant="outline"
+							size="sm"
+							className="gap-2 text-blue-600 border-blue-200 hover:bg-blue-50"
+						>
+							Go to Settings
+							<ArrowRight className="h-4 w-4" />
+						</Button>
+					</Link>
+				</AlertDescription>
+			</Alert>
 
 			<Separator />
 
+			{/* Availability Settings */}
 			<div className="space-y-6 max-w-3xl">
 				<div className="flex items-center gap-3">
-					<div className="bg-destructive/10 p-2 rounded-lg">
-						<Settings className="h-5 w-5 text-destructive" />
+					<div className="bg-primary/10 p-2 rounded-lg">
+						<Settings className="h-5 w-5 text-primary" />
 					</div>
 					<div>
 						<h2 className="text-lg font-semibold">Availability Settings</h2>
