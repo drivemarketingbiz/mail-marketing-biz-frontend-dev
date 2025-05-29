@@ -343,37 +343,6 @@ export function StepsConfigDialog({
 								)}
 							</DragDropContext>
 						</div>
-
-						{/* Confirmation Tracking Pixel Section */}
-						<div className="mt-6 p-4 border rounded-lg bg-green-50 dark:bg-green-950/20">
-							<div className="flex items-center gap-2 mb-3">
-								<div className="w-6 h-6 bg-green-100 dark:bg-green-900/40 rounded-full flex items-center justify-center">
-									<svg
-										className="w-3 h-3 text-green-600 dark:text-green-400"
-										fill="currentColor"
-										viewBox="0 0 20 20"
-									>
-										<path
-											fillRule="evenodd"
-											d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-											clipRule="evenodd"
-										/>
-									</svg>
-								</div>
-								<h3 className="font-medium text-sm text-green-900 dark:text-green-100">
-									Confirmation Tracking Pixel
-								</h3>
-							</div>
-							<p className="text-xs text-green-700 dark:text-green-300 mb-3">
-								This tracking code executes when the form is successfully
-								submitted. Configure this in the main form settings.
-							</p>
-							<div className="bg-green-100 dark:bg-green-900/40 p-2 rounded text-xs text-green-700 dark:text-green-300">
-								💡 Tip: Use confirmation tracking pixels for conversion
-								tracking, analytics events, or marketing pixels that should fire
-								on successful form submissions.
-							</div>
-						</div>
 					</ScrollArea>
 
 					<div className="flex justify-end gap-2">

@@ -1058,6 +1058,7 @@ export default function FormBuilder({
 												size="sm"
 												onClick={() => setStepsDialogOpen(true)}
 												className="h-7 px-2 text-xs"
+												type="button"
 											>
 												Configure
 											</Button>
