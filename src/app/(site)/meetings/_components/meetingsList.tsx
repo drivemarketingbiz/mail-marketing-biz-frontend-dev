@@ -145,57 +145,17 @@ export function MeetingsList({ meetings, isLoading }: MeetingsListProps) {
 		}
 	};
 
-	return (
-		<Card className="w-full">
-			<div className="p-6">
-				<div className="flex items-center justify-between mb-6">
-					<div className="relative w-[300px]">
-						<Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-						<Input
-							placeholder="Search meetings..."
-							className="pl-9"
-							value={searchQuery}
-							onChange={(e) => setSearchQuery(e.target.value)}
-							disabled={isLoading}
-						/>
+	if (isLoading) {
+		return (
+			<Card className="w-full">
+				<div className="p-6">
+					<div className="flex items-center justify-between mb-6">
+						<Skeleton className="h-10 w-[300px]" />
+						<div className="flex items-center gap-3">
+							<Skeleton className="h-10 w-20" />
+							<Skeleton className="h-10 w-28" />
+						</div>
 					</div>
-					<div className="flex items-center gap-3">
-						<DropdownMenu>
-							<DropdownMenuTrigger asChild>
-								<Button
-									variant="outline"
-									className="gap-2"
-									disabled={isLoading}
-								>
-									<Filter className="h-4 w-4" />
-									Sort
-								</Button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent align="end">
-								<DropdownMenuItem onClick={() => setSortBy("upcoming")}>
-									Upcoming First
-								</DropdownMenuItem>
-								<DropdownMenuItem onClick={() => setSortBy("recent")}>
-									Recent First
-								</DropdownMenuItem>
-								<DropdownMenuItem onClick={() => setSortBy("contact")}>
-									By Contact Name
-								</DropdownMenuItem>
-							</DropdownMenuContent>
-						</DropdownMenu>
-						<Button
-							variant="outline"
-							className="gap-2"
-							onClick={handleExportCSV}
-							disabled={isLoading || meetings.length === 0}
-						>
-							<Download className="h-4 w-4" />
-							Export CSV
-						</Button>
-					</div>
-				</div>
-
-				{isLoading ? (
 					<div className="rounded-md border">
 						<Table>
 							<TableHeader>
@@ -248,13 +208,66 @@ export function MeetingsList({ meetings, isLoading }: MeetingsListProps) {
 							</TableBody>
 						</Table>
 					</div>
-				) : filteredMeetings.length === 0 ? (
+				</div>
+			</Card>
+		);
+	}
+
+	return (
+		<Card className="w-full">
+			<div className="p-6">
+				<div className="flex items-center justify-between mb-6">
+					<div className="relative w-[300px]">
+						<Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+						<Input
+							placeholder="Search meetings..."
+							className="pl-9"
+							value={searchQuery}
+							onChange={(e) => setSearchQuery(e.target.value)}
+						/>
+					</div>
+					<div className="flex items-center gap-3">
+						<DropdownMenu>
+							<DropdownMenuTrigger asChild>
+								<Button variant="outline" className="gap-2">
+									<Filter className="h-4 w-4" />
+									Sort
+								</Button>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align="end">
+								<DropdownMenuItem onClick={() => setSortBy("upcoming")}>
+									Upcoming First
+								</DropdownMenuItem>
+								<DropdownMenuItem onClick={() => setSortBy("recent")}>
+									Recent First
+								</DropdownMenuItem>
+								<DropdownMenuItem onClick={() => setSortBy("contact")}>
+									By Contact Name
+								</DropdownMenuItem>
+							</DropdownMenuContent>
+						</DropdownMenu>
+						<Button
+							variant="outline"
+							className="gap-2"
+							onClick={handleExportCSV}
+							disabled={meetings.length === 0}
+						>
+							<Download className="h-4 w-4" />
+							Export CSV
+						</Button>
+					</div>
+				</div>
+
+				{filteredMeetings.length === 0 ? (
 					<div className="text-center py-8">
 						<CalendarIcon className="mx-auto h-12 w-12 text-muted-foreground opacity-50 mb-3" />
-						<h3 className="text-lg font-medium">No meetings found</h3>
+						<h3 className="text-lg font-medium">
+							{searchQuery ? "No meetings found" : "No meetings scheduled"}
+						</h3>
 						<p className="text-sm text-muted-foreground mt-1">
-							When meetings are scheduled through your forms, they will appear
-							here.
+							{searchQuery
+								? "Try adjusting your search criteria"
+								: "When meetings are scheduled through your forms, they will appear here."}
 						</p>
 					</div>
 				) : (

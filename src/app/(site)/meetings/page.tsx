@@ -7,7 +7,13 @@ import { Response } from "@/interfaces/response";
 import { Submission } from "../conversations/types";
 import { CalendarDays, Clock, Users } from "lucide-react";
 import { MeetingsList } from "./_components/meetingsList";
-import { useMemo } from "react";
+import { MeetingCalendarView } from "./_components/meetingCalendarView";
+import { MeetingGridView } from "./_components/meetingGridView";
+import {
+	MeetingViewSwitcher,
+	ViewType,
+} from "./_components/meetingViewSwitcher";
+import { useMemo, useState } from "react";
 
 interface Meeting {
 	id: string;
@@ -32,6 +38,8 @@ interface MeetingStats {
 }
 
 export default function MeetingsPage() {
+	const [currentView, setCurrentView] = useState<ViewType>("list");
+
 	// Fetch all form submissions
 	const { data: submissions, isFetching: isFetchingSubmissions } = useApiQuery<
 		Response<Submission[]>
@@ -88,7 +96,6 @@ export default function MeetingsPage() {
 			);
 	}, [submissions]);
 
-	// Calculate meeting statistics
 	const meetingStats: MeetingStats = useMemo(() => {
 		if (!meetings.length) {
 			return {
@@ -131,12 +138,43 @@ export default function MeetingsPage() {
 		},
 	];
 
+	const renderMeetingView = () => {
+		switch (currentView) {
+			case "calendar":
+				return (
+					<MeetingCalendarView
+						meetings={meetings as Meeting[]}
+						isLoading={isFetchingSubmissions}
+					/>
+				);
+			case "grid":
+				return (
+					<MeetingGridView
+						meetings={meetings as Meeting[]}
+						isLoading={isFetchingSubmissions}
+					/>
+				);
+			case "list":
+			default:
+				return (
+					<MeetingsList
+						meetings={meetings as Meeting[]}
+						isLoading={isFetchingSubmissions}
+					/>
+				);
+		}
+	};
+
 	return (
 		<div className="w-full h-full flex flex-col items-start gap-4 sm:gap-6 rounded-lg">
 			<div className="w-full flex items-center justify-between">
 				<PageHeader
 					title="Meetings"
 					description="View and manage your scheduled calls"
+				/>
+				<MeetingViewSwitcher
+					currentView={currentView}
+					onViewChange={setCurrentView}
 				/>
 			</div>
 
@@ -146,10 +184,7 @@ export default function MeetingsPage() {
 				))}
 			</div>
 
-			<MeetingsList
-				meetings={meetings as Meeting[]}
-				isLoading={isFetchingSubmissions}
-			/>
+			{renderMeetingView()}
 		</div>
 	);
 }
