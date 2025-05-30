@@ -170,7 +170,7 @@ const SMSEmailFormStep: React.FC<SMSEmailFormStepProps> = ({
 						<SelectContent>
 							{emailProviders.map((provider) => (
 								<SelectItem key={provider.id} value={provider.id}>
-									<div className="flex flex-col">
+									<div className="flex flex-col text-left">
 										<span className="font-medium">{provider.name}</span>
 										<span className="text-xs text-muted-foreground">
 											{provider.description}
