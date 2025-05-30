@@ -5,6 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ChevronRight, ArrowLeft } from "lucide-react";
+import { useErrorToast } from "@/hooks/useErrorToast";
+import { useApiMutation } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
 
 import ProgressIndicator from "../progress-indicator";
 import ServiceFormStep from "./service-form-step";
@@ -31,6 +34,8 @@ interface BusinessFoundationStepProps {
 const BusinessFoundationStep: React.FC<BusinessFoundationStepProps> = ({
 	onStepChange,
 }) => {
+	const showErrorToast = useErrorToast();
+
 	const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 	const [formData, setFormData] = useState<FormData>({
 		service: {
@@ -60,6 +65,28 @@ const BusinessFoundationStep: React.FC<BusinessFoundationStepProps> = ({
 			additionalDetails: "",
 		},
 	});
+
+	const { mutate: saveBusinessFoundation, isPending: isSaving } =
+		useApiMutation<
+			Response<any>,
+			{
+				service: ServiceOffering;
+				targetAudience: TargetAudience;
+				problemSolved: ProblemsSolved;
+				transformation: TransformationExperience;
+				resultsTimeline: ResultsTimeline;
+			},
+			{}
+		>(() => "/onboarding/business-foundation", "PUT", {
+			onSuccess: () => {
+				if (onStepChange) {
+					onStepChange(OnboardingSteps.CUSTOMER_PSYCHOLOGY);
+				}
+			},
+			onError: (error) => {
+				showErrorToast(error);
+			},
+		});
 
 	const currentQuestion = questions[currentQuestionIndex];
 
@@ -257,13 +284,16 @@ const BusinessFoundationStep: React.FC<BusinessFoundationStepProps> = ({
 	};
 
 	const handleContinue = () => {
-		console.log(
-			"Continuing to 'Getting Inside Your Customer's Head' step",
-			formData
-		);
-		if (onStepChange) {
-			onStepChange(OnboardingSteps.CUSTOMER_PSYCHOLOGY);
-		}
+		saveBusinessFoundation({
+			params: {},
+			body: {
+				service: formData.service,
+				targetAudience: formData.targetAudience,
+				problemSolved: formData.problemSolved,
+				transformation: formData.transformation,
+				resultsTimeline: formData.resultsTimeline,
+			},
+		});
 	};
 
 	const canProceed =
@@ -380,11 +410,14 @@ const BusinessFoundationStep: React.FC<BusinessFoundationStepProps> = ({
 
 						<Button
 							onClick={handleNext}
-							disabled={!canProceed}
+							disabled={!canProceed || isSaving}
 							className="text-sm px-6"
+							loading={isSaving}
 						>
-							{currentQuestionIndex === questions.length - 1
-								? "Continue to Customer Psychology"
+							{isSaving
+								? "Saving..."
+								: currentQuestionIndex === questions.length - 1
+								? "Save & Continue to Customer Psychology"
 								: "Continue"}
 							<ChevronRight className="w-4 h-4" />
 						</Button>
