@@ -221,9 +221,6 @@ const BrandingStep: React.FC<BrandingStepProps> = ({ onStepChange }) => {
 	const isLoading = isUploadingLogo || isSaving;
 
 	const getNextButtonText = () => {
-		if (isUploadingLogo) {
-			return "Uploading logo...";
-		}
 		if (isSaving) {
 			return "Saving...";
 		}
