@@ -132,7 +132,7 @@ const OnboardingStepsComponent: React.FC<OnboardingStepsProps> = ({
 
 	return (
 		<div className="w-full h-full flex">
-			<div className="w-full lg:w-[75%] flex items-start h-full justify-center bg-background px-10 py-20">
+			<div className="w-full lg:w-[75%] flex items-start h-full overflow-y-auto justify-center bg-background px-10 py-20">
 				{getCurrentStepContent()}
 			</div>
 

@@ -28,7 +28,6 @@ const ColorsFormStep: React.FC<ColorsFormStepProps> = ({
 
 	return (
 		<div className="space-y-6 w-full max-w-2xl mx-auto">
-			{/* Color Palettes */}
 			<div className="space-y-4">
 				<div className="flex items-center gap-2">
 					<Palette className="w-4 h-4 text-primary" />
@@ -36,7 +35,7 @@ const ColorsFormStep: React.FC<ColorsFormStepProps> = ({
 						Choose a color palette
 					</label>
 				</div>
-				<div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-64 overflow-y-auto pr-2">
+				<div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[300px] overflow-y-auto pr-2">
 					{colorPalettes.map((palette) => (
 						<div
 							key={palette.id}
@@ -77,7 +76,6 @@ const ColorsFormStep: React.FC<ColorsFormStepProps> = ({
 				</div>
 			</div>
 
-			{/* Custom Colors */}
 			<div className="space-y-4">
 				<div className="flex items-center justify-center">
 					<div className="flex items-center gap-2 text-muted-foreground">
@@ -87,7 +85,7 @@ const ColorsFormStep: React.FC<ColorsFormStepProps> = ({
 					</div>
 				</div>
 
-				<div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+				<div className="grid grid-cols-1 sm:grid-cols-3 gap-4 relative">
 					<div className="space-y-2">
 						<label className="text-sm font-medium text-foreground">
 							Primary Color
@@ -163,7 +161,6 @@ const ColorsFormStep: React.FC<ColorsFormStepProps> = ({
 				</div>
 			</div>
 
-			{/* Color Preview */}
 			{(formData.primaryColor ||
 				formData.secondaryColor ||
 				formData.accentColor) && (

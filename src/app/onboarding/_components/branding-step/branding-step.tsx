@@ -164,13 +164,13 @@ const BrandingStep: React.FC<BrandingStepProps> = ({ onStepChange }) => {
 	};
 
 	return (
-		<div className="max-w-4xl w-[600px] mx-auto">
+		<div className="max-w-4xl mx-auto w-full">
 			<ProgressIndicator
 				currentStep={currentQuestionIndex}
 				totalSteps={questions.length}
 			/>
 
-			<div className="space-y-8">
+			<div className="space-y-8 w-full">
 				<div className="text-center space-y-3">
 					<h2 className="text-3xl font-semibold text-foreground leading-tight">
 						{currentQuestion.question}
