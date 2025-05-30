@@ -30,6 +30,29 @@ const HesitationFormStep: React.FC<HesitationFormStepProps> = ({
 	onAddHesitation,
 	onRemoveHesitation,
 }) => {
+	const handleAddHesitation = (hesitation: string) => {
+		onAddHesitation(hesitation);
+		
+		// Auto-select as main hesitation if it's the first one
+		if (formData.selectedHesitations.length === 0) {
+			onHesitationChange("mainHesitation", hesitation);
+		}
+	};
+
+	const handleRemoveHesitation = (hesitation: string) => {
+		onRemoveHesitation(hesitation);
+		
+		// If removing the main hesitation, auto-select the first remaining one
+		if (formData.mainHesitation === hesitation) {
+			const remainingHesitations = formData.selectedHesitations.filter(h => h !== hesitation);
+			if (remainingHesitations.length > 0) {
+				onHesitationChange("mainHesitation", remainingHesitations[0]);
+			} else {
+				onHesitationChange("mainHesitation", "");
+			}
+		}
+	};
+
 	return (
 		<div className="space-y-6 w-full max-w-2xl mx-auto">
 			<div className="space-y-3">
@@ -44,7 +67,7 @@ const HesitationFormStep: React.FC<HesitationFormStepProps> = ({
 								key={hesitation}
 								variant="secondary"
 								className="text-xs px-3 py-1 cursor-pointer hover:bg-destructive hover:text-destructive-foreground transition-colors"
-								onClick={() => onRemoveHesitation(hesitation)}
+								onClick={() => handleRemoveHesitation(hesitation)}
 							>
 								{hesitation}
 								<X className="w-3 h-3 ml-1" />
@@ -64,7 +87,7 @@ const HesitationFormStep: React.FC<HesitationFormStepProps> = ({
 								<button
 									key={hesitation}
 									type="button"
-									onClick={() => onAddHesitation(hesitation)}
+									onClick={() => handleAddHesitation(hesitation)}
 									className="text-sm p-3 text-left border rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
 								>
 									{hesitation}

@@ -24,6 +24,29 @@ const FirstStepFormStep: React.FC<FirstStepFormStepProps> = ({
 	onAddStep,
 	onRemoveStep,
 }) => {
+	const handleAddStep = (step: string) => {
+		onAddStep(step);
+
+		// Auto-select as main step if it's the first one
+		if (formData.selectedSteps.length === 0) {
+			onFirstStepChange("mainStep", step);
+		}
+	};
+
+	const handleRemoveStep = (step: string) => {
+		onRemoveStep(step);
+
+		// If removing the main step, auto-select the first remaining one
+		if (formData.mainStep === step) {
+			const remainingSteps = formData.selectedSteps.filter((s) => s !== step);
+			if (remainingSteps.length > 0) {
+				onFirstStepChange("mainStep", remainingSteps[0]);
+			} else {
+				onFirstStepChange("mainStep", "");
+			}
+		}
+	};
+
 	return (
 		<div className="space-y-6 w-full max-w-2xl mx-auto">
 			<div className="space-y-3">
@@ -38,7 +61,7 @@ const FirstStepFormStep: React.FC<FirstStepFormStepProps> = ({
 								key={step}
 								variant="secondary"
 								className="text-xs px-3 py-1 cursor-pointer hover:bg-destructive hover:text-destructive-foreground transition-colors"
-								onClick={() => onRemoveStep(step)}
+								onClick={() => handleRemoveStep(step)}
 							>
 								{step}
 								<X className="w-3 h-3 ml-1" />
@@ -55,7 +78,7 @@ const FirstStepFormStep: React.FC<FirstStepFormStepProps> = ({
 								<button
 									key={step}
 									type="button"
-									onClick={() => onAddStep(step)}
+									onClick={() => handleAddStep(step)}
 									className="text-sm p-3 text-left border rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
 								>
 									{step}

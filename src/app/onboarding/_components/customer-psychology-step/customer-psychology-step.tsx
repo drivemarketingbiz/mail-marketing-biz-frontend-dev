@@ -3,6 +3,9 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronRight, ArrowLeft } from "lucide-react";
+import { useErrorToast } from "@/hooks/useErrorToast";
+import { useApiMutation } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
 
 import ProgressIndicator from "../progress-indicator";
 import HesitationFormStep from "./hesitation-form-step";
@@ -29,6 +32,8 @@ interface CustomerPsychologyStepProps {
 const CustomerPsychologyStep: React.FC<CustomerPsychologyStepProps> = ({
 	onStepChange,
 }) => {
+	const showErrorToast = useErrorToast();
+
 	const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 	const [formData, setFormData] = useState<CustomerPsychologyFormData>({
 		customerHesitation: {
@@ -58,6 +63,29 @@ const CustomerPsychologyStep: React.FC<CustomerPsychologyStepProps> = ({
 			additionalDetails: "",
 		},
 	});
+
+	// API mutation for saving customer psychology data
+	const { mutate: saveCustomerPsychology, isPending: isSaving } =
+		useApiMutation<
+			Response<any>,
+			{
+				customerHesitation: CustomerHesitation;
+				firstStep: FirstStep;
+				proofGuarantees: ProofGuarantees;
+				customerAction: CustomerAction;
+				freeValue: FreeValueOffer;
+			},
+			{}
+		>(() => "/onboarding/customer-psychology", "PUT", {
+			onSuccess: () => {
+				if (onStepChange) {
+					onStepChange(OnboardingSteps.WEBSITE_BENEFITS);
+				}
+			},
+			onError: (error) => {
+				showErrorToast(error);
+			},
+		});
 
 	const currentQuestion = customerPsychologyQuestions[currentQuestionIndex];
 
@@ -235,10 +263,16 @@ const CustomerPsychologyStep: React.FC<CustomerPsychologyStepProps> = ({
 	};
 
 	const handleContinue = () => {
-		console.log("Continuing to next step from Customer Psychology", formData);
-		if (onStepChange) {
-			onStepChange(OnboardingSteps.WEBSITE_BENEFITS);
-		}
+		saveCustomerPsychology({
+			params: {},
+			body: {
+				customerHesitation: formData.customerHesitation,
+				firstStep: formData.firstStep,
+				proofGuarantees: formData.proofGuarantees,
+				customerAction: formData.customerAction,
+				freeValue: formData.freeValue,
+			},
+		});
 	};
 
 	const canProceed = Boolean(currentValue);
@@ -328,11 +362,15 @@ const CustomerPsychologyStep: React.FC<CustomerPsychologyStepProps> = ({
 
 						<Button
 							onClick={handleNext}
-							disabled={!canProceed}
+							disabled={!canProceed || isSaving}
 							className="text-sm px-6"
+							loading={isSaving}
 						>
-							{currentQuestionIndex === customerPsychologyQuestions.length - 1
-								? "Continue to Website Benefits"
+							{isSaving
+								? "Saving..."
+								: currentQuestionIndex ===
+								  customerPsychologyQuestions.length - 1
+								? "Save & Continue to Website Benefits"
 								: "Continue"}
 							<ChevronRight className="w-4 h-4" />
 						</Button>
