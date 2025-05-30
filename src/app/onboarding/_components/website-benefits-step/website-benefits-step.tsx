@@ -3,6 +3,9 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronRight, ArrowLeft } from "lucide-react";
+import { useErrorToast } from "@/hooks/useErrorToast";
+import { useApiMutation } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
 
 import ProgressIndicator from "../progress-indicator";
 import WebsiteFormStep from "./website-form-step";
@@ -23,6 +26,8 @@ interface WebsiteBenefitsStepProps {
 const WebsiteBenefitsStep: React.FC<WebsiteBenefitsStepProps> = ({
 	onStepChange,
 }) => {
+	const showErrorToast = useErrorToast();
+
 	const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 	const [formData, setFormData] = useState<WebsiteBenefitsFormData>({
 		website: {
@@ -35,14 +40,56 @@ const WebsiteBenefitsStep: React.FC<WebsiteBenefitsStepProps> = ({
 		},
 	});
 
+	// URL validation function
+	const isValidUrl = (url: string): boolean => {
+		if (!url.trim()) return false;
+
+		try {
+			// Add protocol if missing
+			const urlToTest = url.startsWith("http") ? url : `https://${url}`;
+			const urlObj = new URL(urlToTest);
+
+			// Basic validation: must have a valid domain
+			return urlObj.hostname.includes(".") && urlObj.hostname.length > 3;
+		} catch {
+			return false;
+		}
+	};
+
+	const { mutate: saveWebsiteBenefits, isPending: isSaving } = useApiMutation<
+		Response<any>,
+		{
+			website: WebsiteInfo;
+			benefits: ServiceBenefits;
+		},
+		{}
+	>(() => "/onboarding/website-benefits", "PUT", {
+		onSuccess: () => {
+			if (onStepChange) {
+				onStepChange(OnboardingSteps.BRANDING);
+			}
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
+
 	const currentQuestion = questions[currentQuestionIndex];
 
 	const getCurrentValue = () => {
 		if (currentQuestion.id === "website") {
-			return (
-				formData.website.websiteUrl.trim() ||
-				formData.website.hasWebsite === false
-			);
+			// If user says they don't have a website, that's valid
+			if (formData.website.hasWebsite === false) {
+				return true;
+			}
+
+			// If they have a website, validate the URL
+			const url = formData.website.websiteUrl.trim();
+			if (!url) {
+				return false; // URL is required if hasWebsite is true
+			}
+
+			return isValidUrl(url);
 		}
 		if (currentQuestion.id === "benefits") {
 			return formData.benefits.benefits.length >= 3;
@@ -112,17 +159,32 @@ const WebsiteBenefitsStep: React.FC<WebsiteBenefitsStepProps> = ({
 	};
 
 	const handleContinue = () => {
-		console.log("Continuing to 'Making Your Brand Memorable' step", formData);
-		if (onStepChange) {
-			onStepChange(OnboardingSteps.BRANDING);
+		// Normalize the website URL if provided
+		let normalizedWebsiteUrl = formData.website.websiteUrl.trim();
+		if (normalizedWebsiteUrl && !normalizedWebsiteUrl.startsWith("http")) {
+			normalizedWebsiteUrl = `https://${normalizedWebsiteUrl}`;
 		}
+
+		saveWebsiteBenefits({
+			params: {},
+			body: {
+				website: {
+					...formData.website,
+					websiteUrl: normalizedWebsiteUrl,
+				},
+				benefits: formData.benefits,
+			},
+		});
 	};
 
 	const canProceed = Boolean(currentValue);
 
 	const getNextButtonText = () => {
+		if (isSaving) {
+			return "Saving...";
+		}
 		if (currentQuestionIndex === questions.length - 1) {
-			return "Continue to Branding";
+			return "Save & Continue to Branding";
 		}
 		return "Continue";
 	};
@@ -185,8 +247,9 @@ const WebsiteBenefitsStep: React.FC<WebsiteBenefitsStepProps> = ({
 
 						<Button
 							onClick={handleNext}
-							disabled={!canProceed}
+							disabled={!canProceed || isSaving}
 							className="text-sm px-6"
+							loading={isSaving}
 						>
 							{getNextButtonText()}
 							<ChevronRight className="w-4 h-4" />

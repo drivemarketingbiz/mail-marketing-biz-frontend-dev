@@ -1,7 +1,7 @@
 import React from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Globe, AlertCircle } from "lucide-react";
+import { Globe, AlertCircle, AlertTriangle } from "lucide-react";
 import { WebsiteInfo } from "./website-benefits-types";
 
 interface WebsiteFormStepProps {
@@ -13,9 +13,44 @@ const WebsiteFormStep: React.FC<WebsiteFormStepProps> = ({
 	formData,
 	onWebsiteChange,
 }) => {
+	// URL validation function
+	const isValidUrl = (url: string): boolean => {
+		if (!url.trim()) return false;
+
+		try {
+			// Add protocol if missing
+			const urlToTest = url.startsWith("http") ? url : `https://${url}`;
+			const urlObj = new URL(urlToTest);
+
+			// Basic validation: must have a valid domain
+			return urlObj.hostname.includes(".") && urlObj.hostname.length > 3;
+		} catch {
+			return false;
+		}
+	};
+
+	const hasUrl = formData.websiteUrl.trim();
+	const isUrlValid = hasUrl ? isValidUrl(formData.websiteUrl) : true;
+
 	const handleNoWebsite = () => {
 		onWebsiteChange("hasWebsite", false);
 		onWebsiteChange("websiteUrl", "");
+	};
+
+	const handleUrlChange = (value: string) => {
+		// Clean up common formatting issues
+		let cleanedUrl = value.trim();
+
+		// Remove common prefixes that users might accidentally include
+		cleanedUrl = cleanedUrl.replace(/^(https?:\/\/)?(www\.)?/, "");
+
+		// Remove trailing slash
+		cleanedUrl = cleanedUrl.replace(/\/$/, "");
+
+		onWebsiteChange("websiteUrl", cleanedUrl);
+		if (cleanedUrl.trim()) {
+			onWebsiteChange("hasWebsite", true);
+		}
 	};
 
 	return (
@@ -57,15 +92,25 @@ const WebsiteFormStep: React.FC<WebsiteFormStepProps> = ({
 						<Input
 							value={formData.websiteUrl}
 							onChange={(e) => {
-								onWebsiteChange("websiteUrl", e.target.value);
-								if (e.target.value.trim()) {
-									onWebsiteChange("hasWebsite", true);
-								}
+								handleUrlChange(e.target.value);
 							}}
 							placeholder="https://yourwebsite.com"
-							className="w-full text-center text-base h-14 px-6 rounded-xl border-primary/20 focus:border-primary/40 focus:ring-2 focus:ring-primary/10 focus:outline-none transition-all duration-200"
+							className={`w-full text-center text-base h-14 px-6 rounded-xl focus:ring-2 focus:outline-none transition-all duration-200 ${
+								!isUrlValid
+									? "border-red-300 focus:border-red-400 focus:ring-red-100"
+									: "border-primary/20 focus:border-primary/40 focus:ring-primary/10"
+							}`}
 							autoFocus
 						/>
+						{hasUrl && !isUrlValid && (
+							<div className="flex items-center gap-2 text-red-600 text-sm mt-2">
+								<AlertTriangle className="w-4 h-4" />
+								<span>
+									Please enter a valid website URL (e.g., yoursite.com or
+									https://yoursite.com)
+								</span>
+							</div>
+						)}
 					</div>
 
 					<div className="flex items-center justify-center">
@@ -95,11 +140,26 @@ const WebsiteFormStep: React.FC<WebsiteFormStepProps> = ({
 						</div>
 						<Input
 							value={formData.websiteUrl}
-							onChange={(e) => onWebsiteChange("websiteUrl", e.target.value)}
+							onChange={(e) => {
+								handleUrlChange(e.target.value);
+							}}
 							placeholder="https://yourwebsite.com"
-							className="w-full text-center text-base h-14 px-6 rounded-xl border-primary/20 focus:border-primary/40 focus:ring-2 focus:ring-primary/10 focus:outline-none transition-all duration-200"
+							className={`w-full text-center text-base h-14 px-6 rounded-xl focus:ring-2 focus:outline-none transition-all duration-200 ${
+								!isUrlValid
+									? "border-red-300 focus:border-red-400 focus:ring-red-100"
+									: "border-primary/20 focus:border-primary/40 focus:ring-primary/10"
+							}`}
 							autoFocus
 						/>
+						{hasUrl && !isUrlValid && (
+							<div className="flex items-center gap-2 text-red-600 text-sm mt-2">
+								<AlertTriangle className="w-4 h-4" />
+								<span>
+									Please enter a valid website URL (e.g., yoursite.com or
+									https://yoursite.com)
+								</span>
+							</div>
+						)}
 					</div>
 
 					<Button
