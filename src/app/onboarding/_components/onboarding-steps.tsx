@@ -5,7 +5,6 @@ import { Check } from "lucide-react";
 import { OnboardingSteps } from "@/enums";
 import BusinessFoundationStep from "./business-foundation-step/business-foundation-step";
 import CustomerPsychologyStep from "./customer-psychology-step/customer-psychology-step";
-import OffersIncentivesStep from "./offers-incentives-step/offers-incentives-step";
 import WebsiteBenefitsStep from "./website-benefits-step/website-benefits-step";
 import BrandingStep from "./branding-step/branding-step";
 import ContentSocialProofStep from "./content-social-proof-step/content-social-proof-step";
@@ -35,11 +34,6 @@ const defaultSteps: Step[] = [
 		title: "Getting Inside Your Customer's Head",
 		description:
 			"Help us understand who you're serving and what makes them tick",
-	},
-	{
-		id: OnboardingSteps.OFFERS_INCENTIVES,
-		title: "Creating Irresistible Offers",
-		description: "Let's craft offers that your customers simply can't refuse",
 	},
 	{
 		id: OnboardingSteps.WEBSITE_BENEFITS,
@@ -88,10 +82,6 @@ const OnboardingStepsComponent: React.FC<OnboardingStepsProps> = ({
 
 		if (activeStep === OnboardingSteps.CUSTOMER_PSYCHOLOGY) {
 			return <CustomerPsychologyStep onStepChange={onStepChange} />;
-		}
-
-		if (activeStep === OnboardingSteps.OFFERS_INCENTIVES) {
-			return <OffersIncentivesStep onStepChange={onStepChange} />;
 		}
 
 		if (activeStep === OnboardingSteps.WEBSITE_BENEFITS) {

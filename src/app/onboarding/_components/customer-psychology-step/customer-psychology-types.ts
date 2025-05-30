@@ -25,11 +25,18 @@ export interface CustomerAction {
    additionalDetails?: string;
 }
 
+export interface FreeValueOffer {
+   offerType: string;
+   offerDetails: string;
+   additionalDetails: string;
+}
+
 export interface CustomerPsychologyFormData {
    customerHesitation: CustomerHesitation;
    firstStep: FirstStep;
    proofGuarantees: ProofGuarantees;
    customerAction: CustomerAction;
+   freeValue: FreeValueOffer;
 }
 
 export interface CustomerPsychologyQuestion {
@@ -37,7 +44,7 @@ export interface CustomerPsychologyQuestion {
    question: string;
    subtitle?: string;
    placeholder?: string;
-   type: "hesitation" | "first-step" | "proof" | "action" | "input" | "textarea";
+   type: "hesitation" | "first-step" | "proof" | "action" | "free-value" | "input" | "textarea";
 }
 
 // Common customer hesitations
@@ -103,6 +110,19 @@ export const actionPreferences = [
    "Schedule a discovery call"
 ];
 
+// Free Value Offer Types
+export const freeValueOfferTypes = [
+   "Discount/Percentage Off",
+   "Free Trial/Sample",
+   "Free Digital Resource",
+   "Free Training/Webinar",
+   "Free Template/Tool",
+   "Buy One Get One",
+   "Free Bonus Content",
+   "Free Assessment",
+   "Free Setup/Installation",
+];
+
 export const customerPsychologyQuestions: CustomerPsychologyQuestion[] = [
    {
       id: "customerHesitation",
@@ -127,5 +147,11 @@ export const customerPsychologyQuestions: CustomerPsychologyQuestion[] = [
       question: "Do you want customers to just fill out a form or schedule a call?",
       subtitle: "Choose between forms (efficient) or calls (more resource-intensive)",
       type: "action"
+   },
+   {
+      id: "freeValue",
+      question: "What is some free value you'd like to offer?",
+      subtitle: "Discount or something else of value. Can't be something the customer would expect to be free like a quote or consultation",
+      type: "free-value"
    }
 ]; 

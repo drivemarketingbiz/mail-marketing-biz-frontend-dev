@@ -9,6 +9,7 @@ import HesitationFormStep from "./hesitation-form-step";
 import FirstStepFormStep from "./first-step-form-step";
 import ProofFormStep from "./proof-form-step";
 import ActionFormStep from "./action-form-step";
+import FreeValueFormStep from "./free-value-form-step";
 
 import {
 	CustomerPsychologyFormData,
@@ -16,6 +17,7 @@ import {
 	FirstStep,
 	ProofGuarantees,
 	CustomerAction,
+	FreeValueOffer,
 	customerPsychologyQuestions,
 } from "./customer-psychology-types";
 import { OnboardingSteps } from "@/enums";
@@ -50,6 +52,11 @@ const CustomerPsychologyStep: React.FC<CustomerPsychologyStepProps> = ({
 		customerAction: {
 			preferredAction: "",
 		},
+		freeValue: {
+			offerType: "",
+			offerDetails: "",
+			additionalDetails: "",
+		},
 	});
 
 	const currentQuestion = customerPsychologyQuestions[currentQuestionIndex];
@@ -69,6 +76,10 @@ const CustomerPsychologyStep: React.FC<CustomerPsychologyStepProps> = ({
 		if (currentQuestion.id === "customerAction") {
 			const action = formData.customerAction;
 			return action.preferredAction;
+		}
+		if (currentQuestion.id === "freeValue") {
+			const freeValue = formData.freeValue;
+			return freeValue.offerType && freeValue.offerDetails;
 		}
 		return false;
 	};
@@ -194,6 +205,21 @@ const CustomerPsychologyStep: React.FC<CustomerPsychologyStepProps> = ({
 		}));
 	};
 
+	// Free Value handlers
+	const handleFreeValueChange = (
+		field: keyof FreeValueOffer,
+		value: string
+	) => {
+		setFormData((prev) => ({
+			...prev,
+			freeValue: {
+				...prev.freeValue,
+				[field]: value,
+				...(field === "offerType" ? { offerDetails: "" } : {}),
+			},
+		}));
+	};
+
 	const handleNext = () => {
 		if (currentQuestionIndex < customerPsychologyQuestions.length - 1) {
 			setCurrentQuestionIndex((prev) => prev + 1);
@@ -211,7 +237,7 @@ const CustomerPsychologyStep: React.FC<CustomerPsychologyStepProps> = ({
 	const handleContinue = () => {
 		console.log("Continuing to next step from Customer Psychology", formData);
 		if (onStepChange) {
-			onStepChange(OnboardingSteps.OFFERS_INCENTIVES);
+			onStepChange(OnboardingSteps.WEBSITE_BENEFITS);
 		}
 	};
 
@@ -253,6 +279,13 @@ const CustomerPsychologyStep: React.FC<CustomerPsychologyStepProps> = ({
 					<ActionFormStep
 						formData={formData.customerAction}
 						onActionChange={handleActionChange}
+					/>
+				);
+			case "free-value":
+				return (
+					<FreeValueFormStep
+						formData={formData.freeValue}
+						onFreeValueChange={handleFreeValueChange}
 					/>
 				);
 			default:
@@ -299,7 +332,7 @@ const CustomerPsychologyStep: React.FC<CustomerPsychologyStepProps> = ({
 							className="text-sm px-6"
 						>
 							{currentQuestionIndex === customerPsychologyQuestions.length - 1
-								? "Continue to Offers & Incentives"
+								? "Continue to Website Benefits"
 								: "Continue"}
 							<ChevronRight className="w-4 h-4" />
 						</Button>

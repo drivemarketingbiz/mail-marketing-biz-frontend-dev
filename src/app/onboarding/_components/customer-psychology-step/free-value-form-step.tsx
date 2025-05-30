@@ -8,7 +8,10 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FreeValueOffer, freeValueOfferTypes } from "./offers-incentives-types";
+import {
+	FreeValueOffer,
+	freeValueOfferTypes,
+} from "./customer-psychology-types";
 
 interface FreeValueFormStepProps {
 	formData: FreeValueOffer;
@@ -45,7 +48,7 @@ const FreeValueFormStep: React.FC<FreeValueFormStepProps> = ({
 			{formData.offerType && (
 				<div className="space-y-2">
 					<label className="text-sm font-medium text-foreground">
-						Offer Details
+						Offer Details *
 					</label>
 					<Input
 						value={formData.offerDetails}
