@@ -3,6 +3,9 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronRight, ArrowLeft } from "lucide-react";
+import { useErrorToast } from "@/hooks/useErrorToast";
+import { useApiMutation } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
 
 import ProgressIndicator from "../progress-indicator";
 import LogoFormStep from "./logo-form-step";
@@ -23,6 +26,8 @@ interface BrandingStepProps {
 }
 
 const BrandingStep: React.FC<BrandingStepProps> = ({ onStepChange }) => {
+	const showErrorToast = useErrorToast();
+
 	const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 	const [formData, setFormData] = useState<BrandingFormData>({
 		logo: {
@@ -40,6 +45,40 @@ const BrandingStep: React.FC<BrandingStepProps> = ({ onStepChange }) => {
 			headingFont: "",
 			bodyFont: "",
 			selectedFontPair: "",
+		},
+	});
+
+	// Upload logo file mutation
+	const { mutate: uploadLogo, isPending: isUploadingLogo } = useApiMutation<
+		Response<{ id: string; publicUrl?: string }>,
+		FormData,
+		{}
+	>(() => "/files/upload", "POST", {
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
+
+	// Save branding data mutation
+	const { mutate: saveBranding, isPending: isSaving } = useApiMutation<
+		Response<any>,
+		{
+			logo: {
+				logoUrl: string;
+				hasLogo: boolean;
+			};
+			colors: BrandColors;
+			fonts: BrandFonts;
+		},
+		{}
+	>(() => "/onboarding/branding", "PUT", {
+		onSuccess: () => {
+			if (onStepChange) {
+				onStepChange(OnboardingSteps.CONTENT_SOCIAL_PROOF);
+			}
+		},
+		onError: (error) => {
+			showErrorToast(error);
 		},
 	});
 
@@ -119,18 +158,77 @@ const BrandingStep: React.FC<BrandingStepProps> = ({ onStepChange }) => {
 		}
 	};
 
-	const handleContinue = () => {
-		console.log("Continuing to 'Building Trust & Buzz' step", formData);
-		if (onStepChange) {
-			onStepChange(OnboardingSteps.CONTENT_SOCIAL_PROOF);
+	const uploadLogoFile = async (): Promise<string> => {
+		return new Promise((resolve, reject) => {
+			if (!formData.logo.logoFile) {
+				resolve("");
+				return;
+			}
+
+			const logoFormData = new FormData();
+			logoFormData.append("file", formData.logo.logoFile);
+			logoFormData.append("folder", "onboarding/logos");
+			logoFormData.append("visibility", "public");
+			logoFormData.append("description", "Company logo for onboarding");
+
+			uploadLogo(
+				{
+					params: {},
+					body: logoFormData,
+				},
+				{
+					onSuccess: (response) => {
+						const logoUrl = response.data.publicUrl || response.data.id;
+						resolve(logoUrl);
+					},
+					onError: (error) => {
+						reject(error);
+					},
+				}
+			);
+		});
+	};
+
+	const handleContinue = async () => {
+		try {
+			// First upload logo if provided
+			let logoUrl = formData.logo.logoUrl;
+			if (formData.logo.logoFile && formData.logo.hasLogo) {
+				logoUrl = await uploadLogoFile();
+			}
+
+			// Prepare the data for the onboarding API
+			const brandingData = {
+				logo: {
+					logoUrl: logoUrl,
+					hasLogo: formData.logo.hasLogo,
+				},
+				colors: formData.colors,
+				fonts: formData.fonts,
+			};
+
+			// Save branding data
+			saveBranding({
+				params: {},
+				body: brandingData,
+			});
+		} catch (error) {
+			showErrorToast(error);
 		}
 	};
 
 	const canProceed = Boolean(currentValue);
+	const isLoading = isUploadingLogo || isSaving;
 
 	const getNextButtonText = () => {
+		if (isUploadingLogo) {
+			return "Uploading logo...";
+		}
+		if (isSaving) {
+			return "Saving...";
+		}
 		if (currentQuestionIndex === questions.length - 1) {
-			return "Continue to Content & Social Proof";
+			return "Save & Continue to Content & Social Proof";
 		}
 		return "Continue";
 	};
@@ -189,7 +287,7 @@ const BrandingStep: React.FC<BrandingStepProps> = ({ onStepChange }) => {
 						<Button
 							variant="ghost"
 							onClick={handlePrevious}
-							disabled={currentQuestionIndex === 0}
+							disabled={currentQuestionIndex === 0 || isLoading}
 							className="text-sm"
 						>
 							<ArrowLeft className="w-4 h-4" />
@@ -198,8 +296,9 @@ const BrandingStep: React.FC<BrandingStepProps> = ({ onStepChange }) => {
 
 						<Button
 							onClick={handleNext}
-							disabled={!canProceed}
+							disabled={!canProceed || isLoading}
 							className="text-sm px-6"
+							loading={isLoading}
 						>
 							{getNextButtonText()}
 							<ChevronRight className="w-4 h-4" />
