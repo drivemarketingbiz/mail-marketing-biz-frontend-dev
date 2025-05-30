@@ -186,7 +186,7 @@ const PhotosFormStep: React.FC<PhotosFormStepProps> = ({
 							<Button
 								variant="outline"
 								onClick={handleNoPhotos}
-								className="text-sm border-dashed border-primary/30 hover:border-primary/50 hover:bg-primary/5"
+								className="text-sm border-dashed border-primary/30 hover:border-primary/50 hover:bg-primary/5 w-full"
 							>
 								<AlertCircle className="w-4 h-4 mr-2" />I don't have photos yet
 							</Button>
