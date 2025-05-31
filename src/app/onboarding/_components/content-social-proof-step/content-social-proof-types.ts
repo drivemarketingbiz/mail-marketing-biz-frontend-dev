@@ -9,10 +9,29 @@ export interface ProductPhotos {
    hasPhotos: boolean;
 }
 
+export interface FetchedReview {
+   name: string;
+   rating: number;
+   content: string;
+   date: string;
+   platform: string;
+}
+
+export interface FetchReviewsResponse {
+   reviews: FetchedReview[];
+   platform: string;
+   url: string;
+   totalCount: number;
+   success: boolean;
+   error?: string;
+}
+
 export interface ReviewInfo {
    platform: string;
    url: string;
    customPlatform: string;
+   fetchedReviews?: FetchedReview[];
+   isReviewsFetched?: boolean;
 }
 
 export interface ContentSocialProofFormData {

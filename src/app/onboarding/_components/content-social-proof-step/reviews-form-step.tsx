@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import {
 	Select,
 	SelectContent,
@@ -7,22 +8,74 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { Star, ExternalLink, AlertCircle } from "lucide-react";
-import { ReviewInfo, reviewPlatforms } from "./content-social-proof-types";
+import {
+	Star,
+	ExternalLink,
+	AlertCircle,
+	Download,
+	CheckCircle,
+	Loader2,
+} from "lucide-react";
+import {
+	ReviewInfo,
+	reviewPlatforms,
+	FetchReviewsResponse,
+} from "./content-social-proof-types";
+import { useApiMutation } from "@/hooks/useApi";
+import { Response } from "@/interfaces/response";
+import { useErrorToast } from "@/hooks/useErrorToast";
+import { useToast } from "@/components/ui/use-toast";
 
 interface ReviewsFormStepProps {
 	formData: ReviewInfo;
-	onReviewsChange: (field: keyof ReviewInfo, value: string) => void;
+	onReviewsChange: (field: keyof ReviewInfo, value: any) => void;
 }
 
 const ReviewsFormStep: React.FC<ReviewsFormStepProps> = ({
 	formData,
 	onReviewsChange,
 }) => {
+	const [isFetching, setIsFetching] = useState(false);
+	const showErrorToast = useErrorToast();
+	const { toast } = useToast();
+
 	const selectedPlatform = reviewPlatforms.find(
 		(p) => p.id === formData.platform
 	);
 	const isOtherPlatform = formData.platform === "other";
+
+	const { mutate: fetchReviews } = useApiMutation<
+		Response<FetchReviewsResponse>,
+		{
+			platform: string;
+			url: string;
+			customPlatform?: string;
+		}
+	>("/onboarding/fetch-reviews", "POST", {
+		onSuccess: (response) => {
+			const data = response.data;
+			if (data.success) {
+				onReviewsChange("fetchedReviews", data.reviews);
+				onReviewsChange("isReviewsFetched", true);
+				toast({
+					title: "Reviews Fetched Successfully",
+					description: `Found ${data.totalCount} reviews from ${data.platform}`,
+				});
+			} else {
+				toast({
+					title: "Failed to Fetch Reviews",
+					description:
+						data.error || "Unable to fetch reviews from the provided URL",
+					variant: "destructive",
+				});
+			}
+			setIsFetching(false);
+		},
+		onError: (error) => {
+			setIsFetching(false);
+			showErrorToast(error);
+		},
+	});
 
 	const handlePlatformChange = (platformId: string) => {
 		onReviewsChange("platform", platformId);
@@ -32,6 +85,63 @@ const ReviewsFormStep: React.FC<ReviewsFormStepProps> = ({
 		if (platformId !== "other") {
 			onReviewsChange("customPlatform", "");
 		}
+		// Reset fetched reviews
+		onReviewsChange("fetchedReviews", []);
+		onReviewsChange("isReviewsFetched", false);
+	};
+
+	const handleFetchReviews = () => {
+		if (!formData.platform || !formData.url) {
+			toast({
+				title: "Missing Information",
+				description: "Please select a platform and enter a URL first",
+				variant: "destructive",
+			});
+			return;
+		}
+
+		if (isOtherPlatform && !formData.customPlatform) {
+			toast({
+				title: "Missing Platform Name",
+				description: "Please enter the custom platform name",
+				variant: "destructive",
+			});
+			return;
+		}
+
+		setIsFetching(true);
+		fetchReviews({
+			params: undefined,
+			body: {
+				platform: formData.platform,
+				url: formData.url,
+				customPlatform: formData.customPlatform,
+			},
+		});
+	};
+
+	const canFetchReviews =
+		formData.platform &&
+		formData.url &&
+		(!isOtherPlatform || formData.customPlatform);
+
+	const formatDate = (dateString: string) => {
+		try {
+			return new Date(dateString).toLocaleDateString();
+		} catch {
+			return dateString;
+		}
+	};
+
+	const renderStars = (rating: number) => {
+		return Array.from({ length: 5 }, (_, i) => (
+			<Star
+				key={i}
+				className={`w-4 h-4 ${
+					i < rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
+				}`}
+			/>
+		));
 	};
 
 	return (
@@ -109,6 +219,76 @@ const ReviewsFormStep: React.FC<ReviewsFormStepProps> = ({
 				</div>
 			)}
 
+			{/* Fetch Reviews Button */}
+			{canFetchReviews && !formData.isReviewsFetched && (
+				<div className="flex justify-center">
+					<Button
+						onClick={handleFetchReviews}
+						disabled={isFetching}
+						className="flex items-center gap-2"
+					>
+						{isFetching ? (
+							<Loader2 className="w-4 h-4 animate-spin" />
+						) : (
+							<Download className="w-4 h-4" />
+						)}
+						{isFetching ? "Fetching Reviews..." : "Fetch Reviews"}
+					</Button>
+				</div>
+			)}
+
+			{/* Fetched Reviews Display */}
+			{formData.fetchedReviews && formData.fetchedReviews.length > 0 && (
+				<div className="space-y-4">
+					<div className="flex items-center gap-2">
+						<CheckCircle className="w-5 h-5 text-green-500" />
+						<h3 className="text-sm font-semibold text-foreground">
+							Fetched Reviews ({formData.fetchedReviews.length})
+						</h3>
+					</div>
+
+					<div className="space-y-3">
+						{formData.fetchedReviews.map((review, index) => (
+							<div
+								key={index}
+								className="bg-background border border-border rounded-lg p-4 space-y-2"
+							>
+								<div className="flex items-center justify-between">
+									<div className="flex items-center gap-2">
+										<span className="font-medium text-sm">{review.name}</span>
+										<div className="flex gap-1">
+											{renderStars(review.rating)}
+										</div>
+									</div>
+									<span className="text-xs text-muted-foreground">
+										{formatDate(review.date)}
+									</span>
+								</div>
+								<p className="text-sm text-muted-foreground leading-relaxed">
+									{review.content}
+								</p>
+							</div>
+						))}
+					</div>
+
+					<div className="flex justify-center">
+						<Button
+							variant="outline"
+							onClick={handleFetchReviews}
+							disabled={isFetching}
+							className="flex items-center gap-2"
+						>
+							{isFetching ? (
+								<Loader2 className="w-4 h-4 animate-spin" />
+							) : (
+								<Download className="w-4 h-4" />
+							)}
+							{isFetching ? "Refetching..." : "Fetch Again"}
+						</Button>
+					</div>
+				</div>
+			)}
+
 			{/* Information Box */}
 			<div className="bg-muted/30 border border-primary/20 rounded-xl p-4">
 				<div className="flex items-start gap-3">
@@ -171,7 +351,10 @@ const ReviewsFormStep: React.FC<ReviewsFormStepProps> = ({
 					{formData.platform &&
 						formData.url &&
 						(!isOtherPlatform || formData.customPlatform) &&
-						"Great! We'll scrape your reviews from this source"}
+						!formData.isReviewsFetched &&
+						"Ready to fetch reviews! Click the 'Fetch Reviews' button"}
+					{formData.isReviewsFetched &&
+						"Great! Reviews have been fetched and will be used for your social proof"}
 				</p>
 			</div>
 		</div>

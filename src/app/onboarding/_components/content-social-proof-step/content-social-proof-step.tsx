@@ -74,7 +74,7 @@ const ContentSocialProofStep: React.FC<ContentSocialProofStepProps> = ({
 		}));
 	};
 
-	const handleReviewsChange = (field: keyof ReviewInfo, value: string) => {
+	const handleReviewsChange = (field: keyof ReviewInfo, value: any) => {
 		setFormData((prev) => ({
 			...prev,
 			reviews: {
