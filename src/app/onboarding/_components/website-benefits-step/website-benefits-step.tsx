@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronRight, ArrowLeft } from "lucide-react";
 import { useErrorToast } from "@/hooks/useErrorToast";
-import { useApiMutation } from "@/hooks/useApi";
+import { useApiMutation, useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 
 import ProgressIndicator from "../progress-indicator";
@@ -23,6 +23,41 @@ interface WebsiteBenefitsStepProps {
 	onStepChange?: (step: string) => void;
 }
 
+interface OnboardingData {
+	id: string;
+	userId: string;
+	status: string;
+	currentStep?: string;
+	businessFoundationData?: {
+		service: {
+			serviceCategory: string;
+			specificService: string;
+			additionalDetails: string;
+		};
+		targetAudience: {
+			ageRange: string;
+			interests: string[];
+			incomeLevel: string;
+			location: string;
+			businessType: string;
+			additionalDetails: string;
+		};
+		problemSolved: {
+			selectedProblems: string[];
+			additionalDetails: string;
+		};
+	};
+	customerPsychologyData?: any;
+	websiteBenefitsData?: any;
+	brandingData?: any;
+	contentSocialProofData?: any;
+	technicalSetupData?: any;
+	metaData?: any;
+	createdAt: string;
+	updatedAt: string;
+	completedAt?: string;
+}
+
 const WebsiteBenefitsStep: React.FC<WebsiteBenefitsStepProps> = ({
 	onStepChange,
 }) => {
@@ -39,6 +74,12 @@ const WebsiteBenefitsStep: React.FC<WebsiteBenefitsStepProps> = ({
 			additionalDetails: "",
 		},
 	});
+
+	// Fetch onboarding data to get business foundation information
+	const { data: onboardingData } = useApiQuery<Response<OnboardingData>>(
+		["onboarding"],
+		"/onboarding"
+	);
 
 	// URL validation function
 	const isValidUrl = (url: string): boolean => {
@@ -205,6 +246,9 @@ const WebsiteBenefitsStep: React.FC<WebsiteBenefitsStepProps> = ({
 						onBenefitsChange={handleBenefitsChange}
 						onAddBenefit={addBenefit}
 						onRemoveBenefit={removeBenefit}
+						businessFoundationData={
+							onboardingData?.data?.businessFoundationData
+						}
 					/>
 				);
 			default:

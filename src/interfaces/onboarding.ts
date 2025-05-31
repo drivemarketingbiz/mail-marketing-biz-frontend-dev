@@ -57,4 +57,25 @@ export interface GenerateTimelineOptionsRequest {
       additionalDetails: string;
    };
    customContext?: string;
+}
+
+export interface GenerateServiceBenefitsOptionsRequest {
+   problemsData: {
+      selectedProblems: string[];
+      additionalDetails: string;
+   };
+   serviceContext: {
+      serviceCategory: string;
+      specificService: string;
+      additionalDetails: string;
+   };
+   targetAudienceContext: {
+      ageRange: string;
+      interests: string[];
+      incomeLevel: string;
+      location: string;
+      businessType: string;
+      additionalDetails: string;
+   };
+   customContext?: string;
 } 

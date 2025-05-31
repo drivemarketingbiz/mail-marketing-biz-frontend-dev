@@ -21,30 +21,6 @@ export interface Question {
    placeholder?: string;
 }
 
-// Common benefit categories that users can select from
-export const commonBenefits = [
-   "Save time and money",
-   "Increase productivity",
-   "Improve quality of life",
-   "Reduce stress and anxiety",
-   "Get professional results",
-   "Learn new skills",
-   "Gain confidence",
-   "Achieve better health",
-   "Improve relationships",
-   "Build stronger business",
-   "Increase revenue/profits",
-   "Better work-life balance",
-   "Peace of mind",
-   "Expert guidance and support",
-   "Proven system and process",
-   "Faster results than DIY",
-   "Avoid costly mistakes",
-   "Stay ahead of competition",
-   "Build lasting success",
-   "Get personalized solutions"
-];
-
 export const questions: Question[] = [
    {
       id: "website",
