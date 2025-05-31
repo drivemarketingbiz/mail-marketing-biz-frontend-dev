@@ -339,6 +339,9 @@ const BusinessFoundationStep: React.FC<BusinessFoundationStepProps> = ({
 						onTransformationChange={handleTransformationChange}
 						onAddTransformation={addTransformation}
 						onRemoveTransformation={removeTransformation}
+						serviceData={formData.service}
+						targetAudienceData={formData.targetAudience}
+						problemsData={formData.problemSolved}
 					/>
 				);
 			case "timeline":
@@ -348,6 +351,9 @@ const BusinessFoundationStep: React.FC<BusinessFoundationStepProps> = ({
 						onTimelineChange={handleTimelineChange}
 						onAddMilestone={addMilestone}
 						onRemoveMilestone={removeMilestone}
+						serviceData={formData.service}
+						targetAudienceData={formData.targetAudience}
+						problemsData={formData.problemSolved}
 					/>
 				);
 			case "input":
