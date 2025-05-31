@@ -3,6 +3,9 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronRight, ArrowLeft } from "lucide-react";
+import { useApiMutation } from "@/hooks/useApi";
+import { useErrorToast } from "@/hooks/useErrorToast";
+import { Response } from "@/interfaces/response";
 
 import ProgressIndicator from "../progress-indicator";
 import PhotosFormStep from "./photos-form-step";
@@ -24,6 +27,8 @@ interface ContentSocialProofStepProps {
 const ContentSocialProofStep: React.FC<ContentSocialProofStepProps> = ({
 	onStepChange,
 }) => {
+	const showErrorToast = useErrorToast();
+
 	const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 	const [formData, setFormData] = useState<ContentSocialProofFormData>({
 		photos: {
@@ -37,6 +42,25 @@ const ContentSocialProofStep: React.FC<ContentSocialProofStepProps> = ({
 		},
 	});
 
+	const { mutate: saveContentSocialProof, isPending: isSaving } =
+		useApiMutation<
+			Response<any>,
+			{
+				photos: ProductPhotos;
+				reviews: ReviewInfo;
+			},
+			{}
+		>(() => "/onboarding/content-social-proof", "PUT", {
+			onSuccess: () => {
+				if (onStepChange) {
+					onStepChange(OnboardingSteps.TECHNICAL_SETUP);
+				}
+			},
+			onError: (error) => {
+				showErrorToast(error);
+			},
+		});
+
 	const currentQuestion = questions[currentQuestionIndex];
 
 	const getCurrentValue = () => {
@@ -49,12 +73,15 @@ const ContentSocialProofStep: React.FC<ContentSocialProofStepProps> = ({
 		if (currentQuestion.id === "reviews") {
 			// Valid if they have selected a platform and entered a URL
 			// For "other" platform, also need custom platform name
-			return (
+			const basicInfoComplete =
 				formData.reviews.platform &&
 				formData.reviews.url &&
 				(formData.reviews.platform !== "other" ||
-					formData.reviews.customPlatform)
-			);
+					formData.reviews.customPlatform);
+
+			// They can proceed if they have the basic info filled out
+			// (reviews fetching is optional - they might want to save without fetching)
+			return basicInfoComplete;
 		}
 		return false;
 	};
@@ -119,17 +146,24 @@ const ContentSocialProofStep: React.FC<ContentSocialProofStepProps> = ({
 	};
 
 	const handleContinue = () => {
-		console.log("Continuing to 'Getting Everything Connected' step", formData);
-		if (onStepChange) {
-			onStepChange(OnboardingSteps.TECHNICAL_SETUP);
-		}
+		console.log(
+			"Saving content social proof data and continuing to technical setup",
+			formData
+		);
+		saveContentSocialProof({
+			params: {},
+			body: {
+				photos: formData.photos,
+				reviews: formData.reviews,
+			},
+		});
 	};
 
 	const canProceed = Boolean(currentValue);
 
 	const getNextButtonText = () => {
 		if (currentQuestionIndex === questions.length - 1) {
-			return "Continue to Technical Setup";
+			return isSaving ? "Saving..." : "Save & Continue to Technical Setup";
 		}
 		return "Continue";
 	};
@@ -192,8 +226,9 @@ const ContentSocialProofStep: React.FC<ContentSocialProofStepProps> = ({
 
 						<Button
 							onClick={handleNext}
-							disabled={!canProceed}
+							disabled={!canProceed || isSaving}
 							className="text-sm px-6"
+							loading={isSaving}
 						>
 							{getNextButtonText()}
 							<ChevronRight className="w-4 h-4" />
