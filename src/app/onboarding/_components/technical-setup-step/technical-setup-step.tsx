@@ -3,6 +3,11 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronRight, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useApiMutation } from "@/hooks/useApi";
+import { useErrorToast } from "@/hooks/useErrorToast";
+import { useToast } from "@/components/ui/use-toast";
+import { Response } from "@/interfaces/response";
 
 import ProgressIndicator from "../progress-indicator";
 import SMSEmailFormStep from "./sms-email-form-step";
@@ -22,6 +27,10 @@ interface TechnicalSetupStepProps {
 const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 	onStepChange,
 }) => {
+	const router = useRouter();
+	const showErrorToast = useErrorToast();
+	const { toast } = useToast();
+
 	const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 	const [formData, setFormData] = useState<TechnicalSetupFormData>({
 		smsEmail: {
@@ -42,6 +51,46 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 			accessToken: "",
 		},
 	});
+
+	// Save technical setup data mutation
+	const { mutate: saveTechnicalSetup, isPending: isSavingTechnicalSetup } =
+		useApiMutation<
+			Response<any>,
+			{
+				smsEmail: SMSEmailSetup;
+				metaAds: MetaAdsConnection;
+			},
+			{}
+		>(() => "/onboarding/technical-setup", "PUT", {
+			onError: (error) => {
+				showErrorToast(error);
+			},
+		});
+
+	// Complete onboarding mutation
+	const { mutate: completeOnboarding, isPending: isCompletingOnboarding } =
+		useApiMutation<Response<any>, {}, {}>(
+			() => "/onboarding/complete",
+			"POST",
+			{
+				onSuccess: () => {
+					// Show success notification
+					toast({
+						title: "🎉 Onboarding Completed!",
+						description:
+							"Welcome to your marketing platform. Let's get started!",
+					});
+
+					// Redirect to dashboard after successful completion
+					setTimeout(() => {
+						router.push("/dashboard");
+					}, 1500);
+				},
+				onError: (error) => {
+					showErrorToast(error);
+				},
+			}
+		);
 
 	const currentQuestion = questions[currentQuestionIndex];
 
@@ -113,20 +162,42 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 	};
 
 	const handleFinish = () => {
-		console.log("Onboarding completed!", formData);
-		// This is the final step, so we'll show a completion message
-		// In a real app, this might redirect to dashboard or trigger completion logic
-		alert(
-			"🎉 Onboarding completed successfully! Welcome to your marketing platform."
+		// First save the technical setup data
+		saveTechnicalSetup(
+			{
+				params: {},
+				body: {
+					smsEmail: formData.smsEmail,
+					metaAds: formData.metaAds,
+				},
+			},
+			{
+				onSuccess: () => {
+					// After successfully saving technical setup data, complete the onboarding
+					completeOnboarding({
+						params: {},
+						body: {},
+					});
+				},
+			}
 		);
 	};
 
 	const getNextButtonText = () => {
 		if (currentQuestionIndex === questions.length - 1) {
+			if (isSavingTechnicalSetup) {
+				return "Saving...";
+			}
+			if (isCompletingOnboarding) {
+				return "Completing...";
+			}
 			return "Complete Setup";
 		}
 		return "Continue";
 	};
+
+	// Check if any API call is in progress
+	const isLoading = isSavingTechnicalSetup || isCompletingOnboarding;
 
 	const renderCurrentStep = () => {
 		switch (currentQuestion.type) {
@@ -207,7 +278,7 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 						<Button
 							variant="ghost"
 							onClick={handlePrevious}
-							disabled={currentQuestionIndex === 0}
+							disabled={currentQuestionIndex === 0 || isLoading}
 							className="text-sm"
 						>
 							<ArrowLeft className="w-4 h-4" />
@@ -216,8 +287,9 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 
 						<Button
 							onClick={handleNext}
-							disabled={!currentValue}
+							disabled={!currentValue || isLoading}
 							className="text-sm px-6"
+							loading={isLoading}
 						>
 							{getNextButtonText()}
 							{currentQuestionIndex === questions.length - 1 ? (
