@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -11,10 +11,10 @@ import {
 import {
 	CheckCircle,
 	AlertCircle,
-	ExternalLink,
 	Phone,
 	ArrowRight,
 	CheckCircle2,
+	Plus,
 } from "lucide-react";
 import {
 	Card,
@@ -31,7 +31,9 @@ import { useToast } from "@/components/ui/use-toast";
 import { useRouter } from "next/navigation";
 import { Response } from "@/interfaces/response";
 import { A2PRegistrationResponse } from "@/interfaces/a2p-registration";
-import { SMSEmailSetup, emailProviders } from "./technical-setup-types";
+import { Email } from "@/interfaces/email";
+import ConnectEmailDialog from "@/app/(site)/connect-email/_components/connectEmailDialog";
+import { SMSEmailSetup } from "./technical-setup-types";
 
 interface TwilioCredentials {
 	phoneNumber: string;
@@ -52,8 +54,9 @@ const SMSEmailFormStep: React.FC<SMSEmailFormStepProps> = ({
 }) => {
 	const { toast } = useToast();
 	const router = useRouter();
+	const [isConnectEmailDialogOpen, setIsConnectEmailDialogOpen] =
+		useState(false);
 
-	// Fetch Twilio settings to get phone number
 	const {
 		data: twilioSettings,
 		refetch: refetchTwilioSettings,
@@ -63,12 +66,19 @@ const SMSEmailFormStep: React.FC<SMSEmailFormStepProps> = ({
 		"/settings/twilio"
 	);
 
-	// Derive phone number from API or form data
+	const {
+		data: emailConnections,
+		refetch: refetchEmailConnections,
+		isLoading: isLoadingEmailConnections,
+	} = useApiQuery<Response<Email[]>>(
+		["email-connections"],
+		"/email-connections"
+	);
+
 	const currentPhoneNumber =
 		twilioSettings?.data?.phoneNumber || formData.phoneNumber;
 	const hasPhoneNumber = !!currentPhoneNumber;
 
-	// Fetch A2P registration status if phone number exists
 	const {
 		data: a2pRegistration,
 		refetch: refetchA2PRegistration,
@@ -81,17 +91,23 @@ const SMSEmailFormStep: React.FC<SMSEmailFormStepProps> = ({
 		}
 	);
 
-	// Derive A2P status from API or form data
 	const currentA2PStatus =
 		a2pRegistration?.data?.status ||
 		formData.a2pRegistrationStatus ||
 		"in_progress";
 	const isA2pApproved = currentA2PStatus === "approved";
-	const isA2PRegistered = a2pRegistration?.data
-		? currentA2PStatus === "approved"
-		: formData.isA2PRegistered;
 
-	// Generate phone number mutation
+	const activeEmailConnections =
+		emailConnections?.data?.filter((conn) => conn.isActive) || [];
+	const hasEmailConnections = activeEmailConnections.length > 0;
+
+	const selectedEmailConnection =
+		activeEmailConnections.find(
+			(conn) => conn.id === formData.selectedEmailConnectionId
+		) ||
+		activeEmailConnections.find((conn) => conn.isDefault) ||
+		activeEmailConnections[0];
+
 	const { mutate: generatePhoneNumber, isPending: isGenerating } =
 		useApiMutation<any, any>("/settings/twilio/generate-phone-number", "POST", {
 			onSuccess: () => {
@@ -100,18 +116,15 @@ const SMSEmailFormStep: React.FC<SMSEmailFormStepProps> = ({
 					description: "Your phone number has been generated successfully.",
 				});
 
-				// Update form data immediately
 				onSMSEmailChange("isPhoneNumberGenerated", true);
 				onSMSEmailChange("isA2PRegistered", false);
 				onSMSEmailChange("a2pRegistrationStatus", "in_progress");
 
-				// Refetch data
 				setTimeout(() => {
 					refetchTwilioSettings();
 					refetchA2PRegistration();
 				}, 1000);
 
-				// Show A2P registration toast
 				setTimeout(() => {
 					toast({
 						title: "Complete A2P Registration Required",
@@ -144,46 +157,32 @@ const SMSEmailFormStep: React.FC<SMSEmailFormStepProps> = ({
 		router.push("/onboarding/a2p-registration");
 	};
 
-	const selectedEmailProvider = emailProviders.find(
-		(p) => p.id === formData.emailProvider
-	);
-
-	const handleConnectEmail = () => {
-		if (selectedEmailProvider && selectedEmailProvider.connectUrl) {
-			// In a real app, this would open OAuth flow
-			console.log(`Connecting to ${selectedEmailProvider.name}...`);
-			// Simulate connection success
-			setTimeout(() => {
-				onSMSEmailChange("isEmailConnected", true);
-				if (formData.emailProvider === "gmail") {
-					onSMSEmailChange("emailAddress", "user@gmail.com");
-				} else if (formData.emailProvider === "outlook") {
-					onSMSEmailChange("emailAddress", "user@outlook.com");
-				} else if (formData.emailProvider === "yahoo") {
-					onSMSEmailChange("emailAddress", "user@yahoo.com");
-				}
-			}, 1000);
-		}
-	};
-
 	const handleGeneratePhoneNumber = () => {
 		generatePhoneNumber({ params: {}, body: {} });
 	};
 
-	// Show loading if either Twilio settings or A2P registration is loading
+	const handleEmailConnectionSelect = (connectionId: string) => {
+		onSMSEmailChange("selectedEmailConnectionId", connectionId);
+		const connection = activeEmailConnections.find(
+			(conn) => conn.id === connectionId
+		);
+		if (connection) {
+			onSMSEmailChange("emailAddress", connection.senderEmail);
+			onSMSEmailChange("isEmailConnected", true);
+			onSMSEmailChange("emailProvider", "connected");
+		}
+	};
+
 	const isLoadingSMSSetup =
 		isLoadingTwilioSettings || (hasPhoneNumber && isLoadingA2PRegistration);
 
-	// Update form data when phone number is available from API (non-blocking)
 	if (twilioSettings?.data?.phoneNumber && !formData.phoneNumber) {
-		// Update asynchronously to avoid render cycle issues
 		Promise.resolve().then(() => {
 			onSMSEmailChange("phoneNumber", twilioSettings.data.phoneNumber);
 			onSMSEmailChange("isPhoneNumberGenerated", true);
 		});
 	}
 
-	// Update form data when A2P status changes from API (non-blocking)
 	if (
 		a2pRegistration?.data &&
 		formData.a2pRegistrationStatus !== currentA2PStatus
@@ -194,14 +193,25 @@ const SMSEmailFormStep: React.FC<SMSEmailFormStepProps> = ({
 		});
 	}
 
+	if (
+		hasEmailConnections &&
+		!formData.selectedEmailConnectionId &&
+		selectedEmailConnection
+	) {
+		Promise.resolve().then(() => {
+			onSMSEmailChange("selectedEmailConnectionId", selectedEmailConnection.id);
+			onSMSEmailChange("emailAddress", selectedEmailConnection.senderEmail);
+			onSMSEmailChange("isEmailConnected", true);
+			onSMSEmailChange("emailProvider", "connected");
+		});
+	}
+
 	return (
 		<div className="space-y-8 w-full max-w-2xl mx-auto">
-			{/* SMS Setup Section */}
 			<div className="space-y-6">
 				<div className="space-y-4 bg-background p-4 rounded-2xl border border-gray-300">
 					{isLoadingSMSSetup ? (
 						<div className="space-y-4">
-							{/* Loading skeleton */}
 							<div className="flex justify-end">
 								<Skeleton className="h-6 w-16" />
 							</div>
@@ -324,7 +334,6 @@ const SMSEmailFormStep: React.FC<SMSEmailFormStepProps> = ({
 								</Card>
 							) : (
 								<>
-									{/* Phone Number Display */}
 									<div className="space-y-3">
 										<label className="text-sm font-medium text-foreground">
 											Your Phone Number
@@ -340,7 +349,6 @@ const SMSEmailFormStep: React.FC<SMSEmailFormStepProps> = ({
 										</p>
 									</div>
 
-									{/* A2P Registration Status */}
 									<div
 										className={`p-4 rounded-lg border ${
 											isA2pApproved
@@ -391,132 +399,156 @@ const SMSEmailFormStep: React.FC<SMSEmailFormStepProps> = ({
 				</div>
 			</div>
 
-			{/* Email Setup Section */}
 			<div className="space-y-6">
-				{/* Email Provider Selection */}
-				<div className="space-y-3">
-					<label className="text-sm font-medium text-foreground">
-						Choose Email Provider
-					</label>
-					<Select
-						value={formData.emailProvider}
-						onValueChange={(value) => onSMSEmailChange("emailProvider", value)}
-					>
-						<SelectTrigger className="w-full h-12">
-							<SelectValue placeholder="Select your email provider" />
-						</SelectTrigger>
-						<SelectContent>
-							{emailProviders.map((provider) => (
-								<SelectItem key={provider.id} value={provider.id}>
-									<div className="flex flex-col text-left">
-										<span className="font-medium">{provider.name}</span>
-										<span className="text-xs text-muted-foreground">
-											{provider.description}
-										</span>
-									</div>
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
-				</div>
-
-				{/* Email Connection */}
-				{formData.emailProvider && (
-					<div className="space-y-4">
-						{formData.emailProvider === "other" ? (
+				<div className="space-y-4 bg-background p-4 rounded-2xl border border-gray-300">
+					{isLoadingEmailConnections ? (
+						<div className="space-y-4">
 							<div className="space-y-3">
-								<label className="text-sm font-medium text-foreground">
-									Email Address
-								</label>
-								<Input
-									value={formData.emailAddress}
-									onChange={(e) =>
-										onSMSEmailChange("emailAddress", e.target.value)
-									}
-									placeholder="your-email@domain.com"
-									className="w-full h-12"
-								/>
+								<Skeleton className="h-4 w-32" />
+								<Skeleton className="h-12 w-full" />
+								<Skeleton className="h-3 w-80" />
 							</div>
-						) : (
-							<div className="bg-muted/30 border border-primary/20 rounded-xl p-4">
-								<div className="flex items-center justify-between">
-									<div className="flex items-start gap-3">
-										{formData.isEmailConnected ? (
-											<CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
-										) : (
-											<AlertCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-										)}
-										<div>
-											<h4 className="text-sm font-semibold text-foreground mb-1">
-												{formData.isEmailConnected
-													? `Connected to ${selectedEmailProvider?.name}`
-													: `Connect ${selectedEmailProvider?.name}`}
-											</h4>
-											{formData.isEmailConnected ? (
-												<p className="text-xs text-muted-foreground">
-													Email: {formData.emailAddress}
-												</p>
-											) : (
-												<p className="text-xs text-muted-foreground">
-													Authorize access to send emails from your{" "}
-													{selectedEmailProvider?.name} account
-												</p>
-											)}
-										</div>
-									</div>
-									{!formData.isEmailConnected && (
-										<Button
-											onClick={handleConnectEmail}
-											size="sm"
-											className="text-xs"
-										>
-											<ExternalLink className="w-3 h-3 mr-1" />
-											Connect
-										</Button>
-									)}
+						</div>
+					) : (
+						<>
+							<div className="flex items-center justify-between">
+								<div className="space-y-1">
+									<label className="text-sm font-medium text-foreground">
+										Email Setup
+									</label>
+									<p className="text-xs text-muted-foreground">
+										Connect an email server to send automated emails
+									</p>
 								</div>
+								{hasEmailConnections && (
+									<Badge variant="default" className="text-xs">
+										{activeEmailConnections.length} Connected
+									</Badge>
+								)}
 							</div>
-						)}
-					</div>
-				)}
-			</div>
 
-			{/* Status Summary */}
-			<div className="bg-primary/5 border border-primary/20 rounded-xl p-4">
-				<h3 className="text-sm font-medium text-foreground mb-3">
-					Setup Status
-				</h3>
-				<div className="space-y-2">
-					<div className="flex items-center gap-2 text-sm">
-						{hasPhoneNumber && isA2PRegistered ? (
-							<CheckCircle className="w-4 h-4 text-green-500" />
-						) : (
-							<AlertCircle className="w-4 h-4 text-amber-500" />
-						)}
-						<span className="text-muted-foreground">SMS Setup:</span>
-						<span className="font-medium">
-							{hasPhoneNumber && isA2PRegistered ? "Complete" : "Incomplete"}
-						</span>
-					</div>
-					<div className="flex items-center gap-2 text-sm">
-						{formData.emailProvider &&
-						((formData.emailProvider === "other" && formData.emailAddress) ||
-							formData.isEmailConnected) ? (
-							<CheckCircle className="w-4 h-4 text-green-500" />
-						) : (
-							<AlertCircle className="w-4 h-4 text-amber-500" />
-						)}
-						<span className="text-muted-foreground">Email Setup:</span>
-						<span className="font-medium">
-							{formData.emailProvider &&
-							((formData.emailProvider === "other" && formData.emailAddress) ||
-								formData.isEmailConnected)
-								? "Complete"
-								: "Incomplete"}
-						</span>
-					</div>
+							{!hasEmailConnections ? (
+								<Card className="border-2 border-dashed">
+									<CardHeader className="pb-3">
+										<div className="flex items-center gap-2">
+											<div className="bg-primary/10 p-2 rounded-full">
+												<CheckCircle2 className="h-5 w-5 text-primary" />
+											</div>
+											<CardTitle className="text-lg">
+												Connect Email Server
+											</CardTitle>
+										</div>
+										<CardDescription className="pt-2">
+											Connect your email account to send automated emails and
+											email campaigns
+										</CardDescription>
+									</CardHeader>
+									<CardContent className="pb-2">
+										<div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-2">
+											<CheckCircle2 className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
+											<div>
+												<p className="text-sm font-medium text-blue-800">
+													Multiple connection options available
+												</p>
+												<p className="text-sm text-blue-700">
+													Connect via Google OAuth for quick setup, or use
+													custom SMTP/IMAP settings for any email provider.
+												</p>
+											</div>
+										</div>
+									</CardContent>
+									<CardFooter className="flex justify-end pt-2">
+										<Button
+											onClick={() => setIsConnectEmailDialogOpen(true)}
+											className="gap-2"
+											size="lg"
+										>
+											<Plus className="h-4 w-4" />
+											Connect Email Server
+										</Button>
+									</CardFooter>
+								</Card>
+							) : (
+								<>
+									<div className="space-y-3">
+										<label className="text-sm font-medium text-foreground">
+											Select Email Account
+										</label>
+										<Select
+											value={formData.selectedEmailConnectionId || ""}
+											onValueChange={handleEmailConnectionSelect}
+										>
+											<SelectTrigger className="w-full h-12">
+												<SelectValue placeholder="Choose an email connection" />
+											</SelectTrigger>
+											<SelectContent>
+												{activeEmailConnections.map((connection) => (
+													<SelectItem key={connection.id} value={connection.id}>
+														<div className="flex flex-col text-left">
+															<span className="font-medium">
+																{connection.name}
+															</span>
+															<span className="text-xs text-muted-foreground">
+																{connection.senderEmail}
+																{connection.isDefault && " (Default)"}
+															</span>
+														</div>
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+										<p className="text-xs text-muted-foreground">
+											This email account will be used to send automated emails.
+										</p>
+									</div>
+
+									{selectedEmailConnection && (
+										<div className="bg-green-50 border border-green-200 rounded-lg p-4">
+											<div className="flex items-start gap-2">
+												<CheckCircle className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
+												<div className="space-y-1">
+													<p className="text-sm font-medium text-green-800">
+														Connected: {selectedEmailConnection.name}
+													</p>
+													<p className="text-sm text-green-700">
+														Emails will be sent from:{" "}
+														{selectedEmailConnection.senderEmail}
+													</p>
+													{selectedEmailConnection.isDefault && (
+														<Badge variant="secondary" className="text-xs">
+															Default Connection
+														</Badge>
+													)}
+												</div>
+											</div>
+										</div>
+									)}
+
+									<div className="flex justify-end">
+										<Button
+											variant="outline"
+											size="sm"
+											onClick={() => setIsConnectEmailDialogOpen(true)}
+											className="gap-2"
+										>
+											<Plus className="h-4 w-4" />
+											Add Another Email
+										</Button>
+									</div>
+								</>
+							)}
+						</>
+					)}
 				</div>
 			</div>
+
+			<ConnectEmailDialog
+				isOpen={isConnectEmailDialogOpen}
+				onClose={() => {
+					setIsConnectEmailDialogOpen(false);
+					refetchEmailConnections();
+				}}
+			/>
 		</div>
 	);
 };

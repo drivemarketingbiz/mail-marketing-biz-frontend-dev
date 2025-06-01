@@ -32,6 +32,7 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 			emailProvider: "",
 			emailAddress: "",
 			isEmailConnected: false,
+			selectedEmailConnectionId: "",
 		},
 		metaAds: {
 			facebookAccountId: "",
@@ -50,13 +51,15 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 			const smsValid =
 				(formData.smsEmail.phoneNumber ||
 					formData.smsEmail.isPhoneNumberGenerated) &&
-				formData.smsEmail.isA2PRegistered;
+				(formData.smsEmail.a2pRegistrationStatus === "approved" ||
+					formData.smsEmail.a2pRegistrationStatus === "in_progress");
 
 			const emailValid =
-				formData.smsEmail.emailProvider &&
-				((formData.smsEmail.emailProvider === "other" &&
-					formData.smsEmail.emailAddress) ||
-					formData.smsEmail.isEmailConnected);
+				formData.smsEmail.selectedEmailConnectionId ||
+				(formData.smsEmail.emailProvider &&
+					((formData.smsEmail.emailProvider === "other" &&
+						formData.smsEmail.emailAddress) ||
+						formData.smsEmail.isEmailConnected));
 
 			return smsValid && emailValid;
 		}
@@ -151,11 +154,13 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 		const smsEmailComplete =
 			(formData.smsEmail.phoneNumber ||
 				formData.smsEmail.isPhoneNumberGenerated) &&
-			formData.smsEmail.isA2PRegistered &&
-			formData.smsEmail.emailProvider &&
-			((formData.smsEmail.emailProvider === "other" &&
-				formData.smsEmail.emailAddress) ||
-				formData.smsEmail.isEmailConnected);
+			(formData.smsEmail.a2pRegistrationStatus === "approved" ||
+				formData.smsEmail.a2pRegistrationStatus === "in_progress") &&
+			(formData.smsEmail.selectedEmailConnectionId ||
+				(formData.smsEmail.emailProvider &&
+					((formData.smsEmail.emailProvider === "other" &&
+						formData.smsEmail.emailAddress) ||
+						formData.smsEmail.isEmailConnected)));
 
 		const metaAdsComplete = formData.metaAds.isConnected;
 

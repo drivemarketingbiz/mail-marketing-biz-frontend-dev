@@ -6,6 +6,7 @@ export interface SMSEmailSetup {
    emailProvider: string;
    emailAddress: string;
    isEmailConnected: boolean;
+   selectedEmailConnectionId: string;
 }
 
 export interface MetaAdsConnection {
