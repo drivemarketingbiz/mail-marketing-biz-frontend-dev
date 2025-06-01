@@ -25,7 +25,6 @@ import {
 	MdOutlineImportContacts,
 	MdEmail,
 	MdMarkEmailRead,
-	MdChecklist,
 } from "react-icons/md";
 import { SiFormstack, SiScrapbox } from "react-icons/si";
 import { IoSettings, IoColorPaletteOutline } from "react-icons/io5";
@@ -127,7 +126,6 @@ export const sidebarGroups: { name: string; items: SidebarItem[] }[] = [
 	{
 		name: "Tools",
 		items: [
-			{ icon: MdMarkEmailRead, label: "Verify Email", href: "/verify-email" },
 			{ icon: MdAttachEmail, label: "Connect Email", href: "/connect-email" },
 		],
 	},

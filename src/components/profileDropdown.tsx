@@ -21,8 +21,8 @@ import { Badge } from "./ui/badge";
 const ProfileDropdown = ({ user, isPro }: { user: User; isPro?: boolean }) => {
 	const handleLogout = () => {
 		deleteCookie("authToken");
-		deleteCookie("activeTeamId"); // Also clear the active team cookie
-		localStorage.removeItem("activeAccount"); // Clear the active account from localStorage
+		deleteCookie("activeTeamId");
+		localStorage.removeItem("activeAccount");
 		window.location.href = "/";
 	};
 
@@ -75,9 +75,6 @@ const ProfileDropdown = ({ user, isPro }: { user: User; isPro?: boolean }) => {
 					</Link>
 					<Link href="/scraping">
 						<DropdownMenuItem>Scraping</DropdownMenuItem>
-					</Link>
-					<Link href="/verify-email">
-						<DropdownMenuItem>Verify Email</DropdownMenuItem>
 					</Link>
 					<Link href="/email-campaign">
 						<DropdownMenuItem>Email Campaign</DropdownMenuItem>
