@@ -1,3 +1,4 @@
+import React from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -53,7 +54,6 @@ export const instagramFormSchema = z
 		scrapeLikes: z.boolean().default(false),
 		contactListId: z.string().optional(),
 		isContinuous: z.boolean().default(false),
-		autoVerify: z.boolean().default(false),
 		createUsernameList: z.boolean().default(false),
 	})
 	.superRefine((data, ctx) => {
@@ -134,7 +134,6 @@ export function InstagramForm({ onSubmit, isLoading }: InstagramFormProps) {
 			scrapeLikes: false,
 			contactListId: "",
 			isContinuous: false,
-			autoVerify: false,
 			createUsernameList: false,
 		},
 	});
@@ -365,44 +364,6 @@ export function InstagramForm({ onSubmit, isLoading }: InstagramFormProps) {
 								</FormLabel>
 								<FormDescription>
 									Create a list of all usernames found during scraping
-								</FormDescription>
-							</div>
-							<FormControl>
-								<Switch
-									checked={field.value}
-									onCheckedChange={field.onChange}
-								/>
-							</FormControl>
-						</FormItem>
-					)}
-				/>
-
-				<FormField
-					control={form.control}
-					name="autoVerify"
-					render={({ field }) => (
-						<FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-							<div className="space-y-0.5">
-								<FormLabel className="text-base">
-									Auto Verify Emails
-									<TooltipProvider>
-										<Tooltip>
-											<TooltipTrigger asChild>
-												<HelpCircle className="w-4 h-4 inline-block ml-2" />
-											</TooltipTrigger>
-											<TooltipContent className="max-w-[300px]">
-												<p>
-													When enabled, emails will be automatically verified as
-													they are collected. This helps ensure email validity
-													but will consume verification credits. Verification
-													can also be done later manually.
-												</p>
-											</TooltipContent>
-										</Tooltip>
-									</TooltipProvider>
-								</FormLabel>
-								<FormDescription>
-									Automatically verify emails as they are collected
 								</FormDescription>
 							</div>
 							<FormControl>
