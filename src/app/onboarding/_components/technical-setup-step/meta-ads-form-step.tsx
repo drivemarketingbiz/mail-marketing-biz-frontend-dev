@@ -1,6 +1,10 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/components/ui/use-toast";
+import { useApiMutation } from "@/hooks/useApi";
+import { useErrorToast } from "@/hooks/useErrorToast";
+import { Response } from "@/interfaces/response";
 import {
 	Facebook,
 	CheckCircle,
@@ -8,6 +12,7 @@ import {
 	ExternalLink,
 	Building2,
 	CreditCard,
+	Loader2,
 } from "lucide-react";
 import { MetaAdsConnection } from "./technical-setup-types";
 
@@ -19,30 +24,174 @@ interface MetaAdsFormStepProps {
 	) => void;
 }
 
+interface ConnectFacebookAdsRequest {
+	code: string;
+	redirectUri: string;
+	businessName?: string;
+}
+
+interface FacebookAdsConnectionResponse {
+	success: boolean;
+	message: string;
+	facebookAccountId: string;
+	adAccountId: string;
+	businessName: string;
+	adAccounts: Array<{
+		id: string;
+		name: string;
+		account_status: number;
+		currency: string;
+	}>;
+}
+
+interface DisconnectFacebookAdsResponse {
+	success: boolean;
+	message: string;
+}
+
 const MetaAdsFormStep: React.FC<MetaAdsFormStepProps> = ({
 	formData,
 	onMetaAdsChange,
 }) => {
-	const handleConnectFacebook = () => {
-		// In a real app, this would open Facebook OAuth flow
-		console.log("Connecting to Facebook Ads...");
-		// Simulate connection success
-		setTimeout(() => {
-			onMetaAdsChange("isConnected", true);
-			onMetaAdsChange("facebookAccountId", "123456789012345");
-			onMetaAdsChange("adAccountId", "act_987654321098765");
-			onMetaAdsChange("accessToken", "EAABxxxxxxxxxxxxxxxx");
-			if (!formData.businessName) {
-				onMetaAdsChange("businessName", "My Business");
+	const { toast } = useToast();
+	const showErrorToast = useErrorToast();
+	const oauthProcessedRef = useRef(false);
+
+	// Connect Facebook Ads mutation
+	const { mutate: connectFacebookAds, isPending: isConnecting } =
+		useApiMutation<
+			Response<FacebookAdsConnectionResponse>,
+			ConnectFacebookAdsRequest
+		>("/onboarding/connect-facebook-ads", "POST", {
+			onSuccess: (response) => {
+				const data = response.data;
+				if (data.success) {
+					onMetaAdsChange("isConnected", true);
+					onMetaAdsChange("facebookAccountId", data.facebookAccountId);
+					onMetaAdsChange("adAccountId", data.adAccountId);
+					onMetaAdsChange("businessName", data.businessName);
+					onMetaAdsChange("accessToken", "connected"); // Don't store actual token in frontend
+
+					toast({
+						title: "Successfully Connected!",
+						description: `Connected to ${data.businessName} with ${data.adAccounts.length} ad account(s).`,
+					});
+				}
+				// Clean up URL
+				window.history.replaceState(
+					{},
+					document.title,
+					window.location.pathname
+				);
+			},
+			onError: (error) => {
+				showErrorToast(error);
+				// Clean up URL
+				window.history.replaceState(
+					{},
+					document.title,
+					window.location.pathname
+				);
+			},
+		});
+
+	// Disconnect Facebook Ads mutation
+	const { mutate: disconnectFacebookAds, isPending: isDisconnecting } =
+		useApiMutation<Response<DisconnectFacebookAdsResponse>, void>(
+			"/onboarding/disconnect-facebook-ads",
+			"DELETE",
+			{
+				onSuccess: (response) => {
+					const data = response.data;
+					if (data.success) {
+						onMetaAdsChange("isConnected", false);
+						onMetaAdsChange("facebookAccountId", "");
+						onMetaAdsChange("adAccountId", "");
+						onMetaAdsChange("accessToken", "");
+
+						toast({
+							title: "Disconnected",
+							description: "Facebook Ads account has been disconnected.",
+						});
+					}
+				},
+				onError: (error) => {
+					showErrorToast(error);
+				},
 			}
-		}, 2000);
+		);
+
+	// Check for OAuth callback on component mount
+	useEffect(() => {
+		// Prevent processing OAuth callback multiple times
+		if (oauthProcessedRef.current) {
+			return;
+		}
+
+		const urlParams = new URLSearchParams(window.location.search);
+		const code = urlParams.get("code");
+		const state = urlParams.get("state");
+		const error = urlParams.get("error");
+
+		if (error) {
+			oauthProcessedRef.current = true;
+			toast({
+				title: "Connection Failed",
+				description: "Facebook connection was cancelled or failed.",
+				variant: "destructive",
+			});
+			// Clean up URL
+			window.history.replaceState({}, document.title, window.location.pathname);
+			return;
+		}
+
+		if (code && state === "facebook_ads_onboarding") {
+			oauthProcessedRef.current = true;
+			connectFacebookAds({
+				params: {},
+				body: {
+					code,
+					redirectUri: window.location.origin + window.location.pathname,
+					businessName: formData.businessName || undefined,
+				},
+			});
+		}
+	}, [connectFacebookAds, formData.businessName, toast]);
+
+	const handleConnectFacebook = () => {
+		const appId = process.env.NEXT_PUBLIC_FACEBOOK_APP_ID;
+		if (!appId) {
+			toast({
+				title: "Configuration Error",
+				description: "Facebook App ID is not configured.",
+				variant: "destructive",
+			});
+			return;
+		}
+
+		// Reset the OAuth processed flag when user manually initiates connection
+		oauthProcessedRef.current = false;
+
+		const redirectUri = window.location.origin + window.location.pathname;
+		const scope = "ads_management,ads_read,business_management,read_insights";
+		const state = "facebook_ads_onboarding";
+
+		const facebookAuthUrl =
+			`https://www.facebook.com/v18.0/dialog/oauth?` +
+			`client_id=${appId}&` +
+			`redirect_uri=${encodeURIComponent(redirectUri)}&` +
+			`scope=${scope}&` +
+			`response_type=code&` +
+			`state=${state}`;
+
+		window.location.href = facebookAuthUrl;
 	};
 
 	const handleDisconnect = () => {
-		onMetaAdsChange("isConnected", false);
-		onMetaAdsChange("facebookAccountId", "");
-		onMetaAdsChange("adAccountId", "");
-		onMetaAdsChange("accessToken", "");
+		disconnectFacebookAds({
+			params: {},
+			body: undefined,
+		});
 	};
 
 	return (
@@ -71,10 +220,20 @@ const MetaAdsFormStep: React.FC<MetaAdsFormStepProps> = ({
 							</p>
 							<Button
 								onClick={handleConnectFacebook}
+								disabled={isConnecting}
 								className="bg-blue-600 hover:bg-blue-700 text-white mx-auto"
 							>
-								<ExternalLink className="w-4 h-4 mr-2" />
-								Connect with Facebook
+								{isConnecting ? (
+									<>
+										<Loader2 className="w-4 h-4 mr-2 animate-spin" />
+										Connecting...
+									</>
+								) : (
+									<>
+										<ExternalLink className="w-4 h-4 mr-2" />
+										Connect with Facebook
+									</>
+								)}
 							</Button>
 						</div>
 
@@ -92,6 +251,7 @@ const MetaAdsFormStep: React.FC<MetaAdsFormStepProps> = ({
 									}
 									placeholder="Enter your business name"
 									className="w-full h-12 pl-10"
+									disabled={isConnecting}
 								/>
 							</div>
 							<p className="text-xs text-muted-foreground">
@@ -135,11 +295,19 @@ const MetaAdsFormStep: React.FC<MetaAdsFormStepProps> = ({
 								</div>
 								<Button
 									onClick={handleDisconnect}
+									disabled={isDisconnecting}
 									variant="outline"
 									size="sm"
 									className="text-xs"
 								>
-									Disconnect
+									{isDisconnecting ? (
+										<>
+											<Loader2 className="w-3 h-3 mr-1 animate-spin" />
+											Disconnecting...
+										</>
+									) : (
+										"Disconnect"
+									)}
 								</Button>
 							</div>
 						</div>
@@ -201,59 +369,25 @@ const MetaAdsFormStep: React.FC<MetaAdsFormStepProps> = ({
 							</div>
 						</div>
 
-						{/* Capabilities */}
-						<div className="bg-primary/5 border border-primary/20 rounded-xl p-4">
-							<h4 className="text-sm font-medium text-foreground mb-3">
-								What you can do now
-							</h4>
-							<div className="space-y-2">
-								<div className="flex items-center gap-2 text-sm">
-									<CheckCircle className="w-4 h-4 text-green-500" />
-									<span className="text-muted-foreground">
-										Create and manage ad campaigns
-									</span>
-								</div>
-								<div className="flex items-center gap-2 text-sm">
-									<CheckCircle className="w-4 h-4 text-green-500" />
-									<span className="text-muted-foreground">
-										Track performance and analytics
-									</span>
-								</div>
-								<div className="flex items-center gap-2 text-sm">
-									<CheckCircle className="w-4 h-4 text-green-500" />
-									<span className="text-muted-foreground">
-										Optimize ad spend and targeting
-									</span>
-								</div>
-								<div className="flex items-center gap-2 text-sm">
-									<CheckCircle className="w-4 h-4 text-green-500" />
-									<span className="text-muted-foreground">
-										Access audience insights
-									</span>
+						{/* Next Steps */}
+						<div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+							<div className="flex items-start gap-3">
+								<CheckCircle className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
+								<div className="space-y-2">
+									<h4 className="text-sm font-semibold text-foreground">
+										Ready for Campaign Management
+									</h4>
+									<p className="text-xs text-muted-foreground">
+										Your Facebook Ads account is now connected and ready for
+										automated campaign management, performance tracking, and
+										optimization.
+									</p>
 								</div>
 							</div>
 						</div>
 					</>
 				)}
 			</div>
-
-			{/* Update Business Name (when connected) */}
-			{formData.isConnected && (
-				<div className="space-y-3">
-					<label className="text-sm font-medium text-foreground">
-						Business Name
-					</label>
-					<div className="relative">
-						<Building2 className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-						<Input
-							value={formData.businessName}
-							onChange={(e) => onMetaAdsChange("businessName", e.target.value)}
-							placeholder="Enter your business name"
-							className="w-full h-12 pl-10"
-						/>
-					</div>
-				</div>
-			)}
 		</div>
 	);
 };
