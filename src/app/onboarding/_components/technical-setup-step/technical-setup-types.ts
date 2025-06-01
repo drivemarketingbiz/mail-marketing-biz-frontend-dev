@@ -1,7 +1,8 @@
 export interface SMSEmailSetup {
-   smsProvider: string;
    phoneNumber: string;
+   isPhoneNumberGenerated: boolean;
    isA2PRegistered: boolean;
+   a2pRegistrationStatus: string;
    emailProvider: string;
    emailAddress: string;
    isEmailConnected: boolean;

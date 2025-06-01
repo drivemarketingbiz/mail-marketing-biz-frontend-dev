@@ -13,7 +13,6 @@ import {
 	SMSEmailSetup,
 	MetaAdsConnection,
 	questions,
-	smsProvider,
 } from "./technical-setup-types";
 
 interface TechnicalSetupStepProps {
@@ -26,9 +25,10 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 	const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 	const [formData, setFormData] = useState<TechnicalSetupFormData>({
 		smsEmail: {
-			smsProvider: smsProvider.id, // Default to Twilio
 			phoneNumber: "",
+			isPhoneNumberGenerated: false,
 			isA2PRegistered: false,
+			a2pRegistrationStatus: "in_progress",
 			emailProvider: "",
 			emailAddress: "",
 			isEmailConnected: false,
@@ -48,8 +48,8 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 		if (currentQuestion.id === "sms-email") {
 			// Valid if both SMS and Email are properly configured
 			const smsValid =
-				formData.smsEmail.smsProvider &&
-				formData.smsEmail.phoneNumber &&
+				(formData.smsEmail.phoneNumber ||
+					formData.smsEmail.isPhoneNumberGenerated) &&
 				formData.smsEmail.isA2PRegistered;
 
 			const emailValid =
@@ -149,8 +149,8 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 	// Check if all steps are completed
 	const allStepsCompleted = () => {
 		const smsEmailComplete =
-			formData.smsEmail.smsProvider &&
-			formData.smsEmail.phoneNumber &&
+			(formData.smsEmail.phoneNumber ||
+				formData.smsEmail.isPhoneNumberGenerated) &&
 			formData.smsEmail.isA2PRegistered &&
 			formData.smsEmail.emailProvider &&
 			((formData.smsEmail.emailProvider === "other" &&
