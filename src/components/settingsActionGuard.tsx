@@ -2,8 +2,8 @@
 
 import { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { useSettingsPermission } from "@/app/(site)/settings/layout";
-import { AlertCircle, LockIcon, ShieldAlert } from "lucide-react";
+import { useSettingsPermission } from "@/hooks/useSettingsPermission";
+import { LockIcon, ShieldAlert } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 interface SettingsActionGuardProps {

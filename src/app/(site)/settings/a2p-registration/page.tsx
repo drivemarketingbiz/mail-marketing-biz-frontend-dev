@@ -3,7 +3,7 @@
 import A2PRegistrationForm from "./_components/a2pRegistrationForm";
 import PageHeader from "@/components/pageheader";
 import { SettingsActionGuard } from "@/components/settingsActionGuard";
-import { useSettingsPermission } from "../layout";
+import { useSettingsPermission } from "@/hooks/useSettingsPermission";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 

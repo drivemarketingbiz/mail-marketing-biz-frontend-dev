@@ -3,7 +3,7 @@
 import { Separator } from "@/components/ui/separator";
 import PageHeader from "@/components/pageheader";
 import SettingsTabs from "./_components/settingsTabs";
-import { useSettingsPermission } from "./layout";
+import { useSettingsPermission } from "@/hooks/useSettingsPermission";
 import { AlertCircle, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 

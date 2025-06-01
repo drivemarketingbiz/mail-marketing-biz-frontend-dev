@@ -1,29 +1,10 @@
 "use client";
 
-import { ReactNode, createContext, useContext } from "react";
+import { ReactNode } from "react";
 import { PermissionGuard } from "@/components/permissionGuard";
 import { TeamPermission } from "@/interfaces/team";
 import { usePermission } from "@/hooks/usePermission";
-
-// Create a context to share the edit permission status
-type SettingsPermissionContextType = {
-	canEdit: boolean;
-};
-
-const SettingsPermissionContext = createContext<
-	SettingsPermissionContextType | undefined
->(undefined);
-
-// Hook to use the settings permission context
-export function useSettingsPermission() {
-	const context = useContext(SettingsPermissionContext);
-	if (context === undefined) {
-		throw new Error(
-			"useSettingsPermission must be used within a SettingsLayout"
-		);
-	}
-	return context;
-}
+import { SettingsPermissionContext } from "@/hooks/useSettingsPermission";
 
 interface SettingsLayoutProps {
 	children: ReactNode;
