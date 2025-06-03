@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
 	Dialog,
 	DialogContent,
@@ -13,6 +13,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import {
 	Ticket,
 	TicketStatus,
@@ -38,13 +41,19 @@ interface TicketDetailsModalProps {
 	ticket: Ticket | null;
 	isOpen: boolean;
 	onClose: () => void;
+	onAddComment?: (content: string) => void;
+	isAddingComment?: boolean;
 }
 
 export default function TicketDetailsModal({
 	ticket,
 	isOpen,
 	onClose,
+	onAddComment,
+	isAddingComment,
 }: TicketDetailsModalProps) {
+	const [newComment, setNewComment] = useState("");
+
 	if (!ticket) return null;
 
 	const getSeverityBadgeVariant = (severity: TicketSeverity) => {
@@ -94,8 +103,21 @@ export default function TicketDetailsModal({
 		);
 	};
 
+	const handleSubmitComment = (e: React.FormEvent) => {
+		e.preventDefault();
+		if (newComment.trim() && onAddComment) {
+			onAddComment(newComment.trim());
+			setNewComment("");
+		}
+	};
+
+	const handleClose = () => {
+		setNewComment("");
+		onClose();
+	};
+
 	return (
-		<Dialog open={isOpen} onOpenChange={onClose}>
+		<Dialog open={isOpen} onOpenChange={handleClose}>
 			<DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden">
 				<DialogHeader>
 					<DialogTitle className="flex items-center gap-2">
@@ -413,6 +435,57 @@ export default function TicketDetailsModal({
 											</div>
 										))}
 									</div>
+								</CardContent>
+							</Card>
+						)}
+
+						{/* Add Comment Section */}
+						{onAddComment && (
+							<Card>
+								<CardHeader>
+									<CardTitle className="text-base flex items-center gap-2">
+										<MessageSquare className="h-4 w-4" />
+										Add Comment
+									</CardTitle>
+								</CardHeader>
+								<CardContent>
+									<form onSubmit={handleSubmitComment} className="space-y-4">
+										<div className="space-y-2">
+											<Label htmlFor="content" className="text-sm font-medium">
+												Comment <span className="text-destructive">*</span>
+											</Label>
+											<Textarea
+												id="content"
+												value={newComment}
+												onChange={(e) => setNewComment(e.target.value)}
+												placeholder="Enter your comment or update..."
+												rows={4}
+												required
+												disabled={isAddingComment}
+											/>
+											<p className="text-xs text-muted-foreground">
+												This comment will be visible to the user and other
+												administrators.
+											</p>
+										</div>
+
+										<div className="flex justify-end gap-2">
+											<Button
+												type="button"
+												variant="outline"
+												onClick={handleClose}
+												disabled={isAddingComment}
+											>
+												Close
+											</Button>
+											<Button
+												type="submit"
+												disabled={!newComment.trim() || isAddingComment}
+											>
+												{isAddingComment ? "Adding..." : "Add Comment"}
+											</Button>
+										</div>
+									</form>
 								</CardContent>
 							</Card>
 						)}

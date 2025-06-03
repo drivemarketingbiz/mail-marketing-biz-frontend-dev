@@ -22,6 +22,7 @@ import {
 import { useApiQuery, useApiMutation } from "@/hooks/useApi";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
+import { useQueryClient } from "@tanstack/react-query";
 import { Response } from "@/interfaces/response";
 import {
 	Ticket,
@@ -70,6 +71,7 @@ export default function AdminTicketsPage() {
 
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
+	const queryClient = useQueryClient();
 
 	// Debounce search query
 	useEffect(() => {
@@ -157,8 +159,13 @@ export default function AdminTicketsPage() {
 			onSuccess: () => {
 				toast({ title: "Comment added successfully" });
 				refetch();
-				setIsCommentModalOpen(false);
-				setSelectedTicket(null);
+				if (isCommentModalOpen) {
+					setIsCommentModalOpen(false);
+					setSelectedTicket(null);
+				}
+				queryClient.invalidateQueries({
+					queryKey: ["admin-ticket-details", selectedTicket?.id || "none"],
+				});
 			},
 			onError: (error) => showErrorToast(error),
 		}
@@ -471,6 +478,20 @@ export default function AdminTicketsPage() {
 		</div>
 	);
 
+	// Fetch individual ticket details when modal opens
+	const { data: ticketDetailsData, isFetching: isFetchingDetails } =
+		useApiQuery<Response<Ticket>>(
+			selectedTicket
+				? ["admin-ticket-details", selectedTicket.id]
+				: ["admin-ticket-details", "none"],
+			selectedTicket
+				? `/admin/tickets/${selectedTicket.id}`
+				: "/admin/tickets/none",
+			{
+				enabled: !!selectedTicket && isDetailsModalOpen,
+			}
+		);
+
 	return (
 		<div className="space-y-6">
 			<div>
@@ -505,12 +526,22 @@ export default function AdminTicketsPage() {
 
 			{/* Ticket Details Modal */}
 			<TicketDetailsModal
-				ticket={selectedTicket}
+				ticket={ticketDetailsData?.data || selectedTicket}
 				isOpen={isDetailsModalOpen}
 				onClose={() => {
 					setIsDetailsModalOpen(false);
 					setSelectedTicket(null);
 				}}
+				onAddComment={(content: string) => {
+					const currentTicket = ticketDetailsData?.data || selectedTicket;
+					if (currentTicket) {
+						addCommentMutation.mutate({
+							params: { ticketId: currentTicket.id },
+							body: { content, isSystem: false },
+						});
+					}
+				}}
+				isAddingComment={addCommentMutation.isPending}
 			/>
 
 			{/* Resolve Ticket Modal */}
@@ -540,11 +571,11 @@ export default function AdminTicketsPage() {
 					setIsCommentModalOpen(false);
 					setSelectedTicket(null);
 				}}
-				onAddComment={(content: string, authorName: string) => {
+				onAddComment={(content: string) => {
 					if (selectedTicket) {
 						addCommentMutation.mutate({
 							params: { ticketId: selectedTicket.id },
-							body: { content, authorName, isSystem: false },
+							body: { content, isSystem: false },
 						});
 					}
 				}}
