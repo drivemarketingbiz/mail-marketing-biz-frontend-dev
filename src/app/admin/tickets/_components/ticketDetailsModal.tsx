@@ -29,6 +29,8 @@ import {
 	Tag,
 	Globe,
 	MessageSquare,
+	Mail,
+	UserCircle,
 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -106,8 +108,8 @@ export default function TicketDetailsModal({
 				<ScrollArea className="h-[70vh] w-full">
 					<div className="space-y-6">
 						{/* Header Info */}
-						<div className="flex flex-col gap-6">
-							<div className="flex flex-col gap-2">
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+							<div>
 								<h3 className="font-semibold text-lg mb-2">{ticket.title}</h3>
 								<div className="flex flex-wrap gap-2">
 									<Badge
@@ -152,6 +154,58 @@ export default function TicketDetailsModal({
 						</div>
 
 						<Separator />
+
+						{/* User Details */}
+						{ticket.user && (
+							<>
+								<Card>
+									<CardHeader>
+										<CardTitle className="text-base flex items-center gap-2">
+											<UserCircle className="h-4 w-4" />
+											User Details
+										</CardTitle>
+									</CardHeader>
+									<CardContent className="space-y-3">
+										<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+											<div>
+												<span className="font-medium">Name: </span>
+												<span className="text-muted-foreground">
+													{ticket.user.firstName} {ticket.user.lastName}
+												</span>
+											</div>
+											<div className="flex items-center gap-2">
+												<Mail className="h-4 w-4" />
+												<span className="font-medium">Email: </span>
+												<span className="text-muted-foreground">
+													{ticket.user.email}
+												</span>
+											</div>
+										</div>
+										<div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+											<div>
+												<span className="font-medium">User ID: </span>
+												<code className="text-xs bg-muted px-1 rounded">
+													{ticket.user.id}
+												</code>
+											</div>
+											<div>
+												<span className="font-medium">Role: </span>
+												<Badge variant="secondary" className="capitalize">
+													{ticket.user.globalRole?.replace(/_/g, " ") || "User"}
+												</Badge>
+											</div>
+										</div>
+										<div className="text-sm">
+											<span className="font-medium">Member since: </span>
+											<span className="text-muted-foreground">
+												{format(new Date(ticket.user.createdAt), "PPP")}
+											</span>
+										</div>
+									</CardContent>
+								</Card>
+								<Separator />
+							</>
+						)}
 
 						{/* Description */}
 						<Card>

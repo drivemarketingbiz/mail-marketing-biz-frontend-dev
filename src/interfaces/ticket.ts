@@ -86,6 +86,14 @@ export interface Ticket {
    source: TicketSource;
    type: TicketType;
    userId?: string;
+   user?: {
+      id: string;
+      firstName: string;
+      lastName: string;
+      email: string;
+      globalRole?: string;
+      createdAt: Date;
+   };
    endpoint?: string;
    method?: string;
    userAgent?: string;
