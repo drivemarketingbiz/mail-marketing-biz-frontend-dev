@@ -356,7 +356,7 @@ export default function TicketDetailsModal({
 							</Card>
 						)}
 
-						{/* Comments */}
+						{/* Comments Section */}
 						{ticket.comments && ticket.comments.length > 0 && (
 							<Card>
 								<CardHeader>
@@ -370,7 +370,13 @@ export default function TicketDetailsModal({
 										{ticket.comments.map((comment) => (
 											<div
 												key={comment.id}
-												className="border-l-2 border-muted pl-4"
+												className={`border-l-2 pl-4 ${
+													comment.isSystem
+														? "border-purple-200 bg-purple-50/50"
+														: comment.authorId === ticket.userId
+														? "border-blue-200 bg-blue-50/50"
+														: "border-green-200 bg-green-50/50"
+												}`}
 											>
 												<div className="flex items-center gap-2 mb-1">
 													<span className="font-medium text-sm">
@@ -381,6 +387,24 @@ export default function TicketDetailsModal({
 															System
 														</Badge>
 													)}
+													{comment.authorId === ticket.userId && (
+														<Badge
+															variant="outline"
+															className="text-xs border-blue-300 text-blue-700"
+														>
+															User
+														</Badge>
+													)}
+													{comment.authorId &&
+														comment.authorId !== ticket.userId &&
+														!comment.isSystem && (
+															<Badge
+																variant="default"
+																className="text-xs bg-green-100 text-green-800 border-green-300"
+															>
+																Admin
+															</Badge>
+														)}
 													<span className="text-xs text-muted-foreground">
 														{format(new Date(comment.createdAt), "PPp")}
 													</span>

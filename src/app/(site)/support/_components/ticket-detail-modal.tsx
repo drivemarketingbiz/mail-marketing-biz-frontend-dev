@@ -218,8 +218,8 @@ export default function TicketDetailModal({
 	const { mutate: addComment, isPending: isAddingComment } = useApiMutation<
 		Response<TicketComment>,
 		{ content: string },
-		{ ticketId: string }
-	>("/tickets/:ticketId/comments", "POST", {
+		{}
+	>(`/tickets/${ticketId}/comments`, "POST", {
 		onSuccess: () => {
 			toast({
 				title: "Success",
@@ -252,21 +252,7 @@ export default function TicketDetailModal({
 					icon: Bug,
 					color: "border-blue-200 text-blue-600",
 				},
-				...(ticket.comments?.map(
-					(comment): TimelineEvent => ({
-						id: comment.id,
-						type: "comment" as const,
-						title: comment.isSystem ? "System Update" : "Comment Added",
-						description: comment.content,
-						timestamp: comment.createdAt,
-						author:
-							comment.authorName || (comment.isSystem ? "System" : "User"),
-						icon: comment.isSystem ? Activity : MessageSquare,
-						color: comment.isSystem
-							? "border-purple-200 text-purple-600"
-							: "border-green-200 text-green-600",
-					})
-				) || []),
+				// Remove comments from timeline - they'll be shown in dedicated comments section
 				...(ticket.resolvedAt
 					? [
 							{
@@ -293,7 +279,7 @@ export default function TicketDetailModal({
 		if (!newComment.trim() || !ticketId) return;
 
 		addComment({
-			params: { ticketId: ticketId! },
+			params: {},
 			body: { content: newComment.trim() },
 		});
 	};
@@ -420,6 +406,71 @@ export default function TicketDetailModal({
 												<p className="text-green-800 text-sm leading-relaxed">
 													{ticket.resolutionNotes}
 												</p>
+											</div>
+										</div>
+									)}
+
+									{/* Comments Section */}
+									{ticket.comments && ticket.comments.length > 0 && (
+										<div className="space-y-3">
+											<div className="flex items-center gap-2">
+												<MessageSquare className="h-4 w-4 text-gray-500" />
+												<h3 className="font-medium text-gray-900">
+													Conversation ({ticket.comments.length})
+												</h3>
+											</div>
+											<div className="space-y-3 max-h-64 overflow-y-auto">
+												{ticket.comments
+													.sort(
+														(a, b) =>
+															new Date(a.createdAt).getTime() -
+															new Date(b.createdAt).getTime()
+													)
+													.map((comment) => (
+														<div
+															key={comment.id}
+															className={`p-3 rounded-lg border ${
+																comment.isSystem
+																	? "bg-purple-50 border-purple-200"
+																	: comment.authorId === ticket.userId
+																	? "bg-blue-50 border-blue-200 ml-8"
+																	: "bg-gray-50 border-gray-200 mr-8"
+															}`}
+														>
+															<div className="flex items-center gap-2 mb-1">
+																<span className="font-medium text-xs">
+																	{comment.isSystem
+																		? "System"
+																		: comment.authorId === ticket.userId
+																		? "You"
+																		: comment.authorName || "Support Team"}
+																</span>
+																{comment.isSystem && (
+																	<span className="bg-purple-100 text-purple-700 text-xs px-2 py-0.5 rounded">
+																		System
+																	</span>
+																)}
+																{comment.authorId === ticket.userId && (
+																	<span className="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded">
+																		You
+																	</span>
+																)}
+																{comment.authorId &&
+																	comment.authorId !== ticket.userId &&
+																	!comment.isSystem && (
+																		<span className="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded">
+																			Support
+																		</span>
+																	)}
+																<span className="text-xs text-gray-500">
+																	{formatDateTime(new Date(comment.createdAt))}
+																</span>
+															</div>
+															<p className="text-sm leading-relaxed">
+																{comment.content}
+															</p>
+														</div>
+													))}
 											</div>
 										</div>
 									)}
