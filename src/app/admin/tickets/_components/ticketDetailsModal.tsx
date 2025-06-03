@@ -104,10 +104,10 @@ export default function TicketDetailsModal({
 				</DialogHeader>
 
 				<ScrollArea className="h-[70vh] w-full">
-					<div className="space-y-6 p-4">
+					<div className="space-y-6">
 						{/* Header Info */}
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-							<div>
+						<div className="flex flex-col gap-6">
+							<div className="flex flex-col gap-2">
 								<h3 className="font-semibold text-lg mb-2">{ticket.title}</h3>
 								<div className="flex flex-wrap gap-2">
 									<Badge
