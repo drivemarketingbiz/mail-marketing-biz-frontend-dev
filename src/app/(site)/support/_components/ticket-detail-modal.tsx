@@ -423,8 +423,8 @@ export default function TicketDetailModal({
 												{ticket.comments
 													.sort(
 														(a, b) =>
-															new Date(a.createdAt).getTime() -
-															new Date(b.createdAt).getTime()
+															new Date(b.createdAt).getTime() -
+															new Date(a.createdAt).getTime()
 													)
 													.map((comment) => (
 														<div
