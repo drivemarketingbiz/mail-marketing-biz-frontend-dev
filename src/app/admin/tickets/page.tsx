@@ -38,12 +38,14 @@ import {
 	ArrowUpDown,
 	User,
 	Settings,
+	Edit,
 } from "lucide-react";
 import { format } from "date-fns";
 import TicketKpiCards from "./_components/ticketKpiCards";
 import TicketDetailsModal from "./_components/ticketDetailsModal";
 import TicketResolveModal from "./_components/ticketResolveModal";
 import TicketCommentModal from "./_components/ticketCommentModal";
+import TicketStatusModal from "./_components/ticketStatusModal";
 
 interface PaginatedTicketsResponse {
 	tickets: Ticket[];
@@ -64,6 +66,7 @@ export default function AdminTicketsPage() {
 	const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 	const [isResolveModalOpen, setIsResolveModalOpen] = useState(false);
 	const [isCommentModalOpen, setIsCommentModalOpen] = useState(false);
+	const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
 
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
@@ -161,6 +164,21 @@ export default function AdminTicketsPage() {
 		}
 	);
 
+	const updateStatusMutation = useApiMutation(
+		(params: { ticketId: string }) =>
+			`/admin/tickets/${params.ticketId}/status`,
+		"PATCH",
+		{
+			onSuccess: () => {
+				toast({ title: "Ticket status updated successfully" });
+				refetch();
+				setIsStatusModalOpen(false);
+				setSelectedTicket(null);
+			},
+			onError: (error) => showErrorToast(error),
+		}
+	);
+
 	const getSeverityBadgeVariant = (severity: TicketSeverity) => {
 		switch (severity) {
 			case TicketSeverity.CRITICAL:
@@ -221,6 +239,24 @@ export default function AdminTicketsPage() {
 	const handleAddComment = (ticket: Ticket) => {
 		setSelectedTicket(ticket);
 		setIsCommentModalOpen(true);
+	};
+
+	const handleUpdateStatus = (ticket: Ticket) => {
+		setSelectedTicket(ticket);
+		setIsStatusModalOpen(true);
+	};
+
+	const handleStatusUpdate = (
+		status: TicketStatus,
+		updatedBy: string,
+		notes?: string
+	) => {
+		if (selectedTicket) {
+			updateStatusMutation.mutate({
+				params: { ticketId: selectedTicket.id },
+				body: { status, updatedBy, notes },
+			});
+		}
 	};
 
 	const tickets = ticketsData?.data?.tickets || [];
@@ -364,6 +400,10 @@ export default function AdminTicketsPage() {
 							<DropdownMenuItem onClick={() => handleAddComment(ticket)}>
 								<MessageSquare className="mr-2 h-4 w-4" />
 								Add Comment
+							</DropdownMenuItem>
+							<DropdownMenuItem onClick={() => handleUpdateStatus(ticket)}>
+								<Edit className="mr-2 h-4 w-4" />
+								Edit Status
 							</DropdownMenuItem>
 						</DropdownMenuContent>
 					</DropdownMenu>
@@ -509,6 +549,18 @@ export default function AdminTicketsPage() {
 					}
 				}}
 				isLoading={addCommentMutation.isPending}
+			/>
+
+			{/* Ticket Status Modal */}
+			<TicketStatusModal
+				ticket={selectedTicket}
+				isOpen={isStatusModalOpen}
+				onClose={() => {
+					setIsStatusModalOpen(false);
+					setSelectedTicket(null);
+				}}
+				onUpdateStatus={handleStatusUpdate}
+				isLoading={updateStatusMutation.isPending}
 			/>
 		</div>
 	);
