@@ -22,13 +22,13 @@ import {
 	FaHome,
 	FaList,
 	FaGem,
+	FaTicketAlt,
 } from "react-icons/fa";
 import {
 	RiDashboardFill,
 	RiLogoutCircleFill,
 	RiMenuFill,
 	RiUser3Fill,
-	RiPlayCircleFill,
 } from "react-icons/ri";
 import Image from "next/image";
 import { siteConfig } from "@/config/site";
@@ -75,6 +75,16 @@ export const adminSidebarGroups: { name: string; items: AdminSidebarItem[] }[] =
 					icon: RiUser3Fill,
 					label: "Users",
 					href: "/admin/users",
+				},
+			],
+		},
+		{
+			name: "Support & Tickets",
+			items: [
+				{
+					icon: FaTicketAlt,
+					label: "All Tickets",
+					href: "/admin/tickets",
 				},
 			],
 		},
