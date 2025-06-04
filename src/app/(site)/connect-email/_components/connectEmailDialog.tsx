@@ -27,6 +27,7 @@ import { useErrorToast } from "@/hooks/useErrorToast";
 import { Card } from "@/components/ui/card";
 import { FaGoogle } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
+import { HelpCircle } from "lucide-react";
 import {
 	Select,
 	SelectContent,
@@ -35,6 +36,7 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { emailProviders, getProviderFromEmail } from "@/utils/emailProviders";
+import EmailCredentialsHelpDialog from "@/components/email-credentials-help-dialog";
 
 const connectEmailSchema = z.object({
 	name: z.string().min(2, "Name must be at least 2 characters"),
@@ -116,6 +118,7 @@ export default function ConnectEmailDialog({
 	const [connectionMethod, setConnectionMethod] =
 		useState<ConnectionMethod>(null);
 	const [selectedProvider, setSelectedProvider] = useState<string>("");
+	const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
 
 	const form = useForm<z.infer<typeof connectEmailSchema>>({
 		resolver: zodResolver(connectEmailSchema),
@@ -329,24 +332,42 @@ export default function ConnectEmailDialog({
 							<div className="space-y-4">
 								<div className="flex flex-col items-start gap-4">
 									<h3 className="text-lg font-medium">SMTP Configuration</h3>
-									<div className="w-1/2">
-										<Select
-											value={selectedProvider}
-											onValueChange={handleProviderChange}
-										>
-											<SelectTrigger>
-												<SelectValue placeholder="Select email provider" />
-											</SelectTrigger>
-											<SelectContent>
-												{Object.keys(emailProviders).map((key) => (
-													<SelectItem key={key} value={key}>
-														{emailProviders[key].name}
-													</SelectItem>
-												))}
-											</SelectContent>
-										</Select>
-										<p className="text-xs text-muted-foreground mt-1">
-											Select a provider to auto-fill settings
+									<div className="w-full space-y-2">
+										<div className="flex items-center gap-2">
+											<div className="flex-1 max-w-xs">
+												<Select
+													value={selectedProvider}
+													onValueChange={handleProviderChange}
+												>
+													<SelectTrigger>
+														<SelectValue placeholder="Select email provider" />
+													</SelectTrigger>
+													<SelectContent>
+														{Object.keys(emailProviders).map((key) => (
+															<SelectItem key={key} value={key}>
+																{emailProviders[key].name}
+															</SelectItem>
+														))}
+													</SelectContent>
+												</Select>
+											</div>
+											{selectedProvider && (
+												<Button
+													type="button"
+													variant="outline"
+													size="sm"
+													onClick={() => setIsHelpDialogOpen(true)}
+													className="flex items-center gap-2"
+												>
+													<HelpCircle className="h-4 w-4" />
+													How to get credentials
+												</Button>
+											)}
+										</div>
+										<p className="text-xs text-muted-foreground">
+											{selectedProvider
+												? `Auto-filled settings for ${emailProviders[selectedProvider]?.name}. Need help with passwords?`
+												: "Select a provider to auto-fill settings"}
 										</p>
 									</div>
 								</div>
@@ -574,7 +595,18 @@ export default function ConnectEmailDialog({
 									name="appPassword"
 									render={({ field }) => (
 										<FormItem>
-											<FormLabel>App Password</FormLabel>
+											<FormLabel className="flex items-center gap-2">
+												App Password
+												<Button
+													type="button"
+													variant="ghost"
+													size="sm"
+													onClick={() => setIsHelpDialogOpen(true)}
+													className="h-auto p-1"
+												>
+													<HelpCircle className="h-4 w-4" />
+												</Button>
+											</FormLabel>
 											<FormControl>
 												<Input
 													type="password"
@@ -607,6 +639,18 @@ export default function ConnectEmailDialog({
 					</div>
 				)}
 			</DialogContent>
+
+			{/* Email Credentials Help Dialog */}
+			<EmailCredentialsHelpDialog
+				isOpen={isHelpDialogOpen}
+				onClose={() => setIsHelpDialogOpen(false)}
+				provider={connectionMethod === "google" ? "gmail" : selectedProvider}
+				emailAddress={
+					connectionMethod === "google"
+						? googleForm.getValues("email")
+						: form.getValues("senderEmail")
+				}
+			/>
 		</Dialog>
 	);
 }
