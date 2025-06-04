@@ -17,7 +17,6 @@ import {
 	useNotifications,
 	Notification,
 } from "@/providers/notificationsProvider";
-import { format, formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
 
 const NotificationsBell = () => {
@@ -25,7 +24,6 @@ const NotificationsBell = () => {
 		useNotifications();
 	const [isOpen, setIsOpen] = useState(false);
 
-	// Ensure notifications is always an array
 	const notificationsArray = Array.isArray(notifications) ? notifications : [];
 
 	const handleNotificationClick = (notification: Notification) => {
@@ -92,7 +90,7 @@ const NotificationsBell = () => {
 						</p>
 					</div>
 				) : (
-					<ScrollArea className="max-h-64">
+					<div className="max-h-64 overflow-y-auto">
 						{notificationsArray.slice(0, 10).map((notification) => (
 							<DropdownMenuItem
 								key={notification.id}
@@ -123,11 +121,6 @@ const NotificationsBell = () => {
 										<p className="text-xs text-muted-foreground line-clamp-2">
 											{notification.message}
 										</p>
-										<p className="text-xs text-muted-foreground mt-1">
-											{formatDistanceToNow(new Date(notification.createdAt), {
-												addSuffix: true,
-											})}
-										</p>
 									</div>
 								</div>
 							</DropdownMenuItem>
@@ -139,7 +132,7 @@ const NotificationsBell = () => {
 								</p>
 							</div>
 						)}
-					</ScrollArea>
+					</div>
 				)}
 			</DropdownMenuContent>
 		</DropdownMenu>
