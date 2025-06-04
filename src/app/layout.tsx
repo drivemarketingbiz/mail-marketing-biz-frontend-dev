@@ -8,6 +8,7 @@ import ReactQueryProvider from "@/providers/ReactQueryProvider";
 import { Toaster } from "@/components/ui/toaster";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { WebSocketProvider } from "@/providers/websocketProvider";
+import { NotificationsProvider } from "@/providers/notificationsProvider";
 import { UserProvider } from "@/providers/userProvider";
 import { PermissionProvider } from "@/providers/permissionProvider";
 import ServerThemeStyles from "@/components/server-theme-styles";
@@ -86,14 +87,16 @@ export default function RootLayout({
 							clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!}
 						>
 							<WebSocketProvider>
-								<UserProvider>
-									<PermissionProvider>
-										<CustomThemeProvider>
-											{children}
-											<Toaster />
-										</CustomThemeProvider>
-									</PermissionProvider>
-								</UserProvider>
+								<NotificationsProvider>
+									<UserProvider>
+										<PermissionProvider>
+											<CustomThemeProvider>
+												{children}
+												<Toaster />
+											</CustomThemeProvider>
+										</PermissionProvider>
+									</UserProvider>
+								</NotificationsProvider>
 							</WebSocketProvider>
 						</GoogleOAuthProvider>
 					</ReactQueryProvider>

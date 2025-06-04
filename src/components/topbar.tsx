@@ -14,6 +14,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { sidebarGroups } from "./sidebar";
 import ProfileDropdown from "./profileDropdown";
+import NotificationsBell from "./notificationsBell";
 import Upgrade from "./upgrade";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
@@ -79,6 +80,7 @@ const Topbar = () => {
 						Hi, {user?.firstName} 👋
 					</p>
 				)}
+				<NotificationsBell />
 				<ProfileDropdown user={user!} isPro={!isFreePlan} />
 			</div>
 
