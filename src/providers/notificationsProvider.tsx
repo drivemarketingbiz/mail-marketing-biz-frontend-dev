@@ -46,22 +46,36 @@ export function NotificationsProvider({
 
 	useEffect(() => {
 		if (!token) {
-			console.log("No token available, skipping WebSocket connection");
+			console.log(
+				"[PROD-DEBUG] No token available, skipping WebSocket connection"
+			);
 			return;
 		}
 
 		// Get the base URL from the environment or use a default
 		const baseUrl = process.env.NEXT_PUBLIC_API_URL || window.location.origin;
 
+		console.log("[PROD-DEBUG] Environment details:");
+		console.log("[PROD-DEBUG] NODE_ENV:", process.env.NODE_ENV);
+		console.log(
+			"[PROD-DEBUG] NEXT_PUBLIC_API_URL:",
+			process.env.NEXT_PUBLIC_API_URL
+		);
+		console.log(
+			"[PROD-DEBUG] window.location.origin:",
+			typeof window !== "undefined" ? window.location.origin : "N/A"
+		);
+		console.log("[PROD-DEBUG] Computed baseUrl:", baseUrl);
+
 		// For WebSocket, we don't need to change protocol for socket.io
 		// Socket.io handles the protocol negotiation automatically
 		const socketUrl = baseUrl;
 
 		console.log(
-			"Connecting to notifications WebSocket:",
+			"[PROD-DEBUG] Connecting to notifications WebSocket:",
 			`${socketUrl}/notifications`
 		);
-		console.log("Using token:", token.substring(0, 20) + "...");
+		console.log("[PROD-DEBUG] Using token:", token.substring(0, 20) + "...");
 
 		// Create socket connection with authentication
 		const socketInstance = io(`${socketUrl}/notifications`, {
@@ -75,40 +89,71 @@ export function NotificationsProvider({
 			timeout: 20000,
 		});
 
+		console.log("[PROD-DEBUG] Socket instance created with config:", {
+			url: `${socketUrl}/notifications`,
+			transports: ["websocket", "polling"],
+			reconnection: true,
+			reconnectionAttempts: 5,
+			reconnectionDelay: 1000,
+			timeout: 20000,
+		});
+
 		// Set up event listeners
 		socketInstance.on("connect", () => {
-			console.log("✅ Connected to Notifications WebSocket");
-			console.log("Socket ID:", socketInstance.id);
+			console.log("[PROD-DEBUG] ✅ Connected to Notifications WebSocket");
+			console.log("[PROD-DEBUG] Socket ID:", socketInstance.id);
+			console.log("[PROD-DEBUG] Socket connected:", socketInstance.connected);
+			console.log(
+				"[PROD-DEBUG] Socket transport:",
+				socketInstance.io.engine.transport.name
+			);
 			setIsConnected(true);
 			// Auto-subscribe to notifications on connect
 			socketInstance.emit("subscribe_notifications");
-			console.log("📡 Sent subscribe_notifications event");
+			console.log("[PROD-DEBUG] 📡 Sent subscribe_notifications event");
 		});
 
 		socketInstance.on("disconnect", (reason) => {
-			console.log("❌ Disconnected from Notifications WebSocket:", reason);
+			console.log(
+				"[PROD-DEBUG] ❌ Disconnected from Notifications WebSocket:",
+				reason
+			);
+			console.log("[PROD-DEBUG] Disconnect details:", {
+				reason,
+				connected: socketInstance.connected,
+				socketId: socketInstance.id,
+			});
 			setIsConnected(false);
 		});
 
 		socketInstance.on("connect_error", (error) => {
-			console.error("🚨 Notifications WebSocket connection error:", error);
-			console.error("Error details:", {
+			console.error(
+				"[PROD-DEBUG] 🚨 Notifications WebSocket connection error:",
+				error
+			);
+			console.error("[PROD-DEBUG] Error details:", {
 				message: error.message,
 				description: (error as any).description || "N/A",
 				context: (error as any).context || "N/A",
 				type: (error as any).type || "N/A",
+				stack: error.stack,
+			});
+			console.error("[PROD-DEBUG] Socket state during error:", {
+				connected: socketInstance.connected,
+				socketId: socketInstance.id,
+				transport: socketInstance.io.engine?.transport?.name || "N/A",
 			});
 			setIsConnected(false);
 		});
 
 		// Listen for subscription confirmation
 		socketInstance.on("subscription_confirmed", (data) => {
-			console.log("✅ Subscription confirmed:", data);
+			console.log("[PROD-DEBUG] ✅ Subscription confirmed:", data);
 		});
 
 		// Listen for new notifications
 		socketInstance.on("new_notification", (notification: Notification) => {
-			console.log("🔔 Received new notification:", notification);
+			console.log("[PROD-DEBUG] 🔔 Received new notification:", notification);
 
 			// Add to notifications list
 			setNotifications((prev) => [notification, ...prev]);
@@ -125,7 +170,10 @@ export function NotificationsProvider({
 		socketInstance.on(
 			"notification_update",
 			(updatedNotification: Partial<Notification>) => {
-				console.log("📝 Received notification update:", updatedNotification);
+				console.log(
+					"[PROD-DEBUG] 📝 Received notification update:",
+					updatedNotification
+				);
 				setNotifications((prev) =>
 					prev.map((notif) =>
 						notif.id === updatedNotification.id
@@ -145,7 +193,7 @@ export function NotificationsProvider({
 
 		// Cleanup on unmount
 		return () => {
-			console.log("🧹 Cleaning up WebSocket connection");
+			console.log("[PROD-DEBUG] 🧹 Cleaning up WebSocket connection");
 			socketInstance.disconnect();
 			setSocket(null);
 			setIsConnected(false);
@@ -155,17 +203,21 @@ export function NotificationsProvider({
 	// Function to subscribe to notifications
 	const subscribeToNotifications = () => {
 		if (socket && isConnected) {
-			console.log("📡 Manually subscribing to notifications");
+			console.log("[PROD-DEBUG] 📡 Manually subscribing to notifications");
 			socket.emit("subscribe_notifications");
 		} else {
-			console.warn("Cannot subscribe - socket not connected");
+			console.warn("[PROD-DEBUG] Cannot subscribe - socket not connected:", {
+				hasSocket: !!socket,
+				isConnected,
+				socketId: socket?.id,
+			});
 		}
 	};
 
 	// Function to unsubscribe from notifications
 	const unsubscribeFromNotifications = () => {
 		if (socket && isConnected) {
-			console.log("📡 Unsubscribing from notifications");
+			console.log("[PROD-DEBUG] 📡 Unsubscribing from notifications");
 			socket.emit("unsubscribe_notifications");
 		}
 	};
@@ -173,6 +225,7 @@ export function NotificationsProvider({
 	// Function to mark notification as read
 	const markAsRead = async (notificationId: string) => {
 		try {
+			console.log("[PROD-DEBUG] Marking notification as read:", notificationId);
 			// Make API call to mark as read
 			const response = await fetch(
 				`${
@@ -188,6 +241,7 @@ export function NotificationsProvider({
 			);
 
 			if (response.ok) {
+				console.log("[PROD-DEBUG] Successfully marked notification as read");
 				// Update local state
 				setNotifications((prev) =>
 					prev.map((notif) =>
@@ -196,16 +250,21 @@ export function NotificationsProvider({
 				);
 				setUnreadCount((prev) => Math.max(0, prev - 1));
 			} else {
-				console.error("Failed to mark notification as read:", response.status);
+				console.error(
+					"[PROD-DEBUG] Failed to mark notification as read:",
+					response.status,
+					response.statusText
+				);
 			}
 		} catch (error) {
-			console.error("Error marking notification as read:", error);
+			console.error("[PROD-DEBUG] Error marking notification as read:", error);
 		}
 	};
 
 	// Function to mark all notifications as read
 	const markAllAsRead = async () => {
 		try {
+			console.log("[PROD-DEBUG] Marking all notifications as read");
 			// Make API call to mark all as read
 			const response = await fetch(
 				`${process.env.NEXT_PUBLIC_API_URL || ""}/notifications/mark-all-read`,
@@ -219,6 +278,9 @@ export function NotificationsProvider({
 			);
 
 			if (response.ok) {
+				console.log(
+					"[PROD-DEBUG] Successfully marked all notifications as read"
+				);
 				// Update local state
 				setNotifications((prev) =>
 					prev.map((notif) => ({ ...notif, isRead: true }))
@@ -226,12 +288,16 @@ export function NotificationsProvider({
 				setUnreadCount(0);
 			} else {
 				console.error(
-					"Failed to mark all notifications as read:",
-					response.status
+					"[PROD-DEBUG] Failed to mark all notifications as read:",
+					response.status,
+					response.statusText
 				);
 			}
 		} catch (error) {
-			console.error("Error marking all notifications as read:", error);
+			console.error(
+				"[PROD-DEBUG] Error marking all notifications as read:",
+				error
+			);
 		}
 	};
 
@@ -240,7 +306,7 @@ export function NotificationsProvider({
 		if (token && isConnected) {
 			const loadNotifications = async () => {
 				try {
-					console.log("📥 Loading initial notifications...");
+					console.log("[PROD-DEBUG] 📥 Loading initial notifications...");
 					const response = await fetch(
 						`${process.env.NEXT_PUBLIC_API_URL || ""}/notifications`,
 						{
@@ -252,7 +318,11 @@ export function NotificationsProvider({
 
 					if (response.ok) {
 						const responseData = await response.json();
-						console.log("✅ Loaded notifications:", responseData);
+						console.log("[PROD-DEBUG] ✅ Loaded notifications response:", {
+							statusCode: response.status,
+							hasData: !!responseData.data,
+							dataLength: responseData.data?.length || 0,
+						});
 						// Handle the wrapped response format: { success, data, meta }
 						const data = responseData.data || [];
 
@@ -266,17 +336,17 @@ export function NotificationsProvider({
 						).length;
 						setUnreadCount(unread);
 						console.log(
-							`📊 Found ${notificationsArray.length} notifications, ${unread} unread`
+							`[PROD-DEBUG] 📊 Found ${notificationsArray.length} notifications, ${unread} unread`
 						);
 					} else {
 						console.error(
-							"❌ Failed to load notifications:",
+							"[PROD-DEBUG] ❌ Failed to load notifications:",
 							response.status,
 							response.statusText
 						);
 					}
 				} catch (error) {
-					console.error("❌ Error loading notifications:", error);
+					console.error("[PROD-DEBUG] ❌ Error loading notifications:", error);
 				}
 			};
 
