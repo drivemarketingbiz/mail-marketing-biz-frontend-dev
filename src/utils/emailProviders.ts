@@ -5,6 +5,7 @@ export interface EmailProviderConfig {
    imapHost: string;
    imapPort: number;
    domainName: string;
+   alternativeDomains?: string[];
    secure: boolean;
    description?: string;
 }
@@ -27,8 +28,9 @@ export const emailProviders: Record<string, EmailProviderConfig> = {
       imapHost: "outlook.office365.com",
       imapPort: 993,
       domainName: "outlook.com",
+      alternativeDomains: ["hotmail.com", "live.com", "msn.com"],
       secure: true,
-      description: "Microsoft Outlook service"
+      description: "Microsoft Outlook service (includes Hotmail, Live, MSN)"
    },
    yahoo: {
       name: "Yahoo Mail",
@@ -87,6 +89,7 @@ export const emailProviders: Record<string, EmailProviderConfig> = {
       imapHost: "imap.mail.me.com",
       imapPort: 993,
       domainName: "icloud.com",
+      alternativeDomains: ["me.com", "mac.com"],
       secure: true,
       description: "Apple iCloud Mail service"
    },
@@ -117,10 +120,18 @@ export const getProviderFromEmail = (email: string): EmailProviderConfig | null 
 
    const domain = email.split('@')[1].toLowerCase();
 
-   // Check for exact domain matches
+   // Check for exact domain matches (primary domain)
    for (const key in emailProviders) {
       const provider = emailProviders[key];
       if (domain === provider.domainName) {
+         return provider;
+      }
+   }
+
+   // Check for alternative domain matches
+   for (const key in emailProviders) {
+      const provider = emailProviders[key];
+      if (provider.alternativeDomains && provider.alternativeDomains.includes(domain)) {
          return provider;
       }
    }
@@ -130,6 +141,15 @@ export const getProviderFromEmail = (email: string): EmailProviderConfig | null 
       const provider = emailProviders[key];
       if (domain.endsWith('.' + provider.domainName)) {
          return provider;
+      }
+
+      // Check subdomain matches for alternative domains too
+      if (provider.alternativeDomains) {
+         for (const altDomain of provider.alternativeDomains) {
+            if (domain.endsWith('.' + altDomain)) {
+               return provider;
+            }
+         }
       }
    }
 

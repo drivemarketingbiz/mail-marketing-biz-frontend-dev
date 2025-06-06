@@ -20,11 +20,32 @@ interface EmailCredentialsHelpDialogProps {
 	emailAddress?: string;
 }
 
-const providerInstructions = {
+interface InstructionStep {
+	title: string;
+	description: string;
+	link?: string;
+	linkText?: string;
+	substeps?: string[];
+}
+
+interface ProviderInstructions {
+	title: string;
+	warning: string;
+	steps: InstructionStep[];
+	settings: {
+		imapHost: string;
+		imapPort: string;
+		smtpHost: string;
+		smtpPort: string;
+	};
+	troubleshooting: string[];
+}
+
+const providerInstructions: Record<string, ProviderInstructions> = {
 	outlook: {
 		title: "Outlook/Office 365 App Password Setup",
 		warning:
-			"Microsoft requires App Passwords for third-party email apps since September 2024",
+			"Microsoft requires App Passwords for third-party email apps since September 2024. If you see 'Authentication unsuccessful, basic authentication is disabled', follow the Azure Security Defaults steps below.",
 		steps: [
 			{
 				title: "Sign in to Microsoft Account",
@@ -37,6 +58,29 @@ const providerInstructions = {
 				title: "Enable Two-Step Verification (if not enabled)",
 				description:
 					"Two-step verification must be enabled before creating app passwords. Click 'Turn on two-step verification' if needed",
+			},
+			{
+				title: "Fix Azure Security Defaults (if getting authentication errors)",
+				description:
+					"If you see 'basic authentication is disabled' error, you need to either disable Azure Security Defaults or exclude your account from Conditional Access policies that block Legacy Authentication",
+				substeps: [
+					"Sign in to the Azure portal as a Security administrator, Conditional Access administrator, or Global administrator",
+					"Browse to Azure Active Directory > Properties",
+					"Select 'Manage security defaults'",
+					"Set the 'Enable security defaults' toggle to 'No'",
+					"Select 'Save'",
+				],
+			},
+			{
+				title: "Alternative: Exclude from Conditional Access Policy",
+				description:
+					"If you prefer to keep Security Defaults enabled, exclude your account from Conditional Access policies",
+				substeps: [
+					"Sign in to the Azure portal as a Security administrator, Conditional Access administrator, or Global administrator",
+					"Browse to Azure Active Directory > Security > Conditional Access",
+					"In the policy that blocks Legacy Authentication, exclude the mailbox being used under 'Users and Groups > Exclude'",
+					"Select 'Save'",
+				],
 			},
 			{
 				title: "Navigate to App Passwords",
@@ -69,6 +113,8 @@ const providerInstructions = {
 			"Make sure IMAP is enabled in Outlook.com settings",
 			"Two-step verification must be enabled before creating app passwords",
 			"Regular passwords will NOT work with IMAP",
+			"If you see 'Authentication unsuccessful, basic authentication is disabled': Azure Security Defaults or Conditional Access policies are blocking Legacy Authentication - follow the Azure Security Defaults steps above",
+			"For business accounts, contact your IT administrator if you cannot access Azure settings",
 		],
 	},
 	gmail: {
@@ -531,6 +577,13 @@ export default function EmailCredentialsHelpDialog({
 										<p className="text-sm text-muted-foreground mb-2">
 											{step.description}
 										</p>
+										{step.substeps && (
+											<ol className="text-sm text-muted-foreground list-decimal list-inside space-y-1 ml-4 mb-2">
+												{step.substeps.map((substep, substepIndex) => (
+													<li key={substepIndex}>{substep}</li>
+												))}
+											</ol>
+										)}
 										{step.link && (
 											<Button
 												variant="outline"
