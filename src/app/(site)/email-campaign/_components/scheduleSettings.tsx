@@ -153,10 +153,11 @@ export function ScheduleSettings({ form }: ScheduleSettingsProps) {
 													className="font-medium cursor-pointer flex items-center gap-2"
 												>
 													<Zap className="h-4 w-4 text-blue-500" />
-													Send Immediately
+													Send Automatically
 												</label>
 												<FormDescription>
-													Start sending as soon as the campaign is created
+													Start sending as soon as the campaign is created or
+													when a new contact is added (Max 1000 sends per day)
 												</FormDescription>
 											</div>
 										</div>
@@ -199,96 +200,7 @@ export function ScheduleSettings({ form }: ScheduleSettingsProps) {
 					)}
 				/>
 
-				{scheduleType === "immediate" ? (
-					<FormField
-						control={form.control}
-						name="dailyLimit"
-						render={({ field }) => (
-							<FormItem className="bg-blue-50 rounded-xl p-5 border border-blue-100">
-								<div className="flex items-center gap-2 mb-2">
-									<Zap className="h-5 w-5 text-blue-500" />
-									<FormLabel className="text-base !m-0 font-medium">
-										Daily Sending Limit
-									</FormLabel>
-								</div>
-								<FormDescription className="mb-4">
-									Maximum number of emails to send per day to avoid overwhelming
-									recipients
-								</FormDescription>
-
-								<div className="space-y-5">
-									<div className="flex items-center gap-3">
-										<div className="relative flex-1">
-											<input
-												type="range"
-												min="5"
-												max="500"
-												step="5"
-												value={field.value || 10}
-												onChange={(e) => field.onChange(Number(e.target.value))}
-												className="w-full h-2 bg-blue-200 rounded-lg appearance-none cursor-pointer"
-												style={{
-													background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${Math.min(
-														100,
-														((field.value || 10) / 500) * 100
-													)}%, #bfdbfe ${Math.min(
-														100,
-														((field.value || 10) / 500) * 100
-													)}%, #bfdbfe 100%)`,
-												}}
-											/>
-										</div>
-
-										<div className="w-24">
-											<FormControl>
-												<Input
-													type="number"
-													min="5"
-													max="500"
-													className="rounded-lg border-2 text-center font-medium h-11"
-													{...field}
-													onChange={(e) =>
-														field.onChange(
-															e.target.value ? Number(e.target.value) : 10
-														)
-													}
-												/>
-											</FormControl>
-										</div>
-									</div>
-
-									<div className="flex justify-between text-sm text-muted-foreground px-1">
-										<span>5</span>
-										<span>100</span>
-										<span>250</span>
-										<span>500</span>
-									</div>
-
-									<div className="bg-background p-3 rounded-lg border border-blue-100">
-										<div className="flex items-center justify-between">
-											<p className="text-sm font-medium text-blue-700 flex items-center gap-2">
-												<Zap className="h-4 w-4" />
-												Sending Rate
-											</p>
-											<p className="text-sm font-medium">
-												{field.value || 10} emails/day
-											</p>
-										</div>
-										<p className="text-xs text-muted-foreground mt-1">
-											{field.value && field.value > 0
-												? `Approximately ${Math.ceil(
-														1000 / field.value
-												  )} days to send to 1,000 recipients`
-												: "Please set a daily limit greater than 0"}
-										</p>
-									</div>
-								</div>
-
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
-				) : (
+				{scheduleType === "scheduled" && (
 					<div className="bg-blue-50 rounded-xl p-5 border border-blue-100 space-y-5">
 						<div className="flex items-center gap-2">
 							<CalendarFull className="h-5 w-5 text-blue-500" />

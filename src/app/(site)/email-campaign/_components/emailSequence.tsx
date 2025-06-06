@@ -185,30 +185,6 @@ export function EmailSequence({
 					</Button>
 				</div>
 
-				<FormField
-					control={form.control}
-					name="stopOnReply"
-					render={({ field }) => (
-						<FormItem className="flex items-center gap-3 mb-6 p-4 bg-blue-50 rounded-xl border border-blue-100">
-							<FormControl>
-								<Switch
-									checked={field.value}
-									onCheckedChange={field.onChange}
-								/>
-							</FormControl>
-							<div>
-								<FormLabel className="!m-0 font-medium">
-									Stop sequence if recipient replies
-								</FormLabel>
-								<p className="text-xs text-muted-foreground mt-1">
-									Automatically stop sending follow-up{" "}
-									{smsOnly ? "messages" : "emails"} when a recipient responds
-								</p>
-							</div>
-						</FormItem>
-					)}
-				/>
-
 				<div className="space-y-8">
 					{emailSteps.map((step, index) => (
 						<div key={step.id} className="relative">

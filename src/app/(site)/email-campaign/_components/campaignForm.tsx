@@ -15,14 +15,13 @@ import { TwilioCredentials } from "@/interfaces/twilio";
 import { EmailCampaignStatus } from "@/interfaces/email-campaign";
 import { v4 as uuidv4 } from "uuid";
 
-import { ProgressStep, ProgressSteps } from "./progressSteps";
 import { CampaignDetails } from "./campaignDetails";
+import { CampaignSettings } from "./campaignSettings";
 import { RecipientSelector } from "./recipientSelector";
 import { EmailSequence } from "./emailSequence";
 import { ScheduleSettings } from "./scheduleSettings";
 import { Button } from "@/components/ui/button";
 
-// Define the campaign form schema
 const campaignFormSchema = z
 	.object({
 		name: z.string().min(2, "Campaign name must be at least 2 characters"),
@@ -78,18 +77,6 @@ const campaignFormSchema = z
 		{
 			message: "Schedule date and time are required for scheduled campaigns",
 			path: ["scheduleDate"],
-		}
-	)
-	.refine(
-		(data) => {
-			if (data.scheduleType === "immediate") {
-				return !!data.dailyLimit;
-			}
-			return true;
-		},
-		{
-			message: "Daily limit is required for immediate campaigns",
-			path: ["dailyLimit"],
 		}
 	)
 	.refine(
@@ -249,92 +236,6 @@ export function CampaignForm({
 		return () => subscription.unsubscribe();
 	}, [form]);
 
-	useEffect(() => {
-		updateProgressSteps(form.getValues());
-
-		const subscription = form.watch((formValues) => {
-			updateProgressSteps(formValues);
-		});
-
-		function updateProgressSteps(formValues: any) {
-			const updatedSteps = [...progressSteps];
-
-			// Check Campaign Details completion
-			const detailsComplete =
-				!!formValues.name &&
-				formValues.name.length >= 2 &&
-				!!formValues.domain &&
-				formValues.domain.length > 0 &&
-				!!formValues.fromEmails &&
-				formValues.fromEmails.length > 0 &&
-				!!formValues.replyToEmail &&
-				formValues.replyToEmail.length > 0 &&
-				!!formValues.senderName &&
-				formValues.senderName.length >= 2;
-
-			// Check Recipients completion - more explicit check
-			const recipientsComplete =
-				!!formValues.toEmail && formValues.toEmail.length > 0;
-
-			// Check Sequence completion
-			const sequenceComplete =
-				!!formValues.steps &&
-				formValues.steps.length > 0 &&
-				formValues.steps.every((step: any) => {
-					if (formValues.smsOnly) {
-						return (
-							!!step &&
-							step.smsEnabled &&
-							!!step.smsMessages &&
-							step.smsMessages.length > 0 &&
-							step.smsMessages.every(
-								(msg: any) => !!msg && !!msg.body && msg.body.trim().length > 0
-							)
-						);
-					} else {
-						return (
-							!!step &&
-							!!step.subject &&
-							step.subject.length > 0 &&
-							!!step.body &&
-							step.body.length >= 10
-						);
-					}
-				});
-
-			// Update status for each step
-			if (detailsComplete) {
-				updatedSteps[0].status = "completed";
-
-				if (recipientsComplete) {
-					updatedSteps[1].status = "completed";
-
-					if (sequenceComplete) {
-						updatedSteps[2].status = "completed";
-					} else {
-						updatedSteps[2].status = "in_progress";
-					}
-				} else {
-					updatedSteps[1].status = "in_progress";
-					updatedSteps[2].status = "pending";
-				}
-			} else {
-				updatedSteps[0].status = "in_progress";
-				updatedSteps[1].status = "pending";
-				updatedSteps[2].status = "pending";
-			}
-
-			// Only update state if there are actual changes
-			if (JSON.stringify(updatedSteps) !== JSON.stringify(progressSteps)) {
-				setProgressSteps(updatedSteps);
-			}
-		}
-
-		return () => {
-			subscription.unsubscribe();
-		};
-	}, [form]);
-
 	// API mutations
 	const { mutate: createCampaign, isPending: isCreatingCampaign } =
 		useApiMutation("/email-campaigns", "POST", {
@@ -386,28 +287,6 @@ export function CampaignForm({
 		["twilio-settings"],
 		"/settings/twilio"
 	);
-
-	// Progress steps state
-	const [progressSteps, setProgressSteps] = useState<ProgressStep[]>([
-		{
-			id: "details",
-			label: "Campaign Details",
-			description: "Basic information",
-			status: "in_progress",
-		},
-		{
-			id: "recipients",
-			label: "Recipients",
-			description: "Select your audience",
-			status: "pending",
-		},
-		{
-			id: "sequence",
-			label: "Sequence",
-			description: "Design your emails",
-			status: "pending",
-		},
-	]);
 
 	// Email steps state
 	const [emailSteps, setEmailSteps] = useState<
@@ -478,7 +357,6 @@ export function CampaignForm({
 			scheduledDateTime.setHours(parseInt(hours), parseInt(minutes));
 			payload.scheduledFor = scheduledDateTime.toISOString();
 		} else {
-			payload.dailyLimit = values.dailyLimit;
 			payload.startImmediately = true;
 		}
 
@@ -522,7 +400,6 @@ export function CampaignForm({
 			scheduledDateTime.setHours(parseInt(hours), parseInt(minutes));
 			payload.scheduledFor = scheduledDateTime.toISOString();
 		} else {
-			payload.dailyLimit = values.dailyLimit;
 			payload.startImmediately = true;
 		}
 
@@ -554,8 +431,6 @@ export function CampaignForm({
 				<form onSubmit={form.handleSubmit(onSubmit)} className="w-full">
 					<div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
 						<div className="lg:col-span-8 space-y-6">
-							<ProgressSteps steps={progressSteps} />
-
 							<CampaignDetails
 								form={form}
 								emailConnections={emailConnections?.data}
@@ -584,181 +459,13 @@ export function CampaignForm({
 
 						<div className="lg:col-span-4">
 							<div className="space-y-6 sticky top-6">
-								{/* Campaign Summary Card */}
-								<div className="p-6 bg-background rounded-2xl border border-gray-300">
-									<h3 className="text-lg font-semibold mb-4">
-										Campaign Summary
-									</h3>
-									<div className="space-y-4">
-										<div>
-											<p className="text-sm text-muted-foreground">
-												Campaign Name
-											</p>
-											<p className="font-medium">
-												{form.watch("name") || "Untitled Campaign"}
-											</p>
-										</div>
-										<Separator />
-										<div>
-											<p className="text-sm text-muted-foreground">From</p>
-											<p className="font-medium">
-												{form.watch("senderName") || ""}
-												{form.watch("fromEmails")?.length > 0 &&
-													form.watch("senderName") && (
-														<>
-															{" <"}
-															{form.watch("fromEmails").join(", ")}
-															{">"}
-														</>
-													)}
-											</p>
-										</div>
-										<Separator />
-										<div>
-											<p className="text-sm text-muted-foreground">Schedule</p>
-											<p className="font-medium">
-												{form.watch("scheduleType") === "scheduled" ? (
-													form.watch("scheduleDate.date") ? (
-														<>
-															{form
-																.watch("scheduleDate.date")
-																.toLocaleDateString()}
-															{form.watch("scheduleDate.time") && (
-																<span>
-																	{" "}
-																	at {form.watch("scheduleDate.time")}
-																</span>
-															)}
-														</>
-													) : (
-														"Date not set"
-													)
-												) : (
-													<>
-														Immediate start
-														{form.watch("dailyLimit") && (
-															<p className="text-sm text-muted-foreground mt-1">
-																{form.watch("dailyLimit")}{" "}
-																{form.watch("smsOnly") ? "messages" : "emails"}{" "}
-																per day
-															</p>
-														)}
-													</>
-												)}
-											</p>
-										</div>
-										<Separator />
-										<div>
-											<p className="text-sm text-muted-foreground">Sequence</p>
-											<p className="font-medium">
-												{emailSteps.length}{" "}
-												{form.watch("smsOnly") ? "messages" : "emails"}
-											</p>
-										</div>
-									</div>
-								</div>
+								<CampaignSettings
+									form={form}
+									emailConnections={emailConnections?.data}
+									isLoadingEmailConnections={isLoadingEmailConnections}
+									twilioNumber={twilioSettings?.data}
+								/>
 
-								{/* Tips for Success Card */}
-								<div className="p-6 bg-blue-50 rounded-2xl border border-blue-200">
-									<h3 className="text-lg font-semibold mb-4">
-										Tips for Success
-									</h3>
-									<div className="space-y-4">
-										<div className="flex items-start gap-3">
-											<div className="text-blue-500 flex-shrink-0 mt-0.5">
-												<svg
-													width="20"
-													height="20"
-													viewBox="0 0 24 24"
-													fill="none"
-													xmlns="http://www.w3.org/2000/svg"
-												>
-													<circle
-														cx="12"
-														cy="12"
-														r="10"
-														stroke="currentColor"
-														strokeWidth="2"
-														fill="none"
-													/>
-													<path
-														d="M8 12L11 15L16 9"
-														stroke="currentColor"
-														strokeWidth="2"
-														strokeLinecap="round"
-														strokeLinejoin="round"
-													/>
-												</svg>
-											</div>
-											<p className="text-sm">
-												Personalize your subject lines with variables for better
-												open rates
-											</p>
-										</div>
-										<div className="flex items-start gap-3">
-											<div className="text-blue-500 flex-shrink-0 mt-0.5">
-												<svg
-													width="20"
-													height="20"
-													viewBox="0 0 24 24"
-													fill="none"
-													xmlns="http://www.w3.org/2000/svg"
-												>
-													<circle
-														cx="12"
-														cy="12"
-														r="10"
-														stroke="currentColor"
-														strokeWidth="2"
-														fill="none"
-													/>
-													<path
-														d="M8 12L11 15L16 9"
-														stroke="currentColor"
-														strokeWidth="2"
-														strokeLinecap="round"
-														strokeLinejoin="round"
-													/>
-												</svg>
-											</div>
-											<p className="text-sm">
-												Keep your emails concise and focused on one main goal
-											</p>
-										</div>
-										<div className="flex items-start gap-3">
-											<div className="text-blue-500 flex-shrink-0 mt-0.5">
-												<svg
-													width="20"
-													height="20"
-													viewBox="0 0 24 24"
-													fill="none"
-													xmlns="http://www.w3.org/2000/svg"
-												>
-													<circle
-														cx="12"
-														cy="12"
-														r="10"
-														stroke="currentColor"
-														strokeWidth="2"
-														fill="none"
-													/>
-													<path
-														d="M8 12L11 15L16 9"
-														stroke="currentColor"
-														strokeWidth="2"
-														strokeLinecap="round"
-														strokeLinejoin="round"
-													/>
-												</svg>
-											</div>
-											<p className="text-sm">
-												Test your campaign with different wait durations
-											</p>
-										</div>
-									</div>
-								</div>
-
-								{/* Form Actions */}
 								<div className="flex gap-4">
 									<Button
 										type="button"
