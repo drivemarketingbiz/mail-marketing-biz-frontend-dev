@@ -135,16 +135,20 @@ export function CampaignDetails({
 						setEmailSteps(newSteps);
 					}
 
-					// Determine success message based on SMS capability
+					// Determine success message based on SMS capability and personalization
 					const smsInfo =
 						twilioNumber &&
 						generatedContent.steps.some((step) => step.smsMessage)
 							? " with SMS messages"
 							: "";
 
+					const personalizationInfo = response.data.hasOnboardingContext
+						? " using your brand profile"
+						: "";
+
 					toast({
 						title: "Campaign generated successfully!",
-						description: `Generated ${generatedContent.steps.length} step campaign for ${selectedObjective}${smsInfo}`,
+						description: `Generated ${generatedContent.steps.length} step personalized campaign for ${selectedObjective}${smsInfo}${personalizationInfo}`,
 					});
 
 					// Show AI tips in a separate toast
@@ -153,8 +157,12 @@ export function CampaignDetails({
 						generatedContent.recommendations.tips.length > 0
 					) {
 						setTimeout(() => {
+							const tipPrefix = response.data.hasOnboardingContext
+								? "💡 Personalized AI Recommendations"
+								: "💡 AI Recommendations";
+
 							toast({
-								title: "💡 AI Recommendations",
+								title: tipPrefix,
 								description: generatedContent.recommendations.tips[0],
 							});
 						}, 2000);
@@ -173,6 +181,17 @@ export function CampaignDetails({
 								variant: "destructive",
 							});
 						}, 3000);
+					}
+
+					// Show onboarding suggestion if no personalization context
+					if (!response.data.hasOnboardingContext) {
+						setTimeout(() => {
+							toast({
+								title: "🎯 Get More Personalized Campaigns",
+								description:
+									"Complete your brand onboarding to generate highly personalized campaigns tailored to your business. Go to Onboarding →",
+							});
+						}, 4000);
 					}
 				}
 			},
@@ -226,7 +245,7 @@ export function CampaignDetails({
 								<h4 className="font-medium text-sm">Auto-generate Campaign</h4>
 								<p className="text-xs text-muted-foreground">
 									Select your campaign objective and let AI generate optimized
-									content for you
+									content{twilioNumber ? " with SMS messaging" : ""} for you
 								</p>
 							</div>
 

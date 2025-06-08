@@ -44,4 +44,5 @@ export interface GenerateCampaignResponse {
    processingTimeMs: number;
    timestamp: string;
    hasSmsCapability?: boolean;
+   hasOnboardingContext?: boolean;
 } 
