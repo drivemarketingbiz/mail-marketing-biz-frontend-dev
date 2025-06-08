@@ -437,6 +437,7 @@ export function CampaignForm({
 								isLoadingEmailConnections={isLoadingEmailConnections}
 								campaignFormSchema={campaignFormSchema}
 								twilioNumber={twilioSettings?.data}
+								setEmailSteps={setEmailSteps}
 							/>
 
 							<RecipientSelector
