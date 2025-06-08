@@ -13,8 +13,23 @@ export enum CampaignObjective {
    EDUCATE_AUDIENCE = 'Educate your audience with how-to guides, tips and industry insights'
 }
 
+export enum CampaignTone {
+   PROFESSIONAL = 'Professional',
+   FRIENDLY = 'Friendly',
+   CASUAL = 'Casual',
+   URGENT = 'Urgent',
+   ENTHUSIASTIC = 'Enthusiastic',
+   EMPATHETIC = 'Empathetic',
+   AUTHORITATIVE = 'Authoritative',
+   CONVERSATIONAL = 'Conversational',
+   INSPIRATIONAL = 'Inspirational',
+   HUMOROUS = 'Humorous'
+}
+
 export interface GenerateCampaignRequest {
    objective: CampaignObjective;
+   tone?: CampaignTone;
+   additionalContext?: string;
 }
 
 export interface CampaignStep {

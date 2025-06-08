@@ -7,6 +7,7 @@ import {
 	FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
 	Select,
 	SelectContent,
@@ -14,6 +15,12 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import {
+	Accordion,
+	AccordionContent,
+	AccordionItem,
+	AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { MdOutlineCampaign } from "react-icons/md";
 import { Sparkles } from "lucide-react";
@@ -26,6 +33,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import {
 	CampaignObjective,
+	CampaignTone,
 	GenerateCampaignResponse,
 } from "@/interfaces/campaign-objective";
 import { Response } from "@/interfaces/response";
@@ -66,6 +74,8 @@ export function CampaignDetails({
 	const [selectedObjective, setSelectedObjective] = useState<
 		CampaignObjective | ""
 	>("");
+	const [selectedTone, setSelectedTone] = useState<CampaignTone | "">("");
+	const [additionalContext, setAdditionalContext] = useState("");
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
@@ -146,9 +156,13 @@ export function CampaignDetails({
 						? " using your brand profile"
 						: "";
 
+					const toneInfo = selectedTone
+						? ` in ${selectedTone.toLowerCase()} tone`
+						: "";
+
 					toast({
 						title: "Campaign generated successfully!",
-						description: `Generated ${generatedContent.steps.length} step personalized campaign for ${selectedObjective}${smsInfo}${personalizationInfo}`,
+						description: `Generated ${generatedContent.steps.length} step personalized campaign for ${selectedObjective}${smsInfo}${personalizationInfo}${toneInfo}`,
 					});
 
 					// Show AI tips in a separate toast
@@ -211,11 +225,21 @@ export function CampaignDetails({
 			return;
 		}
 
+		const payload: any = {
+			objective: selectedObjective,
+		};
+
+		if (selectedTone) {
+			payload.tone = selectedTone;
+		}
+
+		if (additionalContext.trim()) {
+			payload.additionalContext = additionalContext.trim();
+		}
+
 		generateCampaign({
 			params: {},
-			body: {
-				objective: selectedObjective,
-			},
+			body: payload,
 		});
 	};
 
@@ -234,56 +258,109 @@ export function CampaignDetails({
 			</div>
 
 			<div className="space-y-4">
-				{/* Auto-generate Section */}
-				<div className="border rounded-lg p-4 bg-muted/50">
-					<div className="flex items-start gap-3">
-						<div className="h-10 w-10 bg-primary/10 rounded-full flex items-center justify-center">
-							<Sparkles className="h-5 w-5 text-primary" />
-						</div>
-						<div className="flex-1 space-y-3">
-							<div>
-								<h4 className="font-medium text-sm">Auto-generate Campaign</h4>
-								<p className="text-xs text-muted-foreground">
-									Select your campaign objective and let AI generate optimized
-									content{twilioNumber ? " with SMS messaging" : ""} for you
-								</p>
-							</div>
-
-							<div className="flex gap-3 items-center">
-								<div className="flex-1">
-									<Select
-										value={selectedObjective}
-										onValueChange={(value) =>
-											setSelectedObjective(value as CampaignObjective)
-										}
-									>
-										<SelectTrigger className="h-9">
-											<SelectValue placeholder="Select campaign objective" />
-										</SelectTrigger>
-										<SelectContent>
-											{Object.values(CampaignObjective).map((objective) => (
-												<SelectItem key={objective} value={objective}>
-													{objective}
-												</SelectItem>
-											))}
-										</SelectContent>
-									</Select>
+				{/* Auto-generate Accordion Section */}
+				<Accordion type="single" collapsible className="w-full">
+					<AccordionItem
+						value="ai-generate"
+						className="border rounded-lg bg-muted/50 px-4"
+					>
+						<AccordionTrigger className="hover:no-underline py-3">
+							<div className="flex items-center gap-3">
+								<div className="h-8 w-8 bg-primary/10 rounded-full flex items-center justify-center">
+									<Sparkles className="h-4 w-4 text-primary" />
 								</div>
+								<div className="text-left">
+									<h4 className="font-medium text-sm">
+										Auto-generate Campaign with AI
+									</h4>
+									<p className="text-xs text-muted-foreground">
+										Select your objective and let AI create optimized content
+										{twilioNumber ? " with SMS messaging" : ""} for you
+									</p>
+								</div>
+							</div>
+						</AccordionTrigger>
+						<AccordionContent className="pb-4">
+							<div className="space-y-4 pt-2">
+								<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+									<div>
+										<label className="text-xs font-medium text-muted-foreground mb-1 block">
+											Campaign Objective *
+										</label>
+										<Select
+											value={selectedObjective}
+											onValueChange={(value) =>
+												setSelectedObjective(value as CampaignObjective)
+											}
+										>
+											<SelectTrigger className="h-9">
+												<SelectValue placeholder="Select campaign objective" />
+											</SelectTrigger>
+											<SelectContent>
+												{Object.values(CampaignObjective).map((objective) => (
+													<SelectItem key={objective} value={objective}>
+														{objective}
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+									</div>
+
+									<div>
+										<label className="text-xs font-medium text-muted-foreground mb-1 block">
+											Tone of Voice
+										</label>
+										<Select
+											value={selectedTone}
+											onValueChange={(value) =>
+												setSelectedTone(value as CampaignTone)
+											}
+										>
+											<SelectTrigger className="h-9">
+												<SelectValue placeholder="Select tone (optional)" />
+											</SelectTrigger>
+											<SelectContent>
+												{Object.values(CampaignTone).map((tone) => (
+													<SelectItem key={tone} value={tone}>
+														{tone}
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+									</div>
+								</div>
+
+								<div>
+									<label className="text-xs font-medium text-muted-foreground mb-1 block">
+										Additional Context & Instructions
+									</label>
+									<Textarea
+										placeholder="Provide any specific instructions, mention key products/services, target specific pain points, or add any context to help AI generate better content..."
+										value={additionalContext}
+										onChange={(e) => setAdditionalContext(e.target.value)}
+										className="h-20 text-sm resize-none"
+										maxLength={500}
+									/>
+									<div className="text-xs text-muted-foreground mt-1">
+										{additionalContext.length}/500 characters
+									</div>
+								</div>
+
 								<Button
 									type="button"
 									onClick={handleGenerateCampaign}
 									disabled={!selectedObjective || isGenerating}
 									size="sm"
-									className="h-9"
+									className="w-full h-9"
 									loading={isGenerating}
 								>
 									<Sparkles className="h-4 w-4" />
-									Generate
+									Generate Campaign
 								</Button>
 							</div>
-						</div>
-					</div>
-				</div>
+						</AccordionContent>
+					</AccordionItem>
+				</Accordion>
 
 				<FormField
 					control={form.control}
