@@ -25,9 +25,9 @@ const CompleteStep: React.FC<CompleteStepProps> = ({ onStepChange }) => {
 		"POST",
 		{
 			onSuccess: () => {
-				// Redirect to dashboard after successful completion
+				// Redirect to conversations after successful completion
 				setTimeout(() => {
-					router.push("/dashboard");
+					router.push("/conversations");
 				}, 1500);
 			},
 			onError: (error) => {
@@ -49,7 +49,7 @@ const CompleteStep: React.FC<CompleteStepProps> = ({ onStepChange }) => {
 	};
 
 	const handleSkip = () => {
-		router.push("/dashboard");
+		router.push("/conversations");
 	};
 
 	return (
@@ -109,7 +109,7 @@ const CompleteStep: React.FC<CompleteStepProps> = ({ onStepChange }) => {
 
 			<div className="space-y-4">
 				<p className="text-muted-foreground">
-					Ready to start marketing? Let's explore your new dashboard and see
+					Ready to start marketing? Let's explore your conversations and see
 					what you can accomplish.
 				</p>
 
@@ -121,7 +121,7 @@ const CompleteStep: React.FC<CompleteStepProps> = ({ onStepChange }) => {
 						size="lg"
 						icon={<ArrowRight className="h-4 w-4" />}
 					>
-						Go to Dashboard
+						Go to Conversations
 					</Button>
 				</div>
 			</div>

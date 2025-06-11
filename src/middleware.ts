@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
    const token = request.cookies.get('authToken')?.value;
    const isAuthRoute = request.nextUrl.pathname === '/sign-in' || request.nextUrl.pathname === '/sign-up' || request.nextUrl.pathname === '/verify' || request.nextUrl.pathname === '/forgot-password' || request.nextUrl.pathname === '/reset-password' || request.nextUrl.pathname === '/';
 
@@ -24,6 +24,50 @@ export function middleware(request: NextRequest) {
 
       // Redirect to the sign-in page if there's no token
       return NextResponse.redirect(url);
+   }
+
+   // If user has a token, check onboarding status (except for onboarding routes)
+   const isOnboardingRoute = request.nextUrl.pathname.startsWith('/onboard');
+
+   if (!isOnboardingRoute && token) {
+      try {
+         // Get team context if available
+         const activeTeamId = request.cookies.get('activeTeamId')?.value;
+
+         const headers: Record<string, string> = {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+         };
+
+         // Add team context header if available
+         if (activeTeamId && activeTeamId !== '') {
+            headers['ActiveTeamId'] = activeTeamId;
+         }
+
+         // Check onboarding status
+         const onboardingResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/onboarding/simple`, {
+            headers,
+            cache: 'no-store',
+         });
+
+         if (onboardingResponse.ok) {
+            const onboardingData = await onboardingResponse.json();
+
+            // Only redirect to onboarding if:
+            // 1. Onboarding is not completed, AND
+            // 2. Onboarding is required (i.e., this is a new user)
+            const isCompleted = onboardingData?.data?.status === 'completed' || onboardingData?.data?.currentStep === 'completed';
+            const isRequired = onboardingData?.data?.metaData?.onboardingRequired === true;
+
+            if (!isCompleted && isRequired) {
+               return NextResponse.redirect(new URL('/onboard', request.url));
+            }
+         }
+         // If we can't check onboarding status, let the user continue (fail gracefully)
+      } catch (error) {
+         // If onboarding check fails, let the user continue to avoid blocking access
+         console.error('Onboarding check failed:', error);
+      }
    }
 
    // If there's a token, allow access to all non-auth routes

@@ -150,7 +150,8 @@ export default function SignUp() {
 			}) => {
 				setCookie("authToken", data.data.access_token);
 
-				window.location.href = siteConfig.redirectUrl;
+				// New users from Google signup should go to onboarding
+				window.location.href = "/onboard";
 			},
 			onError: (error) => {
 				console.error("Error during Google login:", error);
