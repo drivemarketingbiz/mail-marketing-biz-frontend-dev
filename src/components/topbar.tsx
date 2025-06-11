@@ -15,14 +15,14 @@ import { useRouter } from "next/navigation";
 import { sidebarGroups } from "./sidebar";
 import ProfileDropdown from "./profileDropdown";
 import NotificationsBell from "./notificationsBell";
-import Upgrade from "./upgrade";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
 import { ClipLoader } from "react-spinners";
-import { Badge } from "./ui/badge";
 import { SubscriptionWithPlan } from "@/interfaces/billing";
 import AccountSwitcher from "./accountSwitcher";
 import { useUser } from "@/providers/userProvider";
+import { LightningBoltIcon } from "@radix-ui/react-icons";
+import Link from "next/link";
 
 const Topbar = () => {
 	const [open, setOpen] = useState(false);
@@ -63,16 +63,15 @@ const Topbar = () => {
 			</div>
 
 			<div className="flex items-center justify-end gap-2 sm:gap-4">
-				{isFreePlan ? (
-					<Upgrade />
-				) : (
-					<Badge
-						className="text-xs sm:text-sm font-medium cursor-pointer"
-						onClick={() => router.push("/billing")}
+				<Link href="https://www.marketing.biz/service" target="_blank">
+					<Button
+						variant="default"
+						size="sm"
+						icon={<LightningBoltIcon className="h-4 w-4" />}
 					>
-						{activeSubscription?.data?.plan.type} Plan
-					</Badge>
-				)}
+						Get Leads Fast
+					</Button>
+				</Link>
 				{loadingUser ? (
 					<ClipLoader size={13} />
 				) : (

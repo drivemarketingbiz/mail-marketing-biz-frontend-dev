@@ -1,5 +1,6 @@
 import Sidebar from "@/components/sidebar";
 import Topbar from "@/components/topbar";
+import SmartLeadsDialog from "@/components/smartLeadsDialog";
 import { ReactNode } from "react";
 
 export default function SiteLayout({
@@ -16,6 +17,7 @@ export default function SiteLayout({
 					{children}
 				</div>
 			</div>
+			<SmartLeadsDialog />
 		</main>
 	);
 }
