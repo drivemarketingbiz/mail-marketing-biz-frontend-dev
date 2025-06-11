@@ -19,20 +19,20 @@ const GetLeadsDialog = ({
 }: GetLeadsDialogProps) => {
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-w-4xl max-h-[95vh] overflow-y-auto p-8 space-y-5">
-				<div className="flex flex-col gap-4">
-					<h1 className="text-4xl font-bold leading-normal">
+			<DialogContent className="max-w-3xl max-h-[95vh] overflow-y-auto p-12 space-y-4">
+				<div className="flex flex-col gap-3">
+					<h1 className="text-2xl font-bold leading-normal">
 						End to end AI-powered marketing for service based companies,
 						<span className="text-primary"> guaranteed to produce leads, </span>
 						or your money back.
 					</h1>
-					<p className="text-xl text-muted-foreground">
+					<p className="text-lg text-muted-foreground">
 						We grew our own service based MRR 2,074% in 14 months using this
 						exact model to generate over 250 leads a month!
 					</p>
 				</div>
 
-				<div className="w-full h-[500px] rounded-lg overflow-hidden relative">
+				<div className="w-full h-[350px] rounded-lg overflow-hidden relative">
 					<Image
 						src="/images/lead-dialog/chart.png"
 						alt="Lead Dialog"
@@ -42,7 +42,7 @@ const GetLeadsDialog = ({
 				</div>
 
 				<div className="flex flex-col items-center justify-center gap-3">
-					<h2 className="text-xl">
+					<h2 className="text-lg">
 						⚠️ We currently only serve 5 dedicated clients a month.
 					</h2>
 					<Link
@@ -55,13 +55,13 @@ const GetLeadsDialog = ({
 					</Link>
 				</div>
 
-				<div className="flex flex-col gap-6">
-					<h1 className="text-4xl font-bold leading-normal">
+				<div className="flex flex-col gap-4">
+					<h1 className="text-2xl font-bold leading-normal">
 						A proved full service model for scaling service-based businesses.
 					</h1>
-					<div className="flex flex-col items-start gap-8">
+					<div className="flex flex-col items-start gap-4">
 						{features.map((feature) => (
-							<p key={feature.text} className="text-xl">
+							<p key={feature.text} className="text-base">
 								{feature.text}
 							</p>
 						))}
