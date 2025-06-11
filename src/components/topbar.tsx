@@ -91,7 +91,7 @@ const Topbar = () => {
 						<CommandGroup key={group.name} heading={group.name}>
 							{group.items.map((item) => (
 								<CommandItem
-									key={item.href}
+									key={item.href || item.label}
 									onSelect={() => handleSearch(item.href ?? "")}
 								>
 									<item.icon className="mr-2 h-5 w-4" />
