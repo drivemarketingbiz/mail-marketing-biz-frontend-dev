@@ -94,6 +94,10 @@ const EmailSetupStep: React.FC<EmailSetupStepProps> = ({ onStepChange }) => {
 		}
 	};
 
+	const handleSkip = () => {
+		onStepChange?.(SimpleOnboardingSteps.SMS_SETUP);
+	};
+
 	// Auto-select default connection if available
 	React.useEffect(() => {
 		if (
@@ -115,7 +119,7 @@ const EmailSetupStep: React.FC<EmailSetupStepProps> = ({ onStepChange }) => {
 					Connect Your Email
 				</h1>
 				<p className="text-lg text-muted-foreground max-w-md mx-auto">
-					Choose an email account to send campaigns
+					Choose an email account to send campaigns (optional)
 				</p>
 			</div>
 
@@ -134,7 +138,7 @@ const EmailSetupStep: React.FC<EmailSetupStepProps> = ({ onStepChange }) => {
 							</CardTitle>
 						</CardHeader>
 						<CardContent className="text-center pb-4">
-							<div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-left">
+							<div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-left mb-4">
 								<div className="flex items-start gap-3">
 									<CheckCircle className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
 									<div>
@@ -148,8 +152,17 @@ const EmailSetupStep: React.FC<EmailSetupStepProps> = ({ onStepChange }) => {
 									</div>
 								</div>
 							</div>
+							<div className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-left">
+								<p className="text-sm text-gray-600">
+									<strong>Optional:</strong> You can skip this step and set up
+									email later from your dashboard.
+								</p>
+							</div>
 						</CardContent>
-						<CardFooter className="flex justify-end pt-2">
+						<CardFooter className="flex justify-between pt-2">
+							<Button variant="ghost" onClick={handleSkip} size="lg">
+								Skip for Now
+							</Button>
 							<Button
 								onClick={() => setIsConnectEmailDialogOpen(true)}
 								className="gap-2"
@@ -227,7 +240,15 @@ const EmailSetupStep: React.FC<EmailSetupStepProps> = ({ onStepChange }) => {
 							</CardContent>
 						</Card>
 
-						<div className="flex justify-end pt-4">
+						<div className="flex justify-between pt-4">
+							<Button
+								variant="ghost"
+								onClick={handleSkip}
+								disabled={isSavingEmailSetup}
+								size="lg"
+							>
+								Skip for Now
+							</Button>
 							<Button
 								onClick={handleContinue}
 								disabled={!selectedEmailConnection || isSavingEmailSetup}

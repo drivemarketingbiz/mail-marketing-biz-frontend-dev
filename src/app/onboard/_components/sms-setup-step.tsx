@@ -143,6 +143,10 @@ const SmsSetupStep: React.FC<SmsSetupStepProps> = ({ onStepChange }) => {
 		}
 	};
 
+	const handleSkip = () => {
+		onStepChange?.(SimpleOnboardingSteps.DM_SETUP);
+	};
+
 	const isLoadingSMSSetup =
 		isLoadingTwilioSettings || (hasPhoneNumber && isLoadingA2PRegistration);
 
@@ -155,7 +159,7 @@ const SmsSetupStep: React.FC<SmsSetupStepProps> = ({ onStepChange }) => {
 				<h1 className="text-3xl font-bold text-foreground">SMS & A2P Setup</h1>
 				<p className="text-lg text-muted-foreground max-w-lg mx-auto">
 					Set up SMS messaging with A2P 10DLC registration for reliable business
-					text messaging.
+					text messaging (optional).
 				</p>
 			</div>
 
@@ -193,7 +197,7 @@ const SmsSetupStep: React.FC<SmsSetupStepProps> = ({ onStepChange }) => {
 									</CardDescription>
 								</CardHeader>
 								<CardContent className="pb-2">
-									<div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-2">
+									<div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-2 mb-4">
 										<Phone className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
 										<div>
 											<p className="text-sm font-medium text-blue-800">
@@ -206,8 +210,17 @@ const SmsSetupStep: React.FC<SmsSetupStepProps> = ({ onStepChange }) => {
 											</p>
 										</div>
 									</div>
+									<div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
+										<p className="text-sm text-gray-600">
+											<strong>Optional:</strong> You can skip this step and set
+											up SMS later from your dashboard.
+										</p>
+									</div>
 								</CardContent>
-								<CardFooter className="flex justify-end pt-2">
+								<CardFooter className="flex justify-between pt-2">
+									<Button variant="ghost" onClick={handleSkip} size="lg">
+										Skip for Now
+									</Button>
 									<Button
 										onClick={handleGeneratePhoneNumber}
 										disabled={isGenerating}
@@ -283,7 +296,15 @@ const SmsSetupStep: React.FC<SmsSetupStepProps> = ({ onStepChange }) => {
 									</div>
 								</div>
 
-								<div className="flex justify-end pt-4">
+								<div className="flex justify-between pt-4">
+									<Button
+										variant="ghost"
+										onClick={handleSkip}
+										disabled={isSavingSmsSetup}
+										size="lg"
+									>
+										Skip for Now
+									</Button>
 									<Button
 										onClick={handleContinue}
 										disabled={isSavingSmsSetup}
