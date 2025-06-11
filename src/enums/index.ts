@@ -12,3 +12,11 @@ export const OnboardingSteps = {
    CONTENT_SOCIAL_PROOF: "content-social-proof",
    TECHNICAL_SETUP: "technical-setup",
 } as const;
+
+// Simplified onboarding steps for quick setup
+export const SimpleOnboardingSteps = {
+   EMAIL_SETUP: "email-setup",
+   SMS_SETUP: "sms-setup",
+   DM_SETUP: "dm-setup",
+   COMPLETE: "complete",
+} as const;
