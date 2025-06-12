@@ -44,6 +44,7 @@ interface ChatInterfaceProps {
 		status?: ContactStatus;
 	} | null;
 	onStatusChange?: (status: ContactStatus | null) => void;
+	showArchiveButton?: boolean;
 }
 
 export function ChatInterface({
@@ -58,6 +59,7 @@ export function ChatInterface({
 	isArchiving = false,
 	contact = null,
 	onStatusChange,
+	showArchiveButton = true,
 }: ChatInterfaceProps) {
 	const [newMessage, setNewMessage] = useState("");
 	const [isAlertOpen, setIsAlertOpen] = useState(false);
@@ -108,7 +110,7 @@ export function ChatInterface({
 								onStatusChange={onStatusChange}
 							/>
 						)}
-						{onArchive && (
+						{onArchive && showArchiveButton && (
 							<AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
 								<AlertDialogTrigger asChild>
 									<Button

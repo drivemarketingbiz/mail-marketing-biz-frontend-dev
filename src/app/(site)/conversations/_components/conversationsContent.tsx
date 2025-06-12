@@ -14,6 +14,7 @@ import { ContactStatus } from "@/interfaces/contact";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { useQueryClient } from "@tanstack/react-query";
+import { useUserPlan } from "@/hooks/useUserPlan";
 
 export default function ConversationsContent() {
 	const router = useRouter();
@@ -22,6 +23,7 @@ export default function ConversationsContent() {
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 	const queryClient = useQueryClient();
+	const { isFreePlan } = useUserPlan();
 	const activeConversation = state.activeConversation
 		? state.conversations.find((conv) => conv.id === state.activeConversation)
 		: null;
@@ -134,6 +136,7 @@ export default function ConversationsContent() {
 						isLoadingMessages={state.isLoadingMessages}
 						onArchive={handleArchiveConversation}
 						isArchiving={state.isArchiving}
+						showArchiveButton={!isFreePlan}
 						contact={
 							activeConversation.contact?.id
 								? {

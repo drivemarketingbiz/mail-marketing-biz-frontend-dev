@@ -43,6 +43,7 @@ export interface PlanFeatures {
    maxInboxWarming: number;
    hasApiAccess: boolean;
    hasPremiumSupport: boolean;
+   maxCommunications: number;
 }
 
 export interface PricingPlan {
@@ -123,5 +124,6 @@ export interface UsageMetrics {
    emailsSent: number;
    contactListsCreated: number;
    domainsAttached: number;
+   communicationsStarted: number;
    lastResetAt: Date;
 }

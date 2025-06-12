@@ -156,6 +156,7 @@ export default function ArchivedConversationsContent() {
 						onArchive={handleUnarchiveConversation}
 						isArchived={true}
 						isArchiving={state.isUnarchiving}
+						showArchiveButton={true} // Allow unarchiving for all users including free
 						contact={
 							activeConversation.contact?.id
 								? {

@@ -9,6 +9,7 @@ import { Conversation } from "../types";
 import { extractNameFromFields, extractEmailFromFields } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { useUserPlan } from "@/hooks/useUserPlan";
 
 interface ConversationsListProps {
 	conversations: Conversation[];
@@ -22,6 +23,7 @@ export function ConversationsList({
 	activeConversationId,
 }: ConversationsListProps) {
 	const [searchQuery, setSearchQuery] = useState("");
+	const { isFreePlan } = useUserPlan();
 
 	const filteredConversations = useMemo(() => {
 		return conversations.filter((conv) => {
@@ -51,17 +53,19 @@ export function ConversationsList({
 						onChange={(e) => setSearchQuery(e.target.value)}
 					/>
 				</div>
-				<div className="mt-3">
-					<Link href="/conversations/archived" className="w-full">
-						<Button
-							variant="outline"
-							className="w-full flex items-center justify-center"
-						>
-							<Archive className="h-4 w-4 mr-2" />
-							<span>View Archived</span>
-						</Button>
-					</Link>
-				</div>
+				{!isFreePlan && (
+					<div className="mt-3">
+						<Link href="/conversations/archived" className="w-full">
+							<Button
+								variant="outline"
+								className="w-full flex items-center justify-center"
+							>
+								<Archive className="h-4 w-4 mr-2" />
+								<span>View Archived</span>
+							</Button>
+						</Link>
+					</div>
+				)}
 			</div>
 			<div className="flex-1 overflow-y-auto p-4">
 				<div className="space-y-2">
