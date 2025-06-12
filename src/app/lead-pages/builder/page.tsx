@@ -1,11 +1,7 @@
-
+import LeadPageBuilderWorkspace from './_components/LeadPageBuilderWorkspace';
 
 const LeadPageBuilder = () => {
-  return (
-    <div>
-   
-    </div>
-  )
-}
+  return <LeadPageBuilderWorkspace />;
+};
 
-export default LeadPageBuilder
+export default LeadPageBuilder;

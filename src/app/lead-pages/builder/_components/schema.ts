@@ -1,0 +1,6 @@
+import * as z from 'zod';
+
+export const LeadPageFormSchema = z.object({
+  title: z.string().min(2).max(100),
+  description: z.string().optional(),
+});
