@@ -55,6 +55,7 @@ import { Contact as ContactDialogType } from "@/interfaces/contact";
 import { StatusDropdown } from "../_components/status-dropdown";
 import { ContactStatus } from "@/interfaces/contact";
 import { ClipLoader } from "react-spinners";
+import { useUserPlan } from "@/hooks/useUserPlan";
 
 // Add new interface for contact list details
 interface ContactList {
@@ -180,6 +181,7 @@ export default function ContactDetails() {
 	const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
 	const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
 	const [isSmsDialogOpen, setIsSmsDialogOpen] = useState(false);
+	const { isFreePlan } = useUserPlan();
 
 	const {
 		data: contact,
@@ -516,15 +518,17 @@ export default function ContactDetails() {
 						<IoCloudUploadOutline className="h-4 w-4" />
 						Import CSV
 					</Button>
-					<Button
-						variant="outline"
-						className="gap-2"
-						onClick={handleDownloadCSV}
-						disabled={!contact?.data.contacts.length}
-					>
-						<Download className="h-4 w-4" />
-						Download CSV
-					</Button>
+					{!isFreePlan && (
+						<Button
+							variant="outline"
+							className="gap-2"
+							onClick={handleDownloadCSV}
+							disabled={!contact?.data.contacts.length}
+						>
+							<Download className="h-4 w-4" />
+							Download CSV
+						</Button>
+					)}
 					<Button
 						variant="destructive"
 						onClick={() => setShowDeleteDialog(true)}
@@ -615,14 +619,16 @@ export default function ContactDetails() {
 					loading={isFetching}
 					refresh={refetch}
 					action={
-						<Button
-							size="sm"
-							variant="outline"
-							onClick={handleDownloadUsernames}
-							icon={<IoCloudDownloadOutline />}
-						>
-							Download CSV
-						</Button>
+						!isFreePlan ? (
+							<Button
+								size="sm"
+								variant="outline"
+								onClick={handleDownloadUsernames}
+								icon={<IoCloudDownloadOutline />}
+							>
+								Download CSV
+							</Button>
+						) : undefined
 					}
 				/>
 			)}

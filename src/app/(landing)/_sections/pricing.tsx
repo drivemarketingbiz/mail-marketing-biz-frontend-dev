@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { ArrowRightIcon } from "@radix-ui/react-icons";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import Circle1, { Circle2 } from "@/components/gradients/circles";
 
 export type PlanPeriod = "monthly" | "yearly";
 
@@ -24,6 +23,7 @@ export interface PlanFeatures {
 	maxInboxWarming: number;
 	hasApiAccess: boolean;
 	hasPremiumSupport: boolean;
+	maxCommunications: number;
 }
 
 export interface IPricingPlan {
