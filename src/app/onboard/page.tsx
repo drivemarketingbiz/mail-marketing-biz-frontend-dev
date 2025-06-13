@@ -35,6 +35,8 @@ const SimpleOnboardingPage = () => {
 			case "email_setup_completed":
 				return SimpleOnboardingSteps.SMS_SETUP;
 			case "sms_setup_completed":
+				return SimpleOnboardingSteps.DM_SETUP;
+			case "dm_setup_completed":
 			case "simple_completed":
 			case "completed":
 				return SimpleOnboardingSteps.COMPLETE;
