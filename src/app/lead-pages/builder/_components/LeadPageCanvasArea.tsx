@@ -36,58 +36,56 @@ const LeadPageCanvasArea: React.FC<Props> = ({
         } as React.CSSProperties
       }
     >
-      <DragDropContext onDragEnd={onDragEnd}>
-        <Droppable droppableId="page-elements">
-          {(provided) => (
-            <div
-              {...provided.droppableProps}
-              ref={provided.innerRef}
-              className="space-y-4 min-h-[200px]"
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={onDrop}
-              onClick={handleBackgroundClick}
-              data-droppable-area="true"
-            >
-              {form.watch('elements')?.length === 0 ? (
-                <div
-                  className="h-[400px] flex flex-col items-center justify-center text-center border-2 border-dashed rounded-lg bg-background/40"
-                  data-droppable-area="true"
-                >
-                  <div className="p-4 rounded-full bg-primary/10 text-primary mb-4">
-                    <LuLayoutTemplate className="w-8 h-8" />
-                  </div>
-                  <h3 className="text-lg font-medium mb-2">Start Building Your Form</h3>
-                  <p className="text-sm text-muted-foreground max-w-[280px]">
-                    Drag and drop elements from the left sidebar to create your form
-                  </p>
+      <Droppable droppableId="CANVAS">
+        {(provided) => (
+          <div
+            {...provided.droppableProps}
+            ref={provided.innerRef}
+            className="space-y-4 min-h-[200px]"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={onDrop}
+            onClick={handleBackgroundClick}
+            data-droppable-area="true"
+          >
+            {form.watch('elements')?.length === 0 ? (
+              <div
+                className="h-[400px] flex flex-col items-center justify-center text-center border-2 border-dashed rounded-lg bg-background/40"
+                data-droppable-area="true"
+              >
+                <div className="p-4 rounded-full bg-primary/10 text-primary mb-4">
+                  <LuLayoutTemplate className="w-8 h-8" />
                 </div>
-              ) : (
-                form.watch('elements')?.map((element, index) => (
-                  <Draggable key={element} draggableId={element} index={index}>
-                    {(provided) => (
-                      <div
-                        ref={provided.innerRef}
-                        {...provided.draggableProps}
-                        {...provided.dragHandleProps}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedElement(element);
-                        }}
-                        className={`p-4 border rounded-lg hover:border-primary/50 hover:shadow-sm transition-all duration-200 bg-background ${
-                          selectedElement === element ? 'border-primary bg-primary/5 shadow-sm' : ''
-                        }`}
-                      >
-                        <LeadPageBuilderElementPreview />
-                      </div>
-                    )}
-                  </Draggable>
-                ))
-              )}
-              {provided.placeholder}
-            </div>
-          )}
-        </Droppable>
-      </DragDropContext>
+                <h3 className="text-lg font-medium mb-2">Start Building Your Form</h3>
+                <p className="text-sm text-muted-foreground max-w-[280px]">
+                  Drag and drop elements from the left sidebar to create your form
+                </p>
+              </div>
+            ) : (
+              form.watch('elements')?.map((element, index) => (
+                <Draggable key={element.id} draggableId={element.id} index={index}>
+                  {(provided) => (
+                    <div
+                      ref={provided.innerRef}
+                      {...provided.draggableProps}
+                      {...provided.dragHandleProps}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedElement(element.id);
+                      }}
+                      className={`p-4 border rounded-lg hover:border-primary/50 hover:shadow-sm transition-all duration-200 bg-background ${
+                        selectedElement === element.id ? 'border-primary bg-primary/5 shadow-sm' : ''
+                      }`}
+                    >
+                      <LeadPageBuilderElementPreview />
+                    </div>
+                  )}
+                </Draggable>
+              ))
+            )}
+            {provided.placeholder}
+          </div>
+        )}
+      </Droppable>
     </Card>
   );
 };

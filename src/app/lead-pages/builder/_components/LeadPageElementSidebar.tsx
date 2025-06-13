@@ -1,6 +1,7 @@
 import { Card } from '@/components/ui/card';
 
 import { LeadsPageElements } from '@/interfaces/leads-page';
+import { Draggable, Droppable } from '@hello-pangea/dnd';
 
 import { LuLayoutTemplate } from 'react-icons/lu';
 import { RiDragMove2Line } from 'react-icons/ri';
@@ -16,25 +17,32 @@ const LeadPageElementSidebar = () => {
           <h3 className="font-semibold">Page Elements</h3>
         </div>
       </div>
-      <div className="divide-y">
-        <div className="p-4 space-y-3">
-          {ELEMENT_TYPES.map((element) => (
-            <div
-              key={element}
-              className="group relative p-4 border rounded-lg cursor-pointer hover:border-primary/50 hover:shadow-sm hover:bg-background transition-all duration-200"
-              draggable
-              onDragStart={(e) => {
-                e.dataTransfer.setData('element_type', element);
-              }}
-            >
-              <div className="flex items-start gap-3">
-                <div className="flex-1 font-medium text-sm">{element}</div>
-                <RiDragMove2Line className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-              </div>
+      <Droppable droppableId="SIDEBAR" isDropDisabled>
+        {(provided) => (
+          <div className="divide-y" ref={provided.innerRef} {...provided.droppableProps}>
+            <div className="p-4 space-y-3">
+              {ELEMENT_TYPES.map((element, index) => (
+                <Draggable draggableId={element} index={index} key={element}>
+                  {(draggableProvided) => (
+                    <div
+                      ref={draggableProvided.innerRef}
+                      {...draggableProvided.draggableProps}
+                      {...draggableProvided.dragHandleProps}
+                      className="group relative p-4 border rounded-lg cursor-pointer hover:border-primary/50 hover:shadow-sm hover:bg-background transition-all duration-200"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="flex-1 font-medium text-sm">{element}</div>
+                        <RiDragMove2Line className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </div>
+                    </div>
+                  )}
+                </Draggable>
+              ))}
+              {provided.placeholder}
             </div>
-          ))}
-        </div>
-      </div>
+          </div>
+        )}
+      </Droppable>
     </Card>
   );
 };

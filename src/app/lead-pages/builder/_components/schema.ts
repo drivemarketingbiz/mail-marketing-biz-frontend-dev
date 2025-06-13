@@ -8,5 +8,12 @@ export const LeadsPageElementEnum = z.enum(Object.values(LeadsPageElements) as [
 export const LeadPageFormSchema = z.object({
   title: z.string().min(2).max(100),
   description: z.string().optional(),
-  elements: z.array(LeadsPageElementEnum).default([]),
+  elements: z
+    .array(
+      z.object({
+        id: z.string(),
+        type: LeadsPageElementEnum,
+      }),
+    )
+    .default([]),
 });
