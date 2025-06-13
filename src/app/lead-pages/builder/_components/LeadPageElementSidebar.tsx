@@ -1,12 +1,12 @@
 import { Card } from '@/components/ui/card';
-import { LeadsPageElements } from '@/interfaces/leads-page';
+import { LeadsPageElementTypeEnum } from '@/interfaces/leads-page';
 import { Draggable, Droppable } from '@hello-pangea/dnd';
 
 import { LuLayoutTemplate } from 'react-icons/lu';
 import { RiDragMove2Line } from 'react-icons/ri';
 
 const LeadPageElementSidebar = () => {
-  const ELEMENT_TYPES = Object.values(LeadsPageElements);
+  const ELEMENT_TYPES = Object.values(LeadsPageElementTypeEnum);
 
   return (
     <Card className="col-span-3 w-80 overflow-hidden bg-background/60 backdrop-blur supports-[backdrop-filter]:bg-background/60 overflow-y-auto">

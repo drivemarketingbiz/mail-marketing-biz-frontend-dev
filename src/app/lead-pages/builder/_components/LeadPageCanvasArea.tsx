@@ -8,12 +8,13 @@ import { LeadPageFormSchema } from './schema';
 import { LuLayoutTemplate } from 'react-icons/lu';
 
 import LeadPageBuilderElementPreview from './LeadPageBuilderElementPreview';
+import { LeadsPageElement } from '@/interfaces/leads-page';
 
 interface Props {
   form: UseFormReturn<z.infer<typeof LeadPageFormSchema>>;
   handleBackgroundClick?: (e: React.MouseEvent<HTMLElement>) => void;
-  selectedElement: string | null;
-  setSelectedElement: React.Dispatch<React.SetStateAction<string | null>>;
+  selectedElement: LeadsPageElement | null;
+  setSelectedElement: React.Dispatch<React.SetStateAction<LeadsPageElement | null>>;
 }
 
 const LeadPageCanvasArea: React.FC<Props> = ({
@@ -65,10 +66,10 @@ const LeadPageCanvasArea: React.FC<Props> = ({
                       {...provided.dragHandleProps}
                       onClick={(e) => {
                         e.stopPropagation();
-                        setSelectedElement(element.id);
+                        setSelectedElement(element);
                       }}
-                      className={`p-4 border rounded-lg hover:border-primary/50 hover:shadow-sm transition-all duration-200 bg-background ${
-                        selectedElement === element.id ? 'border-primary bg-primary/5 shadow-sm' : ''
+                      className={`p-4 rounded-lg hover:border-primary/50 hover:shadow-sm transition-all duration-200 bg-background ${
+                        selectedElement?.id === element.id ? 'border-primary bg-primary/5 shadow-sm' : ''
                       }`}
                     >
                       <LeadPageBuilderElementPreview />

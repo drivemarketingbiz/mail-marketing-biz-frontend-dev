@@ -12,13 +12,14 @@ import LeadPageBuilderHeader from './LeadPageBuilderPageHeader';
 import LeadPageElementSidebar from './LeadPageElementSidebar';
 import LeadPageBuilderLayout from './LeadPageBuilderLayout';
 import LeadPageCanvasArea from './LeadPageCanvasArea';
+import { LeadsPageElement } from '@/interfaces/leads-page';
 
 interface Props {
   isEditMode?: boolean;
 }
 
 const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
-  const [selectedElement, setSelectedElement] = useState<string | null>(null);
+  const [selectedElement, setSelectedElement] = useState<LeadsPageElement | null>(null);
 
   const form = useForm<z.infer<typeof LeadPageFormSchema>>({
     resolver: zodResolver(LeadPageFormSchema),
@@ -41,8 +42,6 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
   const submitLeadPageFormData = useCallback(() => {
     console.log('Lead Page Form submitted');
   }, []);
-
-  console.log('selectedElement', selectedElement);
 
   const onDragEnd = useCallback(
     (result: DropResult<string>) => {
@@ -75,8 +74,6 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
     },
     [form],
   );
-
-  console.log('LeadPageBuilderWorkspace rendered with form values:', form.getValues());
 
   const handleLeadPageFormSubmission = form.handleSubmit(submitLeadPageFormData);
 

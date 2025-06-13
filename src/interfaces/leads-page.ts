@@ -1,4 +1,4 @@
-export enum LeadsPageElements {
+export enum LeadsPageElementTypeEnum {
   Image = 'Image',
   Header = 'Header',
   Form = 'Form',
@@ -8,4 +8,7 @@ export enum LeadsPageElements {
   Footer = 'Footer',
 }
 
-export type LeadsPageElement = `${LeadsPageElements}`;
+export type LeadsPageElement = {
+  id: string;
+  type: string
+};
