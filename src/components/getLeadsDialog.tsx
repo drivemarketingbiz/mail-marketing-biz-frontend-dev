@@ -57,7 +57,7 @@ const GetLeadsDialog = ({
 
 				<div className="flex flex-col gap-4">
 					<h1 className="text-2xl font-bold leading-normal">
-						A proved full service model for scaling service-based businesses.
+						A proven full service model for scaling service-based businesses.
 					</h1>
 					<div className="flex flex-col items-start gap-4">
 						{features.map((feature) => (
