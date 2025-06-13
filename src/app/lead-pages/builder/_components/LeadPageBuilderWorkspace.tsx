@@ -22,6 +22,9 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
 
   const form = useForm<z.infer<typeof LeadPageFormSchema>>({
     resolver: zodResolver(LeadPageFormSchema),
+    defaultValues: {
+      elements: [],
+    },
   });
 
   const handlePreviewClick = useCallback(() => {
@@ -39,30 +42,36 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
     console.log('Lead Page Form submitted');
   }, []);
 
-  const onDrop = useCallback(
-    (e: React.DragEvent) => {
-      console.log('Element dropped:', e);
-      e.preventDefault();
-
-      const newElement = {
-        id: crypto.randomUUID(),
-        type: e.dataTransfer.getData('element_type'),
-      };
-
-      const currentElements = form.getValues('elements');
-      form.setValue('elements', [...currentElements, newElement]);
-    },
-    [form],
-  );
+  console.log('selectedElement', selectedElement);
 
   const onDragEnd = useCallback(
     (result: DropResult<string>) => {
-      console.log('Drag ended:', result);
-      if (!result.destination) return;
+      const { source, destination, draggableId } = result;
+      if (!destination) return;
+
       const elements = Array.from(form.getValues('elements'));
-      const [reorderedItem] = elements.splice(result.source.index, 1);
-      elements.splice(result.destination.index, 0, reorderedItem);
-      form.setValue('elements', elements);
+
+      const isDraggingFromSidebar = source.droppableId === 'SIDEBAR';
+      const isDroppingToCanvas = destination.droppableId === 'CANVAS';
+
+      // Case 1: Dragging from sidebar → add new element
+      if (isDraggingFromSidebar && isDroppingToCanvas) {
+        const newElement = {
+          id: crypto.randomUUID(),
+          type: draggableId,
+        };
+        elements.splice(destination.index, 0, newElement);
+        form.setValue('elements', elements);
+
+        return;
+      }
+
+      // Case 2: Reordering within canvas
+      if (source.droppableId === 'CANVAS' && destination.droppableId === 'CANVAS') {
+        const [moved] = elements.splice(source.index, 1);
+        elements.splice(destination.index, 0, moved);
+        form.setValue('elements', elements);
+      }
     },
     [form],
   );
@@ -88,8 +97,6 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
             handleBackgroundClick={handleBackgroundClick}
             selectedElement={selectedElement}
             setSelectedElement={setSelectedElement}
-            onDrop={onDrop}
-            onDragEnd={onDragEnd}
           />
         </DragDropContext>
       </LeadPageBuilderLayout>

@@ -14,8 +14,6 @@ interface Props {
   handleBackgroundClick?: (e: React.MouseEvent<HTMLElement>) => void;
   selectedElement: string | null;
   setSelectedElement: React.Dispatch<React.SetStateAction<string | null>>;
-  onDrop: (e: React.DragEvent) => void;
-  onDragEnd: (result: DropResult<string>) => void;
 }
 
 const LeadPageCanvasArea: React.FC<Props> = ({
@@ -23,8 +21,6 @@ const LeadPageCanvasArea: React.FC<Props> = ({
   handleBackgroundClick,
   setSelectedElement,
   selectedElement,
-  onDrop,
-  onDragEnd,
 }) => {
   return (
     <Card
@@ -36,28 +32,27 @@ const LeadPageCanvasArea: React.FC<Props> = ({
         } as React.CSSProperties
       }
     >
-      <Droppable droppableId="CANVAS">
+      <Droppable droppableId="CANVAS" type="ELEMENT">
         {(provided) => (
           <div
             {...provided.droppableProps}
             ref={provided.innerRef}
-            className="space-y-4 min-h-[200px]"
+            className="space-y-4 min-h-[200px] w-full h-full"
             onDragOver={(e) => e.preventDefault()}
-            onDrop={onDrop}
             onClick={handleBackgroundClick}
             data-droppable-area="true"
           >
             {form.watch('elements')?.length === 0 ? (
               <div
-                className="h-[400px] flex flex-col items-center justify-center text-center border-2 border-dashed rounded-lg bg-background/40"
+                className="h-full flex flex-col items-center justify-center text-center border-2 border-dashed rounded-lg bg-background/40"
                 data-droppable-area="true"
               >
                 <div className="p-4 rounded-full bg-primary/10 text-primary mb-4">
                   <LuLayoutTemplate className="w-8 h-8" />
                 </div>
-                <h3 className="text-lg font-medium mb-2">Start Building Your Form</h3>
+                <h3 className="text-lg font-medium mb-2">Start Building Your Lead Page</h3>
                 <p className="text-sm text-muted-foreground max-w-[280px]">
-                  Drag and drop elements from the left sidebar to create your form
+                  Drag and drop elements from the left sidebar to create your lead page
                 </p>
               </div>
             ) : (
