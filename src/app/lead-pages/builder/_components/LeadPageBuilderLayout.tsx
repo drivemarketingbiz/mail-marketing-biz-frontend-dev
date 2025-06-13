@@ -1,11 +1,11 @@
-import React from 'react'
+import React from 'react';
 
-const LeadPageBuilderLayout = () => {
-  return (
-    <div>
-      
-    </div>
-  )
+interface Props {
+  children?: React.ReactNode;
 }
 
-export default LeadPageBuilderLayout
+const LeadPageBuilderLayout: React.FC<Props> = ({ children }) => {
+  return <div className="flex flex-row">{children}</div>;
+};
+
+export default LeadPageBuilderLayout;
