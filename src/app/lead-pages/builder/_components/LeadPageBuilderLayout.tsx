@@ -5,7 +5,7 @@ interface Props {
 }
 
 const LeadPageBuilderLayout: React.FC<Props> = ({ children }) => {
-  return <div className="flex flex-row">{children}</div>;
+  return <div className="flex flex-row w-full min-h-full flex-1 gap-x-6">{children}</div>;
 };
 
 export default LeadPageBuilderLayout;

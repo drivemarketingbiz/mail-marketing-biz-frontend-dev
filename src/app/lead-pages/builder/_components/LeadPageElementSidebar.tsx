@@ -9,7 +9,7 @@ const LeadPageElementSidebar = () => {
   const ELEMENT_TYPES = Object.values(LeadsPageElements);
 
   return (
-    <Card className="col-span-3 overflow-hidden bg-background/60 backdrop-blur supports-[backdrop-filter]:bg-background/60 overflow-y-auto">
+    <Card className="col-span-3 w-80 overflow-hidden bg-background/60 backdrop-blur supports-[backdrop-filter]:bg-background/60 overflow-y-auto">
       <div className="p-4 border-b bg-background">
         <div className="flex items-center gap-2 text-primary">
           <LuLayoutTemplate className="w-5 h-5" />
@@ -21,7 +21,7 @@ const LeadPageElementSidebar = () => {
           {ELEMENT_TYPES.map((element) => (
             <div
               key={element}
-              className="group relative p-3 border rounded-lg cursor-pointer hover:border-primary/50 hover:shadow-sm hover:bg-background transition-all duration-200"
+              className="group relative p-4 border rounded-lg cursor-pointer hover:border-primary/50 hover:shadow-sm hover:bg-background transition-all duration-200"
               draggable
               onDragStart={(e) => {
                 e.dataTransfer.setData('element_type', element);

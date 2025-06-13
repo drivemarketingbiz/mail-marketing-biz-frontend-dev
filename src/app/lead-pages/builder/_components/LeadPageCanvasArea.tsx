@@ -1,6 +1,7 @@
 import { DragDropContext, Draggable, Droppable, DropResult } from '@hello-pangea/dnd';
+import { Card } from '@/components/ui/card';
 
-import { useForm, UseFormReturn } from 'react-hook-form';
+import { UseFormReturn } from 'react-hook-form';
 import { z } from 'zod';
 import { LeadPageFormSchema } from './schema';
 
@@ -26,9 +27,17 @@ const LeadPageCanvasArea: React.FC<Props> = ({
   onDragEnd,
 }) => {
   return (
-    <div className="p-6">
+    <Card
+      className="col-span-6 flex flex-1 overflow-hidden bg-background/60 backdrop-blur supports-[backdrop-filter]:bg-background/60 overflow-y-auto"
+      style={
+        {
+          '--form-accent-color': 'var(--theme-primary)',
+          '--form-accent-color-light': 'var(--theme-secondary)',
+        } as React.CSSProperties
+      }
+    >
       <DragDropContext onDragEnd={onDragEnd}>
-        <Droppable droppableId="form-elements">
+        <Droppable droppableId="page-elements">
           {(provided) => (
             <div
               {...provided.droppableProps}
@@ -79,7 +88,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
           )}
         </Droppable>
       </DragDropContext>
-    </div>
+    </Card>
   );
 };
 

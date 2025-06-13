@@ -63,7 +63,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
   const handleLeadPageFormSubmission = form.handleSubmit(submitLeadPageFormData);
 
   return (
-    <div>
+    <div className='flex flex-col min-h-full'>
       <LeadPageBuilderHeader
         handlePreviewClick={handlePreviewClick}
         onSaveOrUpdateForm={handleLeadPageFormSubmission}

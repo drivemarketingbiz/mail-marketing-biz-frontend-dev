@@ -19,7 +19,7 @@ const LeadPageBuilderHeader: React.FC<Props> = ({
   return (
     <div className="flex items-center justify-between mb-8">
       <div>
-        <h1 className="text-3xl font-bold">Lead Page Builder</h1>
+        <h1 className="text-3xl font-bold">Leads Page Builder</h1>
         <p className="text-muted-foreground">Create and customize your lead capture page</p>
       </div>
       <div className="flex items-center gap-3">
