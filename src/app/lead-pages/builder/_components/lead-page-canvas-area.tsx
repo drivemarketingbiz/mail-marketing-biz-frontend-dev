@@ -7,7 +7,7 @@ import { LeadPageFormSchema } from './schema';
 
 import { LuLayoutTemplate } from 'react-icons/lu';
 
-import LeadPageBuilderElementPreview from './LeadPageBuilderElementPreview';
+import LeadPageBuilderElementPreview from './lead-page-builder-element-preview';
 import { LeadsPageElement } from '@/interfaces/leads-page';
 
 interface Props {

@@ -8,10 +8,10 @@ import * as z from 'zod';
 import { DragDropContext, DropResult } from '@hello-pangea/dnd';
 import { LeadPageFormSchema } from './schema';
 
-import LeadPageBuilderHeader from './LeadPageBuilderPageHeader';
-import LeadPageElementSidebar from './LeadPageElementSidebar';
-import LeadPageBuilderLayout from './LeadPageBuilderLayout';
-import LeadPageCanvasArea from './LeadPageCanvasArea';
+import LeadPageBuilderHeader from './lead-page-builder-page-header';
+import LeadPageElementSidebar from './lead-page-element-sidebar';
+import LeadPageBuilderLayout from './lead-page-builder-layout';
+import LeadPageCanvasArea from './lead-page-canvas-area';
 import { LeadsPageElement } from '@/interfaces/leads-page';
 
 interface Props {
@@ -23,7 +23,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
 
   const form = useForm<z.infer<typeof LeadPageFormSchema>>({
     resolver: zodResolver(LeadPageFormSchema),
-    defaultValues: { elements: [] }
+    defaultValues: { elements: [] },
   });
 
   const handlePreviewClick = useCallback(() => {

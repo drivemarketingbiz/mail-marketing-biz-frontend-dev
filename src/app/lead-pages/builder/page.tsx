@@ -1,4 +1,4 @@
-import LeadPageBuilderWorkspace from './_components/LeadPageBuilderWorkspace';
+import LeadPageBuilderWorkspace from './_components/lead-page-builder-workspace';
 
 const LeadPageBuilder = () => {
   return <LeadPageBuilderWorkspace />;
