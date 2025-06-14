@@ -3,22 +3,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Mail, Phone, User, MessageSquare } from 'lucide-react';
+import defaultConfigMap from './default-config-map';
 
 interface Props {
-  config?: FormElementConfig;
+  config: FormElementConfig;
   isPreview?: boolean;
   selectedDevice?: 'desktop' | 'tablet' | 'mobile';
 }
 
-const FormElement: React.FC<Props> = ({
-  config = {
-    title: 'Get Your Free Quote Today',
-    description: "Fill out the form below and we'll get back to you within 24 hours",
-    useDefaultForm: true,
-  },
-  isPreview = false,
-  selectedDevice = 'desktop',
-}) => {
+const FormElement: React.FC<Props> = ({ config = defaultConfigMap['Form'], isPreview = false, selectedDevice = 'desktop' }) => {
   const getResponsiveStyles = () => {
     switch (selectedDevice) {
       case 'mobile':

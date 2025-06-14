@@ -11,6 +11,7 @@ import { LeadsPageElement, LeadsPageElementTypeEnum } from '@/interfaces/leads-p
 import { Button } from '@/components/ui/button';
 import { Play, ZoomIn, ZoomOut, RotateCcw, Trash2, X, Move } from 'lucide-react';
 import { useEffect, useState, useCallback, useRef } from 'react';
+import defaultConfigMap from './elements/default-config-map';
 
 interface Props {
   form: UseFormReturn<z.infer<typeof LeadsPageFormSchema>>;
@@ -201,29 +202,17 @@ const LeadPageCanvasArea: React.FC<Props> = ({
       {
         id: crypto.randomUUID(),
         type: LeadsPageElementTypeEnum.Header,
-        config: {
-          title: 'Transform Your Business Today',
-          subtitle: 'Join thousands of businesses that have already seen incredible results',
-          showLogo: true,
-        },
+        config: defaultConfigMap[LeadsPageElementTypeEnum.Header],
       },
       {
         id: crypto.randomUUID(),
         type: LeadsPageElementTypeEnum.Form,
-        config: {
-          title: 'Get Your Free Quote Today',
-          description: "Fill out the form below and we'll get back to you within 24 hours",
-          useDefaultForm: true,
-        },
+        config: defaultConfigMap[LeadsPageElementTypeEnum.Form],
       },
       {
         id: crypto.randomUUID(),
         type: LeadsPageElementTypeEnum.Footer,
-        config: {
-          companyName: 'Your Company',
-          showTerms: true,
-          showPrivacy: true,
-        },
+        config: defaultConfigMap[LeadsPageElementTypeEnum.Footer],
       },
     ];
 

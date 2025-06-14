@@ -3,45 +3,12 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
 
 interface Props {
-  config?: FAQElementConfig;
+  config: FAQElementConfig;
   isPreview?: boolean;
   selectedDevice?: 'desktop' | 'tablet' | 'mobile';
 }
 
-const FAQElement: React.FC<Props> = ({
-  config = {
-    headerText: 'Frequently Asked Questions',
-    questions: [
-      {
-        question: 'How quickly can I see results?',
-        answer:
-          'Most of our clients start seeing results within the first 2-3 weeks of implementation. However, full optimization typically takes 60-90 days for maximum impact.',
-      },
-      {
-        question: 'What makes your service different?',
-        answer:
-          'We combine cutting-edge technology with personalized strategy. Our team of experts works closely with you to understand your specific needs and deliver customized solutions that drive real results.',
-      },
-      {
-        question: 'Do you offer a money-back guarantee?',
-        answer:
-          "Yes! We offer a 30-day money-back guarantee. If you're not completely satisfied with our service within the first 30 days, we'll refund your investment in full.",
-      },
-      {
-        question: 'How much does it cost?',
-        answer:
-          'Our pricing is tailored to your specific needs and goals. We offer flexible packages starting from $299/month. Schedule a free consultation to get a personalized quote.',
-      },
-      {
-        question: 'Do I need technical knowledge to get started?',
-        answer:
-          'Not at all! Our team handles all the technical aspects for you. We provide full setup, training, and ongoing support to ensure your success.',
-      },
-    ],
-  },
-  isPreview = false,
-  selectedDevice = 'desktop',
-}) => {
+const FAQElement: React.FC<Props> = ({ config, isPreview = false, selectedDevice = 'desktop' }) => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const getResponsiveStyles = () => {
@@ -150,7 +117,9 @@ const FAQElement: React.FC<Props> = ({
 
         <div className={`text-center ${styles.contactContainer}`}>
           <p className={`text-muted-foreground ${styles.contactText}`}>Still have questions?</p>
-          <button className={`inline-flex items-center bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-medium ${styles.contactButton}`}>
+          <button
+            className={`inline-flex items-center bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-medium ${styles.contactButton}`}
+          >
             Contact Support
           </button>
         </div>

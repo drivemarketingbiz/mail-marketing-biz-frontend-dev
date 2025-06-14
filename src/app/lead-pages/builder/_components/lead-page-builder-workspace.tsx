@@ -13,6 +13,7 @@ import LeadPageElementSidebar from './lead-page-element-sidebar';
 import LeadPageBuilderLayout from './lead-page-builder-layout';
 import LeadPageCanvasArea from './lead-page-canvas-area';
 import { LeadsPageElement, LeadsPageElementTypeEnum } from '@/interfaces/leads-page';
+import defaultConfigMap from './elements/default-config-map';
 
 interface Props {
   isEditMode?: boolean;
@@ -79,11 +80,11 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
 
       // Case 1: Dragging from sidebar → add new element
       if (isDraggingFromSidebar && isDroppingToCanvas) {
-        const newElement = {
+        const newElement: LeadsPageElement = {
           id: crypto.randomUUID(),
           type: draggableId as LeadsPageElementTypeEnum,
-          config: {}
-        };
+          config: defaultConfigMap[draggableId as LeadsPageElementTypeEnum],
+        } as LeadsPageElement;
 
         elements.splice(destination.index, 0, newElement);
         form.setValue('elements', elements);

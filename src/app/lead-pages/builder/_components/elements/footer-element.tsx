@@ -1,29 +1,14 @@
 import { FooterElementConfig } from '@/interfaces/leads-page';
 import { Building2, ExternalLink } from 'lucide-react';
+import defaultConfigMap from './default-config-map';
 
 interface Props {
-  config?: FooterElementConfig;
+  config: FooterElementConfig;
   isPreview?: boolean;
   selectedDevice?: 'desktop' | 'tablet' | 'mobile';
 }
 
-const FooterElement: React.FC<Props> = ({
-  config = {
-    companyName: 'Your Company',
-    showTerms: true,
-    showPrivacy: true,
-    termsUrl: '/terms',
-    privacyUrl: '/privacy',
-    links: [
-      { label: 'About Us', url: '/about' },
-      { label: 'Services', url: '/services' },
-      { label: 'Contact', url: '/contact' },
-      { label: 'Support', url: '/support' },
-    ],
-  },
-  isPreview = false,
-  selectedDevice = 'desktop',
-}) => {
+const FooterElement: React.FC<Props> = ({ config, isPreview = false, selectedDevice = 'desktop' }) => {
   const getResponsiveStyles = () => {
     switch (selectedDevice) {
       case 'mobile':

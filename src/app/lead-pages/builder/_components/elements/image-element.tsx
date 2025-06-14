@@ -4,20 +4,12 @@ import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 
 interface Props {
-  config?: ImageElementConfig;
+  config: ImageElementConfig;
   isPreview?: boolean;
   selectedDevice?: 'desktop' | 'tablet' | 'mobile';
 }
 
-const ImageElement: React.FC<Props> = ({
-  config = {
-    alt: 'Professional business image',
-    uploadType: 'stock',
-    stockKeywords: 'business, professional, modern',
-  },
-  isPreview = false,
-  selectedDevice = 'desktop',
-}) => {
+const ImageElement: React.FC<Props> = ({ config, isPreview = false, selectedDevice = 'desktop' }) => {
   const getResponsiveStyles = () => {
     switch (selectedDevice) {
       case 'mobile':

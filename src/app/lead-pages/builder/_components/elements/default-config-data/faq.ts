@@ -1,6 +1,6 @@
 import { FAQElementConfig } from '@/interfaces/leads-page';
 
-export const faqElementDefaultConfig: FAQElementConfig = {
+const faqElementDefaultConfig: FAQElementConfig = {
   headerText: 'Frequently Asked Questions',
   questions: [
     {
@@ -30,3 +30,5 @@ export const faqElementDefaultConfig: FAQElementConfig = {
     },
   ],
 };
+
+export default faqElementDefaultConfig;

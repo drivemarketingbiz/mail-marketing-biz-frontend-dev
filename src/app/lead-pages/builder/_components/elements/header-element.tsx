@@ -3,20 +3,12 @@ import { Building2 } from 'lucide-react';
 import Image from 'next/image';
 
 interface Props {
-  config?: HeaderElementConfig;
+  config: HeaderElementConfig;
   isPreview?: boolean;
   selectedDevice?: 'desktop' | 'tablet' | 'mobile';
 }
 
-const HeaderElement: React.FC<Props> = ({
-  config = {
-    title: 'Transform Your Business Today',
-    subtitle: 'Join thousands of businesses that have already seen incredible results',
-    showLogo: true,
-  },
-  isPreview = false,
-  selectedDevice = 'desktop',
-}) => {
+const HeaderElement: React.FC<Props> = ({ config, isPreview = false, selectedDevice = 'desktop' }) => {
   const getResponsiveStyles = () => {
     switch (selectedDevice) {
       case 'mobile':

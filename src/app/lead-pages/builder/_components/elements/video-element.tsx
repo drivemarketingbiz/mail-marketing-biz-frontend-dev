@@ -4,20 +4,12 @@ import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 
 interface Props {
-  config?: VideoElementConfig;
+  config: VideoElementConfig;
   isPreview?: boolean;
   selectedDevice?: 'desktop' | 'tablet' | 'mobile';
 }
 
-const VideoElement: React.FC<Props> = ({
-  config = {
-    title: 'See How We Help Businesses Like Yours',
-    description: 'Watch this 3-minute video to learn how our solution can transform your business',
-    autoplay: false,
-  },
-  isPreview = false,
-  selectedDevice = 'desktop',
-}) => {
+const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevice = 'desktop' }) => {
   const [isPlaying, setIsPlaying] = useState(false);
 
   const getResponsiveStyles = () => {
@@ -117,7 +109,9 @@ const VideoElement: React.FC<Props> = ({
                   <div className="absolute inset-0 bg-background/30 flex items-center justify-center">
                     <button onClick={handlePlay} className="group relative">
                       <div className="absolute inset-0 bg-primary/20 rounded-full blur-md group-hover:blur-lg transition-all duration-300" />
-                      <div className={`relative bg-primary/90 hover:bg-primary rounded-full ${styles.playButton} transition-all duration-300 transform`}>
+                      <div
+                        className={`relative bg-primary/90 hover:bg-primary rounded-full ${styles.playButton} transition-all duration-300 transform`}
+                      >
                         <Play className={`${styles.playIcon} text-primary-foreground`} fill="currentColor" />
                       </div>
                     </button>
@@ -133,7 +127,9 @@ const VideoElement: React.FC<Props> = ({
               )}
             </div>
           ) : (
-            <div className={`aspect-video rounded-2xl border-2 border-dashed border-border flex items-center justify-center bg-muted/20`}>
+            <div
+              className={`aspect-video rounded-2xl border-2 border-dashed border-border flex items-center justify-center bg-muted/20`}
+            >
               <div className="text-center">
                 <div className={`p-4 bg-primary/10 rounded-full w-fit mx-auto mb-6`}>
                   <VideoIcon className={`${styles.placeholderIcon} text-primary`} />

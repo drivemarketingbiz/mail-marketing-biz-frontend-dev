@@ -2,39 +2,12 @@ import { ReviewsElementConfig } from '@/interfaces/leads-page';
 import { Star, Quote } from 'lucide-react';
 
 interface Props {
-  config?: ReviewsElementConfig;
+  config: ReviewsElementConfig;
   isPreview?: boolean;
   selectedDevice?: 'desktop' | 'tablet' | 'mobile';
 }
 
-const ReviewsElement: React.FC<Props> = ({
-  config = {
-    showAvatars: true,
-    displayStyle: 'grid',
-    reviews: [
-      {
-        name: 'Sarah Johnson',
-        rating: 5,
-        comment: 'Outstanding service! They exceeded all my expectations and delivered results quickly.',
-        avatar: undefined,
-      },
-      {
-        name: 'Michael Chen',
-        rating: 5,
-        comment: 'Professional, reliable, and incredibly knowledgeable. Highly recommend!',
-        avatar: undefined,
-      },
-      {
-        name: 'Emily Rodriguez',
-        rating: 5,
-        comment: 'The best decision I made for my business. Results speak for themselves.',
-        avatar: undefined,
-      },
-    ],
-  },
-  isPreview = false,
-  selectedDevice = 'desktop',
-}) => {
+const ReviewsElement: React.FC<Props> = ({ config, isPreview = false, selectedDevice = 'desktop' }) => {
   const getResponsiveStyles = () => {
     switch (selectedDevice) {
       case 'mobile':
