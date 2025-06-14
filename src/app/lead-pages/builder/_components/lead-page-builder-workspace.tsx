@@ -20,6 +20,7 @@ interface Props {
 
 const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
   const [selectedElement, setSelectedElement] = useState<LeadsPageElement | null>(null);
+  const [selectedDevice, setSelectedDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
 
   const form = useForm<z.infer<typeof LeadPageFormSchema>>({
     resolver: zodResolver(LeadPageFormSchema),
@@ -76,13 +77,15 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
   const handleLeadPageFormSubmission = form.handleSubmit(submitLeadPageFormData);
 
   return (
-    <div className="flex flex-col min-h-full">
+    <div className="flex flex-col h-full">
       <LeadPageBuilderHeader
         handlePreviewClick={handlePreviewClick}
         onSaveOrUpdateForm={handleLeadPageFormSubmission}
         creatingPage={false}
         updatingPage={false}
         editMode={isEditMode}
+        selectedDevice={selectedDevice}
+        onDeviceChange={setSelectedDevice}
       />
       <LeadPageBuilderLayout>
         <DragDropContext onDragEnd={onDragEnd}>
@@ -92,6 +95,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
             handleBackgroundClick={handleBackgroundClick}
             selectedElement={selectedElement}
             setSelectedElement={setSelectedElement}
+            selectedDevice={selectedDevice}
           />
         </DragDropContext>
       </LeadPageBuilderLayout>
