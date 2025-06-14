@@ -4,9 +4,22 @@ import { Draggable, Droppable } from '@hello-pangea/dnd';
 
 import { LuLayoutTemplate } from 'react-icons/lu';
 import { RiDragMove2Line } from 'react-icons/ri';
+import { LeadPageFormSchema } from './schema';
+import { z } from 'zod';
+import { UseFormReturn } from 'react-hook-form';
 
-const LeadPageElementSidebar = () => {
-  const ELEMENT_TYPES = Object.values(LeadsPageElementTypeEnum);
+interface Props {
+  form: UseFormReturn<z.infer<typeof LeadPageFormSchema>>;
+}
+
+const LeadPageElementSidebar: React.FC<Props> = ({ form }) => {
+  // Elements already added to the canvas (existing on the page)
+  const addedElementTypes = form.getValues('elements')?.map((el) => el.type) ?? [];
+
+  // Sidebar shows only elements not yet added to the canvas
+  const availableElementTypes = Object.values(LeadsPageElementTypeEnum).filter(
+    (type) => !addedElementTypes.includes(type),
+  );
 
   return (
     <Card className="col-span-3 w-80 overflow-hidden bg-background/60 backdrop-blur supports-[backdrop-filter]:bg-background/60 overflow-y-auto">
@@ -21,7 +34,7 @@ const LeadPageElementSidebar = () => {
       <Droppable droppableId="SIDEBAR" isDropDisabled={true} type="ELEMENT">
         {(provided) => (
           <div className="p-4 space-y-3" ref={provided.innerRef} {...provided.droppableProps}>
-            {ELEMENT_TYPES.map((element, index) => (
+            {availableElementTypes.map((element, index) => (
               <Draggable draggableId={element} index={index} key={element}>
                 {(draggableProvided) => (
                   <div

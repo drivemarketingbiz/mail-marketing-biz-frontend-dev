@@ -88,7 +88,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
       />
       <LeadPageBuilderLayout>
         <DragDropContext onDragEnd={onDragEnd}>
-          <LeadPageElementSidebar />
+          <LeadPageElementSidebar form={form} />
           <LeadPageCanvasArea
             form={form}
             handleBackgroundClick={handleBackgroundClick}
