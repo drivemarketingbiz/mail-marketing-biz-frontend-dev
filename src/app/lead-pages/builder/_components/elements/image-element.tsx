@@ -1,6 +1,7 @@
 import { ImageElementConfig } from '@/interfaces/leads-page';
 import { Upload, Wand2, Camera, Image as ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import Image from 'next/image';
 
 interface Props {
   config?: ImageElementConfig;
@@ -78,7 +79,7 @@ const ImageElement: React.FC<Props> = ({
       <div className={`${styles.maxWidth} mx-auto`}>
         {config.src ? (
           <div className="relative group">
-            <img
+            <Image
               src={config.src}
               alt={config.alt || 'Image'}
               className="w-full h-auto rounded-2xl shadow-sm"

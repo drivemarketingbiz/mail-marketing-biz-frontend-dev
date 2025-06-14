@@ -1,3 +1,15 @@
+import type { z } from 'zod';
+import {
+  ImageElementConfigSchema,
+  HeaderElementConfigSchema,
+  FormElementConfigSchema,
+  ReviewsElementConfigSchema,
+  FAQElementConfigSchema,
+  VideoElementConfigSchema,
+  FooterElementConfigSchema,
+  LeadPageFormSchema,
+} from '@/app/lead-pages/builder/_components/schema';
+
 export enum LeadsPageElementTypeEnum {
   Image = 'Image',
   Header = 'Header',
@@ -8,72 +20,27 @@ export enum LeadsPageElementTypeEnum {
   Footer = 'Footer',
 }
 
-export interface ImageElementConfig {
-  src?: string;
-  alt?: string;
-  uploadType?: 'upload' | 'generate' | 'stock';
-  stockKeywords?: string;
-  width?: number;
-  height?: number;
-}
+export type ImageElementConfig = z.infer<typeof ImageElementConfigSchema>;
+export type HeaderElementConfig = z.infer<typeof HeaderElementConfigSchema>;
+export type FormElementConfig = z.infer<typeof FormElementConfigSchema>;
+export type ReviewsElementConfig = z.infer<typeof ReviewsElementConfigSchema>;
+export type FAQElementConfig = z.infer<typeof FAQElementConfigSchema>;
+export type VideoElementConfig = z.infer<typeof VideoElementConfigSchema>;
+export type FooterElementConfig = z.infer<typeof FooterElementConfigSchema>;
 
-export interface HeaderElementConfig {
-  title?: string;
-  subtitle?: string;
-  showLogo?: boolean;
-  logoSrc?: string;
-  backgroundColor?: string;
-  textColor?: string;
-}
-
-export interface FormElementConfig {
-  formId?: string;
-  useDefaultForm?: boolean;
-  title?: string;
-  description?: string;
-}
-
-export interface ReviewsElementConfig {
-  reviews?: Array<{
-    name: string;
-    rating: number;
-    comment: string;
-    avatar?: string;
-  }>;
-  showAvatars?: boolean;
-  displayStyle?: 'grid' | 'carousel';
-}
-
-export interface FAQElementConfig {
-  headerText?: string;
-  questions?: Array<{
-    question: string;
-    answer: string;
-  }>;
-}
-
-export interface VideoElementConfig {
-  videoUrl?: string;
-  thumbnail?: string;
-  title?: string;
-  description?: string;
-  autoplay?: boolean;
-}
-
-export interface FooterElementConfig {
-  companyName?: string;
-  links?: Array<{
-    label: string;
-    url: string;
-  }>;
-  showTerms?: boolean;
-  termsUrl?: string;
-  showPrivacy?: boolean;
-  privacyUrl?: string;
-}
+export type LeadsPageElementConfig =
+  | ImageElementConfig
+  | HeaderElementConfig
+  | FormElementConfig
+  | ReviewsElementConfig
+  | FAQElementConfig
+  | VideoElementConfig
+  | FooterElementConfig;
 
 export type LeadsPageElement = {
   id: string;
   type: LeadsPageElementTypeEnum;
-  config?: ImageElementConfig | HeaderElementConfig | FormElementConfig | ReviewsElementConfig | FAQElementConfig | VideoElementConfig | FooterElementConfig;
+  config: LeadsPageElementConfig;
 };
+
+export type LeadPageForm = z.infer<typeof LeadPageFormSchema>;

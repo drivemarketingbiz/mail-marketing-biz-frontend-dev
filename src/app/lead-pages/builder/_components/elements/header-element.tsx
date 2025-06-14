@@ -1,5 +1,6 @@
 import { HeaderElementConfig } from '@/interfaces/leads-page';
 import { Building2 } from 'lucide-react';
+import Image from 'next/image';
 
 interface Props {
   config?: HeaderElementConfig;
@@ -60,7 +61,7 @@ const HeaderElement: React.FC<Props> = ({
         {config.showLogo && (
           <div className="flex justify-center">
             {config.logoSrc ? (
-              <img src={config.logoSrc} alt="Logo" className={`${styles.logo} w-auto`} />
+              <Image src={config.logoSrc} alt="Logo" className={`${styles.logo} w-auto`} />
             ) : (
               <div className="flex items-center gap-2 text-foreground">
                 <div className={`${styles.logoIconPadding} bg-primary/10 rounded-lg`}>
