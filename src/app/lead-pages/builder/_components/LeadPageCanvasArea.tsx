@@ -71,8 +71,9 @@ const LeadPageCanvasArea: React.FC<Props> = ({
                       className={`p-4 rounded-lg hover:border-primary/50 hover:shadow-sm transition-all duration-200 bg-background ${
                         selectedElement?.id === element.id ? 'border-primary bg-primary/5 shadow-sm' : ''
                       }`}
+                      key={element.id}
                     >
-                      <LeadPageBuilderElementPreview />
+                      <LeadPageBuilderElementPreview text={element.id} />
                     </div>
                   )}
                 </Draggable>
