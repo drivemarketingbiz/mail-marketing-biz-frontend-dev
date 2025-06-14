@@ -79,10 +79,11 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
 
       // Case 1: Dragging from sidebar → add new element
       if (isDraggingFromSidebar && isDroppingToCanvas) {
-        const newElement: LeadsPageElement = {
+        const newElement = {
           id: crypto.randomUUID(),
           type: draggableId as LeadsPageElementTypeEnum,
         };
+
         elements.splice(destination.index, 0, newElement);
         form.setValue('elements', elements);
 

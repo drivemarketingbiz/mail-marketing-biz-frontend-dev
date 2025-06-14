@@ -34,7 +34,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
   const [isMovingFrame, setIsMovingFrame] = useState(false);
   const [lastMousePos, setLastMousePos] = useState({ x: 0, y: 0 });
   const [mouseDownPos, setMouseDownPos] = useState({ x: 0, y: 0 });
-  const [hasDragged, setHasDragged] = useState(false);
+  const [_, setHasDragged] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
 
   const getCanvasWidth = () => {

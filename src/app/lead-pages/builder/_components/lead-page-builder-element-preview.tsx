@@ -1,5 +1,15 @@
 import React from 'react';
-import { LeadsPageElement, LeadsPageElementTypeEnum } from '@/interfaces/leads-page';
+import {
+  LeadsPageElement,
+  LeadsPageElementTypeEnum,
+  HeaderElementConfig,
+  FormElementConfig,
+  ImageElementConfig,
+  ReviewsElementConfig,
+  FAQElementConfig,
+  VideoElementConfig,
+  FooterElementConfig,
+} from '@/interfaces/leads-page';
 import {
   HeaderElement,
   FormElement,
@@ -22,23 +32,29 @@ const LeadPageBuilderElementPreview: React.FC<Props> = ({
   selectedDevice = 'desktop',
 }) => {
   const renderElement = () => {
-    switch (element.type) {
+    const elementType = element.type;
+
+    switch (elementType) {
       case LeadsPageElementTypeEnum.Header:
         return (
           <HeaderElement
-            config={element.config as any}
+            config={element.config as HeaderElementConfig}
             isPreview={isPreview}
             selectedDevice={selectedDevice}
           />
         );
       case LeadsPageElementTypeEnum.Form:
         return (
-          <FormElement config={element.config as any} isPreview={isPreview} selectedDevice={selectedDevice} />
+          <FormElement
+            config={element.config as FormElementConfig}
+            isPreview={isPreview}
+            selectedDevice={selectedDevice}
+          />
         );
       case LeadsPageElementTypeEnum.Image:
         return (
           <ImageElement
-            config={element.config as any}
+            config={element.config as ImageElementConfig}
             isPreview={isPreview}
             selectedDevice={selectedDevice}
           />
@@ -46,19 +62,23 @@ const LeadPageBuilderElementPreview: React.FC<Props> = ({
       case LeadsPageElementTypeEnum.Reviews:
         return (
           <ReviewsElement
-            config={element.config as any}
+            config={element.config as ReviewsElementConfig}
             isPreview={isPreview}
             selectedDevice={selectedDevice}
           />
         );
       case LeadsPageElementTypeEnum.FAQ:
         return (
-          <FAQElement config={element.config as any} isPreview={isPreview} selectedDevice={selectedDevice} />
+          <FAQElement
+            config={element.config as FAQElementConfig}
+            isPreview={isPreview}
+            selectedDevice={selectedDevice}
+          />
         );
       case LeadsPageElementTypeEnum.Video:
         return (
           <VideoElement
-            config={element.config as any}
+            config={element.config as VideoElementConfig}
             isPreview={isPreview}
             selectedDevice={selectedDevice}
           />
@@ -66,7 +86,7 @@ const LeadPageBuilderElementPreview: React.FC<Props> = ({
       case LeadsPageElementTypeEnum.Footer:
         return (
           <FooterElement
-            config={element.config as any}
+            config={element.config as FooterElementConfig}
             isPreview={isPreview}
             selectedDevice={selectedDevice}
           />
@@ -74,7 +94,7 @@ const LeadPageBuilderElementPreview: React.FC<Props> = ({
       default:
         return (
           <div className="h-40 bg-gray-100 rounded-lg flex items-center justify-center">
-            <span className="text-gray-500">Unknown element type: {element.type}</span>
+            <span className="text-gray-500">Unknown element type: {elementType}</span>
           </div>
         );
     }
