@@ -1,4 +1,4 @@
-import { DragDropContext, Draggable, Droppable, DropResult } from '@hello-pangea/dnd';
+import { Draggable, Droppable } from '@hello-pangea/dnd';
 import { Card } from '@/components/ui/card';
 
 import { UseFormReturn } from 'react-hook-form';

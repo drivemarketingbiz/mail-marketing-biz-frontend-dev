@@ -23,9 +23,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
 
   const form = useForm<z.infer<typeof LeadPageFormSchema>>({
     resolver: zodResolver(LeadPageFormSchema),
-    defaultValues: {
-      elements: [],
-    },
+    defaultValues: { elements: [] }
   });
 
   const handlePreviewClick = useCallback(() => {
