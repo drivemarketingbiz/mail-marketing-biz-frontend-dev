@@ -1,11 +1,47 @@
 import React from 'react';
+import { LeadsPageElement, LeadsPageElementTypeEnum } from '@/interfaces/leads-page';
+import {
+  HeaderElement,
+  FormElement,
+  ImageElement,
+  ReviewsElement,
+  FAQElement,
+  VideoElement,
+  FooterElement,
+} from './elements';
 
 interface Props {
-  text: string;
+  element: LeadsPageElement;
+  isPreview?: boolean;
 }
 
-const LeadPageBuilderElementPreview: React.FC<Props> = ({ text }) => {
-  return <div className="h-40 bg-white text-4xl text-black">{text}</div>;
+const LeadPageBuilderElementPreview: React.FC<Props> = ({ element, isPreview = true }) => {
+  const renderElement = () => {
+    switch (element.type) {
+      case LeadsPageElementTypeEnum.Header:
+        return <HeaderElement config={element.config as any} isPreview={isPreview} />;
+      case LeadsPageElementTypeEnum.Form:
+        return <FormElement config={element.config as any} isPreview={isPreview} />;
+      case LeadsPageElementTypeEnum.Image:
+        return <ImageElement config={element.config as any} isPreview={isPreview} />;
+      case LeadsPageElementTypeEnum.Reviews:
+        return <ReviewsElement config={element.config as any} isPreview={isPreview} />;
+      case LeadsPageElementTypeEnum.FAQ:
+        return <FAQElement config={element.config as any} isPreview={isPreview} />;
+      case LeadsPageElementTypeEnum.Video:
+        return <VideoElement config={element.config as any} isPreview={isPreview} />;
+      case LeadsPageElementTypeEnum.Footer:
+        return <FooterElement config={element.config as any} isPreview={isPreview} />;
+      default:
+        return (
+          <div className="h-40 bg-gray-100 rounded-lg flex items-center justify-center">
+            <span className="text-gray-500">Unknown element type: {element.type}</span>
+          </div>
+        );
+    }
+  };
+
+  return <div className="w-full">{renderElement()}</div>;
 };
 
 export default LeadPageBuilderElementPreview;

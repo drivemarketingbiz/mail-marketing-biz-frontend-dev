@@ -107,7 +107,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
                             }`}
                             key={element.id}
                           >
-                            <LeadPageBuilderElementPreview text={element.id} />
+                            <LeadPageBuilderElementPreview element={element} isPreview={true} />
                             <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg pointer-events-none" />
                           </div>
                         )}

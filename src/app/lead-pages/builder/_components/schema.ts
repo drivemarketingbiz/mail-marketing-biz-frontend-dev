@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { LeadsPageElementTypeEnum } from '@/interfaces/leads-page';
 
 export const LeadPageFormSchema = z.object({
   title: z.string().min(2).max(100),
@@ -7,7 +8,8 @@ export const LeadPageFormSchema = z.object({
     .array(
       z.object({
         id: z.string(),
-        type: z.string(),
+        type: z.nativeEnum(LeadsPageElementTypeEnum),
+        config: z.any().optional(),
       }),
     )
     .default([]),
