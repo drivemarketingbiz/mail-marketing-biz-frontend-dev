@@ -2,7 +2,7 @@ import { Draggable, Droppable } from '@hello-pangea/dnd';
 
 import { UseFormReturn } from 'react-hook-form';
 import { z } from 'zod';
-import { LeadPageFormSchema } from './schema';
+import { LeadsPageFormSchema } from './schema';
 
 import { LuLayoutTemplate } from 'react-icons/lu';
 
@@ -13,7 +13,7 @@ import { Play, ZoomIn, ZoomOut, RotateCcw, Trash2, X, Move } from 'lucide-react'
 import { useEffect, useState, useCallback, useRef } from 'react';
 
 interface Props {
-  form: UseFormReturn<z.infer<typeof LeadPageFormSchema>>;
+  form: UseFormReturn<z.infer<typeof LeadsPageFormSchema>>;
   handleBackgroundClick?: (e: React.MouseEvent<HTMLElement>) => void;
   selectedElement: LeadsPageElement | null;
   setSelectedElement: React.Dispatch<React.SetStateAction<LeadsPageElement | null>>;

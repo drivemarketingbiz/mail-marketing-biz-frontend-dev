@@ -7,8 +7,7 @@ import {
   FAQElementConfigSchema,
   VideoElementConfigSchema,
   FooterElementConfigSchema,
-  LeadPageFormSchema,
-  ElementSchema,
+  LeadsPageFormSchema,
 } from '@/app/lead-pages/builder/_components/schema';
 
 export enum LeadsPageElementTypeEnum {
@@ -29,41 +28,55 @@ export type FAQElementConfig = z.infer<typeof FAQElementConfigSchema>;
 export type VideoElementConfig = z.infer<typeof VideoElementConfigSchema>;
 export type FooterElementConfig = z.infer<typeof FooterElementConfigSchema>;
 
-export type LeadsPageElement =
-  | {
-      id: string;
-      type: LeadsPageElementTypeEnum.Image;
-      config?: ImageElementConfig;
-    }
-  | {
-      id: string;
-      type: LeadsPageElementTypeEnum.Header;
-      config?: HeaderElementConfig;
-    }
-  | {
-      id: string;
-      type: LeadsPageElementTypeEnum.Form;
-      config?: FormElementConfig;
-    }
-  | {
-      id: string;
-      type: LeadsPageElementTypeEnum.Reviews;
-      config?: ReviewsElementConfig;
-    }
-  | {
-      id: string;
-      type: LeadsPageElementTypeEnum.FAQ;
-      config?: FAQElementConfig;
-    }
-  | {
-      id: string;
-      type: LeadsPageElementTypeEnum.Video;
-      config?: VideoElementConfig;
-    }
-  | {
-      id: string;
-      type: LeadsPageElementTypeEnum.Footer;
-      config?: FooterElementConfig;
-    };
+type LeadsPageImageElement = {
+  id: string;
+  type: LeadsPageElementTypeEnum.Image;
+  config: ImageElementConfig;
+};
 
-export type LeadPage = { id: string } & z.infer<typeof LeadPageFormSchema>;
+type LeadsPageHeaderElement = {
+  id: string;
+  type: LeadsPageElementTypeEnum.Header;
+  config: HeaderElementConfig;
+};
+
+type LeadsPageFormElement = {
+  id: string;
+  type: LeadsPageElementTypeEnum.Form;
+  config: FormElementConfig;
+};
+
+type LeadsPageReviewsElement = {
+  id: string;
+  type: LeadsPageElementTypeEnum.Reviews;
+  config: ReviewsElementConfig;
+};
+
+type LeadsPageFAQElement = {
+  id: string;
+  type: LeadsPageElementTypeEnum.FAQ;
+  config: FAQElementConfig;
+};
+
+type LeadsPageVideoElement = {
+  id: string;
+  type: LeadsPageElementTypeEnum.Video;
+  config: VideoElementConfig;
+};
+
+type LeadsPageFooterElement = {
+  id: string;
+  type: LeadsPageElementTypeEnum.Footer;
+  config: FooterElementConfig;
+};
+
+export type LeadsPageElement =
+  | LeadsPageImageElement
+  | LeadsPageHeaderElement
+  | LeadsPageFormElement
+  | LeadsPageReviewsElement
+  | LeadsPageFAQElement
+  | LeadsPageVideoElement
+  | LeadsPageFooterElement;
+
+export type LeadsPage = { id: string } & z.infer<typeof LeadsPageFormSchema>;

@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 
 import { DragDropContext, DropResult } from '@hello-pangea/dnd';
-import { LeadPageFormSchema } from './schema';
+import { LeadsPageFormSchema } from './schema';
 
 import LeadPageBuilderHeader from './lead-page-builder-page-header';
 import LeadPageElementSidebar from './lead-page-element-sidebar';
@@ -22,8 +22,8 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
   const [selectedElement, setSelectedElement] = useState<LeadsPageElement | null>(null);
   const [selectedDevice, setSelectedDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
 
-  const form = useForm<z.infer<typeof LeadPageFormSchema>>({
-    resolver: zodResolver(LeadPageFormSchema),
+  const form = useForm<z.infer<typeof LeadsPageFormSchema>>({
+    resolver: zodResolver(LeadsPageFormSchema),
     defaultValues: { elements: [] },
   });
 
@@ -82,6 +82,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
         const newElement = {
           id: crypto.randomUUID(),
           type: draggableId as LeadsPageElementTypeEnum,
+          config: {}
         };
 
         elements.splice(destination.index, 0, newElement);

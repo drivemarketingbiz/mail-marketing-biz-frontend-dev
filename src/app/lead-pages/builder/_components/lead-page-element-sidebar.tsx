@@ -3,14 +3,14 @@ import { Draggable, Droppable } from '@hello-pangea/dnd';
 
 import { LuLayoutTemplate, LuPlus } from 'react-icons/lu';
 import { RiDragMove2Line } from 'react-icons/ri';
-import { LeadPageFormSchema } from './schema';
+import { LeadsPageFormSchema } from './schema';
 import { z } from 'zod';
 import { UseFormReturn } from 'react-hook-form';
 import { BookText, CircleHelp, Image, PanelBottom, PanelTop, Star, Video } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 interface Props {
-  form: UseFormReturn<z.infer<typeof LeadPageFormSchema>>;
+  form: UseFormReturn<z.infer<typeof LeadsPageFormSchema>>;
 }
 
 const elementIconMap: Record<LeadsPageElementTypeEnum, React.ElementType> = {

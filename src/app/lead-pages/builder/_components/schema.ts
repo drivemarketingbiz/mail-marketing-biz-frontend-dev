@@ -81,41 +81,41 @@ export const ElementSchema = z.discriminatedUnion('type', [
   z.object({
     id: z.string(),
     type: z.literal(LeadsPageElementTypeEnum.Image),
-    config: ImageElementConfigSchema.optional(),
+    config: ImageElementConfigSchema,
   }),
   z.object({
     id: z.string(),
     type: z.literal(LeadsPageElementTypeEnum.Header),
-    config: HeaderElementConfigSchema.optional(),
+    config: HeaderElementConfigSchema,
   }),
   z.object({
     id: z.string(),
     type: z.literal(LeadsPageElementTypeEnum.Form),
-    config: FormElementConfigSchema.optional(),
+    config: FormElementConfigSchema,
   }),
   z.object({
     id: z.string(),
     type: z.literal(LeadsPageElementTypeEnum.Reviews),
-    config: ReviewsElementConfigSchema.optional(),
+    config: ReviewsElementConfigSchema,
   }),
   z.object({
     id: z.string(),
     type: z.literal(LeadsPageElementTypeEnum.FAQ),
-    config: FAQElementConfigSchema.optional(),
+    config: FAQElementConfigSchema,
   }),
   z.object({
     id: z.string(),
     type: z.literal(LeadsPageElementTypeEnum.Video),
-    config: VideoElementConfigSchema.optional(),
+    config: VideoElementConfigSchema,
   }),
   z.object({
     id: z.string(),
     type: z.literal(LeadsPageElementTypeEnum.Footer),
-    config: FooterElementConfigSchema.optional(),
+    config: FooterElementConfigSchema,
   }),
 ]);
 
-export const LeadPageFormSchema = z.object({
+export const LeadsPageFormSchema = z.object({
   title: z.string().min(2).max(100),
   description: z.string().optional(),
   elements: z.array(ElementSchema).default([]),
