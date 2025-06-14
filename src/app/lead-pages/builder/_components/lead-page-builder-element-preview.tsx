@@ -13,25 +13,64 @@ import {
 interface Props {
   element: LeadsPageElement;
   isPreview?: boolean;
+  selectedDevice?: 'desktop' | 'tablet' | 'mobile';
 }
 
-const LeadPageBuilderElementPreview: React.FC<Props> = ({ element, isPreview = true }) => {
+const LeadPageBuilderElementPreview: React.FC<Props> = ({
+  element,
+  isPreview = true,
+  selectedDevice = 'desktop',
+}) => {
   const renderElement = () => {
     switch (element.type) {
       case LeadsPageElementTypeEnum.Header:
-        return <HeaderElement config={element.config as any} isPreview={isPreview} />;
+        return (
+          <HeaderElement
+            config={element.config as any}
+            isPreview={isPreview}
+            selectedDevice={selectedDevice}
+          />
+        );
       case LeadsPageElementTypeEnum.Form:
-        return <FormElement config={element.config as any} isPreview={isPreview} />;
+        return (
+          <FormElement config={element.config as any} isPreview={isPreview} selectedDevice={selectedDevice} />
+        );
       case LeadsPageElementTypeEnum.Image:
-        return <ImageElement config={element.config as any} isPreview={isPreview} />;
+        return (
+          <ImageElement
+            config={element.config as any}
+            isPreview={isPreview}
+            selectedDevice={selectedDevice}
+          />
+        );
       case LeadsPageElementTypeEnum.Reviews:
-        return <ReviewsElement config={element.config as any} isPreview={isPreview} />;
+        return (
+          <ReviewsElement
+            config={element.config as any}
+            isPreview={isPreview}
+            selectedDevice={selectedDevice}
+          />
+        );
       case LeadsPageElementTypeEnum.FAQ:
-        return <FAQElement config={element.config as any} isPreview={isPreview} />;
+        return (
+          <FAQElement config={element.config as any} isPreview={isPreview} selectedDevice={selectedDevice} />
+        );
       case LeadsPageElementTypeEnum.Video:
-        return <VideoElement config={element.config as any} isPreview={isPreview} />;
+        return (
+          <VideoElement
+            config={element.config as any}
+            isPreview={isPreview}
+            selectedDevice={selectedDevice}
+          />
+        );
       case LeadsPageElementTypeEnum.Footer:
-        return <FooterElement config={element.config as any} isPreview={isPreview} />;
+        return (
+          <FooterElement
+            config={element.config as any}
+            isPreview={isPreview}
+            selectedDevice={selectedDevice}
+          />
+        );
       default:
         return (
           <div className="h-40 bg-gray-100 rounded-lg flex items-center justify-center">

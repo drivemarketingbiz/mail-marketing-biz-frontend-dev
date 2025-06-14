@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 interface Props {
   config?: ImageElementConfig;
   isPreview?: boolean;
+  selectedDevice?: 'desktop' | 'tablet' | 'mobile';
 }
 
 const ImageElement: React.FC<Props> = ({
@@ -14,7 +15,52 @@ const ImageElement: React.FC<Props> = ({
     stockKeywords: 'business, professional, modern',
   },
   isPreview = false,
+  selectedDevice = 'desktop',
 }) => {
+  const getResponsiveStyles = () => {
+    switch (selectedDevice) {
+      case 'mobile':
+        return {
+          container: 'py-6 px-3',
+          maxWidth: 'max-w-full',
+          placeholderPadding: 'p-6',
+          iconSize: 'w-6 h-6',
+          title: 'text-lg font-semibold mb-2',
+          description: 'text-sm mb-6',
+          buttonGrid: 'grid-cols-1 gap-3',
+          buttonSize: 'py-3 px-4',
+          buttonText: 'text-sm',
+        };
+      case 'tablet':
+        return {
+          container: 'py-8 px-4',
+          maxWidth: 'max-w-2xl',
+          placeholderPadding: 'p-8',
+          iconSize: 'w-7 h-7',
+          title: 'text-xl font-semibold mb-3',
+          description: 'text-sm mb-6',
+          buttonGrid: 'grid-cols-1 sm:grid-cols-3 gap-3',
+          buttonSize: 'py-3 px-5',
+          buttonText: 'text-sm',
+        };
+      case 'desktop':
+      default:
+        return {
+          container: 'py-12 px-6',
+          maxWidth: 'max-w-4xl',
+          placeholderPadding: 'p-12',
+          iconSize: 'w-8 h-8',
+          title: 'text-xl font-semibold mb-3',
+          description: 'text-base mb-8',
+          buttonGrid: 'grid-cols-1 sm:grid-cols-3 gap-4',
+          buttonSize: 'py-4 px-6',
+          buttonText: 'text-base',
+        };
+    }
+  };
+
+  const styles = getResponsiveStyles();
+
   const handleUpload = () => {
     console.log('Upload image');
   };
@@ -28,8 +74,8 @@ const ImageElement: React.FC<Props> = ({
   };
 
   return (
-    <div className="py-12 px-6">
-      <div className="max-w-4xl mx-auto">
+    <div className={styles.container}>
+      <div className={`${styles.maxWidth} mx-auto`}>
         {config.src ? (
           <div className="relative group">
             <img
@@ -61,46 +107,48 @@ const ImageElement: React.FC<Props> = ({
             )}
           </div>
         ) : (
-          <div className="border-2 border-dashed border-border rounded-2xl p-12 text-center bg-muted/20 hover:bg-muted/30 transition-colors">
-            <div className="max-w-md mx-auto">
+          <div
+            className={`border-2 border-dashed border-border rounded-2xl ${styles.placeholderPadding} text-center bg-muted/20 hover:bg-muted/30 transition-colors`}
+          >
+            <div className={selectedDevice === 'mobile' ? 'max-w-xs mx-auto' : 'max-w-md mx-auto'}>
               <div className="p-4 bg-primary/10 rounded-full w-fit mx-auto mb-6">
-                <ImageIcon className="w-8 h-8 text-primary" />
+                <ImageIcon className={`${styles.iconSize} text-primary`} />
               </div>
 
-              <h3 className="text-xl font-semibold text-foreground mb-3">Add Your Image</h3>
+              <h3 className={`${styles.title} text-foreground`}>Add Your Image</h3>
 
-              <p className="text-muted-foreground mb-8">
+              <p className={`${styles.description} text-muted-foreground`}>
                 Upload your own image, generate with AI, or choose from stock photos
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className={`grid ${styles.buttonGrid}`}>
                 <Button
                   variant="outline"
-                  className="flex-col h-auto py-4 px-6 border-2 hover:border-primary hover:bg-primary/5"
+                  className={`flex-col h-auto ${styles.buttonSize} border-2 hover:border-primary hover:bg-primary/5`}
                   onClick={handleUpload}
                 >
                   <Upload className="w-6 h-6 mb-2 text-primary" />
-                  <span className="font-medium">Upload</span>
+                  <span className={`font-medium ${styles.buttonText}`}>Upload</span>
                   <span className="text-xs text-muted-foreground">From device</span>
                 </Button>
 
                 <Button
                   variant="outline"
-                  className="flex-col h-auto py-4 px-6 border-2 hover:border-primary hover:bg-primary/5"
+                  className={`flex-col h-auto ${styles.buttonSize} border-2 hover:border-primary hover:bg-primary/5`}
                   onClick={handleGenerate}
                 >
                   <Wand2 className="w-6 h-6 mb-2 text-primary" />
-                  <span className="font-medium">Generate</span>
+                  <span className={`font-medium ${styles.buttonText}`}>Generate</span>
                   <span className="text-xs text-muted-foreground">With AI</span>
                 </Button>
 
                 <Button
                   variant="outline"
-                  className="flex-col h-auto py-4 px-6 border-2 hover:border-primary hover:bg-primary/5"
+                  className={`flex-col h-auto ${styles.buttonSize} border-2 hover:border-primary hover:bg-primary/5`}
                   onClick={handleStockSearch}
                 >
                   <Camera className="w-6 h-6 mb-2 text-primary" />
-                  <span className="font-medium">Stock</span>
+                  <span className={`font-medium ${styles.buttonText}`}>Stock</span>
                   <span className="text-xs text-muted-foreground">Free photos</span>
                 </Button>
               </div>

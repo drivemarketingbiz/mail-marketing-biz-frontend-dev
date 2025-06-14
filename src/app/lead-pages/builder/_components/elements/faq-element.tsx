@@ -5,6 +5,7 @@ import { useState } from 'react';
 interface Props {
   config?: FAQElementConfig;
   isPreview?: boolean;
+  selectedDevice?: 'desktop' | 'tablet' | 'mobile';
 }
 
 const FAQElement: React.FC<Props> = ({
@@ -39,34 +40,94 @@ const FAQElement: React.FC<Props> = ({
     ],
   },
   isPreview = false,
+  selectedDevice = 'desktop',
 }) => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  const getResponsiveStyles = () => {
+    switch (selectedDevice) {
+      case 'mobile':
+        return {
+          container: 'py-8 px-3',
+          maxWidth: 'max-w-full',
+          titleContainer: 'mb-6',
+          title: 'text-xl font-bold mb-3',
+          description: 'text-sm max-w-sm mx-auto',
+          spacing: 'space-y-3',
+          card: 'rounded-xl',
+          button: 'px-4 py-4',
+          question: 'text-base font-semibold pr-3',
+          answer: 'px-4 pb-4',
+          answerText: 'pt-4 text-sm leading-relaxed',
+          contactContainer: 'mt-8',
+          contactText: 'text-sm mb-3',
+          contactButton: 'px-4 py-2 text-sm rounded-lg',
+        };
+      case 'tablet':
+        return {
+          container: 'py-12 px-4',
+          maxWidth: 'max-w-3xl',
+          titleContainer: 'mb-8',
+          title: 'text-2xl font-bold mb-3',
+          description: 'text-base max-w-xl mx-auto',
+          spacing: 'space-y-3',
+          card: 'rounded-xl',
+          button: 'px-6 py-5',
+          question: 'text-base font-semibold pr-4',
+          answer: 'px-6 pb-5',
+          answerText: 'pt-5 text-sm leading-relaxed',
+          contactContainer: 'mt-10',
+          contactText: 'text-sm mb-3',
+          contactButton: 'px-5 py-2.5 text-sm rounded-lg',
+        };
+      case 'desktop':
+      default:
+        return {
+          container: 'py-16 px-6',
+          maxWidth: 'max-w-4xl',
+          titleContainer: 'mb-12',
+          title: 'text-3xl md:text-4xl font-bold mb-4',
+          description: 'text-lg max-w-2xl mx-auto',
+          spacing: 'space-y-4',
+          card: 'rounded-2xl',
+          button: 'px-8 py-6',
+          question: 'text-lg font-semibold pr-4',
+          answer: 'px-8 pb-6',
+          answerText: 'pt-6 leading-relaxed',
+          contactContainer: 'mt-12',
+          contactText: 'mb-4',
+          contactButton: 'px-6 py-3 rounded-xl',
+        };
+    }
+  };
+
+  const styles = getResponsiveStyles();
 
   const toggleQuestion = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
   };
 
   return (
-    <div className="py-16 px-6 bg-muted/20">
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">{config.headerText}</h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+    <div className={`${styles.container} bg-muted/20`}>
+      <div className={`${styles.maxWidth} mx-auto`}>
+        <div className={`text-center ${styles.titleContainer}`}>
+          <h2 className={`${styles.title} text-foreground`}>{config.headerText}</h2>
+          <p className={`${styles.description} text-muted-foreground`}>
             Get answers to the most common questions about our service
           </p>
         </div>
 
-        <div className="space-y-4">
+        <div className={styles.spacing}>
           {config.questions?.map((faq, index) => (
             <div
               key={index}
-              className="bg-card rounded-2xl shadow-sm border overflow-hidden hover:shadow-md transition-shadow duration-200"
+              className={`bg-card ${styles.card} shadow-sm border overflow-hidden hover:shadow-md transition-shadow duration-200`}
             >
               <button
                 onClick={() => toggleQuestion(index)}
-                className="w-full px-8 py-6 text-left flex items-center justify-between hover:bg-muted/30 transition-colors"
+                className={`w-full ${styles.button} text-left flex items-center justify-between hover:bg-muted/30 transition-colors`}
               >
-                <h3 className="text-lg font-semibold text-foreground pr-4">{faq.question}</h3>
+                <h3 className={`${styles.question} text-foreground`}>{faq.question}</h3>
                 <div className="flex-shrink-0">
                   {openIndex === index ? (
                     <ChevronUp className="w-5 h-5 text-muted-foreground" />
@@ -77,9 +138,9 @@ const FAQElement: React.FC<Props> = ({
               </button>
 
               {openIndex === index && (
-                <div className="px-8 pb-6 border-t">
-                  <div className="pt-6">
-                    <p className="text-muted-foreground leading-relaxed">{faq.answer}</p>
+                <div className={`${styles.answer} border-t`}>
+                  <div className={styles.answerText}>
+                    <p className="text-muted-foreground">{faq.answer}</p>
                   </div>
                 </div>
               )}
@@ -87,9 +148,9 @@ const FAQElement: React.FC<Props> = ({
           ))}
         </div>
 
-        <div className="text-center mt-12">
-          <p className="text-muted-foreground mb-4">Still have questions?</p>
-          <button className="inline-flex items-center px-6 py-3 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-colors font-medium">
+        <div className={`text-center ${styles.contactContainer}`}>
+          <p className={`text-muted-foreground ${styles.contactText}`}>Still have questions?</p>
+          <button className={`inline-flex items-center bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-medium ${styles.contactButton}`}>
             Contact Support
           </button>
         </div>
