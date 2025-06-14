@@ -33,6 +33,8 @@ const LeadPageCanvasArea: React.FC<Props> = ({
   const [isPanning, setIsPanning] = useState(false);
   const [isMovingFrame, setIsMovingFrame] = useState(false);
   const [lastMousePos, setLastMousePos] = useState({ x: 0, y: 0 });
+  const [mouseDownPos, setMouseDownPos] = useState({ x: 0, y: 0 });
+  const [hasDragged, setHasDragged] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
 
   const getCanvasWidth = () => {
@@ -96,6 +98,8 @@ const LeadPageCanvasArea: React.FC<Props> = ({
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     setLastMousePos({ x, y });
+    setMouseDownPos({ x, y });
+    setHasDragged(false);
 
     if (e.target === canvasRef.current || (e.target as HTMLElement).hasAttribute('data-canvas-background')) {
       setIsPanning(true);
@@ -104,13 +108,20 @@ const LeadPageCanvasArea: React.FC<Props> = ({
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent) => {
-      if (!isPanning && !isMovingFrame) return;
-
       const rect = canvasRef.current?.getBoundingClientRect();
       if (!rect) return;
 
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
+
+      // Check if we've dragged more than a few pixels
+      const dragDistance = Math.sqrt(Math.pow(x - mouseDownPos.x, 2) + Math.pow(y - mouseDownPos.y, 2));
+      if (dragDistance > 3) {
+        setHasDragged(true);
+      }
+
+      if (!isPanning && !isMovingFrame) return;
+
       const deltaX = x - lastMousePos.x;
       const deltaY = y - lastMousePos.y;
 
@@ -122,7 +133,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
 
       setLastMousePos({ x, y });
     },
-    [isPanning, isMovingFrame, lastMousePos],
+    [isPanning, isMovingFrame, lastMousePos, mouseDownPos],
   );
 
   const handleMouseUp = useCallback(() => {
@@ -142,6 +153,21 @@ const LeadPageCanvasArea: React.FC<Props> = ({
     setLastMousePos({ x, y });
     setIsMovingFrame(true);
   }, []);
+
+  const handleCanvasClick = useCallback(
+    (e: React.MouseEvent) => {
+      // Only deselect if clicking outside any element
+      if (selectedElement) {
+        const target = e.target as HTMLElement;
+
+        // Check if click is outside any element
+        if (!target.closest('[data-element-container]')) {
+          setSelectedElement(null);
+        }
+      }
+    },
+    [selectedElement, setSelectedElement],
+  );
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -207,6 +233,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
   return (
     <div
       className="flex-1 flex flex-col bg-background relative overflow-hidden h-full"
+      onClick={handleCanvasClick}
       style={{
         backgroundImage: `radial-gradient(circle, hsl(var(--muted-foreground)) 1px, transparent 1px)`,
         backgroundSize: '20px 20px',
@@ -309,6 +336,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
               minHeight: form.watch('elements')?.length === 0 ? '800px' : 'fit-content',
             }}
             onMouseDown={handleFrameMouseDown}
+            data-frame-background="true"
           >
             <div className="absolute -top-6 left-0 bg-muted/80 text-muted-foreground text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
               <Move className="w-3 h-3" />
@@ -412,6 +440,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
                                 e.stopPropagation();
                                 setSelectedElement(element);
                               }}
+                              data-element-container="true"
                               className={`relative transition-all duration-200 cursor-pointer group ${
                                 selectedElement?.id === element.id
                                   ? 'ring-2 ring-primary ring-offset-2 ring-offset-white'

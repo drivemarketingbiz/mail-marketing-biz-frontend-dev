@@ -51,8 +51,14 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
   }, [form]);
 
   const handleBackgroundClick = useCallback((e: React.MouseEvent<HTMLElement>) => {
-    const target = e.target;
-    if (target instanceof HTMLElement && target.getAttribute('data-droppable-area') === 'true') {
+    const target = e.target as HTMLElement;
+
+    // Deselect if clicking on canvas background, frame background, or droppable area
+    if (
+      target.hasAttribute('data-canvas-background') ||
+      target.hasAttribute('data-frame-background') ||
+      target.hasAttribute('data-droppable-area')
+    ) {
       setSelectedElement(null);
     }
   }, []);
