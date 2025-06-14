@@ -1,9 +1,10 @@
 import { Button } from '@/components/ui/button';
-import { Eye, Settings, ArrowLeft, Monitor, Tablet, Smartphone } from 'lucide-react';
+import { Eye, Settings, ArrowLeft, Monitor, Tablet, Smartphone, RotateCcw } from 'lucide-react';
 
 interface Props {
   handlePreviewClick: () => void;
   onSaveOrUpdateForm: () => void;
+  onResetCanvas: () => void;
   creatingPage: boolean;
   updatingPage: boolean;
   editMode?: boolean;
@@ -14,6 +15,7 @@ interface Props {
 const LeadPageBuilderHeader: React.FC<Props> = ({
   handlePreviewClick,
   onSaveOrUpdateForm,
+  onResetCanvas,
   creatingPage,
   updatingPage,
   editMode = false,
@@ -58,6 +60,15 @@ const LeadPageBuilderHeader: React.FC<Props> = ({
       </div>
 
       <div className="flex items-center gap-2 flex-1 justify-end">
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          onClick={onResetCanvas}
+          className="gap-2 text-muted-foreground hover:text-destructive"
+        >
+          <RotateCcw className="w-4 h-4" />
+          <span className="hidden md:inline font-medium">Reset</span>
+        </Button>
         <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground">
           <Settings className="w-4 h-4" />
           <span className="hidden md:inline font-medium">Settings</span>

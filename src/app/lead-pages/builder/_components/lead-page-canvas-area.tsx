@@ -285,7 +285,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
 
       <div
         ref={canvasRef}
-        className="flex-1 relative overflow-hidden cursor-grab active:cursor-grabbing"
+        className="flex-1 relative overflow-auto cursor-grab active:cursor-grabbing"
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
@@ -296,15 +296,18 @@ const LeadPageCanvasArea: React.FC<Props> = ({
         }}
       >
         <div
-          className="absolute flex items-center justify-center w-full h-full"
+          className="absolute flex items-start justify-center w-full min-h-full py-12"
           style={{
             transform: `translate(${framePosition.x}px, ${framePosition.y}px) scale(${getCanvasScale()})`,
-            transformOrigin: 'center center',
+            transformOrigin: 'center top',
           }}
         >
           <div
             className={`bg-white border-2 border-border/20 shadow-lg relative cursor-move hover:border-primary/40 transition-colors group`}
-            style={{ width: `${getCanvasWidth()}px`, minHeight: '800px' }}
+            style={{
+              width: `${getCanvasWidth()}px`,
+              minHeight: form.watch('elements')?.length === 0 ? '800px' : 'fit-content',
+            }}
             onMouseDown={handleFrameMouseDown}
           >
             <div className="absolute -top-6 left-0 bg-muted/80 text-muted-foreground text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
@@ -320,14 +323,15 @@ const LeadPageCanvasArea: React.FC<Props> = ({
                 <div
                   {...provided.droppableProps}
                   ref={provided.innerRef}
-                  className="min-h-full w-full relative"
+                  className="w-full relative"
                   onDragOver={(e) => e.preventDefault()}
                   onClick={handleBackgroundClick}
                   data-droppable-area="true"
+                  style={{ minHeight: form.watch('elements')?.length === 0 ? '800px' : '0' }}
                 >
                   {form.watch('elements')?.length === 0 ? (
                     <div
-                      className="min-h-[800px] flex flex-col items-center justify-center text-center p-12"
+                      className="h-[800px] flex flex-col items-center justify-center text-center p-12"
                       data-droppable-area="true"
                     >
                       <div className="max-w-md mx-auto space-y-10">
@@ -396,7 +400,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
                       </div>
                     </div>
                   ) : (
-                    <div className="w-full">
+                    <>
                       {form.watch('elements')?.map((element, index) => (
                         <Draggable key={element.id} draggableId={element.id} index={index}>
                           {(provided, snapshot) => (
@@ -433,9 +437,9 @@ const LeadPageCanvasArea: React.FC<Props> = ({
                           )}
                         </Draggable>
                       ))}
-                    </div>
+                      {provided.placeholder}
+                    </>
                   )}
-                  {provided.placeholder}
                 </div>
               )}
             </Droppable>

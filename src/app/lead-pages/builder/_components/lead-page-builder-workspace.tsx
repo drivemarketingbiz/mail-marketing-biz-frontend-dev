@@ -31,6 +31,25 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
     console.log('Preview clicked');
   }, []);
 
+  const handleResetCanvas = useCallback(() => {
+    const elementsCount = form.getValues('elements').length;
+
+    if (elementsCount === 0) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Are you sure you want to reset the canvas? This will remove all ${elementsCount} element${
+        elementsCount === 1 ? '' : 's'
+      } and cannot be undone.`,
+    );
+
+    if (confirmed) {
+      form.setValue('elements', []);
+      setSelectedElement(null);
+    }
+  }, [form]);
+
   const handleBackgroundClick = useCallback((e: React.MouseEvent<HTMLElement>) => {
     const target = e.target;
     if (target instanceof HTMLElement && target.getAttribute('data-droppable-area') === 'true') {
@@ -81,6 +100,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
       <LeadPageBuilderHeader
         handlePreviewClick={handlePreviewClick}
         onSaveOrUpdateForm={handleLeadPageFormSubmission}
+        onResetCanvas={handleResetCanvas}
         creatingPage={false}
         updatingPage={false}
         editMode={isEditMode}
