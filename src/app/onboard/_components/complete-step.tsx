@@ -9,20 +9,18 @@ import { useRouter } from "next/navigation";
 import {
 	ArrowRight,
 	Copy,
-	ExternalLink,
 	Eye,
 	Check,
 	Code2,
 	FileText,
 	Loader2,
+	Palette,
 } from "lucide-react";
 import { useApiMutation } from "@/hooks/useApi";
 import { useToast } from "@/components/ui/use-toast";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { Response } from "@/interfaces/response";
 import { ContactList } from "@/interfaces/job";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import Link from "next/link";
 
 interface CompleteStepProps {
 	onStepChange?: (step: string) => void;
@@ -243,14 +241,6 @@ const CompleteStep: React.FC<CompleteStepProps> = ({ onStepChange }) => {
 			});
 			setTimeout(() => setCopied(false), 2000);
 		}
-	};
-
-	const handleViewForm = () => {
-		setRedirectPath(`/lead-forms/${formId}`);
-		completeSimpleOnboarding({
-			params: {},
-			body: {},
-		});
 	};
 
 	const handleEditForm = () => {
@@ -499,38 +489,25 @@ const CompleteStep: React.FC<CompleteStepProps> = ({ onStepChange }) => {
 			</div>
 
 			<div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-6">
-				<div className="flex gap-2">
-					<Button
-						variant="outline"
-						size="lg"
-						className="gap-2"
-						onClick={handleViewForm}
-						loading={isCompletingOnboarding}
-						disabled={isCompletingOnboarding}
-					>
-						<Eye className="w-4 h-4" />
-						View Form
-					</Button>
-					<Button
-						variant="outline"
-						size="lg"
-						className="gap-2"
-						onClick={handleEditForm}
-						loading={isCompletingOnboarding}
-						disabled={isCompletingOnboarding}
-					>
-						<ExternalLink className="w-4 h-4" />
-						Edit Form
-					</Button>
-				</div>
 				<Button
+					variant="outline"
+					size="lg"
+					className="gap-2"
 					onClick={handleGoToDashboard}
+					loading={isCompletingOnboarding}
+					disabled={isCompletingOnboarding}
+					icon={<ArrowRight className="w-4 h-4" />}
+				>
+					Go to Dashboard
+				</Button>
+				<Button
+					onClick={handleEditForm}
 					loading={isCompletingOnboarding}
 					size="lg"
 					className="min-w-[200px] gap-2"
+					icon={<Palette className="w-4 h-4" />}
 				>
-					<ArrowRight className="w-4 h-4" />
-					Continue to Dashboard
+					Customize Form
 				</Button>
 			</div>
 		</div>
