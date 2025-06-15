@@ -6,12 +6,10 @@ import { TbMessageCircle } from "react-icons/tb";
 import { RiContactsLine } from "react-icons/ri";
 import { MdOutlineAttachEmail, MdOutlineDescription } from "react-icons/md";
 import { FiMessageSquare } from "react-icons/fi";
-import DistributionChart from "./_charts/distributionChart";
-import ContactsDistributionChart from "./_charts/contactsDistributionChart";
 import { ContactsTable } from "@/app/(site)/dashboard/_components/contactsTable";
+import { ConversationsTable } from "@/app/(site)/dashboard/_components/conversationsTable";
 import { useApiQuery } from "@/hooks/useApi";
 import { Response } from "@/interfaces/response";
-import ScrapingJobsChart from "./_charts/scrappingJobsChart";
 
 interface StatWithChange {
 	count: number;
@@ -26,22 +24,10 @@ interface UserStats {
 	totalContacts: StatWithChange;
 }
 
-interface Distribution {
-	completed: number;
-	failed: number;
-	pending: number;
-	running: number;
-}
-
 export default function Dashboard() {
 	const { data: stats, isFetching: isFetchingStats } = useApiQuery<
 		Response<UserStats>
 	>(["stats"], "/users/stats");
-
-	const { data: distribution } = useApiQuery<Response<Distribution>>(
-		["distribution"],
-		"/scraping-jobs/distribution"
-	);
 
 	const KPIs = [
 		{
@@ -85,19 +71,10 @@ export default function Dashboard() {
 					<KPICard kpi={kpi} key={index} loading={isFetchingStats} />
 				))}
 			</div>
-			<div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 w-full">
-				<div className="lg:col-span-2">
-					<ScrapingJobsChart />
-				</div>
-				<DistributionChart distribution={distribution?.data} />
-			</div>
-			<div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 w-full">
-				<div className="h-[400px]">
-					<ContactsDistributionChart />
-				</div>
-				<div className="lg:col-span-2">
-					<ContactsTable />
-				</div>
+
+			<div className="flex flex-col gap-4 sm:gap-6 w-full">
+				<ContactsTable />
+				<ConversationsTable />
 			</div>
 		</div>
 	);
