@@ -433,10 +433,9 @@ const LeadPageCanvasArea: React.FC<Props> = ({
                                 setSelectedElement(element);
                               }}
                               data-element-container="true"
-                              className={clsx(
-                                'relative transition-all duration-200 cursor-pointer group hover:border-primary border-4',
-                                { 'border-primary border-4': selectedElement?.id === element.id },
-                              )}
+                              className={clsx('relative transition-all duration-200 cursor-pointer group', {
+                                'ring-2 ring-primary ring-offset-2': selectedElement?.id === element.id,
+                              })}
                             >
                               <LeadPageBuilderElementPreview
                                 element={element}
@@ -452,7 +451,10 @@ const LeadPageCanvasArea: React.FC<Props> = ({
                               {selectedElement?.id === element.id && (
                                 <div
                                   className="absolute top-2 right-4 bg-primary text-primary-foreground text-xs p-4 font-medium cursor-pointer rounded-full"
-                                  onClick={() => setEditingElement(element)}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setEditingElement(element);
+                                  }}
                                 >
                                   <Pencil />
                                 </div>

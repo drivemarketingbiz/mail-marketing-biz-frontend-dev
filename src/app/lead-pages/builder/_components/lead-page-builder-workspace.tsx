@@ -123,7 +123,12 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
       <LeadPageBuilderLayout>
         <DragDropContext onDragEnd={onDragEnd}>
           {editingElement ? (
-            <ElementEditor editingElement={editingElement} form={form} />
+            <ElementEditor
+              key={editingElement.id}
+              editingElement={editingElement}
+              form={form}
+              onClose={() => setEditingElement(null)}
+            />
           ) : (
             <LeadPageElementSidebar form={form} />
           )}
