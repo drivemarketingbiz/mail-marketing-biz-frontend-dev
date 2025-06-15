@@ -14,6 +14,7 @@ import LeadPageBuilderLayout from './lead-page-builder-layout';
 import LeadPageCanvasArea from './lead-page-canvas-area';
 import { LeadsPageElement, LeadsPageElementTypeEnum } from '@/interfaces/leads-page';
 import defaultConfigMap from './elements/default-config-map';
+import ElementEditor from './element-editor';
 
 interface Props {
   isEditMode?: boolean;
@@ -21,6 +22,7 @@ interface Props {
 
 const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
   const [selectedElement, setSelectedElement] = useState<LeadsPageElement | null>(null);
+  const [editingElement, setEditingElement] = useState<LeadsPageElement | null>(null);
   const [selectedDevice, setSelectedDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
 
   const form = useForm<z.infer<typeof LeadsPageFormSchema>>({
@@ -104,6 +106,8 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
 
   const handleLeadPageFormSubmission = form.handleSubmit(submitLeadPageFormData);
 
+  //   form.setValue('elements', quickStartElements);
+
   return (
     <div className="flex flex-col h-screen overflow-hidden">
       <LeadPageBuilderHeader
@@ -118,13 +122,18 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
       />
       <LeadPageBuilderLayout>
         <DragDropContext onDragEnd={onDragEnd}>
-          <LeadPageElementSidebar form={form} />
+          {editingElement ? (
+            <ElementEditor editingElement={editingElement} form={form} />
+          ) : (
+            <LeadPageElementSidebar form={form} />
+          )}
           <LeadPageCanvasArea
             form={form}
             handleBackgroundClick={handleBackgroundClick}
             selectedElement={selectedElement}
             setSelectedElement={setSelectedElement}
             selectedDevice={selectedDevice}
+            setEditingElement={setEditingElement}
           />
         </DragDropContext>
       </LeadPageBuilderLayout>

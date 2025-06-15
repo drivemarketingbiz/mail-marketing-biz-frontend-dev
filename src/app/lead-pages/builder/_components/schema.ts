@@ -42,7 +42,8 @@ export const ReviewsElementConfigSchema = z.object({
 });
 
 export const FAQElementConfigSchema = z.object({
-  headerText: z.string().optional(),
+  title: z.string().optional(),
+  subtitle: z.string().optional(),
   questions: z
     .array(
       z.object({
@@ -72,9 +73,13 @@ export const FooterElementConfigSchema = z.object({
     )
     .optional(),
   showTerms: z.boolean().optional(),
+  cookiePolicyUrl: z.string().optional(),
   termsUrl: z.string().optional(),
   showPrivacy: z.boolean().optional(),
   privacyUrl: z.string().optional(),
+  email: z.string().optional(),
+  phone: z.string().optional(),
+  logoSrc: z.string().optional(),
 });
 
 export const ElementSchema = z.discriminatedUnion('type', [

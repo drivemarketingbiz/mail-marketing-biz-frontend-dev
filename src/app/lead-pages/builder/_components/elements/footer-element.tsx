@@ -130,13 +130,13 @@ const FooterElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
               <div>
                 <p className="font-medium text-foreground">Email</p>
                 <a href="mailto:hello@company.com" className="hover:text-foreground transition-colors">
-                  hello@company.com
+                  {config.email}
                 </a>
               </div>
               <div>
                 <p className="font-medium text-foreground">Phone</p>
-                <a href="tel:+1234567890" className="hover:text-foreground transition-colors">
-                  (123) 456-7890
+                <a href={`tel:${config.phone}`} className="hover:text-foreground transition-colors">
+                  {config.phone}
                 </a>
               </div>
             </div>
@@ -167,7 +167,7 @@ const FooterElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
                 </a>
               )}
               <a
-                href="/cookies"
+                href={config.cookiePolicyUrl}
                 className="text-muted-foreground hover:text-foreground transition-colors duration-200"
               >
                 Cookie Policy

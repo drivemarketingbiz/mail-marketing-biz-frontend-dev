@@ -1,7 +1,8 @@
 import { FAQElementConfig } from '@/interfaces/leads-page';
 
 const faqElementDefaultConfig: FAQElementConfig = {
-  headerText: 'Frequently Asked Questions',
+  title: 'Frequently Asked Questions',
+  subtitle: 'Get answers to the most common questions about our service',
   questions: [
     {
       question: 'How quickly can I see results?',

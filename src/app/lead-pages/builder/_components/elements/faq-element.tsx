@@ -78,10 +78,8 @@ const FAQElement: React.FC<Props> = ({ config, isPreview = false, selectedDevice
     <div className={`${styles.container} bg-muted/20`}>
       <div className={`${styles.maxWidth} mx-auto`}>
         <div className={`text-center ${styles.titleContainer}`}>
-          <h2 className={`${styles.title} text-foreground`}>{config.headerText}</h2>
-          <p className={`${styles.description} text-muted-foreground`}>
-            Get answers to the most common questions about our service
-          </p>
+          <h2 className={`${styles.title} text-foreground`}>{config.title}</h2>
+          <p className={`${styles.description} text-muted-foreground`}>{config.subtitle}</p>
         </div>
 
         <div className={styles.spacing}>

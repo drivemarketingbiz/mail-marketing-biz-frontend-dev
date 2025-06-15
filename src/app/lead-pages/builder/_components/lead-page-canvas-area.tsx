@@ -9,15 +9,17 @@ import { LuLayoutTemplate } from 'react-icons/lu';
 import LeadPageBuilderElementPreview from './lead-page-builder-element-preview';
 import { LeadsPageElement, LeadsPageElementTypeEnum } from '@/interfaces/leads-page';
 import { Button } from '@/components/ui/button';
-import { Play, ZoomIn, ZoomOut, RotateCcw, Trash2, X, Move } from 'lucide-react';
+import { Play, ZoomIn, ZoomOut, RotateCcw, Trash2, X, Move, Pencil } from 'lucide-react';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import defaultConfigMap from './elements/default-config-map';
+import clsx from 'clsx';
 
 interface Props {
   form: UseFormReturn<z.infer<typeof LeadsPageFormSchema>>;
   handleBackgroundClick?: (e: React.MouseEvent<HTMLElement>) => void;
   selectedElement: LeadsPageElement | null;
   setSelectedElement: React.Dispatch<React.SetStateAction<LeadsPageElement | null>>;
+  setEditingElement: React.Dispatch<React.SetStateAction<LeadsPageElement | null>>;
   selectedDevice: 'desktop' | 'tablet' | 'mobile';
 }
 
@@ -27,6 +29,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
   setSelectedElement,
   selectedElement,
   selectedDevice,
+  setEditingElement,
 }) => {
   const [zoomLevel, setZoomLevel] = useState(100);
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
@@ -319,7 +322,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
           }}
         >
           <div
-            className={`bg-white border-2 border-border/20 shadow-lg relative cursor-move hover:border-primary/40 transition-colors group`}
+            className={`bg-white shadow-lg relative cursor-move transition-colors group`}
             style={{
               width: `${getCanvasWidth()}px`,
               minHeight: form.watch('elements')?.length === 0 ? '800px' : 'fit-content',
@@ -340,7 +343,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
                 <div
                   {...provided.droppableProps}
                   ref={provided.innerRef}
-                  className="w-full relative"
+                  className="w-full relative border-none"
                   onDragOver={(e) => e.preventDefault()}
                   onClick={handleBackgroundClick}
                   data-droppable-area="true"
@@ -430,15 +433,10 @@ const LeadPageCanvasArea: React.FC<Props> = ({
                                 setSelectedElement(element);
                               }}
                               data-element-container="true"
-                              className={`relative transition-all duration-200 cursor-pointer group ${
-                                selectedElement?.id === element.id
-                                  ? 'ring-2 ring-primary ring-offset-2 ring-offset-white'
-                                  : 'hover:ring-1 hover:ring-primary/30 hover:ring-offset-1 hover:ring-offset-white'
-                              } ${
-                                snapshot.isDragging
-                                  ? 'ring-2 ring-primary ring-offset-2 ring-offset-white opacity-90'
-                                  : ''
-                              }`}
+                              className={clsx(
+                                'relative transition-all duration-200 cursor-pointer group hover:border-primary border-4',
+                                { 'border-primary border-4': selectedElement?.id === element.id },
+                              )}
                             >
                               <LeadPageBuilderElementPreview
                                 element={element}
@@ -449,6 +447,14 @@ const LeadPageCanvasArea: React.FC<Props> = ({
                               {selectedElement?.id === element.id && (
                                 <div className="absolute -top-6 left-0 bg-primary text-primary-foreground text-xs px-2 py-1 font-medium">
                                   {element.type}
+                                </div>
+                              )}
+                              {selectedElement?.id === element.id && (
+                                <div
+                                  className="absolute top-2 right-4 bg-primary text-primary-foreground text-xs p-4 font-medium cursor-pointer rounded-full"
+                                  onClick={() => setEditingElement(element)}
+                                >
+                                  <Pencil />
                                 </div>
                               )}
                             </div>

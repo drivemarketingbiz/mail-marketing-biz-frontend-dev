@@ -41,7 +41,6 @@ const elementCategories = {
 
 const LeadPageElementSidebar: React.FC<Props> = ({ form }) => {
   const addedElementTypes = form.getValues('elements')?.map((el) => el.type) ?? [];
-  
   const isElementAdded = (element: LeadsPageElementTypeEnum) => addedElementTypes.includes(element);
 
   return (
