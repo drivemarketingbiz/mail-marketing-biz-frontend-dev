@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { UseFormReturn } from 'react-hook-form';
 
-import { ImageElementConfigSchema } from '../../../schema';
+import { ImageElementConfigSchema } from '../../schema';
 
 import { Input } from '@/components/ui/input';
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { UseFormReturn } from 'react-hook-form';
 import { Plus, Trash2 } from 'lucide-react';
 
-import { FAQElementConfigSchema } from '../../../schema';
+import { FAQElementConfigSchema } from '../../schema';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

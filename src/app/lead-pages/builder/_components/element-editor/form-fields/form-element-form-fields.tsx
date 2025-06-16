@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { UseFormReturn } from 'react-hook-form';
 
-import { FormElementConfigSchema } from '../../../schema';
+import { FormElementConfigSchema } from '../../schema';
 
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';

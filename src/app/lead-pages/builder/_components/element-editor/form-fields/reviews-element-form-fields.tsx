@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { UseFormReturn } from 'react-hook-form';
 
-import { ReviewsElementConfigSchema } from '../../../schema';
+import { ReviewsElementConfigSchema } from '../../schema';
 
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';

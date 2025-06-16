@@ -2,7 +2,7 @@ import React from 'react';
 import { z } from 'zod';
 import { UseFormReturn } from 'react-hook-form';
 
-import { HeaderElementConfigSchema } from '../../../schema';
+import { HeaderElementConfigSchema } from '../../schema';
 
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
