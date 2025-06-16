@@ -23,6 +23,7 @@ import {
 	Mail,
 	ArrowDown,
 	AlertTriangle,
+	Info,
 } from "lucide-react";
 import React, { useState, useRef, useEffect } from "react";
 import { v4 as uuidv4 } from "uuid";
@@ -404,21 +405,33 @@ export function EmailSequence({
 										</>
 									)}
 
-									{twilioConfigured && (
-										<>
-											<FormField
-												control={form.control}
-												name={`steps.${index}.smsEnabled`}
-												render={({ field }) => (
-													<FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 mt-6 bg-gray-50">
-														<div className="space-y-0.5">
-															<FormLabel className="text-base">
-																Enable SMS for this step
-															</FormLabel>
-															<FormMessage />
-															<div className="text-sm text-muted-foreground">
-																Send SMS messages along with this email
-																{isTwilioNumberInactive && (
+									<>
+										<FormField
+											control={form.control}
+											name={`steps.${index}.smsEnabled`}
+											render={({ field }) => (
+												<FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 mt-6 bg-gray-50">
+													<div className="space-y-0.5">
+														<FormLabel className="text-base">
+															Enable SMS for this step
+														</FormLabel>
+														<FormMessage />
+														<div className="text-sm text-muted-foreground">
+															{!twilioConfigured ? (
+																<>
+																	To enable SMS messaging, you need an active
+																	phone number.{" "}
+																	<a
+																		href="/settings?tab=sms"
+																		className="font-medium underline text-blue-600 hover:text-blue-800"
+																	>
+																		Get a phone number
+																	</a>{" "}
+																	to start sending SMS.
+																</>
+															) : isTwilioNumberInactive ? (
+																<>
+																	Send SMS messages along with this email
 																	<span className="text-yellow-600 ml-1">
 																		(Unavailable -{" "}
 																		<a
@@ -429,43 +442,53 @@ export function EmailSequence({
 																		</a>
 																		)
 																	</span>
-																)}
-															</div>
+																</>
+															) : (
+																"Send SMS messages along with this email"
+															)}
 														</div>
-														<FormControl>
-															<Switch
-																checked={smsOnly || field.value}
-																disabled={smsOnly || isTwilioNumberInactive}
-																onCheckedChange={(checked) => {
-																	if (isTwilioNumberInactive) return;
+													</div>
+													<FormControl>
+														<Switch
+															checked={smsOnly || field.value}
+															disabled={
+																smsOnly ||
+																!twilioConfigured ||
+																isTwilioNumberInactive
+															}
+															onCheckedChange={(checked) => {
+																if (!twilioConfigured || isTwilioNumberInactive)
+																	return;
 
-																	field.onChange(checked);
-																	const newSteps = [...emailSteps];
-																	newSteps[index].smsEnabled = checked;
+																field.onChange(checked);
+																const newSteps = [...emailSteps];
+																newSteps[index].smsEnabled = checked;
 
-																	// If enabling SMS and no messages exist, add an empty one
-																	if (
-																		checked &&
-																		(!newSteps[index].smsMessages ||
-																			newSteps[index].smsMessages.length === 0)
-																	) {
-																		newSteps[index].smsMessages = [
-																			{
-																				id: uuidv4(),
-																				body: "",
-																				order: 0,
-																			},
-																		];
-																	}
+																if (
+																	checked &&
+																	(!newSteps[index].smsMessages ||
+																		newSteps[index].smsMessages.length === 0)
+																) {
+																	newSteps[index].smsMessages = [
+																		{
+																			id: uuidv4(),
+																			body: "",
+																			order: 0,
+																		},
+																	];
+																}
 
-																	setEmailSteps(newSteps);
-																}}
-															/>
-														</FormControl>
-													</FormItem>
-												)}
-											/>
+																setEmailSteps(newSteps);
+															}}
+														/>
+													</FormControl>
+												</FormItem>
+											)}
+										/>
 
+										{(twilioConfigured ||
+											smsOnly ||
+											form.watch(`steps.${index}.smsEnabled`)) && (
 											<SmsMessages
 												form={form}
 												index={index}
@@ -473,8 +496,8 @@ export function EmailSequence({
 													smsOnly || form.watch(`steps.${index}.smsEnabled`)
 												}
 											/>
-										</>
-									)}
+										)}
+									</>
 								</div>
 							</Card>
 						</div>
