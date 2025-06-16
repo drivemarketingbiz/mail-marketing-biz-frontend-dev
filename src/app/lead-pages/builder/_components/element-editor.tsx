@@ -31,7 +31,6 @@ import {
 } from './element-editor/form-fields';
 
 import ElementEditorHeader from './element-editor/element-editor-header';
-import ElementEditorFormActionButtons from './element-editor/element-editor-form-action-buttons';
 
 const elementEditorMap = {
   [LeadsPageElementTypeEnum.Header]: {
@@ -136,7 +135,6 @@ const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onCl
             <div className="space-y-4">
               <Component form={editingElementForm as any} />
             </div>
-            <ElementEditorFormActionButtons onSave={onClose} onCancel={onCancel} />
           </Form>
         </div>
       </ScrollArea>

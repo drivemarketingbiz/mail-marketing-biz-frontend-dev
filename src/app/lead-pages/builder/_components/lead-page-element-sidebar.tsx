@@ -44,7 +44,7 @@ const LeadPageElementSidebar: React.FC<Props> = ({ form }) => {
   const isElementAdded = (element: LeadsPageElementTypeEnum) => addedElementTypes.includes(element);
 
   return (
-    <div className="w-80 bg-background border-r border-border/30 flex flex-col h-full">
+    <div className="w-80 bg-background border-r border-border/30 pb-20 flex flex-col h-full">
       <div className="px-6 py-5 border-b border-border/30 bg-background">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-primary/10 border border-primary/20">

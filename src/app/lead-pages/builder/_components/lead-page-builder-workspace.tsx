@@ -136,6 +136,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
             selectedElement={selectedElement}
             setSelectedElement={setSelectedElement}
             selectedDevice={selectedDevice}
+            editingElement={editingElement}
             setEditingElement={setEditingElement}
           />
         </DragDropContext>

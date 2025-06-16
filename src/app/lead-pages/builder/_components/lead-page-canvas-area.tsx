@@ -17,6 +17,7 @@ import clsx from 'clsx';
 interface Props {
   form: UseFormReturn<z.infer<typeof LeadsPageFormSchema>>;
   handleBackgroundClick?: (e: React.MouseEvent<HTMLElement>) => void;
+  editingElement: LeadsPageElement | null;
   selectedElement: LeadsPageElement | null;
   setSelectedElement: React.Dispatch<React.SetStateAction<LeadsPageElement | null>>;
   setEditingElement: React.Dispatch<React.SetStateAction<LeadsPageElement | null>>;
@@ -29,6 +30,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
   setSelectedElement,
   selectedElement,
   selectedDevice,
+  editingElement,
   setEditingElement,
 }) => {
   const [zoomLevel, setZoomLevel] = useState(100);
@@ -89,8 +91,13 @@ const LeadPageCanvasArea: React.FC<Props> = ({
       const updatedElements = elements.filter((el) => el.id !== elementId);
       form.setValue('elements', updatedElements);
       setSelectedElement(null);
+
+      const isEditingDeletedElement = elementId === editingElement?.id;
+      if (isEditingDeletedElement) {
+        setEditingElement(null);
+      }
     },
-    [form, setSelectedElement],
+    [editingElement?.id, form, setEditingElement, setSelectedElement],
   );
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
