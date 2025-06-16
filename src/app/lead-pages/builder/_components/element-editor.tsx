@@ -736,7 +736,7 @@ const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onCl
               name="showCookiePolicy"
               render={({ field }) => (
                 <FormItem className="flex items-center justify-between">
-                  <FormLabel>Cookie Policy</FormLabel>
+                  <FormLabel>Show Cookie Policy</FormLabel>
                   <FormControl>
                     <Switch checked={field.value} onCheckedChange={field.onChange} />
                   </FormControl>
@@ -822,6 +822,32 @@ const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onCl
                 </div>
               ))}
             </div>
+            <FormField
+              control={editingElementForm.control}
+              name="copyrightText"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Copyright Text</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter copyright text" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={editingElementForm.control}
+              name="securityDisclaimerText"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Security Disclaimer Text</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter security disclaimer text" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </div>
         );
 

@@ -91,7 +91,6 @@ const FooterElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
   };
 
   const styles = getResponsiveStyles();
-  const currentYear = new Date().getFullYear();
 
   return (
     <footer className={`border-t bg-card ${styles.container}`}>
@@ -158,9 +157,7 @@ const FooterElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
 
         <div className={`border-t ${styles.footer}`}>
           <div className={`${styles.footerContent}`}>
-            <div className={`text-muted-foreground ${styles.copyright}`}>
-              © {currentYear} {config.companyName}. All rights reserved.
-            </div>
+            <div className={`text-muted-foreground ${styles.copyright}`}>{config.copyrightText}</div>
 
             <div className={styles.links}>
               {config.showPrivacy && (
@@ -179,21 +176,20 @@ const FooterElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
                   Terms of Service
                 </a>
               )}
-              <a
-                href={config.cookiePolicyUrl}
-                className="text-muted-foreground hover:text-foreground transition-colors duration-200"
-              >
-                Cookie Policy
-              </a>
+              {config.showCookiePolicy && (
+                <a
+                  href={config.cookiePolicyUrl}
+                  className="text-muted-foreground hover:text-foreground transition-colors duration-200"
+                >
+                  Cookie Policy
+                </a>
+              )}
             </div>
           </div>
         </div>
 
         <div className={`text-center ${styles.security} border-t`}>
-          <p className={`text-muted-foreground ${styles.securityText}`}>
-            This website is protected by industry-standard security measures. Your data is encrypted and
-            secure.
-          </p>
+          <p className={`text-muted-foreground ${styles.securityText}`}>{config.securityDisclaimerText}</p>
         </div>
       </div>
     </footer>

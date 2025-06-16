@@ -99,6 +99,8 @@ export const FooterElementConfigSchema = z.object({
       phoneNumber: z.string(),
     })
     .optional(),
+  copyrightText: z.string().optional(),
+  securityDisclaimerText: z.string().optional(),
 });
 
 export const ElementSchema = z.discriminatedUnion('type', [
