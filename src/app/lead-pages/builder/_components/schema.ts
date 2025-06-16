@@ -48,6 +48,8 @@ export const ReviewsElementConfigSchema = z.object({
 export const FAQElementConfigSchema = z.object({
   title: z.string().optional(),
   subtitle: z.string().optional(),
+  supportHeading: z.string().optional(),
+  supportButtonLabel: z.string().optional(),
   questions: z
     .array(
       z.object({

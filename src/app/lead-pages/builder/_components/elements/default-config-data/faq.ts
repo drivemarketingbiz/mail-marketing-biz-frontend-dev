@@ -3,6 +3,8 @@ import { FAQElementConfig } from '@/interfaces/leads-page';
 const faqElementDefaultConfig: FAQElementConfig = {
   title: 'Frequently Asked Questions',
   subtitle: 'Get answers to the most common questions about our service',
+  supportHeading: "Still have questions?",
+  supportButtonLabel: "Contact Support",
   questions: [
     {
       question: 'How quickly can I see results?',

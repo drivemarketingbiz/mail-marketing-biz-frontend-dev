@@ -497,6 +497,19 @@ const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onCl
                 </FormItem>
               )}
             />
+            <FormField
+              control={editingElementForm.control}
+              name="subtitle"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Section Subtitle</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter FAQ section subtitle" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <FormLabel>Questions</FormLabel>
@@ -563,6 +576,32 @@ const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onCl
                 </div>
               ))}
             </div>
+            <FormField
+              control={editingElementForm.control}
+              name="supportHeading"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Section Support Heading</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter FAQ section support heading" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={editingElementForm.control}
+              name="supportButtonLabel"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Section Support Button Label</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter FAQ section support button label" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </div>
         );
 

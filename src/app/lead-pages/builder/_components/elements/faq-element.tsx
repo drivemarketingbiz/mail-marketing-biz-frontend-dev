@@ -114,11 +114,11 @@ const FAQElement: React.FC<Props> = ({ config, isPreview = false, selectedDevice
         </div>
 
         <div className={`text-center ${styles.contactContainer}`}>
-          <p className={`text-muted-foreground ${styles.contactText}`}>Still have questions?</p>
+          <p className={`text-muted-foreground ${styles.contactText}`}>{config.supportHeading}</p>
           <button
             className={`inline-flex items-center bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-medium ${styles.contactButton}`}
           >
-            Contact Support
+            {config.supportButtonLabel}
           </button>
         </div>
       </div>
