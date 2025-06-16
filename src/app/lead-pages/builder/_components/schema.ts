@@ -27,6 +27,10 @@ export const FormElementConfigSchema = z.object({
 });
 
 export const ReviewsElementConfigSchema = z.object({
+  title: z.string().optional(),
+  subtitle: z.string().optional(),
+  averageRatingDisplay: z.string().optional(),
+  reviewCountDisplay: z.string().optional(),
   reviews: z
     .array(
       z.object({
@@ -76,6 +80,7 @@ export const FooterElementConfigSchema = z.object({
   cookiePolicyUrl: z.string().optional(),
   termsUrl: z.string().optional(),
   showPrivacy: z.boolean().optional(),
+  showCookiePolicy: z.boolean().optional(),
   privacyUrl: z.string().optional(),
   email: z.string().optional(),
   phone: z.string().optional(),

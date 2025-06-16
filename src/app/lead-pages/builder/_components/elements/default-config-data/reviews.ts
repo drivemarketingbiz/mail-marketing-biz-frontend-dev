@@ -1,8 +1,12 @@
 import { ReviewsElementConfig } from '@/interfaces/leads-page';
 
 const reviewsElementDefaultConfig: ReviewsElementConfig = {
+  title: 'What Our Customers Say',
+  subtitle: "Don't just take our word for it - hear from our satisfied customers",
   showAvatars: true,
   displayStyle: 'grid',
+  averageRatingDisplay: '4.9/5',
+  reviewCountDisplay: 'based on 250+ reviews',
   reviews: [
     {
       name: 'Sarah Johnson',

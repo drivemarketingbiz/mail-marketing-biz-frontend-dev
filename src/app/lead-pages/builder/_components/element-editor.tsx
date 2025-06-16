@@ -331,6 +331,19 @@ const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onCl
                 </FormItem>
               )}
             />
+            <FormField
+              control={editingElementForm.control}
+              name="subtitle"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Section Subtitle</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter section subtitle" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <FormLabel>Reviews</FormLabel>
@@ -438,6 +451,32 @@ const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onCl
                 </div>
               ))}
             </div>
+            <FormField
+              control={editingElementForm.control}
+              name="averageRatingDisplay"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Average Rating Display</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter Average Rating" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={editingElementForm.control}
+              name="reviewCountDisplay"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Review Count Display</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Review Count Display" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </div>
         );
 
@@ -576,6 +615,19 @@ const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onCl
               render={({ field }) => (
                 <FormItem className="flex items-center justify-between">
                   <FormLabel>Show Terms of Service</FormLabel>
+                  <FormControl>
+                    <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={editingElementForm.control}
+              name="showCookiePolicy"
+              render={({ field }) => (
+                <FormItem className="flex items-center justify-between">
+                  <FormLabel>Cookie Policy</FormLabel>
                   <FormControl>
                     <Switch checked={field.value} onCheckedChange={field.onChange} />
                   </FormControl>

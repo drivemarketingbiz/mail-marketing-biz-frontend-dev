@@ -104,9 +104,9 @@ const ReviewsElement: React.FC<Props> = ({ config, isPreview = false, selectedDe
     <div className={`${styles.container} bg-background`}>
       <div className={`${styles.maxWidth} mx-auto`}>
         <div className={`text-center ${styles.titleContainer}`}>
-          <h2 className={`${styles.title} text-foreground`}>What Our Customers Say</h2>
+          <h2 className={`${styles.title} text-foreground`}>{config.title}</h2>
           <p className={`${styles.description} text-muted-foreground`}>
-            Don't just take our word for it - hear from our satisfied customers
+            {config.subtitle}
           </p>
         </div>
 
@@ -158,8 +158,8 @@ const ReviewsElement: React.FC<Props> = ({ config, isPreview = false, selectedDe
             className={`inline-flex items-center gap-2 bg-accent text-accent-foreground ${styles.badge} rounded-full border`}
           >
             <Star className="w-4 h-4 fill-current" />
-            <span className={styles.badgeText}>4.9/5</span>
-            <span className={styles.verified}>based on 250+ reviews</span>
+            <span className={styles.badgeText}>{config.averageRatingDisplay}</span>
+            <span className={styles.verified}>{config.reviewCountDisplay}</span>
           </div>
         </div>
       </div>

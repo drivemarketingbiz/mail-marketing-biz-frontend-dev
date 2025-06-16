@@ -106,8 +106,6 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
 
   const handleLeadPageFormSubmission = form.handleSubmit(submitLeadPageFormData);
 
-  //   form.setValue('elements', quickStartElements);
-
   return (
     <div className="flex flex-col h-screen overflow-hidden">
       <LeadPageBuilderHeader

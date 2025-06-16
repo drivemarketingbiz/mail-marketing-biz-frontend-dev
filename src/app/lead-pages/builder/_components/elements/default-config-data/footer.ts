@@ -4,6 +4,7 @@ const footerElementDefaultConfig: FooterElementConfig = {
   companyName: 'Your Company',
   showTerms: true,
   showPrivacy: true,
+  showCookiePolicy: true,
   termsUrl: '/terms',
   privacyUrl: '/privacy',
   cookiePolicyUrl: '/cookie-policy',
