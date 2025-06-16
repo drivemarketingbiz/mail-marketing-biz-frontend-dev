@@ -19,6 +19,7 @@ const FooterElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
           companySection: 'text-center',
           logo: 'p-1.5 rounded-lg',
           logoIcon: 'w-5 h-5',
+          logoIconPadding: 'p-1',
           logoText: 'text-lg font-bold',
           companyDescription: 'text-sm leading-relaxed max-w-sm mx-auto',
           linkSection: 'text-center',
@@ -43,6 +44,7 @@ const FooterElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
           companySection: 'md:col-span-2',
           logo: 'p-2 rounded-lg',
           logoIcon: 'w-6 h-6',
+          logoIconPadding: 'p-1.5',
           logoText: 'text-xl font-bold',
           companyDescription: 'text-sm leading-relaxed max-w-md',
           linkSection: '',
@@ -68,6 +70,7 @@ const FooterElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
           companySection: 'md:col-span-2',
           logo: 'p-2 rounded-lg',
           logoIcon: 'w-6 h-6',
+          logoIconPadding: 'p-2',
           logoText: 'text-xl font-bold',
           companyDescription: 'leading-relaxed max-w-md',
           linkSection: '',
@@ -91,19 +94,26 @@ const FooterElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className={`bg-muted/40 border-t ${styles.container}`}>
+    <footer className={`border-t bg-card ${styles.container}`}>
       <div className={`${styles.maxWidth} mx-auto`}>
         <div className={`grid ${styles.grid}`}>
           <div className={styles.companySection}>
-            <div className="flex items-center gap-3 mb-4 justify-center md:justify-start">
-              <div className={`${styles.logo} bg-primary`}>
-                <Building2 className={`${styles.logoIcon} text-primary-foreground`} />
+            {config.showLogo && (
+              <div className="flex items-center gap-3 mb-4 justify-center md:justify-start">
+                {config.logoSrc ? (
+                  <img src={config.logoSrc} alt="Logo" className={`${styles.logo} w-auto max-w-48`} />
+                ) : (
+                  <div className="flex items-center gap-2 text-foreground">
+                    <div className={`${styles.logoIconPadding} bg-primary/10 rounded-lg`}>
+                      <Building2 className={`${styles.logoIcon} text-primary`} />
+                    </div>
+                    <span className={styles.logoText}>Your Logo</span>
+                  </div>
+                )}
               </div>
-              <span className={`${styles.logoText} text-foreground`}>{config.companyName}</span>
-            </div>
+            )}
             <p className={`text-muted-foreground ${styles.companyDescription}`}>
-              Transforming businesses through innovative solutions and exceptional service. Join thousands of
-              satisfied customers who trust us to deliver results.
+              {config.companyDescriptionText}
             </p>
           </div>
 
@@ -128,15 +138,18 @@ const FooterElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
             <h3 className={`${styles.contactTitle} text-foreground`}>Contact Info</h3>
             <div className={`${styles.contactInfo} text-muted-foreground`}>
               <div>
-                <p className="font-medium text-foreground">Email</p>
+                <span className="font-medium text-foreground">{config.email?.label}: </span>
                 <a href="mailto:hello@company.com" className="hover:text-foreground transition-colors">
-                  {config.email}
+                  {config.email?.emailAddress}
                 </a>
               </div>
               <div>
-                <p className="font-medium text-foreground">Phone</p>
-                <a href={`tel:${config.phone}`} className="hover:text-foreground transition-colors">
-                  {config.phone}
+                <span className="font-medium text-foreground">{config.phone?.label} </span>
+                <a
+                  href={`tel:${config.phone?.phoneNumber}`}
+                  className="hover:text-foreground transition-colors"
+                >
+                  {config.phone?.phoneNumber}
                 </a>
               </div>
             </div>

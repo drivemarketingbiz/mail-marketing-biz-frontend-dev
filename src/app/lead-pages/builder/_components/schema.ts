@@ -69,7 +69,10 @@ export const VideoElementConfigSchema = z.object({
 });
 
 export const FooterElementConfigSchema = z.object({
+  logoSrc: z.string().optional(),
+  showLogo: z.boolean().optional(),
   companyName: z.string().optional(),
+  companyDescriptionText: z.string().optional(),
   links: z
     .array(
       z.object({
@@ -84,9 +87,18 @@ export const FooterElementConfigSchema = z.object({
   showPrivacy: z.boolean().optional(),
   showCookiePolicy: z.boolean().optional(),
   privacyUrl: z.string().optional(),
-  email: z.string().optional(),
-  phone: z.string().optional(),
-  logoSrc: z.string().optional(),
+  email: z
+    .object({
+      label: z.string(),
+      emailAddress: z.string(),
+    })
+    .optional(),
+  phone: z
+    .object({
+      label: z.string(),
+      phoneNumber: z.string(),
+    })
+    .optional(),
 });
 
 export const ElementSchema = z.discriminatedUnion('type', [

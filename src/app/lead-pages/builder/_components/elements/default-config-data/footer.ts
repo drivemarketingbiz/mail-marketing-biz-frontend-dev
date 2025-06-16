@@ -1,7 +1,11 @@
 import { FooterElementConfig } from '@/interfaces/leads-page';
 
 const footerElementDefaultConfig: FooterElementConfig = {
-  companyName: 'Your Company',
+  showLogo: true,
+  logoSrc: '',
+  companyName: 'Your Company Name',
+  companyDescriptionText:
+    'Transforming businesses through innovative solutions and exceptional service. Join thousands of satisfied customers who trust us to deliver results.',
   showTerms: true,
   showPrivacy: true,
   showCookiePolicy: true,
@@ -14,8 +18,8 @@ const footerElementDefaultConfig: FooterElementConfig = {
     { label: 'Contact', url: '/contact' },
     { label: 'Support', url: '/support' },
   ],
-  email: 'hello@company.com',
-  phone: '+1234567890',
+  email: { label: 'Email', emailAddress: 'hello@company.com' },
+  phone: { label: 'Phone', phoneNumber: '+1234567890' },
 };
 
 export default footerElementDefaultConfig;

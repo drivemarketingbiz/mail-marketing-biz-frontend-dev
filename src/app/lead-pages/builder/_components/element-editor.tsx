@@ -611,6 +611,34 @@ const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onCl
           <div className="space-y-4">
             <FormField
               control={editingElementForm.control}
+              name="showLogo"
+              render={({ field }) => (
+                <FormItem className="flex items-center justify-between">
+                  <FormLabel>Show Logo</FormLabel>
+                  <FormControl>
+                    <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            {editingElementForm.watch('showLogo') && (
+              <FormField
+                control={editingElementForm.control}
+                name="logoSrc"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Logo URL</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter logo URL" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
+            <FormField
+              control={editingElementForm.control}
               name="companyName"
               render={({ field }) => (
                 <FormItem>
@@ -624,30 +652,72 @@ const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onCl
             />
             <FormField
               control={editingElementForm.control}
-              name="email"
+              name="companyDescriptionText"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>Company Description Text</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter email" {...field} />
+                    <Input placeholder="Enter company description text" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <FormField
-              control={editingElementForm.control}
-              name="phone"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Phone</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter phone number" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="p-3 border rounded-lg space-y-3">
+              <FormLabel>Contact Info</FormLabel>
+              <FormField
+                control={editingElementForm.control}
+                name="email.label"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email Label</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter email label" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={editingElementForm.control}
+                name="email.emailAddress"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email Address</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter email address" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={editingElementForm.control}
+                name="phone.label"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Phone Label</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter phone label" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={editingElementForm.control}
+                name="phone.phoneNumber"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Phone Number</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter phone number" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               control={editingElementForm.control}
               name="showTerms"

@@ -53,7 +53,7 @@ const HeaderElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
         {config.showLogo && (
           <div className="flex justify-center">
             {config.logoSrc ? (
-              <Image src={config.logoSrc} alt="Logo" className={`${styles.logo} w-auto`} />
+              <img src={config.logoSrc} alt="Logo" className={`${styles.logo} w-auto`} />
             ) : (
               <div className="flex items-center gap-2 text-foreground">
                 <div className={`${styles.logoIconPadding} bg-primary/10 rounded-lg`}>
