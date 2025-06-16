@@ -123,9 +123,9 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
           {editingElement ? (
             <ElementEditor
               key={editingElement.id}
-              editingElement={editingElement}
               form={form}
               onClose={() => setEditingElement(null)}
+              editingElement={editingElement}
             />
           ) : (
             <LeadPageElementSidebar form={form} />

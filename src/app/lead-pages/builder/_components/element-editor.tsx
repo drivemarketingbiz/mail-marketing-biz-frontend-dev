@@ -20,7 +20,8 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { shallowEqual } from '@/lib/utils';
 
 interface Props {
   editingElement: LeadsPageElement;
@@ -39,6 +40,8 @@ const editingElementFormSchemaMap = {
 };
 
 const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onClose }) => {
+  const preEditElementConfigRef = useRef(editingElement.config); // Save config before edits
+
   const editingElementSchema = editingElementFormSchemaMap[editingElement.type];
 
   const editingElementForm = useForm<z.infer<typeof editingElementSchema>>({
@@ -856,6 +859,29 @@ const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onCl
     }
   };
 
+  const handleOnCancel = useCallback(() => {
+    const preEditConfig: any = preEditElementConfigRef.current;
+    const elements = parentForm.getValues('elements') || [];
+
+    let shouldUpdate = false;
+
+    const updatedElements = elements.map((el) => {
+      if (el.id === editingElement.id) {
+        if (!shallowEqual(el.config, preEditConfig)) {
+          shouldUpdate = true;
+          return { ...el, config: preEditConfig };
+        }
+      }
+      return el;
+    });
+
+    if (shouldUpdate) {
+      parentForm.setValue('elements', updatedElements);
+    }
+
+    onClose?.();
+  }, [editingElement.id, onClose, parentForm]);
+
   return (
     <div className="w-[320px] bg-background border-r border-border/30 flex flex-col h-full">
       <div className="px-4 py-4 border-b border-border/30 bg-background">
@@ -867,16 +893,35 @@ const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onCl
             <h3 className="font-semibold text-base text-foreground">Edit {editingElement.type}</h3>
             <p className="text-xs text-muted-foreground">Changes apply automatically</p>
           </div>
-          <Button variant="ghost" size="sm" onClick={onClose}>
+          <Button variant="ghost" size="sm" onClick={handleOnCancel}>
             <X className="w-4 h-4" />
           </Button>
         </div>
       </div>
 
-      <ScrollArea className="flex-1">
-        <div className="p-4">
+      <ScrollArea className="flex flex-1">
+        <div className="p-4 pb-20">
           <Form {...editingElementForm}>
             <div className="space-y-4">{renderFormFields()}</div>
+            <div className="flex flex-row justify-end gap-x-4 mt-8">
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={handleOnCancel}
+                className="gap-2 font-medium rounded-none"
+              >
+                <span className="hidden sm:inline ">Cancel</span>
+              </Button>
+              {/* No explicit save needed — changes are auto-synced via useEffect */}
+              <Button
+                form="lead-form"
+                onClick={onClose}
+                size="lg"
+                className="gap-2 font-medium px-4 rounded-none"
+              >
+                Save Changes
+              </Button>
+            </div>
           </Form>
         </div>
       </ScrollArea>

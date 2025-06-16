@@ -20,7 +20,7 @@ const footerElementDefaultConfig: FooterElementConfig = {
   ],
   email: { label: 'Email', emailAddress: 'hello@company.com' },
   phone: { label: 'Phone', phoneNumber: '+1234567890' },
-  copyrightText: `© ${new Date().getFullYear()} Your Company Name. All rights reserved.`,
+  copyrightText: `© ${new Date().getFullYear()}. All rights reserved.`,
   securityDisclaimerText:
     'This website is protected by industry-standard security measures. Your data is encrypted and secure.',
 };
