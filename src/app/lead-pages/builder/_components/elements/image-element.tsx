@@ -71,10 +71,10 @@ const ImageElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
       <div className={`${styles.maxWidth} mx-auto`}>
         {config.src ? (
           <div className="relative group">
-            <Image
+            <img
               src={config.src}
               alt={config.alt || 'Image'}
-              className="w-full h-auto rounded-2xl shadow-sm"
+              className="min-w-full h-auto rounded-2xl shadow-sm"
               style={{
                 width: config.width ? `${config.width}px` : 'auto',
                 height: config.height ? `${config.height}px` : 'auto',

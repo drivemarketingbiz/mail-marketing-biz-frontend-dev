@@ -1,7 +1,7 @@
 import { VideoElementConfig } from '@/interfaces/leads-page';
 import { Play, Upload, Video as VideoIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 interface Props {
   config: VideoElementConfig;
@@ -11,6 +11,26 @@ interface Props {
 
 const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevice = 'desktop' }) => {
   const [isPlaying, setIsPlaying] = useState(false);
+
+  /**
+   * Converts a video URL to an embeddable iframe URL.
+   * Currently supports only YouTube. Falls back to the original URL for others.
+   * Each platform has different iframe rules, so this logic handles YouTube for now
+   */
+  const convertedVideoUrlForIframe = useMemo(() => {
+    const videoUrl = config.videoUrl;
+    if (!videoUrl) return null;
+
+    const youtubeMatch = videoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&?/]+)/);
+    if (youtubeMatch) {
+      const videoId = youtubeMatch[1];
+      return `https://www.youtube.com/embed/${videoId}`;
+    }
+
+    return videoUrl;
+  }, [config.videoUrl]);
+
+  const iframeAutoplayQuery = config.autoplay ? '?autoplay=1&mute=1' : '';
 
   const getResponsiveStyles = () => {
     switch (selectedDevice) {
@@ -90,7 +110,7 @@ const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
         </div>
 
         <div className="relative">
-          {config.videoUrl ? (
+          {convertedVideoUrlForIframe ? (
             <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg border">
               {!isPlaying ? (
                 <div className="relative w-full h-full">
@@ -119,7 +139,7 @@ const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
                 </div>
               ) : (
                 <iframe
-                  src={config.videoUrl}
+                  src={`${convertedVideoUrlForIframe}${iframeAutoplayQuery}`}
                   className="w-full h-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
