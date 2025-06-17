@@ -65,9 +65,10 @@ export const FAQElementConfigSchema = z.object({
 
 export const VideoElementConfigSchema = z.object({
   videoUrl: z.string().optional(),
-  thumbnail: z.string().optional(),
+  videoFile: z.string().optional(),
   title: z.string().optional(),
   description: z.string().optional(),
+  thumbnail: z.string().optional(),
   autoplay: z.boolean().optional(),
 });
 

@@ -1,28 +1,104 @@
+import React from 'react';
 import { z } from 'zod';
 import { UseFormReturn } from 'react-hook-form';
 
 import { VideoElementConfigSchema } from '../../schema';
 
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Upload } from 'lucide-react';
+import { fileToBase64 } from '@/components/minimal-tiptap/utils';
 
 type Props = {
   form: UseFormReturn<z.infer<typeof VideoElementConfigSchema>>;
 };
 
 const VideoElementFormFields: React.FC<Props> = ({ form }) => {
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFile = React.useCallback(
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        if (!file.type.startsWith('video/')) {
+          alert('Please select a video file');
+          return;
+        }
+
+        if (file.size > 50 * 1024 * 1024) {
+          alert('File size must be less than 50MB');
+          return;
+        }
+
+        form.setValue('videoUrl', undefined);
+        form.setValue('videoFile', await fileToBase64(file));
+
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
+      }
+    },
+    [form],
+  );
+
+  const handleRemoveVideo = React.useCallback(() => {
+    form.setValue('videoFile', undefined);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  }, [form]);
+
   return (
     <div className="space-y-4">
+      <div>
+        {form.watch('videoFile') ? (
+          <div className="flex flex-row gap-3">
+            <Button variant="outline" onClick={handleUploadClick} className="flex-1">
+              <Upload className="w-4 h-4 mr-2" />
+              Replace Video
+            </Button>
+            <Button variant="destructive" onClick={handleRemoveVideo} className="">
+              Remove Video
+            </Button>
+          </div>
+        ) : (
+          <>
+            <Button variant="outline" onClick={handleUploadClick} className="flex-1 w-full">
+              <Upload className="w-4 h-4 mr-2" />
+              Upload Video
+            </Button>
+          </>
+        )}
+        <input type="file" accept="video/*" ref={fileInputRef} className="hidden" onChange={handleFile} />
+      </div>
+      <div className="flex items-center justify-center">
+        <div className="flex items-center gap-2 text-muted-foreground">
+          <div className="h-px bg-border flex-1 w-20"></div>
+          <span className="text-sm">or</span>
+          <div className="h-px bg-border flex-1 w-20"></div>
+        </div>
+      </div>
       <FormField
         control={form.control}
         name="videoUrl"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Video URL</FormLabel>
             <FormControl>
-              <Input placeholder="Enter video URL or YouTube link" {...field} />
+              <Input
+                placeholder="Enter video URL or YouTube link"
+                {...field}
+                onChange={(e) => {
+                  field.onChange(e);
+                  form.setValue('videoFile', undefined);
+                }}
+              />
             </FormControl>
             <FormMessage />
           </FormItem>

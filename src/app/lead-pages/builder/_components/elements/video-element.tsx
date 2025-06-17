@@ -1,6 +1,5 @@
 import { VideoElementConfig } from '@/interfaces/leads-page';
-import { Play, Upload, Video as VideoIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Play, Video as VideoIcon } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 
 interface Props {
@@ -12,23 +11,24 @@ interface Props {
 const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevice = 'desktop' }) => {
   const [isPlaying, setIsPlaying] = useState(false);
 
+  const videoSrc = config.videoFile ?? config.videoUrl;
+
   /**
    * Converts a video URL to an embeddable iframe URL.
    * Currently supports only YouTube. Falls back to the original URL for others.
    * Each platform has different iframe rules, so this logic handles YouTube for now
    */
   const convertedVideoUrlForIframe = useMemo(() => {
-    const videoUrl = config.videoUrl;
-    if (!videoUrl) return null;
+    if (!videoSrc) return null;
 
-    const youtubeMatch = videoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&?/]+)/);
+    const youtubeMatch = videoSrc.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&?/]+)/);
     if (youtubeMatch) {
       const videoId = youtubeMatch[1];
       return `https://www.youtube.com/embed/${videoId}`;
     }
 
-    return videoUrl;
-  }, [config.videoUrl]);
+    return videoSrc;
+  }, [videoSrc]);
 
   const iframeAutoplayQuery = config.autoplay ? '?autoplay=1&mute=1' : '';
 
@@ -46,8 +46,7 @@ const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
           placeholder: 'p-6',
           placeholderIcon: 'w-8 h-8',
           placeholderTitle: 'text-lg font-semibold mb-2',
-          placeholderDescription: 'text-sm mb-6 max-w-xs',
-          buttons: 'flex-col gap-3',
+          placeholderDescription: 'text-sm mb-4',
           nowPlaying: 'mt-6',
           nowPlayingText: 'text-xs',
         };
@@ -63,8 +62,7 @@ const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
           placeholder: 'p-8',
           placeholderIcon: 'w-10 h-10',
           placeholderTitle: 'text-xl font-semibold mb-3',
-          placeholderDescription: 'text-sm mb-6 max-w-md',
-          buttons: 'flex-row gap-4',
+          placeholderDescription: 'text-sm mb-4',
           nowPlaying: 'mt-6',
           nowPlayingText: 'text-sm',
         };
@@ -81,8 +79,7 @@ const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
           placeholder: 'p-12',
           placeholderIcon: 'w-12 h-12',
           placeholderTitle: 'text-xl font-semibold mb-3',
-          placeholderDescription: 'text-base mb-8 max-w-md',
-          buttons: 'flex-col sm:flex-row gap-4',
+          placeholderDescription: 'text-base mb-4',
           nowPlaying: 'mt-8',
           nowPlayingText: 'text-sm',
         };
@@ -93,10 +90,6 @@ const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
 
   const handlePlay = () => {
     setIsPlaying(true);
-  };
-
-  const handleUploadVideo = () => {
-    console.log('Upload video');
   };
 
   return (
@@ -158,26 +151,14 @@ const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
                 <h3 className={`${styles.placeholderTitle} text-foreground`}>Add Your Video</h3>
 
                 <p className={`${styles.placeholderDescription} text-muted-foreground`}>
-                  Upload a video file or paste a YouTube/Vimeo URL to showcase your business
+                  Upload a video or add a URL using the editor panel
                 </p>
-
-                <div className={`flex justify-center ${styles.buttons}`}>
-                  <Button variant="outline" onClick={handleUploadVideo}>
-                    <Upload className="w-4 h-4 mr-2" />
-                    Upload Video
-                  </Button>
-
-                  <Button variant="outline">
-                    <VideoIcon className="w-4 h-4 mr-2" />
-                    Add YouTube URL
-                  </Button>
-                </div>
               </div>
             </div>
           )}
         </div>
 
-        {config.videoUrl && (
+        {videoSrc && (
           <div className={`text-center ${styles.nowPlaying}`}>
             <div className={`inline-flex items-center gap-2 text-muted-foreground ${styles.nowPlayingText}`}>
               <div className="w-2 h-2 bg-destructive rounded-full animate-pulse" />
