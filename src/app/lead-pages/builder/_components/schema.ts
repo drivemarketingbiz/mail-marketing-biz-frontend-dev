@@ -3,9 +3,8 @@ import { LeadsPageElementTypeEnum } from '@/interfaces/leads-page';
 
 export const ImageElementConfigSchema = z.object({
   src: z.string().optional(),
+  imageFile: z.string().optional(),
   alt: z.string().optional(),
-  uploadType: z.enum(['upload', 'generate', 'stock']).optional(),
-  stockKeywords: z.string().optional(),
   width: z.number().optional(),
   height: z.number().optional(),
 });
