@@ -1,9 +1,7 @@
 import React from 'react';
 import { z } from 'zod';
 import { UseFormReturn } from 'react-hook-form';
-
 import { HeaderElementConfigSchema } from '../../schema';
-
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
@@ -27,13 +25,11 @@ const HeaderElementFormFields: React.FC<Props> = ({ form }) => {
     async (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (file) {
-        // Check file type
         if (!file.type.startsWith('image/')) {
           alert('Please select an image file');
           return;
         }
 
-        // Check file size (max 5MB)
         if (file.size > 5 * 1024 * 1024) {
           alert('File size must be less than 5MB');
           return;
@@ -43,7 +39,7 @@ const HeaderElementFormFields: React.FC<Props> = ({ form }) => {
         form.setValue('logo.logoFile', await fileToBase64(file));
 
         if (fileInputRef.current) {
-          fileInputRef.current.value = ''; // Reset to allow re-uploading the same fi
+          fileInputRef.current.value = '';
         }
       }
     },
@@ -64,9 +60,12 @@ const HeaderElementFormFields: React.FC<Props> = ({ form }) => {
         name="title"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Title</FormLabel>
+            <FormLabel className="flex items-center justify-between">
+              <span>Title</span>
+              <span className="text-xs text-muted-foreground">{field.value?.length || 0}/120</span>
+            </FormLabel>
             <FormControl>
-              <Input placeholder="Enter title" {...field} />
+              <Input placeholder="Enter title" {...field} maxLength={120} />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -77,9 +76,18 @@ const HeaderElementFormFields: React.FC<Props> = ({ form }) => {
         name="subtitle"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Subtitle</FormLabel>
+            <FormLabel className="flex items-center justify-between">
+              <span>Subtitle</span>
+              <span className="text-xs text-muted-foreground">{field.value?.length || 0}/250</span>
+            </FormLabel>
             <FormControl>
-              <Textarea placeholder="Enter subtitle" {...field} />
+              <Textarea
+                placeholder="Enter subtitle"
+                {...field}
+                maxLength={250}
+                className="resize-none"
+                rows={3}
+              />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -90,9 +98,12 @@ const HeaderElementFormFields: React.FC<Props> = ({ form }) => {
         name="logo.logoText"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Logo Text</FormLabel>
+            <FormLabel className="flex items-center justify-between">
+              <span>Logo Text</span>
+              <span className="text-xs text-muted-foreground">{field.value?.length || 0}/30</span>
+            </FormLabel>
             <FormControl>
-              <Input placeholder="Enter logo text" {...field} />
+              <Input placeholder="Enter logo text" {...field} maxLength={30} />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -126,7 +137,7 @@ const HeaderElementFormFields: React.FC<Props> = ({ form }) => {
               </div>
             ) : (
               <>
-                <Button variant="outline" onClick={handleUploadClick} className="flex-1">
+                <Button variant="outline" onClick={handleUploadClick} className="flex-1 w-full">
                   <Upload className="w-4 h-4 mr-2" />
                   Upload Logo
                 </Button>
@@ -153,7 +164,6 @@ const HeaderElementFormFields: React.FC<Props> = ({ form }) => {
             name="logo.logoUrl"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Logo URL</FormLabel>
                 <FormControl>
                   <Input
                     placeholder="Enter logo URL"

@@ -11,13 +11,13 @@ export const ImageElementConfigSchema = z.object({
 });
 
 export const HeaderElementConfigSchema = z.object({
-  title: z.string().optional(),
-  subtitle: z.string().optional(),
+  title: z.string().max(120, 'Title must be 120 characters or less').optional(),
+  subtitle: z.string().max(250, 'Subtitle must be 250 characters or less').optional(),
   showLogo: z.boolean().optional(),
   logo: z.object({
     logoFile: z.string().optional().nullable(),
     logoUrl: z.string().optional(),
-    logoText: z.string().optional(),
+    logoText: z.string().max(30, 'Logo text must be 30 characters or less').optional(),
   }),
   backgroundColor: z.string().optional(),
   textColor: z.string().optional(),
