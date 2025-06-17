@@ -9,13 +9,14 @@ interface Props {
 }
 
 const HeaderElement: React.FC<Props> = ({ config, isPreview = false, selectedDevice = 'desktop' }) => {
+  const logoSrc = config.logo.logoFile ?? config.logo.logoUrl;
   const getResponsiveStyles = () => {
     switch (selectedDevice) {
       case 'mobile':
         return {
           container: 'py-6 px-3',
           logo: 'h-6 mb-4',
-          logoText: 'text-sm font-bold',
+          logoText: 'text-sm font-bold ',
           logoIcon: 'w-4 h-4',
           logoIconPadding: 'p-1',
           title: 'text-lg font-bold leading-tight mb-3 px-1',
@@ -52,14 +53,23 @@ const HeaderElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
       <div className="max-w-4xl mx-auto">
         {config.showLogo && (
           <div className="flex justify-center">
-            {config.logoSrc ? (
-              <img src={config.logoSrc} alt="Logo" className={`${styles.logo} w-auto`} />
+            {logoSrc ? (
+              <div className="flex justify-center flex-row items-center gap-2 text-foreground">
+                <Image
+                  src={logoSrc}
+                  alt="Logo"
+                  width={100}
+                  height={100}
+                  className={`${styles.logo} w-auto`}
+                />
+                <div className={styles.logoText}>{config.logo.logoText}</div>
+              </div>
             ) : (
               <div className="flex items-center gap-2 text-foreground">
                 <div className={`${styles.logoIconPadding} bg-primary/10 rounded-lg`}>
                   <Building2 className={`${styles.logoIcon} text-primary`} />
                 </div>
-                <span className={styles.logoText}>Your Logo</span>
+                <span className={styles.logoText}>{config.logo.logoText}</span>
               </div>
             )}
           </div>

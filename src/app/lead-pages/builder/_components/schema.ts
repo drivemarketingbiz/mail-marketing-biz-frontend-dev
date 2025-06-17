@@ -14,7 +14,11 @@ export const HeaderElementConfigSchema = z.object({
   title: z.string().optional(),
   subtitle: z.string().optional(),
   showLogo: z.boolean().optional(),
-  logoSrc: z.string().optional(),
+  logo: z.object({
+    logoFile: z.string().optional().nullable(),
+    logoUrl: z.string().optional(),
+    logoText: z.string().optional(),
+  }),
   backgroundColor: z.string().optional(),
   textColor: z.string().optional(),
 });

@@ -97,7 +97,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
         setEditingElement(null);
       }
     },
-    [editingElement?.id, form, setEditingElement, setSelectedElement],
+    [form, setSelectedElement, editingElement, setEditingElement],
   );
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
