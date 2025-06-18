@@ -27,6 +27,11 @@ export const FormElementConfigSchema = z.object({
   useDefaultForm: z.boolean().optional(),
   title: z.string().optional(),
   description: z.string().optional(),
+  thankyouContent: z.object({
+    title: z.string(),
+    description: z.string(),
+    buttonText: z.string(),
+  }),
 });
 
 export const ReviewsElementConfigSchema = z.object({

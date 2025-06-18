@@ -16,26 +16,34 @@ interface Props {
 }
 
 const FormElementFormFields: React.FC<Props> = ({ form }) => {
-  const [activeTab, setActiveTab] = useState<'form' | 'thankyou-page'>('form');
-  const { showThankYouSection, setShowThankYouSection } = useLeadPagePreview();
+  const [activeTab, setActiveTab] = useState<'form' | 'thankyou-content'>('form');
+  const { showThankYouContent, setShowThankYouContent } = useLeadPagePreview();
 
+  // Sync active tab with thank you section state
   useEffect(() => {
-    setActiveTab(showThankYouSection ? 'thankyou-page' : 'form');
-  }, [showThankYouSection]);
+    setActiveTab(showThankYouContent ? 'thankyou-content' : 'form');
+  }, [showThankYouContent]);
+
+  // On unmount, reset thank you section visibility for safety
+  useEffect(() => {
+    return () => {
+      setShowThankYouContent(false);
+    };
+  }, [setShowThankYouContent]);
 
   return (
     <Tabs
       defaultValue="active"
       value={activeTab}
-      onValueChange={(value) => setActiveTab(value as 'form' | 'thankyou-page')}
+      onValueChange={(value) => setActiveTab(value as 'form' | 'thankyou-content')}
       className="w-full"
     >
       <TabsList className="grid w-full grid-cols-2">
-        <TabsTrigger value="form" onClick={() => setShowThankYouSection(false)}>
+        <TabsTrigger value="form" onClick={() => setShowThankYouContent(false)}>
           Form
         </TabsTrigger>
-        <TabsTrigger value="thankyou-page" onClick={() => setShowThankYouSection(true)}>
-          Thank You Page
+        <TabsTrigger value="thankyou-content" onClick={() => setShowThankYouContent(true)}>
+          Thank you Content
         </TabsTrigger>
       </TabsList>
 
@@ -82,7 +90,47 @@ const FormElementFormFields: React.FC<Props> = ({ form }) => {
         />
       </TabsContent>
 
-      <TabsContent value="thankyou-page"></TabsContent>
+      <TabsContent value="thankyou-content" className="space-y-4">
+        <FormField
+          control={form.control}
+          name="thankyouContent.title"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Title</FormLabel>
+              <FormControl>
+                <Input placeholder="Enter title" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="thankyouContent.description"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Description</FormLabel>
+              <FormControl>
+                <Textarea placeholder="Enter description" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="thankyouContent.buttonText"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Button Text</FormLabel>
+              <FormControl>
+                <Input placeholder="Enter button text" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </TabsContent>
     </Tabs>
   );
 };

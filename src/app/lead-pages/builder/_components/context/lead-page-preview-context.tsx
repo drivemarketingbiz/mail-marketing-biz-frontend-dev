@@ -3,17 +3,17 @@
 import React, { createContext, useContext, useState } from 'react';
 
 interface LeadPagePreviewContextType {
-  showThankYouSection: boolean;
-  setShowThankYouSection: (val: boolean) => void;
+  showThankYouContent: boolean;
+  setShowThankYouContent: (val: boolean) => void;
 }
 
 const LeadPagePreviewContext = createContext<LeadPagePreviewContextType | undefined>(undefined);
 
 export const LeadPagePreviewProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [showThankYouSection, setShowThankYouSection] = useState(false);
+  const [showThankYouContent, setShowThankYouContent] = useState(false);
 
   return (
-    <LeadPagePreviewContext.Provider value={{ showThankYouSection, setShowThankYouSection }}>
+    <LeadPagePreviewContext.Provider value={{ showThankYouContent, setShowThankYouContent }}>
       {children}
     </LeadPagePreviewContext.Provider>
   );

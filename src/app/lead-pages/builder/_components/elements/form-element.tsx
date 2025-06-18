@@ -66,20 +66,22 @@ const FormElement: React.FC<Props> = ({
   };
 
   const styles = getResponsiveStyles();
-  const { showThankYouSection, setShowThankYouSection } = useLeadPagePreview();
+  const { showThankYouContent, setShowThankYouContent } = useLeadPagePreview();
 
   return (
     <div className={`${styles.container} bg-background`}>
-      {showThankYouSection ? (
-        <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-background px-4 py-12 sm:px-6 lg:px-8">
+      {showThankYouContent ? (
+        <div className="flex min-h-[75dvh] flex-col items-center justify-center bg-background px-4 py-12 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-md text-center">
             <CircleCheckIcon className="mx-auto h-12 w-12 text-primary" />
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Thank you!</h1>
-            <p className="mt-4 text-muted-foreground">
-              We appreciate your support. Your order has been processed successfully.
-            </p>
+            <h1 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              {config.thankyouContent.title}
+            </h1>
+            <p className="mt-4 text-muted-foreground">{config.thankyouContent.description}</p>
             <div className="mt-6 flex justify-center">
-              <Button onClick={() => setShowThankYouSection(false)}>Back to Form</Button>
+              <Button onClick={() => setShowThankYouContent(false)}>
+                {config.thankyouContent.buttonText}
+              </Button>
             </div>
           </div>
         </div>
