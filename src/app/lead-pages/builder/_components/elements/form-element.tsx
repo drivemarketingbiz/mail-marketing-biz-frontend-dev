@@ -2,8 +2,9 @@ import { FormElementConfig } from '@/interfaces/leads-page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Mail, Phone, User, MessageSquare } from 'lucide-react';
+import { Mail, Phone, User, MessageSquare, CircleCheckIcon } from 'lucide-react';
 import defaultConfigMap from './default-config-map';
+import { useLeadPagePreview } from '../context/lead-page-preview-context';
 
 interface Props {
   config: FormElementConfig;
@@ -11,7 +12,11 @@ interface Props {
   selectedDevice?: 'desktop' | 'tablet' | 'mobile';
 }
 
-const FormElement: React.FC<Props> = ({ config = defaultConfigMap['Form'], isPreview = false, selectedDevice = 'desktop' }) => {
+const FormElement: React.FC<Props> = ({
+  config = defaultConfigMap['Form'],
+  isPreview = false,
+  selectedDevice = 'desktop',
+}) => {
   const getResponsiveStyles = () => {
     switch (selectedDevice) {
       case 'mobile':
@@ -61,73 +66,89 @@ const FormElement: React.FC<Props> = ({ config = defaultConfigMap['Form'], isPre
   };
 
   const styles = getResponsiveStyles();
+  const { showThankYouSection, setShowThankYouSection } = useLeadPagePreview();
 
   return (
     <div className={`${styles.container} bg-background`}>
-      <div className={`${styles.maxWidth} mx-auto`}>
-        <div className={`text-center ${styles.titleContainer}`}>
-          <h2 className={`${styles.title} text-foreground`}>{config.title}</h2>
-          {config.description && (
-            <p className={`${styles.description} text-muted-foreground`}>{config.description}</p>
-          )}
-        </div>
-
-        <div className={`bg-card rounded-2xl shadow-sm border ${styles.form}`}>
-          <form className={styles.form} onSubmit={(e) => e.preventDefault()}>
-            <div className={`grid ${styles.grid}`}>
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground flex items-center gap-2">
-                  <User className="w-4 h-4 text-muted-foreground" />
-                  Full Name
-                </label>
-                <Input placeholder="Enter your full name" className={styles.input} />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-muted-foreground" />
-                  Email Address
-                </label>
-                <Input type="email" placeholder="Enter your email" className={styles.input} />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground flex items-center gap-2">
-                <Phone className="w-4 h-4 text-muted-foreground" />
-                Phone Number
-              </label>
-              <Input type="tel" placeholder="(555) 123-4567" className={styles.input} />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-muted-foreground" />
-                Message (Optional)
-              </label>
-              <Textarea
-                placeholder="Tell us about your project or requirements"
-                className={`${styles.textarea} resize-none`}
-              />
-            </div>
-
-            <Button type="submit" className={`w-full ${styles.button}`}>
-              Get My Free Quote
-            </Button>
-
-            <p className={`${styles.compliance} text-muted-foreground text-center`}>
-              By submitting this form, you agree to our{' '}
-              <a href="#" className="text-primary hover:underline">
-                Terms of Service
-              </a>{' '}
-              and{' '}
-              <a href="#" className="text-primary hover:underline">
-                Privacy Policy
-              </a>
+      {showThankYouSection ? (
+        <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-background px-4 py-12 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-md text-center">
+            <CircleCheckIcon className="mx-auto h-12 w-12 text-primary" />
+            <h1 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Thank you!</h1>
+            <p className="mt-4 text-muted-foreground">
+              We appreciate your support. Your order has been processed successfully.
             </p>
-          </form>
+            <div className="mt-6 flex justify-center">
+              <Button onClick={() => setShowThankYouSection(false)}>Back to Form</Button>
+            </div>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className={`${styles.maxWidth} mx-auto`}>
+          <div className={`text-center ${styles.titleContainer}`}>
+            <h2 className={`${styles.title} text-foreground`}>{config.title}</h2>
+            {config.description && (
+              <p className={`${styles.description} text-muted-foreground`}>{config.description}</p>
+            )}
+          </div>
+
+          <div className={`bg-card rounded-2xl shadow-sm border ${styles.form}`}>
+            <form className={styles.form} onSubmit={(e) => e.preventDefault()}>
+              <div className={`grid ${styles.grid}`}>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-foreground flex items-center gap-2">
+                    <User className="w-4 h-4 text-muted-foreground" />
+                    Full Name
+                  </label>
+                  <Input placeholder="Enter your full name" className={styles.input} />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-foreground flex items-center gap-2">
+                    <Mail className="w-4 h-4 text-muted-foreground" />
+                    Email Address
+                  </label>
+                  <Input type="email" placeholder="Enter your email" className={styles.input} />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground flex items-center gap-2">
+                  <Phone className="w-4 h-4 text-muted-foreground" />
+                  Phone Number
+                </label>
+                <Input type="tel" placeholder="(555) 123-4567" className={styles.input} />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground flex items-center gap-2">
+                  <MessageSquare className="w-4 h-4 text-muted-foreground" />
+                  Message (Optional)
+                </label>
+                <Textarea
+                  placeholder="Tell us about your project or requirements"
+                  className={`${styles.textarea} resize-none`}
+                />
+              </div>
+
+              <Button type="submit" className={`w-full ${styles.button}`}>
+                Get My Free Quote
+              </Button>
+
+              <p className={`${styles.compliance} text-muted-foreground text-center`}>
+                By submitting this form, you agree to our{' '}
+                <a href="#" className="text-primary hover:underline">
+                  Terms of Service
+                </a>{' '}
+                and{' '}
+                <a href="#" className="text-primary hover:underline">
+                  Privacy Policy
+                </a>
+              </p>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
