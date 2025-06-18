@@ -8,11 +8,9 @@ import { useApiMutation } from "@/hooks/useApi";
 import { useErrorToast } from "@/hooks/useErrorToast";
 import { useToast } from "@/components/ui/use-toast";
 import { Response } from "@/interfaces/response";
-
 import ProgressIndicator from "../progress-indicator";
 import SMSEmailFormStep from "./sms-email-form-step";
 import MetaAdsFormStep from "./meta-ads-form-step";
-
 import {
 	TechnicalSetupFormData,
 	SMSEmailSetup,
@@ -52,7 +50,6 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 		},
 	});
 
-	// Save technical setup data mutation
 	const { mutate: saveTechnicalSetup, isPending: isSavingTechnicalSetup } =
 		useApiMutation<
 			Response<any>,
@@ -67,23 +64,20 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 			},
 		});
 
-	// Complete onboarding mutation
 	const { mutate: completeOnboarding, isPending: isCompletingOnboarding } =
 		useApiMutation<Response<any>, {}, {}>(
 			() => "/onboarding/complete",
 			"POST",
 			{
 				onSuccess: () => {
-					// Show success notification
 					toast({
 						title: "🎉 Onboarding Completed!",
 						description:
 							"Welcome to your marketing platform. Let's get started!",
 					});
 
-					// Redirect to dashboard after successful completion
 					setTimeout(() => {
-						router.push("/dashboard");
+						router.push("/brand-promise");
 					}, 1500);
 				},
 				onError: (error) => {
@@ -96,7 +90,6 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 
 	const getCurrentValue = () => {
 		if (currentQuestion.id === "sms-email") {
-			// Valid if both SMS and Email are properly configured
 			const smsValid =
 				(formData.smsEmail.phoneNumber ||
 					formData.smsEmail.isPhoneNumberGenerated) &&
@@ -113,7 +106,6 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 			return smsValid && emailValid;
 		}
 		if (currentQuestion.id === "meta-ads") {
-			// Valid if Meta Ads is connected
 			return formData.metaAds.isConnected;
 		}
 		return false;
@@ -162,7 +154,6 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 	};
 
 	const handleFinish = () => {
-		// First save the technical setup data
 		saveTechnicalSetup(
 			{
 				params: {},
@@ -173,7 +164,6 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 			},
 			{
 				onSuccess: () => {
-					// After successfully saving technical setup data, complete the onboarding
 					completeOnboarding({
 						params: {},
 						body: {},
@@ -196,7 +186,6 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 		return "Continue";
 	};
 
-	// Check if any API call is in progress
 	const isLoading = isSavingTechnicalSetup || isCompletingOnboarding;
 
 	const renderCurrentStep = () => {
@@ -220,7 +209,6 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 		}
 	};
 
-	// Check if all steps are completed
 	const allStepsCompleted = () => {
 		const smsEmailComplete =
 			(formData.smsEmail.phoneNumber ||
@@ -260,7 +248,6 @@ const TechnicalSetupStep: React.FC<TechnicalSetupStepProps> = ({
 				<div className="space-y-6 w-full">
 					{renderCurrentStep()}
 
-					{/* Completion Status (when on last step) */}
 					{currentQuestionIndex === questions.length - 1 &&
 						allStepsCompleted() && (
 							<div className="bg-green-50 border border-green-200 rounded-xl p-6 text-center">
