@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -14,6 +16,15 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from "@/components/ui/dialog";
 import {
 	Carousel,
 	CarouselContent,
@@ -27,6 +38,9 @@ import {
 	ChevronRight,
 	HelpCircle,
 	Zap,
+	RefreshCw,
+	Edit3,
+	AlertTriangle,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { CarouselApi } from "@/components/ui/carousel";
@@ -50,9 +64,10 @@ export default function BrandPromisePage() {
 	const [selectedPromises, setSelectedPromises] = useState<BrandPromise[]>([]);
 	const [brandPromises, setBrandPromises] = useState<BrandPromise[]>([]);
 	const [showWarningDialog, setShowWarningDialog] = useState(false);
+	const [showPromptDialog, setShowPromptDialog] = useState(false);
+	const [customPrompt, setCustomPrompt] = useState("");
 	const [currentSlide, setCurrentSlide] = useState(0);
 	const [api, setApi] = useState<CarouselApi>();
-	const hasCalledApi = useRef(false);
 	const router = useRouter();
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
@@ -63,6 +78,8 @@ export default function BrandPromisePage() {
 	>("/brand-promise/generate", "POST", {
 		onSuccess: (response) => {
 			setBrandPromises(response.data);
+			setSelectedPromises([]);
+			setShowPromptDialog(false);
 		},
 		onError: (error) => {
 			showErrorToast(error);
@@ -99,13 +116,10 @@ export default function BrandPromisePage() {
 	}, [api]);
 
 	useEffect(() => {
-		if (!hasCalledApi.current && brandPromises.length === 0) {
-			hasCalledApi.current = true;
-			generateBrandPromises({
-				params: {},
-				body: {},
-			});
-		}
+		generateBrandPromises({
+			params: {},
+			body: {},
+		});
 	}, []);
 
 	const handleBrandPromiseSelect = (promise: BrandPromise) => {
@@ -127,11 +141,11 @@ export default function BrandPromisePage() {
 	};
 
 	const handleContinue = () => {
-		if (selectedCount < 3) {
+		if (selectedCount < 2) {
 			toast({
-				title: "Please select at least 3 brand promises",
+				title: "Please select at least 2 brand promises",
 				description:
-					"You need to select at least 3 brand promises for testing.",
+					"You need to select at least 2 brand promises for testing purposes.",
 				variant: "destructive",
 			});
 			return;
@@ -152,6 +166,17 @@ export default function BrandPromisePage() {
 			body: { brandPromises: savablePromises },
 		});
 		setShowWarningDialog(false);
+	};
+
+	const handleRegenerateWithPrompt = () => {
+		generateBrandPromises({
+			params: { new: "true" },
+			body: { customPrompt: customPrompt.trim() || undefined },
+		});
+	};
+
+	const handleOpenPromptDialog = () => {
+		setShowPromptDialog(true);
 	};
 
 	if (isGenerating && brandPromises.length === 0) {
@@ -246,12 +271,12 @@ export default function BrandPromisePage() {
 					really want.
 					<strong className="text-gray-800">
 						{" "}
-						Take a look and pick the 2-3 that make you think "Yes, this is
-						exactly what I help people achieve!"
+						Pick 2-3 that make you think "Yes, this is exactly what I help
+						people achieve!"
 					</strong>
 				</p>
 
-				<div className="flex items-center justify-between gap-6 mt-8">
+				<div className="flex flex-col sm:flex-row items-center justify-between gap-6 mt-8">
 					<div className="flex items-center gap-4">
 						<Badge variant="outline" className="px-4 py-2 text-base">
 							<Zap className="w-4 h-4 mr-2" />
@@ -266,24 +291,109 @@ export default function BrandPromisePage() {
 						</div>
 					</div>
 
-					<Button
-						onClick={handleContinue}
-						disabled={selectedCount < 3 || isSaving}
-						size="lg"
-						className="px-8"
-					>
-						{isSaving && (
-							<div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
-						)}
-						Continue with Selected ({selectedCount})
-					</Button>
+					<div className="flex items-center gap-3">
+						<Dialog open={showPromptDialog} onOpenChange={setShowPromptDialog}>
+							<DialogTrigger asChild>
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={handleOpenPromptDialog}
+								>
+									<Edit3 className="w-4 h-4 mr-2" />
+									Edit & Regenerate
+								</Button>
+							</DialogTrigger>
+							<DialogContent className="sm:max-w-lg">
+								<DialogHeader>
+									<DialogTitle className="flex items-center gap-2">
+										<RefreshCw className="w-5 h-5 text-primary" />
+										Customize Your Brand Promises
+									</DialogTitle>
+									<DialogDescription>
+										Add any additional context or specific details you'd like us
+										to consider when regenerating your brand promises.
+									</DialogDescription>
+								</DialogHeader>
+								<div className="space-y-4">
+									<div>
+										<Label
+											htmlFor="custom-prompt"
+											className="text-sm font-medium"
+										>
+											Additional Context (Optional)
+										</Label>
+										<Textarea
+											id="custom-prompt"
+											placeholder="e.g., Focus more on premium positioning, emphasize quick results, target luxury market..."
+											value={customPrompt}
+											onChange={(e) => setCustomPrompt(e.target.value)}
+											className="mt-2 min-h-[100px]"
+										/>
+									</div>
+									<div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+										<div className="flex items-start gap-2">
+											<AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
+											<div className="text-sm text-amber-800">
+												<p className="font-semibold mb-1">
+													Keep Your Promises BOLD
+												</p>
+												<p>
+													Remember: BOLD brand promises move people to action.
+													Focus on the last and best possible outcome of using
+													your service. Not what your service can provide, but
+													what happens after the service; are they happier? Do
+													they make more money? Are they the envy of the
+													neighborhood? People want status, help them see how
+													your service provides it.
+												</p>
+											</div>
+										</div>
+									</div>
+								</div>
+								<DialogFooter className="gap-2">
+									<Button
+										variant="outline"
+										onClick={() => setShowPromptDialog(false)}
+									>
+										Cancel
+									</Button>
+									<Button
+										onClick={handleRegenerateWithPrompt}
+										disabled={isGenerating}
+									>
+										{isGenerating && (
+											<div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
+										)}
+										<RefreshCw className="w-4 h-4 mr-2" />
+										Regenerate
+									</Button>
+								</DialogFooter>
+							</DialogContent>
+						</Dialog>
+
+						<Button
+							onClick={handleContinue}
+							disabled={selectedCount < 2 || isSaving}
+							size="lg"
+							className="px-8"
+						>
+							{isSaving && (
+								<div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
+							)}
+							Continue with Selected ({selectedCount})
+						</Button>
+					</div>
 				</div>
 			</div>
 
-			{isGenerating && brandPromises.length === 0 && (
-				<div className="text-center py-8">
-					<div className="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent mx-auto mb-4"></div>
-					<p className="text-gray-600">Generating brand promises...</p>
+			{isGenerating && brandPromises.length > 0 && (
+				<div className="text-center py-4 bg-blue-50 rounded-lg border border-blue-200">
+					<div className="flex items-center justify-center gap-2">
+						<div className="animate-spin rounded-full h-5 w-5 border-2 border-primary border-t-transparent"></div>
+						<p className="text-blue-700 font-medium">
+							Regenerating your brand promises with new context...
+						</p>
+					</div>
 				</div>
 			)}
 
@@ -450,22 +560,32 @@ export default function BrandPromisePage() {
 			</Carousel>
 
 			<AlertDialog open={showWarningDialog} onOpenChange={setShowWarningDialog}>
-				<AlertDialogContent>
+				<AlertDialogContent className="max-w-lg">
 					<AlertDialogHeader>
-						<AlertDialogTitle className="flex items-center gap-2">
-							<Lightbulb className="w-5 h-5 text-amber-500" />
-							Ready to Lock In Your Brand Promises?
+						<AlertDialogTitle className="flex items-center gap-2 text-lg">
+							<AlertTriangle className="w-6 h-6 text-amber-500" />
+							Important: Keep Your Promises BOLD
 						</AlertDialogTitle>
-						<AlertDialogDescription className="space-y-3 text-left">
+						<AlertDialogDescription className="space-y-4 text-left text-base leading-relaxed">
 							<p>
-								You've selected <strong>{selectedCount} brand promises</strong>{" "}
-								that will become the foundation of your marketing messages.
+								You're welcome to edit this, but please keep in mind{" "}
+								<strong>BOLD brand promises move people to action</strong>.
+								Focus on the last and best possible outcome of using your
+								service.
 							</p>
-							<div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-								<p className="text-amber-800 text-sm">
-									<strong>Pro Tip:</strong> These promises will be used to
-									generate your email campaigns, landing pages, and marketing
-									copy. Make sure they truly represent what you deliver!
+							<p>
+								Not what your service can provide, but what happens after the
+								service; are they happier? Do they make more money? Are they the
+								envy of the neighborhood?
+							</p>
+							<p className="font-semibold text-amber-800">
+								People want status, help them see how your service provides it.
+							</p>
+							<div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mt-4">
+								<p className="text-sm text-amber-800">
+									You've selected{" "}
+									<strong>{selectedCount} brand promises</strong> for testing.
+									These will be used across your marketing campaigns.
 								</p>
 							</div>
 						</AlertDialogDescription>
@@ -475,6 +595,7 @@ export default function BrandPromisePage() {
 						<AlertDialogAction
 							onClick={handleConfirmAndSave}
 							disabled={isSaving}
+							className="bg-primary hover:bg-primary/90"
 						>
 							{isSaving && (
 								<div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
