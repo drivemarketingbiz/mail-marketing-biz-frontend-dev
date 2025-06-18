@@ -26,7 +26,7 @@ const FormElementFormFields: React.FC<Props> = ({ form }) => {
     setActiveTab(showThankYouContent ? 'thankyou-content' : 'form');
   }, [showThankYouContent]);
 
-  // Sync tab with context state
+  // Reset on unmount for safety
   useEffect(() => {
     return () => {
       setShowThankYouContent(false);
