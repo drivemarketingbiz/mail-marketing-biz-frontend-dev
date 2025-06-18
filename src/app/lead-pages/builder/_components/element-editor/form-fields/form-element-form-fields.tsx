@@ -37,7 +37,7 @@ const FormElementFormFields: React.FC<Props> = ({ form }) => {
     <Tabs
       defaultValue="active"
       value={activeTab}
-      onValueChange={(value) => setActiveTab(value as 'form' | 'thankyou-content')}
+      onValueChange={(value) => setActiveTab(value as Tab)}
       className="w-full"
     >
       <TabsList className="grid w-full grid-cols-2">
