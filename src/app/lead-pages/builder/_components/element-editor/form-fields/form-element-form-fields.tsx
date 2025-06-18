@@ -1,30 +1,32 @@
+import { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { UseFormReturn } from 'react-hook-form';
 
 import { FormElementConfigSchema } from '../../schema';
+import { useLeadPagePreview } from '../../context/lead-page-preview-context';
 
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useEffect, useState } from 'react';
-import { useLeadPagePreview } from '../../context/lead-page-preview-context';
 
 interface Props {
   form: UseFormReturn<z.infer<typeof FormElementConfigSchema>>;
 }
 
 const FormElementFormFields: React.FC<Props> = ({ form }) => {
-  const [activeTab, setActiveTab] = useState<'form' | 'thankyou-content'>('form');
+  type Tab = 'form' | 'thankyou-content';
+
+  const [activeTab, setActiveTab] = useState<Tab>('form');
   const { showThankYouContent, setShowThankYouContent } = useLeadPagePreview();
 
-  // Sync active tab with thank you section state
+  // Sync tab with context state
   useEffect(() => {
     setActiveTab(showThankYouContent ? 'thankyou-content' : 'form');
   }, [showThankYouContent]);
 
-  // On unmount, reset thank you section visibility for safety
+  // Sync tab with context state
   useEffect(() => {
     return () => {
       setShowThankYouContent(false);
@@ -47,7 +49,7 @@ const FormElementFormFields: React.FC<Props> = ({ form }) => {
         </TabsTrigger>
       </TabsList>
 
-      {/*  */}
+      {/* Form Tab */}
       <TabsContent value="form" className="space-y-4">
         <FormField
           control={form.control}
@@ -90,6 +92,7 @@ const FormElementFormFields: React.FC<Props> = ({ form }) => {
         />
       </TabsContent>
 
+      {/* Thank You Content Tab */}
       <TabsContent value="thankyou-content" className="space-y-4">
         <FormField
           control={form.control}
