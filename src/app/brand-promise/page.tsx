@@ -52,24 +52,25 @@ export default function BrandPromisePage() {
 	const [showWarningDialog, setShowWarningDialog] = useState(false);
 	const [currentSlide, setCurrentSlide] = useState(0);
 	const [api, setApi] = useState<CarouselApi>();
-	const hasInitialized = useRef(false);
+	const hasCalledApi = useRef(false);
 	const router = useRouter();
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
+	const generateBrandPromisesMutation = useApiMutation<
+		Response<BrandPromise[]>,
+		GenerateBrandPromiseRequest
+	>("/brand-promise/generate", "POST", {
+		onSuccess: (response) => {
+			setBrandPromises(response.data);
+		},
+		onError: (error) => {
+			showErrorToast(error);
+		},
+	});
+
 	const { mutate: generateBrandPromises, isPending: isGenerating } =
-		useApiMutation<Response<BrandPromise[]>, GenerateBrandPromiseRequest>(
-			"/brand-promise/generate",
-			"POST",
-			{
-				onSuccess: (response) => {
-					setBrandPromises(response.data);
-				},
-				onError: (error) => {
-					showErrorToast(error);
-				},
-			}
-		);
+		generateBrandPromisesMutation;
 
 	const { mutate: saveBrandPromises, isPending: isSaving } = useApiMutation<
 		Response<BrandPromise[]>,
@@ -90,22 +91,22 @@ export default function BrandPromisePage() {
 	const selectedCount = selectedPromises.length;
 
 	useEffect(() => {
-		if (!hasInitialized.current) {
-			hasInitialized.current = true;
-			generateBrandPromises({
-				params: {},
-				body: {},
-			});
-		}
-	}, []);
-
-	useEffect(() => {
 		if (api) {
 			api.on("select", () => {
 				setCurrentSlide(api.selectedScrollSnap());
 			});
 		}
 	}, [api]);
+
+	useEffect(() => {
+		if (!hasCalledApi.current && brandPromises.length === 0) {
+			hasCalledApi.current = true;
+			generateBrandPromises({
+				params: {},
+				body: {},
+			});
+		}
+	}, []);
 
 	const handleBrandPromiseSelect = (promise: BrandPromise) => {
 		const isSelected = selectedPromises.some((p) => p.id === promise.id);
