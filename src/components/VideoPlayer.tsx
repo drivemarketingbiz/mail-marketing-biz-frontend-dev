@@ -8,10 +8,11 @@ interface VideoPlayerProps {
   src: string;
   poster?: string;
   className?: string;
+  onPlayChange?: (isPlaying: boolean) => void;
 }
 
 export const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
-  ({ src, poster, className = '' }, ref) => {
+  ({ src, poster, className = '', onPlayChange }, ref) => {
     const videoRef = useRef<HTMLVideoElement>(null);
     const progressRef = useRef<HTMLDivElement>(null);
     const [isPlaying, setIsPlaying] = useState(false);
@@ -46,8 +47,15 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
       const video = videoRef.current;
       if (!video) return;
 
-      const handlePlay = () => setIsPlaying(true);
-      const handlePause = () => setIsPlaying(false);
+      const handlePlay = () => {
+        setIsPlaying(true);
+        onPlayChange?.(true);
+      };
+
+      const handlePause = () => {
+        setIsPlaying(false);
+        onPlayChange?.(false);
+      };
 
       video.addEventListener('play', handlePlay);
       video.addEventListener('pause', handlePause);

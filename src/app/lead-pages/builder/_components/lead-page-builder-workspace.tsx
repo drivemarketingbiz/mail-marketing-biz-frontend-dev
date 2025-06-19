@@ -48,7 +48,8 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
     );
 
     if (confirmed) {
-      form.setValue('elements', []);
+      form.reset({ elements: [] });
+      setEditingElement(null);
       setSelectedElement(null);
     }
   }, [form]);
