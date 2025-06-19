@@ -1,21 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+
 import {
 	Dialog,
 	DialogContent,
@@ -62,8 +53,6 @@ import {
 
 export default function BrandPromisePage() {
 	const [selectedPromises, setSelectedPromises] = useState<BrandPromise[]>([]);
-	const [brandPromises, setBrandPromises] = useState<BrandPromise[]>([]);
-	const [showWarningDialog, setShowWarningDialog] = useState(false);
 	const [showPromptDialog, setShowPromptDialog] = useState(false);
 	const [customPrompt, setCustomPrompt] = useState("");
 	const [currentSlide, setCurrentSlide] = useState(0);
@@ -72,22 +61,30 @@ export default function BrandPromisePage() {
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
 
-	const generateBrandPromisesMutation = useApiMutation<
-		Response<BrandPromise[]>,
-		GenerateBrandPromiseRequest
-	>("/brand-promise/generate", "POST", {
-		onSuccess: (response) => {
-			setBrandPromises(response.data);
-			setSelectedPromises([]);
-			setShowPromptDialog(false);
-		},
-		onError: (error) => {
-			showErrorToast(error);
-		},
-	});
+	const [brandPromises, setBrandPromises] = useState<BrandPromise[]>([]);
 
 	const { mutate: generateBrandPromises, isPending: isGenerating } =
-		generateBrandPromisesMutation;
+		useApiMutation<Response<BrandPromise[]>, GenerateBrandPromiseRequest>(
+			"/brand-promise/generate",
+			"POST",
+			{
+				onSuccess: (response) => {
+					setBrandPromises(response.data);
+					setSelectedPromises([]);
+					setShowPromptDialog(false);
+				},
+				onError: (error) => {
+					showErrorToast(error);
+				},
+			}
+		);
+
+	useEffect(() => {
+		generateBrandPromises({
+			params: {},
+			body: {},
+		});
+	}, []);
 
 	const { mutate: saveBrandPromises, isPending: isSaving } = useApiMutation<
 		Response<BrandPromise[]>,
@@ -114,13 +111,6 @@ export default function BrandPromisePage() {
 			});
 		}
 	}, [api]);
-
-	useEffect(() => {
-		generateBrandPromises({
-			params: {},
-			body: {},
-		});
-	}, []);
 
 	const handleBrandPromiseSelect = (promise: BrandPromise) => {
 		const isSelected = selectedPromises.some((p) => p.id === promise.id);
@@ -150,10 +140,7 @@ export default function BrandPromisePage() {
 			});
 			return;
 		}
-		setShowWarningDialog(true);
-	};
 
-	const handleConfirmAndSave = () => {
 		const savablePromises = selectedPromises.map(
 			({ id, createdAt, updatedAt, ...rest }) => ({
 				...rest,
@@ -165,7 +152,6 @@ export default function BrandPromisePage() {
 			params: {},
 			body: { brandPromises: savablePromises },
 		});
-		setShowWarningDialog(false);
 	};
 
 	const handleRegenerateWithPrompt = () => {
@@ -558,53 +544,6 @@ export default function BrandPromisePage() {
 					</Button>
 				</div>
 			</Carousel>
-
-			<AlertDialog open={showWarningDialog} onOpenChange={setShowWarningDialog}>
-				<AlertDialogContent className="max-w-lg">
-					<AlertDialogHeader>
-						<AlertDialogTitle className="flex items-center gap-2 text-lg">
-							<AlertTriangle className="w-6 h-6 text-amber-500" />
-							Important: Keep Your Promises BOLD
-						</AlertDialogTitle>
-						<AlertDialogDescription className="space-y-4 text-left text-base leading-relaxed">
-							<p>
-								You're welcome to edit this, but please keep in mind{" "}
-								<strong>BOLD brand promises move people to action</strong>.
-								Focus on the last and best possible outcome of using your
-								service.
-							</p>
-							<p>
-								Not what your service can provide, but what happens after the
-								service; are they happier? Do they make more money? Are they the
-								envy of the neighborhood?
-							</p>
-							<p className="font-semibold text-amber-800">
-								People want status, help them see how your service provides it.
-							</p>
-							<div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mt-4">
-								<p className="text-sm text-amber-800">
-									You've selected{" "}
-									<strong>{selectedCount} brand promises</strong> for testing.
-									These will be used across your marketing campaigns.
-								</p>
-							</div>
-						</AlertDialogDescription>
-					</AlertDialogHeader>
-					<AlertDialogFooter>
-						<AlertDialogCancel>Go Back to Review</AlertDialogCancel>
-						<AlertDialogAction
-							onClick={handleConfirmAndSave}
-							disabled={isSaving}
-							className="bg-primary hover:bg-primary/90"
-						>
-							{isSaving && (
-								<div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
-							)}
-							Yes, Save These Promises
-						</AlertDialogAction>
-					</AlertDialogFooter>
-				</AlertDialogContent>
-			</AlertDialog>
 		</div>
 	);
 }
