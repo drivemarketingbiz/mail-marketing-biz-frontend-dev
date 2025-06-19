@@ -32,6 +32,8 @@ import {
 	RefreshCw,
 	Edit3,
 	AlertTriangle,
+	ArrowRight,
+	UserCheck,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { CarouselApi } from "@/components/ui/carousel";
@@ -57,6 +59,7 @@ export default function BrandPromisePage() {
 	const [customPrompt, setCustomPrompt] = useState("");
 	const [currentSlide, setCurrentSlide] = useState(0);
 	const [api, setApi] = useState<CarouselApi>();
+	const [needsOnboarding, setNeedsOnboarding] = useState(false);
 	const router = useRouter();
 	const { toast } = useToast();
 	const showErrorToast = useErrorToast();
@@ -72,9 +75,18 @@ export default function BrandPromisePage() {
 					setBrandPromises(response.data);
 					setSelectedPromises([]);
 					setShowPromptDialog(false);
+					setNeedsOnboarding(false);
 				},
 				onError: (error) => {
-					showErrorToast(error);
+					// Check if the error is due to missing onboarding data
+					if (
+						error.message &&
+						error.message.includes("No onboarding data found for user")
+					) {
+						setNeedsOnboarding(true);
+					} else {
+						showErrorToast(error);
+					}
 				},
 			}
 		);
@@ -164,6 +176,66 @@ export default function BrandPromisePage() {
 	const handleOpenPromptDialog = () => {
 		setShowPromptDialog(true);
 	};
+
+	// Check if user needs to complete onboarding first
+	if (needsOnboarding) {
+		return (
+			<div className="w-full max-w-xl mx-auto p-8">
+				<Card className="border-2 border-primary/20">
+					<CardContent className="pt-8 pb-8">
+						<div className="text-center space-y-6">
+							<div className="w-20 h-20 mx-auto bg-primary/10 rounded-full flex items-center justify-center">
+								<UserCheck className="w-10 h-10 text-primary" />
+							</div>
+
+							<div className="space-y-3">
+								<h2 className="text-2xl font-bold text-gray-900">
+									Complete Your Onboarding First
+								</h2>
+								<p className="text-gray-600 max-w-md mx-auto">
+									Before we can generate personalized brand promises, we need to
+									learn more about your business. Please complete the onboarding
+									process to continue.
+								</p>
+							</div>
+
+							<div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+								<Button
+									size="lg"
+									onClick={() => router.push("/onboarding")}
+									className="flex items-center gap-2"
+								>
+									Go to Onboarding
+									<ArrowRight className="w-4 h-4" />
+								</Button>
+								<Button
+									variant="ghost"
+									onClick={() => router.push("/dashboard")}
+								>
+									Back to Dashboard
+								</Button>
+							</div>
+
+							<div className="bg-blue-50 border border-blue-200 rounded-lg p-4 max-w-md mx-auto">
+								<div className="flex items-start gap-2">
+									<HelpCircle className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+									<div className="text-sm text-blue-800">
+										<p className="font-semibold mb-1">Why is this required?</p>
+										<p>
+											Brand promises are personalized based on your business
+											details, target audience, and unique value proposition.
+											The onboarding process helps us create promises that truly
+											resonate with your customers.
+										</p>
+									</div>
+								</div>
+							</div>
+						</div>
+					</CardContent>
+				</Card>
+			</div>
+		);
+	}
 
 	if (isGenerating && brandPromises.length === 0) {
 		return (
