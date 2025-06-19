@@ -35,7 +35,7 @@ const ImageElementFormFields: React.FC<Props> = ({ form }) => {
           return;
         }
 
-        form.setValue('src', undefined);
+        form.setValue('imageURL', undefined);
         form.setValue('imageFile', await fileToBase64(file));
 
         if (fileInputRef.current) {
@@ -85,7 +85,7 @@ const ImageElementFormFields: React.FC<Props> = ({ form }) => {
       </div>
       <FormField
         control={form.control}
-        name="src"
+        name="imageURL"
         render={({ field }) => (
           <FormItem>
             <FormControl>

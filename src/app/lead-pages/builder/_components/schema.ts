@@ -2,7 +2,7 @@ import * as z from 'zod';
 import { LeadsPageElementTypeEnum } from '@/interfaces/leads-page';
 
 export const ImageElementConfigSchema = z.object({
-  src: z.string().optional(),
+  imageURL: z.string().optional(),
   imageFile: z.string().optional(),
   alt: z.string().optional(),
   width: z.number().optional(),

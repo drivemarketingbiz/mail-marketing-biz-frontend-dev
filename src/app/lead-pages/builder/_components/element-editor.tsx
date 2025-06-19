@@ -18,8 +18,6 @@ import {
 import { Form } from '@/components/ui/form';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
-import { shallowEqual } from '@/lib/utils';
-
 import {
   HeaderElementFormFields,
   FormElementFormFields,
@@ -72,8 +70,6 @@ interface Props {
 const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onClose }) => {
   const { schema, Component } = elementEditorMap[editingElement.type];
 
-  const preEditElementConfigRef = useRef(editingElement.config); // Save config before edits
-
   const editingElementForm = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: editingElement.config,
@@ -87,29 +83,6 @@ const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onCl
     },
     [editingElement.id, parentForm],
   );
-
-  const onCancel = useCallback(() => {
-    const preEditConfig: any = preEditElementConfigRef.current;
-    const elements = parentForm.getValues('elements') || [];
-
-    let shouldUpdate = false;
-
-    const updatedElements = elements.map((el) => {
-      if (el.id === editingElement.id) {
-        if (!shallowEqual(el.config, preEditConfig)) {
-          shouldUpdate = true;
-          return { ...el, config: preEditConfig };
-        }
-      }
-      return el;
-    });
-
-    if (shouldUpdate) {
-      parentForm.setValue('elements', updatedElements);
-    }
-
-    onClose?.();
-  }, [editingElement.id, onClose, parentForm]);
 
   // Subscribe to form changes but debounce updates
   useEffect(() => {
@@ -128,7 +101,7 @@ const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onCl
 
   return (
     <div className="w-[320px] bg-background border-r border-border/30 flex flex-col h-full">
-      <ElementEditorHeader title={`Edit ${editingElement.type}`} onCancel={onCancel} />
+      <ElementEditorHeader title={`Edit ${editingElement.type}`} onCancel={onClose} />
       <ScrollArea className="flex flex-1">
         <div className="p-4 pb-20">
           <Form {...editingElementForm}>
