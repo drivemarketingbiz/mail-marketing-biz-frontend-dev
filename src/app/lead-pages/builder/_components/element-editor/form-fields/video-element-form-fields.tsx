@@ -28,7 +28,7 @@ const VideoElementFormFields: React.FC<Props> = ({ form }) => {
     thumbnailFileInputRef.current?.click();
   };
 
-  const handleFile = React.useCallback(
+  const handleVideoFile = React.useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (file) {
@@ -47,6 +47,31 @@ const VideoElementFormFields: React.FC<Props> = ({ form }) => {
 
         if (videoFileInputRef.current) {
           videoFileInputRef.current.value = '';
+        }
+      }
+    },
+    [form],
+  );
+
+  const handleImageFile = React.useCallback(
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        if (!file.type.startsWith('image/')) {
+          alert('Please select an image file');
+          return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+          alert('File size must be less than 5MB');
+          return;
+        }
+
+        form.setValue('thumbnailUrl', undefined);
+        form.setValue('thumbnailFile', await fileToBase64(file));
+
+        if (thumbnailFileInputRef.current) {
+          thumbnailFileInputRef.current.value = '';
         }
       }
     },
@@ -121,7 +146,7 @@ const VideoElementFormFields: React.FC<Props> = ({ form }) => {
           accept="video/*"
           ref={videoFileInputRef}
           className="hidden"
-          onChange={handleFile}
+          onChange={handleVideoFile}
         />
       </div>
 
@@ -180,28 +205,28 @@ const VideoElementFormFields: React.FC<Props> = ({ form }) => {
         </div>
       </div>
 
-      {form.watch('videoFile') ? (
+      {form.watch('thumbnailFile') ? (
         <div className="flex flex-row gap-3">
           <Button variant="outline" onClick={handleThumbnailImageUpload} className="flex-1">
             <Upload className="w-4 h-4 mr-2" />
-            Replace Thumbnail Image
+            Replace Image
           </Button>
           <Button variant="destructive" onClick={handleRemoveThumbnailImage} className="">
-            Remove Thumbnail Image
+            Remove Image
           </Button>
         </div>
       ) : (
         <>
           <Button variant="outline" onClick={handleThumbnailImageUpload} className="flex-1 w-full">
             <Upload className="w-4 h-4 mr-2" />
-            Upload Thumbnail Image
+            Upload Image
           </Button>
           <input
             type="file"
             accept="image/*"
             ref={thumbnailFileInputRef}
             className="hidden"
-            onChange={handleFile}
+            onChange={handleImageFile}
           />
         </>
       )}

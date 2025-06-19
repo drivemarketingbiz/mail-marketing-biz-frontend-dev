@@ -1,6 +1,7 @@
+import { VideoPlayer, VideoPlayerHandle } from '@/components/VideoPlayer';
 import { VideoElementConfig } from '@/interfaces/leads-page';
 import { Play, Video as VideoIcon } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 interface Props {
   config: VideoElementConfig;
@@ -14,22 +15,22 @@ const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
   const videoSrc = config.videoFile ?? config.videoUrl;
   const videoThumbnailImageSrc = config.thumbnailFile ?? config.thumbnailUrl;
 
+  const videoRef = useRef<VideoPlayerHandle>(null);
+
   /**
    * Converts a video URL to an embeddable iframe URL.
    * Currently supports only YouTube. Falls back to the original URL for others.
    * Each platform has different iframe rules, so this logic handles YouTube for now
    */
-  const convertedVideoUrlForIframe = useMemo(() => {
-    if (!videoSrc) return null;
-
-    const youtubeMatch = videoSrc.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&?/]+)/);
+  const convertVideoUrlForIframe = useCallback((videoUrl: string): string => {
+    const youtubeMatch = videoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&?/]+)/);
     if (youtubeMatch) {
       const videoId = youtubeMatch[1];
       return `https://www.youtube.com/embed/${videoId}`;
     }
 
-    return videoSrc;
-  }, [videoSrc]);
+    return videoUrl;
+  }, []);
 
   const iframeAutoplayQuery = config.autoplay ? '?autoplay=1&mute=1' : '';
 
@@ -91,7 +92,13 @@ const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
 
   const handlePlay = () => {
     setIsPlaying(true);
+
+    setTimeout(() => {
+      videoRef.current?.play();
+    }, 100);
   };
+
+  console.log('config.videoFile', config.videoFile);
 
   return (
     <div className={`${styles.container} bg-card border-y`}>
@@ -104,7 +111,7 @@ const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
         </div>
 
         <div className="relative">
-          {convertedVideoUrlForIframe ? (
+          {videoSrc ? (
             <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg border">
               {!isPlaying ? (
                 <div className="relative w-full h-full">
@@ -131,13 +138,15 @@ const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
                     </button>
                   </div>
                 </div>
-              ) : (
+              ) : config.videoUrl ? (
                 <iframe
-                  src={`${convertedVideoUrlForIframe}${iframeAutoplayQuery}`}
+                  src={`${convertVideoUrlForIframe(config.videoUrl)}${iframeAutoplayQuery}`}
                   className="w-full h-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 />
+              ) : (
+                <VideoPlayer src={config.videoFile!} ref={videoRef} />
               )}
             </div>
           ) : (
