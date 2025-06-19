@@ -98,8 +98,6 @@ const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
     }, 100);
   };
 
-  console.log('config.videoFile', config.videoFile);
-
   return (
     <div className={`${styles.container} bg-card border-y`}>
       <div className={`${styles.maxWidth} mx-auto`}>
