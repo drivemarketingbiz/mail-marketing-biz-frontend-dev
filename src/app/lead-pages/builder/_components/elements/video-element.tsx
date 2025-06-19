@@ -1,7 +1,7 @@
 import { VideoPlayer, VideoPlayerHandle } from '@/components/VideoPlayer';
 import { VideoElementConfig } from '@/interfaces/leads-page';
 import { Play, Video as VideoIcon } from 'lucide-react';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 interface Props {
   config: VideoElementConfig;
