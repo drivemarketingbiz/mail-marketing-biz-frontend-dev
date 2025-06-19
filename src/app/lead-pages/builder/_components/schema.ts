@@ -73,7 +73,8 @@ export const VideoElementConfigSchema = z.object({
   videoFile: z.string().optional(),
   title: z.string().optional(),
   description: z.string().optional(),
-  thumbnail: z.string().optional(),
+  thumbnailFile: z.string().optional(),
+  thumbnailUrl: z.string().optional(),
   autoplay: z.boolean().optional(),
 });
 

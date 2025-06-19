@@ -8,7 +8,7 @@ interface Props {
 }
 
 const ImageElement: React.FC<Props> = ({ config, isPreview = false, selectedDevice = 'desktop' }) => {
-  const imageSrc = config.imageFile ?? config.src;
+  const imageSrc = config.imageFile ?? config.imageURL;
 
   const getResponsiveStyles = () => {
     switch (selectedDevice) {

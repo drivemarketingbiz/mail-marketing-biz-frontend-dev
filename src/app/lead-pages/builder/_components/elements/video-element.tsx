@@ -12,6 +12,7 @@ const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
   const [isPlaying, setIsPlaying] = useState(false);
 
   const videoSrc = config.videoFile ?? config.videoUrl;
+  const videoThumbnailImageSrc = config.thumbnailFile ?? config.thumbnailUrl;
 
   /**
    * Converts a video URL to an embeddable iframe URL.
@@ -107,9 +108,9 @@ const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
             <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg border">
               {!isPlaying ? (
                 <div className="relative w-full h-full">
-                  {config.thumbnail ? (
+                  {videoThumbnailImageSrc ? (
                     <img
-                      src={config.thumbnail}
+                      src={videoThumbnailImageSrc}
                       alt="Video thumbnail"
                       className="w-full h-full object-cover"
                     />

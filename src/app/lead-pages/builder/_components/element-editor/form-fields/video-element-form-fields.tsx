@@ -17,10 +17,15 @@ type Props = {
 };
 
 const VideoElementFormFields: React.FC<Props> = ({ form }) => {
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const videoFileInputRef = React.useRef<HTMLInputElement>(null);
+  const thumbnailFileInputRef = React.useRef<HTMLInputElement>(null);
 
-  const handleUploadClick = () => {
-    fileInputRef.current?.click();
+  const handleVideoFileUploadClick = () => {
+    videoFileInputRef.current?.click();
+  };
+
+  const handleThumbnailImageUpload = () => {
+    thumbnailFileInputRef.current?.click();
   };
 
   const handleFile = React.useCallback(
@@ -40,8 +45,8 @@ const VideoElementFormFields: React.FC<Props> = ({ form }) => {
         form.setValue('videoUrl', undefined);
         form.setValue('videoFile', await fileToBase64(file));
 
-        if (fileInputRef.current) {
-          fileInputRef.current.value = '';
+        if (videoFileInputRef.current) {
+          videoFileInputRef.current.value = '';
         }
       }
     },
@@ -50,41 +55,20 @@ const VideoElementFormFields: React.FC<Props> = ({ form }) => {
 
   const handleRemoveVideo = React.useCallback(() => {
     form.setValue('videoFile', undefined);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+    if (videoFileInputRef.current) {
+      videoFileInputRef.current.value = '';
+    }
+  }, [form]);
+
+  const handleRemoveThumbnailImage = React.useCallback(() => {
+    form.setValue('thumbnailFile', undefined);
+    if (thumbnailFileInputRef.current) {
+      thumbnailFileInputRef.current.value = '';
     }
   }, [form]);
 
   return (
     <div className="space-y-4">
-      <div>
-        {form.watch('videoFile') ? (
-          <div className="flex flex-row gap-3">
-            <Button variant="outline" onClick={handleUploadClick} className="flex-1">
-              <Upload className="w-4 h-4 mr-2" />
-              Replace Video
-            </Button>
-            <Button variant="destructive" onClick={handleRemoveVideo} className="">
-              Remove Video
-            </Button>
-          </div>
-        ) : (
-          <>
-            <Button variant="outline" onClick={handleUploadClick} className="flex-1 w-full">
-              <Upload className="w-4 h-4 mr-2" />
-              Upload Video
-            </Button>
-          </>
-        )}
-        <input type="file" accept="video/*" ref={fileInputRef} className="hidden" onChange={handleFile} />
-      </div>
-      <div className="flex items-center justify-center">
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <div className="h-px bg-border flex-1 w-20"></div>
-          <span className="text-sm">or</span>
-          <div className="h-px bg-border flex-1 w-20"></div>
-        </div>
-      </div>
       <FormField
         control={form.control}
         name="videoUrl"
@@ -104,6 +88,43 @@ const VideoElementFormFields: React.FC<Props> = ({ form }) => {
           </FormItem>
         )}
       />
+
+      <div className="flex items-center justify-center">
+        <div className="flex items-center gap-2 text-muted-foreground">
+          <div className="h-px bg-border flex-1 w-20"></div>
+          <span className="text-sm">or</span>
+          <div className="h-px bg-border flex-1 w-20"></div>
+        </div>
+      </div>
+
+      <div>
+        {form.watch('videoFile') ? (
+          <div className="flex flex-row gap-3">
+            <Button variant="outline" onClick={handleVideoFileUploadClick} className="flex-1">
+              <Upload className="w-4 h-4 mr-2" />
+              Replace Video
+            </Button>
+            <Button variant="destructive" onClick={handleRemoveVideo} className="">
+              Remove Video
+            </Button>
+          </div>
+        ) : (
+          <>
+            <Button variant="outline" onClick={handleVideoFileUploadClick} className="flex-1 w-full">
+              <Upload className="w-4 h-4 mr-2" />
+              Upload Video
+            </Button>
+          </>
+        )}
+        <input
+          type="file"
+          accept="video/*"
+          ref={videoFileInputRef}
+          className="hidden"
+          onChange={handleFile}
+        />
+      </div>
+
       <FormField
         control={form.control}
         name="title"
@@ -132,17 +153,59 @@ const VideoElementFormFields: React.FC<Props> = ({ form }) => {
       />
       <FormField
         control={form.control}
-        name="thumbnail"
+        name="thumbnailUrl"
         render={({ field }) => (
           <FormItem>
             <FormLabel>Thumbnail URL</FormLabel>
             <FormControl>
-              <Input placeholder="Enter thumbnail URL" {...field} />
+              <Input
+                placeholder="Enter thumbnail URL"
+                {...field}
+                onChange={(e) => {
+                  field.onChange(e);
+                  form.setValue('thumbnailFile', undefined);
+                }}
+              />
             </FormControl>
             <FormMessage />
           </FormItem>
         )}
       />
+
+      <div className="flex items-center justify-center">
+        <div className="flex items-center gap-2 text-muted-foreground">
+          <div className="h-px bg-border flex-1 w-20"></div>
+          <span className="text-sm">or</span>
+          <div className="h-px bg-border flex-1 w-20"></div>
+        </div>
+      </div>
+
+      {form.watch('videoFile') ? (
+        <div className="flex flex-row gap-3">
+          <Button variant="outline" onClick={handleThumbnailImageUpload} className="flex-1">
+            <Upload className="w-4 h-4 mr-2" />
+            Replace Thumbnail Image
+          </Button>
+          <Button variant="destructive" onClick={handleRemoveThumbnailImage} className="">
+            Remove Thumbnail Image
+          </Button>
+        </div>
+      ) : (
+        <>
+          <Button variant="outline" onClick={handleThumbnailImageUpload} className="flex-1 w-full">
+            <Upload className="w-4 h-4 mr-2" />
+            Upload Thumbnail Image
+          </Button>
+          <input
+            type="file"
+            accept="image/*"
+            ref={thumbnailFileInputRef}
+            className="hidden"
+            onChange={handleFile}
+          />
+        </>
+      )}
+
       <FormField
         control={form.control}
         name="autoplay"
