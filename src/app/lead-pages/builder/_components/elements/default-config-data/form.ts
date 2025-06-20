@@ -1,9 +1,8 @@
 import { FormElementConfig } from '@/interfaces/leads-page';
 
 const formElementDefaultConfig: FormElementConfig = {
-  title: 'Get Your Free Quote Today',
-  description: "Fill out the form below and we'll get back to you within 24 hours",
-  useDefaultForm: true,
+  title: 'Get In Touch',
+  description: "We'd love to hear from you. Fill out the form below and we'll get back to you as soon as possible.",
   thankyouContent: {
     title: 'Thank you!',
     description:

@@ -1,10 +1,11 @@
 import { FormElementConfig } from '@/interfaces/leads-page';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Mail, Phone, User, MessageSquare, CircleCheckIcon } from 'lucide-react';
+import { Mail, CircleCheckIcon, Loader2 } from 'lucide-react';
 import defaultConfigMap from './default-config-map';
 import { useLeadPagePreview } from '../context/lead-page-preview-context';
+import { useApiQuery } from '@/hooks/useApi';
+import { Response } from '@/interfaces/response';
+import { FormResponse } from '@/interfaces/form';
 
 interface Props {
   config: FormElementConfig;
@@ -17,6 +18,14 @@ const FormElement: React.FC<Props> = ({
   isPreview = false,
   selectedDevice = 'desktop',
 }) => {
+  const { data: formData, isFetching: isLoadingForm } = useApiQuery<Response<FormResponse>>(
+    ['form', config.formId || ''],
+    `/forms/${config.formId || ''}`,
+    {
+      enabled: !!config.formId,
+    },
+  );
+
   const getResponsiveStyles = () => {
     switch (selectedDevice) {
       case 'mobile':
@@ -68,9 +77,95 @@ const FormElement: React.FC<Props> = ({
   const styles = getResponsiveStyles();
   const { showThankYouContent, setShowThankYouContent } = useLeadPagePreview();
 
-  return (
-    <div className={`${styles.container} bg-background`}>
-      {showThankYouContent ? (
+  const shouldRenderIframe = config.formId && formData?.data?.form;
+
+  if (config.formId && isLoadingForm) {
+    return (
+      <div className={`${styles.container} bg-background`}>
+        <div className={`${styles.maxWidth} mx-auto`}>
+          {(config.title || config.description) && (
+            <div className={`text-center ${styles.titleContainer}`}>
+              {config.title && <h2 className={`${styles.title} text-foreground`}>{config.title}</h2>}
+              {config.description && (
+                <p className={`${styles.description} text-muted-foreground`}>{config.description}</p>
+              )}
+            </div>
+          )}
+
+          <div className="flex items-center justify-center min-h-[400px]">
+            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (shouldRenderIframe && formData?.data?.form.publicId) {
+    return (
+      <div className={`${styles.container} bg-background`}>
+        <div className={`${styles.maxWidth} mx-auto`}>
+          {(config.title || config.description) && (
+            <div className={`text-center ${styles.titleContainer}`}>
+              {config.title && <h2 className={`${styles.title} text-foreground`}>{config.title}</h2>}
+              {config.description && (
+                <p className={`${styles.description} text-muted-foreground`}>{config.description}</p>
+              )}
+            </div>
+          )}
+
+          <div className="rounded-2xl overflow-hidden bg-transparent">
+            <iframe
+              src={`${process.env.NEXT_PUBLIC_API_URL}/api/public/forms/render/${formData.data.form.publicId}?transparent=true`}
+              className="w-full bg-transparent"
+              style={{
+                width: '100%',
+                border: 'none',
+                minHeight: selectedDevice === 'mobile' ? '600px' : '700px',
+                overflow: 'hidden',
+                background: 'transparent',
+                colorScheme: 'normal',
+              }}
+              title={formData.data.form.name}
+              loading="lazy"
+              allow="fullscreen"
+              allowTransparency={true}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!config.formId) {
+    return (
+      <div className={`${styles.container} bg-background`}>
+        <div className={`${styles.maxWidth} mx-auto`}>
+          {(config.title || config.description) && (
+            <div className={`text-center ${styles.titleContainer}`}>
+              {config.title && <h2 className={`${styles.title} text-foreground`}>{config.title}</h2>}
+              {config.description && (
+                <p className={`${styles.description} text-muted-foreground`}>{config.description}</p>
+              )}
+            </div>
+          )}
+
+          <div
+            className={`bg-card rounded-2xl shadow-sm border ${styles.form} flex flex-col items-center justify-center min-h-[300px]`}
+          >
+            <Mail className="h-12 w-12 text-muted-foreground mb-4" />
+            <h3 className="text-lg font-medium text-muted-foreground mb-2">No Form Selected</h3>
+            <p className="text-sm text-muted-foreground text-center max-w-sm">
+              Please select a form from the form settings to display it here.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (showThankYouContent) {
+    return (
+      <div className={`${styles.container} bg-background`}>
         <div className="flex min-h-[75dvh] flex-col items-center justify-center bg-background px-4 py-12 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-md text-center">
             <CircleCheckIcon className="mx-auto h-12 w-12 text-primary" />
@@ -85,72 +180,17 @@ const FormElement: React.FC<Props> = ({
             </div>
           </div>
         </div>
-      ) : (
-        <div className={`${styles.maxWidth} mx-auto`}>
-          <div className={`text-center ${styles.titleContainer}`}>
-            <h2 className={`${styles.title} text-foreground`}>{config.title}</h2>
-            {config.description && (
-              <p className={`${styles.description} text-muted-foreground`}>{config.description}</p>
-            )}
-          </div>
+      </div>
+    );
+  }
 
-          <div className={`bg-card rounded-2xl shadow-sm border ${styles.form}`}>
-            <form className={styles.form} onSubmit={(e) => e.preventDefault()}>
-              <div className={`grid ${styles.grid}`}>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-foreground flex items-center gap-2">
-                    <User className="w-4 h-4 text-muted-foreground" />
-                    Full Name
-                  </label>
-                  <Input placeholder="Enter your full name" className={styles.input} />
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-foreground flex items-center gap-2">
-                    <Mail className="w-4 h-4 text-muted-foreground" />
-                    Email Address
-                  </label>
-                  <Input type="email" placeholder="Enter your email" className={styles.input} />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-muted-foreground" />
-                  Phone Number
-                </label>
-                <Input type="tel" placeholder="(555) 123-4567" className={styles.input} />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground flex items-center gap-2">
-                  <MessageSquare className="w-4 h-4 text-muted-foreground" />
-                  Message (Optional)
-                </label>
-                <Textarea
-                  placeholder="Tell us about your project or requirements"
-                  className={`${styles.textarea} resize-none`}
-                />
-              </div>
-
-              <Button type="submit" className={`w-full ${styles.button}`}>
-                Get My Free Quote
-              </Button>
-
-              <p className={`${styles.compliance} text-muted-foreground text-center`}>
-                By submitting this form, you agree to our{' '}
-                <a href="#" className="text-primary hover:underline">
-                  Terms of Service
-                </a>{' '}
-                and{' '}
-                <a href="#" className="text-primary hover:underline">
-                  Privacy Policy
-                </a>
-              </p>
-            </form>
-          </div>
+  return (
+    <div className={`${styles.container} bg-background`}>
+      <div className={`${styles.maxWidth} mx-auto`}>
+        <div className="text-center">
+          <p className="text-muted-foreground">Unable to load form</p>
         </div>
-      )}
+      </div>
     </div>
   );
 };

@@ -24,7 +24,6 @@ export const HeaderElementConfigSchema = z.object({
 
 export const FormElementConfigSchema = z.object({
   formId: z.string().optional(),
-  useDefaultForm: z.boolean().optional(),
   title: z.string().optional(),
   description: z.string().optional(),
   thankyouContent: z.object({
