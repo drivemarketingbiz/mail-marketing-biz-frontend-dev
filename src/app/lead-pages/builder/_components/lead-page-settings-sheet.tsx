@@ -4,11 +4,10 @@ import { useForm } from 'react-hook-form';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Search, BarChart3, Settings2, Type, Globe } from 'lucide-react';
+import { Settings2, Type, Globe, Link2 } from 'lucide-react';
 
 interface Props {
   isOpen: boolean;
@@ -18,24 +17,16 @@ interface Props {
 
 interface PageSettings {
   title: string;
-  seoTitle: string;
-  seoDescription: string;
-  primaryColor: string;
-  fontFamily: string;
-  googleAnalyticsId: string;
-  facebookPixelId: string;
+  slug: string;
+  customDomain: string;
 }
 
 const LeadPageSettingsSheet: React.FC<Props> = ({ isOpen, onOpenChange, form }) => {
   const settingsForm = useForm<PageSettings>({
     defaultValues: {
       title: form.watch('title') || 'My Lead Page',
-      seoTitle: '',
-      seoDescription: '',
-      primaryColor: '#3b82f6',
-      fontFamily: 'Inter',
-      googleAnalyticsId: '',
-      facebookPixelId: '',
+      slug: '',
+      customDomain: '',
     },
   });
 
@@ -87,82 +78,44 @@ const LeadPageSettingsSheet: React.FC<Props> = ({ isOpen, onOpenChange, form }) 
           <Card className="border-0 shadow-sm bg-muted/30">
             <CardHeader className="pb-3">
               <div className="flex items-center gap-2">
-                <Search className="w-4 h-4 text-primary" />
-                <CardTitle className="text-base">SEO Optimization</CardTitle>
-                <Badge variant="secondary" className="ml-auto text-xs">
-                  Optional
-                </Badge>
+                <Link2 className="w-4 h-4 text-primary" />
+                <CardTitle className="text-base">Domain & URL</CardTitle>
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="seo-title" className="text-sm font-medium">
-                  Meta Title
+                <Label htmlFor="page-slug" className="text-sm font-medium">
+                  Page Slug
                 </Label>
-                <Input
-                  id="seo-title"
-                  {...settingsForm.register('seoTitle')}
-                  placeholder="Optimized title for search engines"
-                  className="max-w-lg"
-                />
-                <p className="text-xs text-muted-foreground">Recommended: 50-60 characters</p>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-muted-foreground">/p/</span>
+                  <Input
+                    id="page-slug"
+                    {...settingsForm.register('slug')}
+                    placeholder="my-awesome-page"
+                    className="max-w-md font-mono text-sm"
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">This will be the URL path for your page</p>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="seo-description" className="text-sm font-medium">
-                  Meta Description
+                <Label htmlFor="custom-domain" className="text-sm font-medium">
+                  Custom Domain
                 </Label>
-                <Textarea
-                  id="seo-description"
-                  {...settingsForm.register('seoDescription')}
-                  placeholder="Brief description of your page for search results"
-                  rows={3}
-                  className="max-w-lg resize-none"
-                />
-                <p className="text-xs text-muted-foreground">Recommended: 150-160 characters</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-0 shadow-sm bg-muted/30">
-            <CardHeader className="pb-3">
-              <div className="flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-primary" />
-                <CardTitle className="text-base">Analytics & Tracking</CardTitle>
-                <Badge variant="secondary" className="ml-auto text-xs">
-                  Optional
+                <div className="flex items-center gap-2">
+                  <Globe className="w-4 h-4 text-muted-foreground" />
+                  <Input
+                    id="custom-domain"
+                    {...settingsForm.register('customDomain')}
+                    placeholder="yourdomain.com"
+                    className="max-w-md font-mono text-sm"
+                  />
+                </div>
+                <Badge variant="secondary" className="text-xs">
+                  Coming Soon
                 </Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="google-analytics" className="text-sm font-medium">
-                  Google Analytics ID
-                </Label>
-                <div className="flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-muted-foreground" />
-                  <Input
-                    id="google-analytics"
-                    {...settingsForm.register('googleAnalyticsId')}
-                    placeholder="G-XXXXXXXXXX"
-                    className="max-w-xs font-mono text-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="facebook-pixel" className="text-sm font-medium">
-                  Facebook Pixel ID
-                </Label>
-                <div className="flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-muted-foreground" />
-                  <Input
-                    id="facebook-pixel"
-                    {...settingsForm.register('facebookPixelId')}
-                    placeholder="123456789012345"
-                    className="max-w-xs font-mono text-sm"
-                  />
-                </div>
+                <p className="text-xs text-muted-foreground">Use your own domain for this page</p>
               </div>
             </CardContent>
           </Card>
