@@ -1,13 +1,11 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-
 import { DragDropContext, DropResult } from '@hello-pangea/dnd';
 import { LeadsPageFormSchema } from './schema';
-
 import LeadPageBuilderHeader from './lead-page-builder-page-header';
 import LeadPageElementSidebar from './lead-page-element-sidebar';
 import LeadPageBuilderLayout from './lead-page-builder-layout';
@@ -15,20 +13,191 @@ import LeadPageCanvasArea from './lead-page-canvas-area';
 import { LeadsPageElement, LeadsPageElementTypeEnum } from '@/interfaces/leads-page';
 import defaultConfigMap from './elements/default-config-map';
 import ElementEditor from './element-editor';
+import { useApiMutation } from '@/hooks/useApi';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { toast } from 'sonner';
 
 interface Props {
   isEditMode?: boolean;
+}
+
+interface LeadPage {
+  id: string;
+  title: string;
+  slug: string;
+  description?: string;
+  elements: LeadsPageElement[];
+  seo?: {
+    title: string;
+    description: string;
+    keywords: string[];
+  };
+  settings?: {
+    favicon?: string;
+    analytics?: {
+      googleAnalytics?: string;
+      facebookPixel?: string;
+    };
+  };
+  theme?: {
+    primaryColor: string;
+    fontFamily: string;
+  };
+  status: 'draft' | 'published';
+}
+
+interface CreateLeadPageElementDto {
+  type: string;
+  config: any;
+  position: {
+    order: number;
+    x?: number;
+    y?: number;
+    width?: string;
+    height?: string;
+  };
+  styles?: Record<string, any>;
+}
+
+interface CreateLeadPageDto {
+  title: string;
+  slug: string;
+  description?: string;
+  elements: CreateLeadPageElementDto[];
+  seo?: {
+    title: string;
+    description: string;
+    keywords: string[];
+  };
+  settings?: {
+    favicon?: string;
+    analytics?: {
+      googleAnalytics?: string;
+      facebookPixel?: string;
+    };
+  };
+  theme?: {
+    primaryColor: string;
+    fontFamily: string;
+  };
+}
+
+interface UpdateLeadPageDto {
+  title: string;
+  description?: string;
+  elements: CreateLeadPageElementDto[];
+  seo?: {
+    title: string;
+    description: string;
+    keywords: string[];
+  };
+  settings?: {
+    favicon?: string;
+    analytics?: {
+      googleAnalytics?: string;
+      facebookPixel?: string;
+    };
+  };
+  theme?: {
+    primaryColor: string;
+    fontFamily: string;
+  };
+}
+
+interface Response<T> {
+  success: boolean;
+  data: T;
+  meta?: {
+    status: number;
+    timestamp: string;
+  };
 }
 
 const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
   const [selectedElement, setSelectedElement] = useState<LeadsPageElement | null>(null);
   const [editingElement, setEditingElement] = useState<LeadsPageElement | null>(null);
   const [selectedDevice, setSelectedDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
+  const [isLoading, setIsLoading] = useState(false);
+
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const pageId = searchParams.get('id');
+  const isEditModeActual = Boolean(pageId);
 
   const form = useForm<z.infer<typeof LeadsPageFormSchema>>({
     resolver: zodResolver(LeadsPageFormSchema),
-    defaultValues: { elements: [] },
+    defaultValues: {
+      title: 'My Lead Page',
+      elements: [],
+    },
   });
+
+  const { mutate: createLeadPage, isPending: creatingPage } = useApiMutation<
+    Response<LeadPage>,
+    CreateLeadPageDto
+  >('/lead-pages', 'POST', {
+    onSuccess: (response) => {
+      console.log('Create success:', response);
+      console.log('Page status:', response.data.status);
+      const publicUrl = `${window.location.origin}/p/${response.data.slug}`;
+      toast.success(`Lead page created and published successfully! View at: ${publicUrl}`);
+      router.push(`/lead-pages/builder?id=${response.data.id}`);
+    },
+    onError: (error) => {
+      console.error('Create error:', error);
+      console.error('Error response:', error.response?.data);
+      toast.error(error.response?.data?.meta?.errors?.[0] || 'Failed to create and publish lead page');
+    },
+  });
+
+  const { mutate: updateLeadPage, isPending: updatingPage } = useApiMutation<
+    Response<LeadPage>,
+    UpdateLeadPageDto
+  >(pageId ? `/lead-pages/${pageId}` : '', 'PUT', {
+    onSuccess: () => {
+      toast.success('Lead page updated successfully!');
+    },
+    onError: (error) => {
+      toast.error(error.response?.data?.meta?.errors?.[0] || 'Failed to update lead page');
+    },
+  });
+
+  const { mutate: fetchLeadPage } = useApiMutation<Response<LeadPage>, {}>(
+    pageId ? `/lead-pages/${pageId}` : '',
+    'GET',
+    {
+      onSuccess: (response) => {
+        const page = response.data;
+        console.log('Loaded page data:', page);
+
+        const frontendElements: LeadsPageElement[] = page.elements.map((element: any) => ({
+          id: element.id || crypto.randomUUID(),
+          type: element.type as LeadsPageElementTypeEnum,
+          config: element.config,
+        }));
+
+        form.reset({
+          title: page.title,
+          elements: frontendElements,
+        });
+
+        setIsLoading(false);
+      },
+      onError: (error) => {
+        console.error('Failed to load page:', error);
+        toast.error('Failed to load page data');
+        setIsLoading(false);
+      },
+    },
+  );
+
+  useEffect(() => {
+    if (isEditModeActual && pageId) {
+      console.log('Loading existing page:', pageId);
+      setIsLoading(true);
+      fetchLeadPage({ params: {}, body: {} });
+    }
+  }, [isEditModeActual, pageId, fetchLeadPage]);
 
   const handlePreviewClick = useCallback(() => {
     console.log('Preview clicked');
@@ -57,7 +226,6 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
   const handleBackgroundClick = useCallback((e: React.MouseEvent<HTMLElement>) => {
     const target = e.target as HTMLElement;
 
-    // Deselect if clicking on canvas background, frame background, or droppable area
     if (
       target.hasAttribute('data-canvas-background') ||
       target.hasAttribute('data-frame-background') ||
@@ -68,8 +236,85 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
   }, []);
 
   const submitLeadPageFormData = useCallback(() => {
-    console.log('Lead Page Form submitted');
-  }, []);
+    console.log('Submit function called');
+    const elements = form.getValues('elements');
+    console.log('Elements:', elements);
+
+    if (elements.length === 0) {
+      toast.error('Please add at least one element to your lead page');
+      return;
+    }
+
+    if (!isEditModeActual) {
+      form.setValue('title', 'My Lead Page');
+    }
+
+    const currentTitle = form.getValues('title') || 'My Lead Page';
+
+    const basePageData = {
+      title: currentTitle,
+      description: 'Generated lead page',
+      elements: elements.map((element, index) => ({
+        type: element.type,
+        config: element.config,
+        position: {
+          order: index,
+        },
+        styles: {},
+      })),
+      seo: {
+        title: currentTitle,
+        description: 'Generated lead page',
+        keywords: [],
+      },
+      settings: {
+        analytics: {},
+      },
+      theme: {
+        primaryColor: '#3b82f6',
+        fontFamily: 'Inter',
+      },
+    };
+
+    console.log('Is edit mode:', isEditModeActual, 'Page ID:', pageId);
+
+    if (isEditModeActual && pageId) {
+      console.log('Updating lead page');
+      const updateData: UpdateLeadPageDto = basePageData;
+      console.log('Update data:', updateData);
+      updateLeadPage({ params: {}, body: updateData });
+    } else {
+      console.log('Creating lead page');
+      const createData: CreateLeadPageDto = {
+        ...basePageData,
+        slug: `my-lead-page-${Date.now()}`,
+      };
+      console.log('Create data:', createData);
+      createLeadPage({ params: {}, body: createData });
+    }
+  }, [form, isEditModeActual, pageId, createLeadPage, updateLeadPage]);
+
+  const handleLeadPageFormSubmission = useCallback(
+    async (e?: React.FormEvent) => {
+      console.log('Form submission handler called');
+      if (e) {
+        e.preventDefault();
+      }
+
+      form.setValue('title', 'My Lead Page');
+
+      const isValid = await form.trigger();
+      console.log('Form validation result:', isValid);
+
+      if (isValid) {
+        submitLeadPageFormData();
+      } else {
+        console.log('Form validation errors:', form.formState.errors);
+        toast.error('Please fix form errors before publishing');
+      }
+    },
+    [form, submitLeadPageFormData],
+  );
 
   const onDragEnd = useCallback(
     (result: DropResult<string>) => {
@@ -81,7 +326,6 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
       const isDraggingFromSidebar = source.droppableId === 'SIDEBAR';
       const isDroppingToCanvas = destination.droppableId === 'CANVAS';
 
-      // Case 1: Dragging from sidebar → add new element
       if (isDraggingFromSidebar && isDroppingToCanvas) {
         const newElement: LeadsPageElement = {
           id: crypto.randomUUID(),
@@ -95,7 +339,6 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
         return;
       }
 
-      // Case 2: Reordering within canvas
       if (source.droppableId === 'CANVAS' && destination.droppableId === 'CANVAS') {
         const [moved] = elements.splice(source.index, 1);
         elements.splice(destination.index, 0, moved);
@@ -105,7 +348,28 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
     [form],
   );
 
-  const handleLeadPageFormSubmission = form.handleSubmit(submitLeadPageFormData);
+  if (isLoading) {
+    return (
+      <div className="flex flex-col h-screen overflow-hidden">
+        <LeadPageBuilderHeader
+          handlePreviewClick={handlePreviewClick}
+          onSaveOrUpdateForm={() => {}}
+          onResetCanvas={handleResetCanvas}
+          creatingPage={false}
+          updatingPage={false}
+          editMode={isEditModeActual}
+          selectedDevice={selectedDevice}
+          onDeviceChange={setSelectedDevice}
+        />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Loading page data...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col h-screen overflow-hidden">
@@ -113,9 +377,9 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
         handlePreviewClick={handlePreviewClick}
         onSaveOrUpdateForm={handleLeadPageFormSubmission}
         onResetCanvas={handleResetCanvas}
-        creatingPage={false}
-        updatingPage={false}
-        editMode={isEditMode}
+        creatingPage={creatingPage}
+        updatingPage={updatingPage}
+        editMode={isEditModeActual}
         selectedDevice={selectedDevice}
         onDeviceChange={setSelectedDevice}
       />

@@ -60,9 +60,9 @@ const LeadPageBuilderHeader: React.FC<Props> = ({
       </div>
 
       <div className="flex items-center gap-2 flex-1 justify-end">
-        <Button 
-          variant="ghost" 
-          size="sm" 
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={onResetCanvas}
           className="gap-2 text-muted-foreground hover:text-destructive"
         >
@@ -80,11 +80,11 @@ const LeadPageBuilderHeader: React.FC<Props> = ({
         <Button
           form="lead-form"
           onClick={onSaveOrUpdateForm}
-          loading={creatingPage ?? updatingPage}
+          loading={creatingPage || updatingPage}
           size="sm"
           className="gap-2 font-medium px-4"
         >
-          {editMode ? 'Update' : 'Publish'}
+          {editMode ? 'Update Page' : 'Publish Page'}
         </Button>
       </div>
     </div>
