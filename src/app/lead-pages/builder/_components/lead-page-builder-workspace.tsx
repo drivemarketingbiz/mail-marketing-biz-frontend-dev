@@ -10,6 +10,7 @@ import LeadPageBuilderHeader from './lead-page-builder-page-header';
 import LeadPageElementSidebar from './lead-page-element-sidebar';
 import LeadPageBuilderLayout from './lead-page-builder-layout';
 import LeadPageCanvasArea from './lead-page-canvas-area';
+import LeadPageSettingsSheet from './lead-page-settings-sheet';
 import { LeadsPageElement, LeadsPageElementTypeEnum } from '@/interfaces/leads-page';
 import defaultConfigMap from './elements/default-config-map';
 import ElementEditor from './element-editor';
@@ -113,11 +114,13 @@ interface Response<T> {
   };
 }
 
-const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
+const LeadPageBuilderWorkspace: React.FC<Props> = () => {
   const [selectedElement, setSelectedElement] = useState<LeadsPageElement | null>(null);
   const [editingElement, setEditingElement] = useState<LeadsPageElement | null>(null);
   const [selectedDevice, setSelectedDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [isLoading, setIsLoading] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [currentPageSlug, setCurrentPageSlug] = useState<string | null>(null);
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -181,6 +184,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
           elements: frontendElements,
         });
 
+        setCurrentPageSlug(page.slug);
         setIsLoading(false);
       },
       onError: (error) => {
@@ -199,9 +203,16 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
     }
   }, [isEditModeActual, pageId, fetchLeadPage]);
 
-  const handlePreviewClick = useCallback(() => {
-    console.log('Preview clicked');
+  const handleSettingsClick = useCallback(() => {
+    setIsSettingsOpen(true);
   }, []);
+
+  const handleViewLive = useCallback(() => {
+    if (currentPageSlug) {
+      const liveUrl = `${window.location.origin}/p/${currentPageSlug}`;
+      window.open(liveUrl, '_blank');
+    }
+  }, [currentPageSlug]);
 
   const handleResetCanvas = useCallback(() => {
     const elementsCount = form.getValues('elements').length;
@@ -352,9 +363,10 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
     return (
       <div className="flex flex-col h-screen overflow-hidden">
         <LeadPageBuilderHeader
-          handlePreviewClick={handlePreviewClick}
           onSaveOrUpdateForm={() => {}}
           onResetCanvas={handleResetCanvas}
+          onSettingsClick={handleSettingsClick}
+          onViewLive={handleViewLive}
           creatingPage={false}
           updatingPage={false}
           editMode={isEditModeActual}
@@ -372,41 +384,46 @@ const LeadPageBuilderWorkspace: React.FC<Props> = ({ isEditMode = false }) => {
   }
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden">
-      <LeadPageBuilderHeader
-        handlePreviewClick={handlePreviewClick}
-        onSaveOrUpdateForm={handleLeadPageFormSubmission}
-        onResetCanvas={handleResetCanvas}
-        creatingPage={creatingPage}
-        updatingPage={updatingPage}
-        editMode={isEditModeActual}
-        selectedDevice={selectedDevice}
-        onDeviceChange={setSelectedDevice}
-      />
-      <LeadPageBuilderLayout>
-        <DragDropContext onDragEnd={onDragEnd}>
-          {editingElement ? (
-            <ElementEditor
-              key={editingElement.id}
+    <>
+      <div className="flex flex-col h-screen overflow-hidden">
+        <LeadPageBuilderHeader
+          onSaveOrUpdateForm={handleLeadPageFormSubmission}
+          onResetCanvas={handleResetCanvas}
+          onSettingsClick={handleSettingsClick}
+          onViewLive={handleViewLive}
+          creatingPage={creatingPage}
+          updatingPage={updatingPage}
+          editMode={isEditModeActual}
+          selectedDevice={selectedDevice}
+          onDeviceChange={setSelectedDevice}
+        />
+        <LeadPageBuilderLayout>
+          <DragDropContext onDragEnd={onDragEnd}>
+            {editingElement ? (
+              <ElementEditor
+                key={editingElement.id}
+                form={form}
+                onClose={() => setEditingElement(null)}
+                editingElement={editingElement}
+              />
+            ) : (
+              <LeadPageElementSidebar form={form} />
+            )}
+            <LeadPageCanvasArea
               form={form}
-              onClose={() => setEditingElement(null)}
+              handleBackgroundClick={handleBackgroundClick}
+              selectedElement={selectedElement}
+              setSelectedElement={setSelectedElement}
+              selectedDevice={selectedDevice}
               editingElement={editingElement}
+              setEditingElement={setEditingElement}
             />
-          ) : (
-            <LeadPageElementSidebar form={form} />
-          )}
-          <LeadPageCanvasArea
-            form={form}
-            handleBackgroundClick={handleBackgroundClick}
-            selectedElement={selectedElement}
-            setSelectedElement={setSelectedElement}
-            selectedDevice={selectedDevice}
-            editingElement={editingElement}
-            setEditingElement={setEditingElement}
-          />
-        </DragDropContext>
-      </LeadPageBuilderLayout>
-    </div>
+          </DragDropContext>
+        </LeadPageBuilderLayout>
+      </div>
+
+      <LeadPageSettingsSheet isOpen={isSettingsOpen} onOpenChange={setIsSettingsOpen} form={form} />
+    </>
   );
 };
 

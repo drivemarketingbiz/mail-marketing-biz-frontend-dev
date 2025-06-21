@@ -1,10 +1,11 @@
 import { Button } from '@/components/ui/button';
-import { Eye, Settings, ArrowLeft, Monitor, Tablet, Smartphone, RotateCcw } from 'lucide-react';
+import { Settings, ArrowLeft, Monitor, Tablet, Smartphone, RotateCcw, ExternalLink } from 'lucide-react';
 
 interface Props {
-  handlePreviewClick: () => void;
   onSaveOrUpdateForm: () => void;
   onResetCanvas: () => void;
+  onSettingsClick: () => void;
+  onViewLive?: () => void;
   creatingPage: boolean;
   updatingPage: boolean;
   editMode?: boolean;
@@ -13,9 +14,10 @@ interface Props {
 }
 
 const LeadPageBuilderHeader: React.FC<Props> = ({
-  handlePreviewClick,
   onSaveOrUpdateForm,
   onResetCanvas,
+  onSettingsClick,
+  onViewLive,
   creatingPage,
   updatingPage,
   editMode = false,
@@ -69,14 +71,21 @@ const LeadPageBuilderHeader: React.FC<Props> = ({
           <RotateCcw className="w-4 h-4" />
           <span className="hidden md:inline font-medium">Reset</span>
         </Button>
-        <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onSettingsClick}
+          className="gap-2 text-muted-foreground hover:text-foreground"
+        >
           <Settings className="w-4 h-4" />
           <span className="hidden md:inline font-medium">Settings</span>
         </Button>
-        <Button variant="outline" size="sm" onClick={handlePreviewClick} className="gap-2 font-medium">
-          <Eye className="w-4 h-4" />
-          <span className="hidden sm:inline">Preview</span>
-        </Button>
+        {editMode && onViewLive && (
+          <Button variant="outline" size="sm" onClick={onViewLive} className="gap-2 font-medium">
+            <ExternalLink className="w-4 h-4" />
+            <span className="hidden sm:inline">View Live</span>
+          </Button>
+        )}
         <Button
           form="lead-form"
           onClick={onSaveOrUpdateForm}
