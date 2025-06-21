@@ -7,6 +7,7 @@ import { useApiQuery, useApiMutation } from '@/hooks/useApi';
 import { LeadsPageElement } from '@/interfaces/leads-page';
 import LeadPageBuilderElementPreview from '@/app/lead-pages/builder/_components/lead-page-builder-element-preview';
 import { Response } from '@/interfaces/response';
+import { LeadPagePreviewProvider } from '@/app/lead-pages/builder/_components/context/lead-page-preview-context';
 
 const font = Outfit({
   subsets: ['latin'],
@@ -90,39 +91,40 @@ export default function PublishedLeadPage() {
   }
 
   return (
-    <div className={`min-h-screen bg-white ${font.className}`}>
-      <head>
-        <title>{leadPageData.seo?.title || leadPageData.title}</title>
-        <meta name="description" content={leadPageData.seo?.description || leadPageData.description} />
-        {leadPageData.seo?.keywords && (
-          <meta name="keywords" content={leadPageData.seo.keywords.join(', ')} />
-        )}
-        {leadPageData.settings?.favicon && <link rel="icon" href={leadPageData.settings.favicon} />}
-      </head>
+    <LeadPagePreviewProvider>
+      <div className={`min-h-screen bg-white ${font.className}`}>
+        <head>
+          <title>{leadPageData.seo?.title || leadPageData.title}</title>
+          <meta name="description" content={leadPageData.seo?.description || leadPageData.description} />
+          {leadPageData.seo?.keywords && (
+            <meta name="keywords" content={leadPageData.seo.keywords.join(', ')} />
+          )}
+          {leadPageData.settings?.favicon && <link rel="icon" href={leadPageData.settings.favicon} />}
+        </head>
 
-      {leadPageData.settings?.analytics?.googleAnalytics && (
-        <>
-          <script
-            async
-            src={`https://www.googletagmanager.com/gtag/js?id=${leadPageData.settings.analytics.googleAnalytics}`}
-          />
-          <script
-            dangerouslySetInnerHTML={{
-              __html: `
+        {leadPageData.settings?.analytics?.googleAnalytics && (
+          <>
+            <script
+              async
+              src={`https://www.googletagmanager.com/gtag/js?id=${leadPageData.settings.analytics.googleAnalytics}`}
+            />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
                 gtag('config', '${leadPageData.settings.analytics.googleAnalytics}');
               `,
-            }}
-          />
-        </>
-      )}
+              }}
+            />
+          </>
+        )}
 
-      {leadPageData.settings?.analytics?.facebookPixel && (
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
+        {leadPageData.settings?.analytics?.facebookPixel && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `
               !function(f,b,e,v,n,t,s)
               {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
               n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -134,23 +136,24 @@ export default function PublishedLeadPage() {
               fbq('init', '${leadPageData.settings.analytics.facebookPixel}');
               fbq('track', 'PageView');
             `,
-          }}
-        />
-      )}
+            }}
+          />
+        )}
 
-      <style jsx>{`
-        :root {
-          --primary-color: ${leadPageData.theme?.primaryColor || '#3b82f6'};
-        }
-      `}</style>
+        <style jsx>{`
+          :root {
+            --primary-color: ${leadPageData.theme?.primaryColor || '#3b82f6'};
+          }
+        `}</style>
 
-      <div className="w-full max-w-none">
-        {leadPageData.elements.map((element) => (
-          <div key={element.id} className="w-full">
-            <LeadPageBuilderElementPreview element={element} isPreview={false} selectedDevice="desktop" />
-          </div>
-        ))}
+        <div className="w-full max-w-none">
+          {leadPageData.elements.map((element) => (
+            <div key={element.id} className="w-full">
+              <LeadPageBuilderElementPreview element={element} isPreview={false} selectedDevice="desktop" />
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
+    </LeadPagePreviewProvider>
   );
 }

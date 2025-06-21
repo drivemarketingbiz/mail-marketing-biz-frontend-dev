@@ -17,6 +17,7 @@ import ElementEditor from './element-editor';
 import { useApiMutation } from '@/hooks/useApi';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
+import { LeadPagePreviewProvider } from './context/lead-page-preview-context';
 
 interface Props {
   isEditMode?: boolean;
@@ -361,30 +362,32 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col h-screen overflow-hidden">
-        <LeadPageBuilderHeader
-          onSaveOrUpdateForm={() => {}}
-          onResetCanvas={handleResetCanvas}
-          onSettingsClick={handleSettingsClick}
-          onViewLive={handleViewLive}
-          creatingPage={false}
-          updatingPage={false}
-          editMode={isEditModeActual}
-          selectedDevice={selectedDevice}
-          onDeviceChange={setSelectedDevice}
-        />
-        <div className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-muted-foreground">Loading page data...</p>
+      <LeadPagePreviewProvider>
+        <div className="flex flex-col h-screen overflow-hidden">
+          <LeadPageBuilderHeader
+            onSaveOrUpdateForm={() => {}}
+            onResetCanvas={handleResetCanvas}
+            onSettingsClick={handleSettingsClick}
+            onViewLive={handleViewLive}
+            creatingPage={false}
+            updatingPage={false}
+            editMode={isEditModeActual}
+            selectedDevice={selectedDevice}
+            onDeviceChange={setSelectedDevice}
+          />
+          <div className="flex-1 flex items-center justify-center">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+              <p className="text-muted-foreground">Loading page data...</p>
+            </div>
           </div>
         </div>
-      </div>
+      </LeadPagePreviewProvider>
     );
   }
 
   return (
-    <>
+    <LeadPagePreviewProvider>
       <div className="flex flex-col h-screen overflow-hidden">
         <LeadPageBuilderHeader
           onSaveOrUpdateForm={handleLeadPageFormSubmission}
@@ -423,7 +426,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       </div>
 
       <LeadPageSettingsSheet isOpen={isSettingsOpen} onOpenChange={setIsSettingsOpen} form={form} />
-    </>
+    </LeadPagePreviewProvider>
   );
 };
 
