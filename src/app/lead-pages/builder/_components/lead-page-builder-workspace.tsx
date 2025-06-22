@@ -30,11 +30,12 @@ interface LeadPage {
   description?: string;
   elements: LeadsPageElement[];
   seo?: {
-    title: string;
-    description: string;
-    keywords: string[];
+    title?: string;
+    description?: string;
+    keywords?: string[];
   };
   settings?: {
+    customDomain?: string;
     favicon?: string;
     analytics?: {
       googleAnalytics?: string;
@@ -67,11 +68,12 @@ interface CreateLeadPageDto {
   description?: string;
   elements: CreateLeadPageElementDto[];
   seo?: {
-    title: string;
-    description: string;
-    keywords: string[];
+    title?: string;
+    description?: string;
+    keywords?: string[];
   };
   settings?: {
+    customDomain?: string;
     favicon?: string;
     analytics?: {
       googleAnalytics?: string;
@@ -90,11 +92,12 @@ interface UpdateLeadPageDto {
   description?: string;
   elements: CreateLeadPageElementDto[];
   seo?: {
-    title: string;
-    description: string;
-    keywords: string[];
+    title?: string;
+    description?: string;
+    keywords?: string[];
   };
   settings?: {
+    customDomain?: string;
     favicon?: string;
     analytics?: {
       googleAnalytics?: string;
@@ -183,7 +186,12 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
 
   const { mutate: updatePageSettings, isPending: updatingSettings } = useApiMutation<
     Response<LeadPage>,
-    { title: string; slug: string }
+    {
+      title: string;
+      slug: string;
+      seo?: { title?: string; description?: string; keywords?: string[] };
+      settings?: { customDomain?: string };
+    }
   >(pageId ? `/lead-pages/${pageId}` : '', 'PUT', {
     onSuccess: (response) => {
       toast({
@@ -218,6 +226,12 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
 
         form.reset({
           title: page.title,
+          customDomain: page.settings?.customDomain || '',
+          seo: {
+            title: page.seo?.title || '',
+            description: page.seo?.description || '',
+            keywords: page.seo?.keywords || [],
+          },
           elements: frontendElements,
         });
 
