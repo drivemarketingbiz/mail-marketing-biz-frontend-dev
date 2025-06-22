@@ -7,8 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Settings2, Type, Globe, Link2 } from 'lucide-react';
+import { Settings2, Type, Link2 } from 'lucide-react';
 
 interface Props {
   isOpen: boolean;
@@ -41,7 +40,6 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
     },
   });
 
-  // Update slug when currentPageSlug changes
   useEffect(() => {
     if (currentPageSlug) {
       settingsForm.setValue('slug', currentPageSlug);
@@ -130,25 +128,6 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground">This will be the URL path for your page</p>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="custom-domain" className="text-sm font-medium">
-                  Custom Domain
-                </Label>
-                <div className="flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-muted-foreground" />
-                  <Input
-                    id="custom-domain"
-                    {...settingsForm.register('customDomain')}
-                    placeholder="yourdomain.com"
-                    className="max-w-md font-mono text-sm"
-                  />
-                </div>
-                <Badge variant="secondary" className="text-xs">
-                  Coming Soon
-                </Badge>
-                <p className="text-xs text-muted-foreground">Use your own domain for this page</p>
               </div>
             </CardContent>
           </Card>
