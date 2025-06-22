@@ -1,6 +1,7 @@
 'use client';
 
 import { useForm } from 'react-hook-form';
+import { useEffect } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -13,6 +14,9 @@ interface Props {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   form: any;
+  currentPageSlug: string | null;
+  onUpdateSettings: (data: { params: any; body: { title: string; slug: string } }) => void;
+  isUpdating: boolean;
 }
 
 interface PageSettings {
@@ -21,20 +25,44 @@ interface PageSettings {
   customDomain: string;
 }
 
-const LeadPageSettingsSheet: React.FC<Props> = ({ isOpen, onOpenChange, form }) => {
+const LeadPageSettingsSheet: React.FC<Props> = ({
+  isOpen,
+  onOpenChange,
+  form,
+  currentPageSlug,
+  onUpdateSettings,
+  isUpdating,
+}) => {
   const settingsForm = useForm<PageSettings>({
     defaultValues: {
       title: form.watch('title') || 'My Lead Page',
-      slug: '',
+      slug: currentPageSlug || '',
       customDomain: '',
     },
   });
 
+  // Update slug when currentPageSlug changes
+  useEffect(() => {
+    if (currentPageSlug) {
+      settingsForm.setValue('slug', currentPageSlug);
+    }
+  }, [currentPageSlug, settingsForm]);
+
   const handleSaveSettings = () => {
     const settings = settingsForm.getValues();
-    form.setValue('title', settings.title);
-    console.log('Saving settings:', settings);
-    onOpenChange(false);
+
+    if (!settings.slug?.trim()) {
+      settingsForm.setError('slug', { message: 'Slug is required' });
+      return;
+    }
+
+    onUpdateSettings({
+      params: {},
+      body: {
+        title: settings.title,
+        slug: settings.slug.trim(),
+      },
+    });
   };
 
   return (
@@ -91,10 +119,15 @@ const LeadPageSettingsSheet: React.FC<Props> = ({ isOpen, onOpenChange, form }) 
                   <span className="text-sm text-muted-foreground">/p/</span>
                   <Input
                     id="page-slug"
-                    {...settingsForm.register('slug')}
+                    {...settingsForm.register('slug', { required: 'Slug is required' })}
                     placeholder="my-awesome-page"
                     className="max-w-md font-mono text-sm"
                   />
+                  {settingsForm.formState.errors.slug && (
+                    <p className="text-xs text-destructive mt-1">
+                      {settingsForm.formState.errors.slug.message}
+                    </p>
+                  )}
                 </div>
                 <p className="text-xs text-muted-foreground">This will be the URL path for your page</p>
               </div>
@@ -122,12 +155,12 @@ const LeadPageSettingsSheet: React.FC<Props> = ({ isOpen, onOpenChange, form }) 
         </div>
 
         <div className="sticky bottom-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-t p-6">
-          <div className="flex gap-3">
-            <Button onClick={handleSaveSettings} className="flex-1 max-w-32">
-              Save Changes
-            </Button>
-            <Button variant="outline" onClick={() => onOpenChange(false)} className="flex-1 max-w-24">
+          <div className="flex gap-3 items-center justify-end">
+            <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isUpdating}>
               Cancel
+            </Button>
+            <Button onClick={handleSaveSettings} disabled={isUpdating} loading={isUpdating}>
+              Save Changes
             </Button>
           </div>
         </div>

@@ -16,7 +16,7 @@ import defaultConfigMap from './elements/default-config-map';
 import ElementEditor from './element-editor';
 import { useApiMutation } from '@/hooks/useApi';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { toast } from 'sonner';
+import { useToast } from '@/components/ui/use-toast';
 import { LeadPagePreviewProvider } from './context/lead-page-preview-context';
 
 interface Props {
@@ -86,6 +86,7 @@ interface CreateLeadPageDto {
 
 interface UpdateLeadPageDto {
   title: string;
+  slug?: string;
   description?: string;
   elements: CreateLeadPageElementDto[];
   seo?: {
@@ -127,6 +128,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
   const searchParams = useSearchParams();
   const pageId = searchParams.get('id');
   const isEditModeActual = Boolean(pageId);
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof LeadsPageFormSchema>>({
     resolver: zodResolver(LeadsPageFormSchema),
@@ -141,16 +143,19 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     CreateLeadPageDto
   >('/lead-pages', 'POST', {
     onSuccess: (response) => {
-      console.log('Create success:', response);
-      console.log('Page status:', response.data.status);
       const publicUrl = `${window.location.origin}/p/${response.data.slug}`;
-      toast.success(`Lead page created and published successfully! View at: ${publicUrl}`);
+      toast({
+        title: 'Success!',
+        description: `Lead page created and published successfully! View at: ${publicUrl}`,
+      });
       router.push(`/lead-pages/builder?id=${response.data.id}`);
     },
     onError: (error) => {
-      console.error('Create error:', error);
-      console.error('Error response:', error.response?.data);
-      toast.error(error.response?.data?.meta?.errors?.[0] || 'Failed to create and publish lead page');
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: error.response?.data?.meta?.errors?.[0] || 'Failed to create and publish lead page',
+      });
     },
   });
 
@@ -158,11 +163,43 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     Response<LeadPage>,
     UpdateLeadPageDto
   >(pageId ? `/lead-pages/${pageId}` : '', 'PUT', {
-    onSuccess: () => {
-      toast.success('Lead page updated successfully!');
+    onSuccess: (response) => {
+      toast({
+        title: 'Success!',
+        description: 'Lead page updated successfully!',
+      });
+      if (response.data.slug !== currentPageSlug) {
+        setCurrentPageSlug(response.data.slug);
+      }
     },
     onError: (error) => {
-      toast.error(error.response?.data?.meta?.errors?.[0] || 'Failed to update lead page');
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: error.response?.data?.meta?.errors?.[0] || 'Failed to update lead page',
+      });
+    },
+  });
+
+  const { mutate: updatePageSettings, isPending: updatingSettings } = useApiMutation<
+    Response<LeadPage>,
+    { title: string; slug: string }
+  >(pageId ? `/lead-pages/${pageId}` : '', 'PUT', {
+    onSuccess: (response) => {
+      toast({
+        title: 'Success!',
+        description: 'Page settings updated successfully!',
+      });
+      form.setValue('title', response.data.title);
+      setCurrentPageSlug(response.data.slug);
+      setIsSettingsOpen(false);
+    },
+    onError: (error) => {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: error.response?.data?.meta?.errors?.[0] || 'Failed to update page settings',
+      });
     },
   });
 
@@ -172,7 +209,6 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     {
       onSuccess: (response) => {
         const page = response.data;
-        console.log('Loaded page data:', page);
 
         const frontendElements: LeadsPageElement[] = page.elements.map((element: any) => ({
           id: element.id || crypto.randomUUID(),
@@ -189,8 +225,11 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         setIsLoading(false);
       },
       onError: (error) => {
-        console.error('Failed to load page:', error);
-        toast.error('Failed to load page data');
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'Failed to load page data',
+        });
         setIsLoading(false);
       },
     },
@@ -198,7 +237,6 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
 
   useEffect(() => {
     if (isEditModeActual && pageId) {
-      console.log('Loading existing page:', pageId);
       setIsLoading(true);
       fetchLeadPage({ params: {}, body: {} });
     }
@@ -248,12 +286,14 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
   }, []);
 
   const submitLeadPageFormData = useCallback(() => {
-    console.log('Submit function called');
     const elements = form.getValues('elements');
-    console.log('Elements:', elements);
 
     if (elements.length === 0) {
-      toast.error('Please add at least one element to your lead page');
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Please add at least one element to your lead page',
+      });
       return;
     }
 
@@ -288,27 +328,20 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       },
     };
 
-    console.log('Is edit mode:', isEditModeActual, 'Page ID:', pageId);
-
     if (isEditModeActual && pageId) {
-      console.log('Updating lead page');
       const updateData: UpdateLeadPageDto = basePageData;
-      console.log('Update data:', updateData);
       updateLeadPage({ params: {}, body: updateData });
     } else {
-      console.log('Creating lead page');
       const createData: CreateLeadPageDto = {
         ...basePageData,
         slug: `my-lead-page-${Date.now()}`,
       };
-      console.log('Create data:', createData);
       createLeadPage({ params: {}, body: createData });
     }
   }, [form, isEditModeActual, pageId, createLeadPage, updateLeadPage]);
 
   const handleLeadPageFormSubmission = useCallback(
     async (e?: React.FormEvent) => {
-      console.log('Form submission handler called');
       if (e) {
         e.preventDefault();
       }
@@ -316,13 +349,15 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       form.setValue('title', 'My Lead Page');
 
       const isValid = await form.trigger();
-      console.log('Form validation result:', isValid);
 
       if (isValid) {
         submitLeadPageFormData();
       } else {
-        console.log('Form validation errors:', form.formState.errors);
-        toast.error('Please fix form errors before publishing');
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'Please fix form errors before publishing',
+        });
       }
     },
     [form, submitLeadPageFormData],
@@ -425,7 +460,14 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         </LeadPageBuilderLayout>
       </div>
 
-      <LeadPageSettingsSheet isOpen={isSettingsOpen} onOpenChange={setIsSettingsOpen} form={form} />
+      <LeadPageSettingsSheet
+        isOpen={isSettingsOpen}
+        onOpenChange={setIsSettingsOpen}
+        form={form}
+        currentPageSlug={currentPageSlug}
+        onUpdateSettings={updatePageSettings}
+        isUpdating={updatingSettings}
+      />
     </LeadPagePreviewProvider>
   );
 };
