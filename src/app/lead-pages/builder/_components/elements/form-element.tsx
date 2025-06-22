@@ -81,19 +81,28 @@ const FormElement: React.FC<Props> = ({
 
   if (config.formId && isLoadingForm) {
     return (
-      <div className={`${styles.container} bg-background`}>
+      <div className={styles.container} style={{ backgroundColor: 'var(--background-color, #ffffff)' }}>
         <div className={`${styles.maxWidth} mx-auto`}>
           {(config.title || config.description) && (
             <div className={`text-center ${styles.titleContainer}`}>
-              {config.title && <h2 className={`${styles.title} text-foreground`}>{config.title}</h2>}
+              {config.title && (
+                <h2 className={styles.title} style={{ color: 'var(--primary-color, #3b82f6)' }}>
+                  {config.title}
+                </h2>
+              )}
               {config.description && (
-                <p className={`${styles.description} text-muted-foreground`}>{config.description}</p>
+                <p
+                  className={`${styles.description} opacity-80`}
+                  style={{ color: 'var(--text-color, #1f2937)' }}
+                >
+                  {config.description}
+                </p>
               )}
             </div>
           )}
 
           <div className="flex items-center justify-center min-h-[400px]">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            <Loader2 className="h-8 w-8 animate-spin" style={{ color: 'var(--primary-color, #3b82f6)' }} />
           </div>
         </div>
       </div>
@@ -102,13 +111,22 @@ const FormElement: React.FC<Props> = ({
 
   if (shouldRenderIframe && formData?.data?.form.publicId) {
     return (
-      <div className={`${styles.container} bg-background`}>
+      <div className={styles.container} style={{ backgroundColor: 'var(--background-color, #ffffff)' }}>
         <div className={`${styles.maxWidth} mx-auto`}>
           {(config.title || config.description) && (
             <div className={`text-center ${styles.titleContainer}`}>
-              {config.title && <h2 className={`${styles.title} text-foreground`}>{config.title}</h2>}
+              {config.title && (
+                <h2 className={styles.title} style={{ color: 'var(--primary-color, #3b82f6)' }}>
+                  {config.title}
+                </h2>
+              )}
               {config.description && (
-                <p className={`${styles.description} text-muted-foreground`}>{config.description}</p>
+                <p
+                  className={`${styles.description} opacity-80`}
+                  style={{ color: 'var(--text-color, #1f2937)' }}
+                >
+                  {config.description}
+                </p>
               )}
             </div>
           )}
@@ -165,16 +183,34 @@ const FormElement: React.FC<Props> = ({
 
   if (showThankYouContent) {
     return (
-      <div className={`${styles.container} bg-background`}>
-        <div className="flex min-h-[75dvh] flex-col items-center justify-center bg-background px-4 py-12 sm:px-6 lg:px-8">
+      <div className={styles.container} style={{ backgroundColor: 'var(--background-color, #ffffff)' }}>
+        <div
+          className="flex min-h-[75dvh] flex-col items-center justify-center px-4 py-12 sm:px-6 lg:px-8"
+          style={{ backgroundColor: 'var(--background-color, #ffffff)' }}
+        >
           <div className="mx-auto max-w-md text-center">
-            <CircleCheckIcon className="mx-auto h-12 w-12 text-primary" />
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            <CircleCheckIcon
+              className="mx-auto h-12 w-12"
+              style={{ color: 'var(--primary-color, #3b82f6)' }}
+            />
+            <h1
+              className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl"
+              style={{ color: 'var(--text-color, #1f2937)' }}
+            >
               {config.thankyouContent.title}
             </h1>
-            <p className="mt-4 text-muted-foreground">{config.thankyouContent.description}</p>
+            <p className="mt-4 opacity-80" style={{ color: 'var(--text-color, #1f2937)' }}>
+              {config.thankyouContent.description}
+            </p>
             <div className="mt-6 flex justify-center">
-              <Button onClick={() => setShowThankYouContent(false)}>
+              <Button
+                onClick={() => setShowThankYouContent(false)}
+                style={{
+                  backgroundColor: 'var(--primary-color, #3b82f6)',
+                  borderColor: 'var(--primary-color, #3b82f6)',
+                  color: '#ffffff',
+                }}
+              >
                 {config.thankyouContent.buttonText}
               </Button>
             </div>

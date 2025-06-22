@@ -101,11 +101,13 @@ const ReviewsElement: React.FC<Props> = ({ config, isPreview = false, selectedDe
   };
 
   return (
-    <div className={`${styles.container} bg-background`}>
+    <div className={styles.container} style={{ backgroundColor: 'var(--background-color, #ffffff)' }}>
       <div className={`${styles.maxWidth} mx-auto`}>
         <div className={`text-center ${styles.titleContainer}`}>
-          <h2 className={`${styles.title} text-foreground`}>{config.title}</h2>
-          <p className={`${styles.description} text-muted-foreground`}>
+          <h2 className={styles.title} style={{ color: 'var(--primary-color, #3b82f6)' }}>
+            {config.title}
+          </h2>
+          <p className={`${styles.description} opacity-80`} style={{ color: 'var(--text-color, #1f2937)' }}>
             {config.subtitle}
           </p>
         </div>
@@ -114,17 +116,29 @@ const ReviewsElement: React.FC<Props> = ({ config, isPreview = false, selectedDe
           {config.reviews?.map((review, index) => (
             <div
               key={index}
-              className={`bg-card ${styles.card} relative hover:shadow-sm transition-shadow duration-300 border`}
+              className={`${styles.card} relative hover:shadow-sm transition-shadow duration-300 border`}
+              style={{
+                backgroundColor: 'var(--background-color, #ffffff)',
+                borderColor: 'var(--primary-color, #3b82f6)20',
+              }}
             >
               <div className={`absolute ${styles.quoteTop}`}>
-                <div className={`bg-primary text-primary-foreground ${styles.quotePadding} rounded-full`}>
+                <div
+                  className={`${styles.quotePadding} rounded-full`}
+                  style={{
+                    backgroundColor: 'var(--primary-color, #3b82f6)',
+                    color: '#ffffff',
+                  }}
+                >
                   <Quote className={styles.quoteIcon} />
                 </div>
               </div>
 
               <div className={styles.rating}>{renderStars(review.rating)}</div>
 
-              <blockquote className={`text-card-foreground ${styles.comment}`}>"{review.comment}"</blockquote>
+              <blockquote className={`${styles.comment}`} style={{ color: 'var(--text-color, #1f2937)' }}>
+                "{review.comment}"
+              </blockquote>
 
               <div className="flex items-center gap-4">
                 {config.showAvatars && (
@@ -137,7 +151,11 @@ const ReviewsElement: React.FC<Props> = ({ config, isPreview = false, selectedDe
                       />
                     ) : (
                       <div
-                        className={`${styles.avatar} bg-primary rounded-full flex items-center justify-center text-primary-foreground font-semibold`}
+                        className={`${styles.avatar} rounded-full flex items-center justify-center font-semibold`}
+                        style={{
+                          backgroundColor: 'var(--primary-color, #3b82f6)',
+                          color: '#ffffff',
+                        }}
                       >
                         {getInitials(review.name)}
                       </div>
@@ -145,8 +163,15 @@ const ReviewsElement: React.FC<Props> = ({ config, isPreview = false, selectedDe
                   </div>
                 )}
                 <div>
-                  <div className={`${styles.name} text-foreground`}>{review.name}</div>
-                  <div className={`${styles.verified} text-muted-foreground`}>Verified Customer</div>
+                  <div className={styles.name} style={{ color: 'var(--text-color, #1f2937)' }}>
+                    {review.name}
+                  </div>
+                  <div
+                    className={`${styles.verified} opacity-70`}
+                    style={{ color: 'var(--text-color, #1f2937)' }}
+                  >
+                    Verified Customer
+                  </div>
                 </div>
               </div>
             </div>
@@ -155,9 +180,14 @@ const ReviewsElement: React.FC<Props> = ({ config, isPreview = false, selectedDe
 
         <div className="text-center mt-12">
           <div
-            className={`inline-flex items-center gap-2 bg-accent text-accent-foreground ${styles.badge} rounded-full border`}
+            className={`inline-flex items-center gap-2 ${styles.badge} rounded-full border`}
+            style={{
+              backgroundColor: 'var(--secondary-color, #1e40af)20',
+              borderColor: 'var(--secondary-color, #1e40af)40',
+              color: 'var(--text-color, #1f2937)',
+            }}
           >
-            <Star className="w-4 h-4 fill-current" />
+            <Star className="w-4 h-4 fill-current" style={{ color: 'var(--primary-color, #3b82f6)' }} />
             <span className={styles.badgeText}>{config.averageRatingDisplay}</span>
             <span className={styles.verified}>{config.reviewCountDisplay}</span>
           </div>

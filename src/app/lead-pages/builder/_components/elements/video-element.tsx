@@ -99,16 +99,31 @@ const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
   const renderPlaceholder = () => {
     return (
       <div
-        className={`aspect-video rounded-2xl border-2 border-dashed border-border flex items-center justify-center bg-muted/20`}
+        className={`aspect-video rounded-2xl border-2 border-dashed flex items-center justify-center`}
+        style={{
+          borderColor: 'var(--primary-color, #3b82f6)40',
+          backgroundColor: 'var(--primary-color, #3b82f6)10',
+        }}
       >
         <div className="text-center">
-          <div className={`p-4 bg-primary/10 rounded-full w-fit mx-auto mb-6`}>
-            <VideoIcon className={`${styles.placeholderIcon} text-primary`} />
+          <div
+            className={`p-4 rounded-full w-fit mx-auto mb-6`}
+            style={{ backgroundColor: 'var(--primary-color, #3b82f6)20' }}
+          >
+            <VideoIcon
+              className={styles.placeholderIcon}
+              style={{ color: 'var(--primary-color, #3b82f6)' }}
+            />
           </div>
 
-          <h3 className={`${styles.placeholderTitle} text-foreground`}>Add Your Video</h3>
+          <h3 className={styles.placeholderTitle} style={{ color: 'var(--text-color, #1f2937)' }}>
+            Add Your Video
+          </h3>
 
-          <p className={`${styles.placeholderDescription} text-muted-foreground`}>
+          <p
+            className={`${styles.placeholderDescription} opacity-70`}
+            style={{ color: 'var(--text-color, #1f2937)' }}
+          >
             Upload a video or add a URL using the editor panel
           </p>
         </div>
@@ -130,13 +145,28 @@ const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
   };
 
   const renderThumbnailOverlay = () => (
-    <div className="absolute inset-0 bg-background/30 flex items-center justify-center">
+    <div
+      className="absolute inset-0 flex items-center justify-center"
+      style={{ backgroundColor: 'var(--background-color, #ffffff)30' }}
+    >
       <button onClick={onPlay} className="group relative">
-        <div className="absolute inset-0 bg-primary/20 rounded-full blur-md group-hover:blur-lg transition-all duration-300" />
         <div
-          className={`relative bg-primary/90 hover:bg-primary rounded-full ${styles.playButton} transition-all duration-300 transform`}
+          className="absolute inset-0 rounded-full blur-md group-hover:blur-lg transition-all duration-300"
+          style={{ backgroundColor: 'var(--primary-color, #3b82f6)20' }}
+        />
+        <div
+          className={`relative rounded-full ${styles.playButton} transition-all duration-300 transform`}
+          style={{
+            backgroundColor: 'var(--primary-color, #3b82f6)90',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = 'var(--primary-color, #3b82f6)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = 'var(--primary-color, #3b82f6)90';
+          }}
         >
-          <Play className={`${styles.playIcon} text-primary-foreground`} fill="currentColor" />
+          <Play className={`${styles.playIcon} text-white`} fill="currentColor" />
         </div>
       </button>
     </div>
@@ -186,15 +216,25 @@ const VideoElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
   }, [config.autoplay]);
 
   return (
-    <div className={`${styles.container} bg-card border-y`}>
+    <div
+      className={`${styles.container} border-y`}
+      style={{ backgroundColor: 'var(--background-color, #ffffff)' }}
+    >
       <div className={`${styles.maxWidth} mx-auto`}>
         <div className={`text-center ${styles.titleContainer}`}>
-          <h2 className={`${styles.title} text-foreground`}>{config.title}</h2>
+          <h2 className={styles.title} style={{ color: 'var(--primary-color, #3b82f6)' }}>
+            {config.title}
+          </h2>
           {config.description && (
-            <p className={`${styles.description} text-muted-foreground`}>{config.description}</p>
+            <p className={`${styles.description} opacity-80`} style={{ color: 'var(--text-color, #1f2937)' }}>
+              {config.description}
+            </p>
           )}
         </div>
-        <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg border">
+        <div
+          className="relative aspect-video rounded-2xl overflow-hidden shadow-lg border"
+          style={{ borderColor: 'var(--primary-color, #3b82f6)20' }}
+        >
           {renderVideoPlayer()}
         </div>
       </div>

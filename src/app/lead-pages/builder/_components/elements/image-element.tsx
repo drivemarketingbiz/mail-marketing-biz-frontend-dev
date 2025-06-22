@@ -46,7 +46,7 @@ const ImageElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
   const styles = getResponsiveStyles();
 
   return (
-    <div className={styles.container}>
+    <div className={styles.container} style={{ backgroundColor: 'var(--background-color, #ffffff)' }}>
       <div className={`${styles.maxWidth} mx-auto`}>
         {imageSrc ? (
           <div className="relative group">
@@ -62,16 +62,28 @@ const ImageElement: React.FC<Props> = ({ config, isPreview = false, selectedDevi
           </div>
         ) : (
           <div
-            className={`border-2 border-dashed border-border rounded-2xl ${styles.placeholderPadding} text-center bg-muted/20`}
+            className={`border-2 border-dashed rounded-2xl ${styles.placeholderPadding} text-center`}
+            style={{
+              borderColor: 'var(--primary-color, #3b82f6)40',
+              backgroundColor: 'var(--primary-color, #3b82f6)10',
+            }}
           >
             <div className={selectedDevice === 'mobile' ? 'max-w-xs mx-auto' : 'max-w-md mx-auto'}>
-              <div className="p-4 bg-primary/10 rounded-full w-fit mx-auto mb-6">
-                <ImageIcon className={`${styles.iconSize} text-primary`} />
+              <div
+                className="p-4 rounded-full w-fit mx-auto mb-6"
+                style={{ backgroundColor: 'var(--primary-color, #3b82f6)20' }}
+              >
+                <ImageIcon className={styles.iconSize} style={{ color: 'var(--primary-color, #3b82f6)' }} />
               </div>
 
-              <h3 className={`${styles.title} text-foreground`}>Add Your Image</h3>
+              <h3 className={`${styles.title}`} style={{ color: 'var(--text-color, #1f2937)' }}>
+                Add Your Image
+              </h3>
 
-              <p className={`${styles.description} text-muted-foreground`}>
+              <p
+                className={`${styles.description} opacity-70`}
+                style={{ color: 'var(--text-color, #1f2937)' }}
+              >
                 Upload an image using the editor panel
               </p>
             </div>

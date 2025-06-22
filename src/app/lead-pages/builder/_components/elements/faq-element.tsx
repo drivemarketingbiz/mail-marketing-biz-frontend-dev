@@ -75,37 +75,58 @@ const FAQElement: React.FC<Props> = ({ config, isPreview = false, selectedDevice
   };
 
   return (
-    <div className={`${styles.container} bg-muted/20`}>
+    <div className={styles.container} style={{ backgroundColor: 'var(--secondary-color, #1e40af)10' }}>
       <div className={`${styles.maxWidth} mx-auto`}>
         <div className={`text-center ${styles.titleContainer}`}>
-          <h2 className={`${styles.title} text-foreground`}>{config.title}</h2>
-          <p className={`${styles.description} text-muted-foreground`}>{config.subtitle}</p>
+          <h2 className={styles.title} style={{ color: 'var(--primary-color, #3b82f6)' }}>
+            {config.title}
+          </h2>
+          <p className={`${styles.description} opacity-80`} style={{ color: 'var(--text-color, #1f2937)' }}>
+            {config.subtitle}
+          </p>
         </div>
 
         <div className={styles.spacing}>
           {config.questions?.map((faq, index) => (
             <div
               key={index}
-              className={`bg-card ${styles.card} shadow-sm border overflow-hidden hover:shadow-md transition-shadow duration-200`}
+              className={`${styles.card} shadow-sm border overflow-hidden hover:shadow-md transition-shadow duration-200`}
+              style={{
+                backgroundColor: 'var(--background-color, #ffffff)',
+                borderColor: 'var(--primary-color, #3b82f6)20',
+              }}
             >
               <button
                 onClick={() => toggleQuestion(index)}
-                className={`w-full ${styles.button} text-left flex items-center justify-between hover:bg-muted/30 transition-colors`}
+                className={`w-full ${styles.button} text-left flex items-center justify-between transition-colors`}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = 'var(--primary-color, #3b82f6)10';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'transparent';
+                }}
               >
-                <h3 className={`${styles.question} text-foreground`}>{faq.question}</h3>
+                <h3 className={`${styles.question}`} style={{ color: 'var(--text-color, #1f2937)' }}>
+                  {faq.question}
+                </h3>
                 <div className="flex-shrink-0">
                   {openIndex === index ? (
-                    <ChevronUp className="w-5 h-5 text-muted-foreground" />
+                    <ChevronUp className="w-5 h-5" style={{ color: 'var(--primary-color, #3b82f6)' }} />
                   ) : (
-                    <ChevronDown className="w-5 h-5 text-muted-foreground" />
+                    <ChevronDown className="w-5 h-5" style={{ color: 'var(--primary-color, #3b82f6)' }} />
                   )}
                 </div>
               </button>
 
               {openIndex === index && (
-                <div className={`${styles.answer} border-t`}>
+                <div
+                  className={`${styles.answer} border-t`}
+                  style={{ borderColor: 'var(--primary-color, #3b82f6)20' }}
+                >
                   <div className={styles.answerText}>
-                    <p className="text-muted-foreground">{faq.answer}</p>
+                    <p className="opacity-80" style={{ color: 'var(--text-color, #1f2937)' }}>
+                      {faq.answer}
+                    </p>
                   </div>
                 </div>
               )}
@@ -114,9 +135,21 @@ const FAQElement: React.FC<Props> = ({ config, isPreview = false, selectedDevice
         </div>
 
         <div className={`text-center ${styles.contactContainer}`}>
-          <p className={`text-muted-foreground ${styles.contactText}`}>{config.supportHeading}</p>
+          <p className={`${styles.contactText} opacity-80`} style={{ color: 'var(--text-color, #1f2937)' }}>
+            {config.supportHeading}
+          </p>
           <button
-            className={`inline-flex items-center bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-medium ${styles.contactButton}`}
+            className={`inline-flex items-center transition-colors font-medium ${styles.contactButton}`}
+            style={{
+              backgroundColor: 'var(--primary-color, #3b82f6)',
+              color: '#ffffff',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = 'var(--primary-color, #3b82f6)90';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = 'var(--primary-color, #3b82f6)';
+            }}
           >
             {config.supportButtonLabel}
           </button>

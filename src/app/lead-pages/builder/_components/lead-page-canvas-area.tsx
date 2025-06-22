@@ -33,6 +33,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
   editingElement,
   setEditingElement,
 }) => {
+  const theme = form.watch('theme');
   const [zoomLevel, setZoomLevel] = useState(100);
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
   const [framePosition, setFramePosition] = useState({ x: 0, y: 0 });
@@ -329,10 +330,12 @@ const LeadPageCanvasArea: React.FC<Props> = ({
           }}
         >
           <div
-            className={`bg-white shadow-lg relative cursor-move transition-colors group`}
+            className={`shadow-lg relative cursor-move transition-colors group`}
             style={{
               width: `${getCanvasWidth()}px`,
               minHeight: form.watch('elements')?.length === 0 ? '800px' : 'fit-content',
+              backgroundColor: theme?.backgroundColor || '#FFFFFF',
+              color: theme?.textColor || '#1F2937',
             }}
             onMouseDown={handleFrameMouseDown}
             data-frame-background="true"
@@ -371,17 +374,32 @@ const LeadPageCanvasArea: React.FC<Props> = ({
                           </div>
 
                           <div className="space-y-3">
-                            <h2 className="text-2xl font-semibold text-foreground/90 tracking-tight">
+                            <h2
+                              className="text-2xl font-semibold tracking-tight"
+                              style={{ color: theme?.primaryColor || '#1F2937' }}
+                            >
                               Create Your Lead Page
                             </h2>
-                            <p className="text-muted-foreground/80 leading-relaxed text-sm max-w-xs mx-auto">
+                            <p className="leading-relaxed text-sm max-w-xs mx-auto opacity-80">
                               Build professional lead capture pages with our drag-and-drop builder
                             </p>
+                            {theme && (
+                              <div className="text-xs opacity-60 mt-4">
+                                Theme: {theme.primaryColor} | {theme.backgroundColor}
+                              </div>
+                            )}
                           </div>
                         </div>
 
                         <div className="space-y-4">
-                          <Button onClick={addQuickStartTemplate} className="w-full h-11 text-sm font-medium">
+                          <Button
+                            onClick={addQuickStartTemplate}
+                            className="w-full h-11 text-sm font-medium"
+                            style={{
+                              backgroundColor: theme?.primaryColor || undefined,
+                              borderColor: theme?.primaryColor || undefined,
+                            }}
+                          >
                             <Play className="w-4 h-4 mr-2" />
                             Start with Template
                           </Button>
@@ -448,6 +466,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
                                 element={element}
                                 isPreview={true}
                                 selectedDevice={selectedDevice}
+                                theme={theme}
                               />
 
                               {selectedElement?.id === element.id && (

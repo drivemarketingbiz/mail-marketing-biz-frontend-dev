@@ -1,6 +1,5 @@
 import { FooterElementConfig } from '@/interfaces/leads-page';
 import { Building2, ExternalLink } from 'lucide-react';
-import defaultConfigMap from './default-config-map';
 
 interface Props {
   config: FooterElementConfig;
@@ -93,7 +92,13 @@ const FooterElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
   const styles = getResponsiveStyles();
 
   return (
-    <footer className={`border-t bg-card ${styles.container}`}>
+    <footer
+      className={`border-t ${styles.container}`}
+      style={{
+        backgroundColor: 'var(--secondary-color, #1e40af)10',
+        borderColor: 'var(--primary-color, #3b82f6)20',
+      }}
+    >
       <div className={`${styles.maxWidth} mx-auto`}>
         <div className={`grid ${styles.grid}`}>
           <div className={styles.companySection}>
@@ -102,28 +107,50 @@ const FooterElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
                 {config.logoSrc ? (
                   <img src={config.logoSrc} alt="Logo" className={`${styles.logo} w-auto max-w-48`} />
                 ) : (
-                  <div className="flex items-center gap-2 text-foreground">
-                    <div className={`${styles.logoIconPadding} bg-primary/10 rounded-lg`}>
-                      <Building2 className={`${styles.logoIcon} text-primary`} />
+                  <div className="flex items-center gap-2">
+                    <div
+                      className={`${styles.logoIconPadding} rounded-lg`}
+                      style={{ backgroundColor: 'var(--primary-color, #3b82f6)20' }}
+                    >
+                      <Building2
+                        className={styles.logoIcon}
+                        style={{ color: 'var(--primary-color, #3b82f6)' }}
+                      />
                     </div>
-                    <span className={styles.logoText}>Your Logo</span>
+                    <span className={styles.logoText} style={{ color: 'var(--text-color, #1f2937)' }}>
+                      Your Logo
+                    </span>
                   </div>
                 )}
               </div>
             )}
-            <p className={`text-muted-foreground ${styles.companyDescription}`}>
+            <p
+              className={`${styles.companyDescription} opacity-80`}
+              style={{ color: 'var(--text-color, #1f2937)' }}
+            >
               {config.companyDescriptionText}
             </p>
           </div>
 
           <div className={styles.linkSection}>
-            <h3 className={`${styles.linkTitle} text-foreground`}>Quick Links</h3>
+            <h3 className={styles.linkTitle} style={{ color: 'var(--primary-color, #3b82f6)' }}>
+              Quick Links
+            </h3>
             <ul className={styles.linkList}>
               {config.links?.map((link, index) => (
                 <li key={index} className={styles.linkItem}>
                   <a
                     href={link.url}
-                    className="text-muted-foreground hover:text-foreground transition-colors duration-200 flex items-center gap-2 group"
+                    className="transition-colors duration-200 flex items-center gap-2 group opacity-80"
+                    style={{ color: 'var(--text-color, #1f2937)' }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.color = 'var(--primary-color, #3b82f6)';
+                      e.currentTarget.style.opacity = '1';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.color = 'var(--text-color, #1f2937)';
+                      e.currentTarget.style.opacity = '0.8';
+                    }}
                   >
                     <span>{link.label}</span>
                     <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -134,19 +161,46 @@ const FooterElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
           </div>
 
           <div className={styles.contactSection}>
-            <h3 className={`${styles.contactTitle} text-foreground`}>Contact Info</h3>
-            <div className={`${styles.contactInfo} text-muted-foreground`}>
+            <h3 className={styles.contactTitle} style={{ color: 'var(--primary-color, #3b82f6)' }}>
+              Contact Info
+            </h3>
+            <div className={styles.contactInfo}>
               <div>
-                <span className="font-medium text-foreground">{config.email?.label}: </span>
-                <a href="mailto:hello@company.com" className="hover:text-foreground transition-colors">
+                <span className="font-medium" style={{ color: 'var(--text-color, #1f2937)' }}>
+                  {config.email?.label}:
+                </span>
+                <a
+                  href="mailto:hello@company.com"
+                  className="transition-colors opacity-80"
+                  style={{ color: 'var(--text-color, #1f2937)' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = 'var(--primary-color, #3b82f6)';
+                    e.currentTarget.style.opacity = '1';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = 'var(--text-color, #1f2937)';
+                    e.currentTarget.style.opacity = '0.8';
+                  }}
+                >
                   {config.email?.emailAddress}
                 </a>
               </div>
               <div>
-                <span className="font-medium text-foreground">{config.phone?.label} </span>
+                <span className="font-medium" style={{ color: 'var(--text-color, #1f2937)' }}>
+                  {config.phone?.label}
+                </span>
                 <a
                   href={`tel:${config.phone?.phoneNumber}`}
-                  className="hover:text-foreground transition-colors"
+                  className="transition-colors opacity-80"
+                  style={{ color: 'var(--text-color, #1f2937)' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = 'var(--primary-color, #3b82f6)';
+                    e.currentTarget.style.opacity = '1';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = 'var(--text-color, #1f2937)';
+                    e.currentTarget.style.opacity = '0.8';
+                  }}
                 >
                   {config.phone?.phoneNumber}
                 </a>
@@ -155,15 +209,29 @@ const FooterElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
           </div>
         </div>
 
-        <div className={`border-t ${styles.footer}`}>
+        <div
+          className={`border-t ${styles.footer}`}
+          style={{ borderColor: 'var(--primary-color, #3b82f6)20' }}
+        >
           <div className={`${styles.footerContent}`}>
-            <div className={`text-muted-foreground ${styles.copyright}`}>{config.copyrightText}</div>
+            <div className={`${styles.copyright} opacity-70`} style={{ color: 'var(--text-color, #1f2937)' }}>
+              {config.copyrightText}
+            </div>
 
             <div className={styles.links}>
               {config.showPrivacy && (
                 <a
                   href={config.privacyUrl || '/privacy'}
-                  className="text-muted-foreground hover:text-foreground transition-colors duration-200"
+                  className="transition-colors duration-200 opacity-80"
+                  style={{ color: 'var(--text-color, #1f2937)' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = 'var(--primary-color, #3b82f6)';
+                    e.currentTarget.style.opacity = '1';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = 'var(--text-color, #1f2937)';
+                    e.currentTarget.style.opacity = '0.8';
+                  }}
                 >
                   Privacy Policy
                 </a>
@@ -171,7 +239,16 @@ const FooterElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
               {config.showTerms && (
                 <a
                   href={config.termsUrl || '/terms'}
-                  className="text-muted-foreground hover:text-foreground transition-colors duration-200"
+                  className="transition-colors duration-200 opacity-80"
+                  style={{ color: 'var(--text-color, #1f2937)' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = 'var(--primary-color, #3b82f6)';
+                    e.currentTarget.style.opacity = '1';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = 'var(--text-color, #1f2937)';
+                    e.currentTarget.style.opacity = '0.8';
+                  }}
                 >
                   Terms of Service
                 </a>
@@ -179,7 +256,16 @@ const FooterElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
               {config.showCookiePolicy && (
                 <a
                   href={config.cookiePolicyUrl}
-                  className="text-muted-foreground hover:text-foreground transition-colors duration-200"
+                  className="transition-colors duration-200 opacity-80"
+                  style={{ color: 'var(--text-color, #1f2937)' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = 'var(--primary-color, #3b82f6)';
+                    e.currentTarget.style.opacity = '1';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = 'var(--text-color, #1f2937)';
+                    e.currentTarget.style.opacity = '0.8';
+                  }}
                 >
                   Cookie Policy
                 </a>
@@ -188,8 +274,13 @@ const FooterElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
           </div>
         </div>
 
-        <div className={`text-center ${styles.security} border-t`}>
-          <p className={`text-muted-foreground ${styles.securityText}`}>{config.securityDisclaimerText}</p>
+        <div
+          className={`text-center ${styles.security} border-t`}
+          style={{ borderColor: 'var(--primary-color, #3b82f6)20' }}
+        >
+          <p className={`${styles.securityText} opacity-60`} style={{ color: 'var(--text-color, #1f2937)' }}>
+            {config.securityDisclaimerText}
+          </p>
         </div>
       </div>
     </footer>

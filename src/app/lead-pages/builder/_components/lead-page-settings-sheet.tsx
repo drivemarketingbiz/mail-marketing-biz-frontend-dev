@@ -10,8 +10,17 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Settings2, Type, Link2, Search, X } from 'lucide-react';
+import { Settings2, Type, Link2, Search, X, Palette, Check } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
+
+interface ColorPalette {
+  id: string;
+  name: string;
+  primaryColor: string;
+  secondaryColor: string;
+  backgroundColor: string;
+  textColor: string;
+}
 
 interface Props {
   isOpen: boolean;
@@ -28,6 +37,13 @@ interface Props {
         description?: string;
         keywords?: string[];
       };
+      theme?: {
+        primaryColor: string;
+        secondaryColor: string;
+        backgroundColor: string;
+        textColor: string;
+        fontFamily?: string;
+      };
     };
   }) => void;
   isUpdating: boolean;
@@ -39,7 +55,81 @@ interface PageSettings {
   seoTitle: string;
   seoDescription: string;
   seoKeywords: string[];
+  selectedPalette: string;
+  customColors: {
+    primaryColor: string;
+    secondaryColor: string;
+    backgroundColor: string;
+    textColor: string;
+  };
 }
+
+const predefinedPalettes: ColorPalette[] = [
+  {
+    id: 'modern-blue',
+    name: 'Modern Blue',
+    primaryColor: '#3B82F6',
+    secondaryColor: '#1E40AF',
+    backgroundColor: '#FFFFFF',
+    textColor: '#1F2937',
+  },
+  {
+    id: 'ocean-green',
+    name: 'Ocean Green',
+    primaryColor: '#10B981',
+    secondaryColor: '#059669',
+    backgroundColor: '#F0FDF4',
+    textColor: '#1F2937',
+  },
+  {
+    id: 'sunset-orange',
+    name: 'Sunset Orange',
+    primaryColor: '#F59E0B',
+    secondaryColor: '#D97706',
+    backgroundColor: '#FFFBEB',
+    textColor: '#1F2937',
+  },
+  {
+    id: 'royal-purple',
+    name: 'Royal Purple',
+    primaryColor: '#8B5CF6',
+    secondaryColor: '#7C3AED',
+    backgroundColor: '#FAF5FF',
+    textColor: '#1F2937',
+  },
+  {
+    id: 'crimson-red',
+    name: 'Crimson Red',
+    primaryColor: '#EF4444',
+    secondaryColor: '#DC2626',
+    backgroundColor: '#FEF2F2',
+    textColor: '#1F2937',
+  },
+  {
+    id: 'midnight-dark',
+    name: 'Midnight Dark',
+    primaryColor: '#6366F1',
+    secondaryColor: '#4F46E5',
+    backgroundColor: '#111827',
+    textColor: '#F9FAFB',
+  },
+  {
+    id: 'minimalist-gray',
+    name: 'Minimalist Gray',
+    primaryColor: '#6B7280',
+    secondaryColor: '#4B5563',
+    backgroundColor: '#F9FAFB',
+    textColor: '#1F2937',
+  },
+  {
+    id: 'nature-earth',
+    name: 'Nature Earth',
+    primaryColor: '#92400E',
+    secondaryColor: '#78350F',
+    backgroundColor: '#FEFCE8',
+    textColor: '#1F2937',
+  },
+];
 
 const LeadPageSettingsSheet: React.FC<Props> = ({
   isOpen,
@@ -60,12 +150,21 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
       seoTitle: form.watch('seo')?.title || '',
       seoDescription: form.watch('seo')?.description || '',
       seoKeywords: form.watch('seo')?.keywords || [],
+      selectedPalette: 'modern-blue',
+      customColors: {
+        primaryColor: form.watch('theme')?.primaryColor || '#3B82F6',
+        secondaryColor: form.watch('theme')?.secondaryColor || '#1E40AF',
+        backgroundColor: form.watch('theme')?.backgroundColor || '#FFFFFF',
+        textColor: form.watch('theme')?.textColor || '#1F2937',
+      },
     },
   });
 
   const seoKeywords = settingsForm.watch('seoKeywords');
   const seoTitle = settingsForm.watch('seoTitle');
   const seoDescription = settingsForm.watch('seoDescription');
+  const selectedPalette = settingsForm.watch('selectedPalette');
+  const customColors = settingsForm.watch('customColors');
 
   useEffect(() => {
     if (currentPageSlug) {
@@ -81,6 +180,18 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
       settingsForm.setValue('seoKeywords', formSeo.keywords || []);
     }
   }, [form.watch('seo'), settingsForm]);
+
+  useEffect(() => {
+    const formTheme = form.watch('theme');
+    if (formTheme) {
+      settingsForm.setValue('customColors', {
+        primaryColor: formTheme.primaryColor || '#3B82F6',
+        secondaryColor: formTheme.secondaryColor || '#1E40AF',
+        backgroundColor: formTheme.backgroundColor || '#FFFFFF',
+        textColor: formTheme.textColor || '#1F2937',
+      });
+    }
+  }, [form.watch('theme'), settingsForm]);
 
   const addKeyword = () => {
     if (keywordInput.trim() && !seoKeywords.includes(keywordInput.trim())) {
@@ -102,6 +213,19 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
     }
   };
 
+  const handlePaletteSelect = (palette: ColorPalette) => {
+    settingsForm.setValue('selectedPalette', palette.id);
+    settingsForm.setValue('customColors', {
+      primaryColor: palette.primaryColor,
+      secondaryColor: palette.secondaryColor,
+      backgroundColor: palette.backgroundColor,
+      textColor: palette.textColor,
+    });
+    toast({
+      description: `Applied ${palette.name} color palette`,
+    });
+  };
+
   const handleSaveSettings = () => {
     const settings = settingsForm.getValues();
 
@@ -120,6 +244,13 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
           title: settings.seoTitle?.trim() || undefined,
           description: settings.seoDescription?.trim() || undefined,
           keywords: settings.seoKeywords.length > 0 ? settings.seoKeywords : undefined,
+        },
+        theme: {
+          primaryColor: settings.customColors.primaryColor,
+          secondaryColor: settings.customColors.secondaryColor,
+          backgroundColor: settings.customColors.backgroundColor,
+          textColor: settings.customColors.textColor,
+          // fontFamily: 'Inter, sans-serif', // Default font family
         },
       },
     });
@@ -142,7 +273,7 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
 
         <div className="p-2">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="general" className="flex items-center gap-2">
                 <Type className="w-4 h-4" />
                 General
@@ -150,6 +281,10 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
               <TabsTrigger value="domain" className="flex items-center gap-2">
                 <Link2 className="w-4 h-4" />
                 Domain
+              </TabsTrigger>
+              <TabsTrigger value="customization" className="flex items-center gap-2">
+                <Palette className="w-4 h-4" />
+                Design
               </TabsTrigger>
             </TabsList>
 
@@ -301,6 +436,182 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
                         This will be the URL path for your lead page. Use lowercase letters, numbers, and
                         hyphens only.
                       </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="customization" className="space-y-6">
+                <Card className="border-0 shadow-sm bg-muted/30">
+                  <CardHeader className="pb-3">
+                    <div className="flex items-center gap-2">
+                      <Palette className="w-4 h-4 text-primary" />
+                      <CardTitle className="text-base">Color Palette</CardTitle>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="space-y-3">
+                      <Label className="text-sm font-medium">Choose a Color Palette</Label>
+                      <div className="grid grid-cols-2 gap-3">
+                        {predefinedPalettes.map((palette) => (
+                          <div
+                            key={palette.id}
+                            onClick={() => handlePaletteSelect(palette)}
+                            className={`relative cursor-pointer rounded-lg border-2 p-3 transition-all hover:shadow-md ${
+                              selectedPalette === palette.id
+                                ? 'border-primary shadow-md'
+                                : 'border-muted hover:border-muted-foreground'
+                            }`}
+                          >
+                            {selectedPalette === palette.id && (
+                              <div className="absolute -top-2 -right-2 bg-primary text-primary-foreground rounded-full p-1">
+                                <Check className="w-3 h-3" />
+                              </div>
+                            )}
+                            <div className="space-y-2">
+                              <div className="flex gap-1">
+                                <div
+                                  className="w-4 h-4 rounded-sm border"
+                                  style={{ backgroundColor: palette.primaryColor }}
+                                />
+                                <div
+                                  className="w-4 h-4 rounded-sm border"
+                                  style={{ backgroundColor: palette.secondaryColor }}
+                                />
+                                <div
+                                  className="w-4 h-4 rounded-sm border"
+                                  style={{ backgroundColor: palette.backgroundColor }}
+                                />
+                                <div
+                                  className="w-4 h-4 rounded-sm border"
+                                  style={{ backgroundColor: palette.textColor }}
+                                />
+                              </div>
+                              <p className="text-xs font-medium">{palette.name}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-4 pt-4 border-t">
+                      <Label className="text-sm font-medium">Custom Colors</Label>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="primary-color" className="text-xs text-muted-foreground">
+                            Primary Color
+                          </Label>
+                          <div className="flex items-center gap-2">
+                            <Input
+                              id="primary-color"
+                              type="color"
+                              {...settingsForm.register('customColors.primaryColor')}
+                              className="w-12 h-8 p-1 border rounded"
+                            />
+                            <Input
+                              {...settingsForm.register('customColors.primaryColor')}
+                              placeholder="#3B82F6"
+                              className="font-mono text-sm"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="secondary-color" className="text-xs text-muted-foreground">
+                            Secondary Color
+                          </Label>
+                          <div className="flex items-center gap-2">
+                            <Input
+                              id="secondary-color"
+                              type="color"
+                              {...settingsForm.register('customColors.secondaryColor')}
+                              className="w-12 h-8 p-1 border rounded"
+                            />
+                            <Input
+                              {...settingsForm.register('customColors.secondaryColor')}
+                              placeholder="#1E40AF"
+                              className="font-mono text-sm"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="background-color" className="text-xs text-muted-foreground">
+                            Background Color
+                          </Label>
+                          <div className="flex items-center gap-2">
+                            <Input
+                              id="background-color"
+                              type="color"
+                              {...settingsForm.register('customColors.backgroundColor')}
+                              className="w-12 h-8 p-1 border rounded"
+                            />
+                            <Input
+                              {...settingsForm.register('customColors.backgroundColor')}
+                              placeholder="#FFFFFF"
+                              className="font-mono text-sm"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="text-color" className="text-xs text-muted-foreground">
+                            Text Color
+                          </Label>
+                          <div className="flex items-center gap-2">
+                            <Input
+                              id="text-color"
+                              type="color"
+                              {...settingsForm.register('customColors.textColor')}
+                              className="w-12 h-8 p-1 border rounded"
+                            />
+                            <Input
+                              {...settingsForm.register('customColors.textColor')}
+                              placeholder="#1F2937"
+                              className="font-mono text-sm"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="pt-4 border-t">
+                      <div
+                        className="p-4 rounded-lg border"
+                        style={{
+                          backgroundColor: customColors.backgroundColor,
+                          color: customColors.textColor,
+                          borderColor: customColors.primaryColor + '40',
+                        }}
+                      >
+                        <div className="space-y-2">
+                          <h3 className="font-semibold" style={{ color: customColors.primaryColor }}>
+                            Preview
+                          </h3>
+                          <p className="text-sm">This is how your page colors will look.</p>
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              style={{
+                                backgroundColor: customColors.primaryColor,
+                                color: customColors.backgroundColor,
+                              }}
+                            >
+                              Primary Button
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              style={{
+                                borderColor: customColors.secondaryColor,
+                                color: customColors.secondaryColor,
+                              }}
+                            >
+                              Secondary Button
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>

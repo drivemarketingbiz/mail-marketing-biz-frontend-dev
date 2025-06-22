@@ -49,12 +49,21 @@ const HeaderElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
   const styles = getResponsiveStyles();
 
   return (
-    <div className={`relative ${styles.container} text-center bg-card border-b`}>
+    <div
+      className={`relative ${styles.container} text-center border-b`}
+      style={{
+        backgroundColor: 'var(--background-color, #ffffff)',
+        color: 'var(--text-color, #1f2937)',
+      }}
+    >
       <div className="max-w-4xl mx-auto">
         {config.showLogo && (
           <div className={`flex justify-center ${styles.logo}`}>
             {logoSrc ? (
-              <div className="flex justify-center flex-row items-center gap-2 text-foreground">
+              <div
+                className="flex justify-center flex-row items-center gap-2"
+                style={{ color: 'var(--text-color, #1f2937)' }}
+              >
                 <Image
                   src={logoSrc}
                   alt="Logo"
@@ -65,9 +74,12 @@ const HeaderElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
                 <div className={`${styles.logoText} break-words`}>{config.logo.logoText}</div>
               </div>
             ) : (
-              <div className="flex items-center gap-2 text-foreground">
-                <div className={`${styles.logoIconPadding} bg-primary/10 rounded-lg`}>
-                  <Building2 className={`${styles.logoIcon} text-primary`} />
+              <div className="flex items-center gap-2" style={{ color: 'var(--text-color, #1f2937)' }}>
+                <div
+                  className={`${styles.logoIconPadding} rounded-lg`}
+                  style={{ backgroundColor: 'var(--primary-color, #3b82f6)20' }}
+                >
+                  <Building2 className={styles.logoIcon} style={{ color: 'var(--primary-color, #3b82f6)' }} />
                 </div>
                 <span className={`${styles.logoText} break-words`}>{config.logo.logoText}</span>
               </div>
@@ -75,16 +87,26 @@ const HeaderElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
           </div>
         )}
 
-        <h1 className={`${styles.title} text-foreground break-words`}>{config.title}</h1>
+        <h1 className={`${styles.title} break-words`} style={{ color: 'var(--primary-color, #3b82f6)' }}>
+          {config.title}
+        </h1>
 
         {config.subtitle && (
-          <p className={`${styles.subtitle} text-muted-foreground max-w-3xl mx-auto break-words`}>
+          <p
+            className={`${styles.subtitle} max-w-3xl mx-auto break-words opacity-80`}
+            style={{ color: 'var(--text-color, #1f2937)' }}
+          >
             {config.subtitle}
           </p>
         )}
       </div>
 
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 pointer-events-none" />
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: `linear-gradient(to bottom right, var(--primary-color, #3b82f6)10, transparent, var(--secondary-color, #1e40af)10)`,
+        }}
+      />
     </div>
   );
 };

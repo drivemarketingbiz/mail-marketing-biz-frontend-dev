@@ -34,6 +34,9 @@ interface LeadPage {
   };
   theme?: {
     primaryColor: string;
+    secondaryColor: string;
+    backgroundColor: string;
+    textColor: string;
     fontFamily: string;
   };
   status: 'draft' | 'published';
@@ -92,7 +95,14 @@ export default function PublishedLeadPage() {
 
   return (
     <LeadPagePreviewProvider>
-      <div className={`min-h-screen bg-white ${font.className}`}>
+      <div
+        className={`min-h-screen ${font.className}`}
+        style={{
+          backgroundColor: leadPageData.theme?.backgroundColor || '#ffffff',
+          color: leadPageData.theme?.textColor || '#1f2937',
+          // fontFamily: leadPageData.theme?.fontFamily || 'Inter, sans-serif',
+        }}
+      >
         <head>
           <title>{leadPageData.seo?.title || leadPageData.title}</title>
           <meta name="description" content={leadPageData.seo?.description || leadPageData.description} />
@@ -143,13 +153,27 @@ export default function PublishedLeadPage() {
         <style jsx>{`
           :root {
             --primary-color: ${leadPageData.theme?.primaryColor || '#3b82f6'};
+            --secondary-color: ${leadPageData.theme?.secondaryColor || '#1e40af'};
+            --background-color: ${leadPageData.theme?.backgroundColor || '#ffffff'};
+            --text-color: ${leadPageData.theme?.textColor || '#1f2937'};
+            /* --font-family: ${leadPageData.theme?.fontFamily || 'Inter, sans-serif'}; */
+          }
+          body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            /* font-family: var(--font-family); */
           }
         `}</style>
 
         <div className="w-full max-w-none">
           {leadPageData.elements.map((element) => (
             <div key={element.id} className="w-full">
-              <LeadPageBuilderElementPreview element={element} isPreview={false} selectedDevice="desktop" />
+              <LeadPageBuilderElementPreview
+                element={element}
+                isPreview={false}
+                selectedDevice="desktop"
+                theme={leadPageData.theme}
+              />
             </div>
           ))}
         </div>

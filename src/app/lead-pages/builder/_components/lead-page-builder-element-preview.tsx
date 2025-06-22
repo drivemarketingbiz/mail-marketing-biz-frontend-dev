@@ -24,12 +24,20 @@ interface Props {
   element: LeadsPageElement;
   isPreview?: boolean;
   selectedDevice?: 'desktop' | 'tablet' | 'mobile';
+  theme?: {
+    primaryColor?: string;
+    secondaryColor?: string;
+    backgroundColor?: string;
+    textColor?: string;
+    fontFamily?: string;
+  };
 }
 
 const LeadPageBuilderElementPreview: React.FC<Props> = ({
   element,
   isPreview = true,
   selectedDevice = 'desktop',
+  theme,
 }) => {
   const renderElement = () => {
     const elementType = element.type;
@@ -100,7 +108,22 @@ const LeadPageBuilderElementPreview: React.FC<Props> = ({
     }
   };
 
-  return <div className="w-full">{renderElement()}</div>;
+  return (
+    <div
+      className="w-full"
+      style={
+        {
+          '--primary-color': theme?.primaryColor || '#3b82f6',
+          '--secondary-color': theme?.secondaryColor || '#1e40af',
+          '--background-color': theme?.backgroundColor || '#ffffff',
+          '--text-color': theme?.textColor || '#1f2937',
+          /* '--font-family': theme?.fontFamily || 'Inter, sans-serif', */
+        } as React.CSSProperties
+      }
+    >
+      {renderElement()}
+    </div>
+  );
 };
 
 export default LeadPageBuilderElementPreview;

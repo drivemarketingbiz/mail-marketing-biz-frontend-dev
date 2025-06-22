@@ -158,5 +158,12 @@ export const LeadsPageFormSchema = z.object({
     description: z.string().max(160, 'SEO description must be 160 characters or less').optional(),
     keywords: z.array(z.string()).optional(),
   }).optional(),
+  theme: z.object({
+    primaryColor: z.string().optional(),
+    secondaryColor: z.string().optional(),
+    backgroundColor: z.string().optional(),
+    textColor: z.string().optional(),
+    fontFamily: z.string().optional(),
+  }).optional(),
   elements: z.array(ElementSchema).default([]),
 });

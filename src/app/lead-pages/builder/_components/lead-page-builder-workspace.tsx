@@ -44,7 +44,10 @@ interface LeadPage {
   };
   theme?: {
     primaryColor: string;
-    fontFamily: string;
+    secondaryColor: string;
+    backgroundColor: string;
+    textColor: string;
+    fontFamily?: string;
   };
   status: 'draft' | 'published';
 }
@@ -82,7 +85,10 @@ interface CreateLeadPageDto {
   };
   theme?: {
     primaryColor: string;
-    fontFamily: string;
+    secondaryColor: string;
+    backgroundColor: string;
+    textColor: string;
+    fontFamily?: string;
   };
 }
 
@@ -106,7 +112,10 @@ interface UpdateLeadPageDto {
   };
   theme?: {
     primaryColor: string;
-    fontFamily: string;
+    secondaryColor: string;
+    backgroundColor: string;
+    textColor: string;
+    fontFamily?: string;
   };
 }
 
@@ -138,6 +147,13 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     defaultValues: {
       title: 'My Lead Page',
       elements: [],
+      theme: {
+        primaryColor: '#3B82F6',
+        secondaryColor: '#1E40AF',
+        backgroundColor: '#FFFFFF',
+        textColor: '#1F2937',
+        // fontFamily: 'Inter, sans-serif',
+      },
     },
   });
 
@@ -190,7 +206,13 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       title: string;
       slug: string;
       seo?: { title?: string; description?: string; keywords?: string[] };
-      settings?: { customDomain?: string };
+      theme?: {
+        primaryColor: string;
+        secondaryColor: string;
+        backgroundColor: string;
+        textColor: string;
+        fontFamily?: string;
+      };
     }
   >(pageId ? `/lead-pages/${pageId}` : '', 'PUT', {
     onSuccess: (response) => {
@@ -199,6 +221,9 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         description: 'Page settings updated successfully!',
       });
       form.setValue('title', response.data.title);
+      if (response.data.theme) {
+        form.setValue('theme', response.data.theme);
+      }
       setCurrentPageSlug(response.data.slug);
       setIsSettingsOpen(false);
     },
@@ -230,6 +255,13 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
             title: page.seo?.title || '',
             description: page.seo?.description || '',
             keywords: page.seo?.keywords || [],
+          },
+          theme: {
+            primaryColor: page.theme?.primaryColor || '#3B82F6',
+            secondaryColor: page.theme?.secondaryColor || '#1E40AF',
+            backgroundColor: page.theme?.backgroundColor || '#FFFFFF',
+            textColor: page.theme?.textColor || '#1F2937',
+            // fontFamily: page.theme?.fontFamily || 'Inter, sans-serif',
           },
           elements: frontendElements,
         });
@@ -336,8 +368,11 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         analytics: {},
       },
       theme: {
-        primaryColor: '#3b82f6',
-        fontFamily: 'Inter',
+        primaryColor: form.getValues('theme')?.primaryColor || '#3B82F6',
+        secondaryColor: form.getValues('theme')?.secondaryColor || '#1E40AF',
+        backgroundColor: form.getValues('theme')?.backgroundColor || '#FFFFFF',
+        textColor: form.getValues('theme')?.textColor || '#1F2937',
+        // fontFamily: form.getValues('theme')?.fontFamily || 'Inter, sans-serif',
       },
     };
 
