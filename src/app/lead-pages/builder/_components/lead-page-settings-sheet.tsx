@@ -10,9 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Settings2, Type, Link2, Globe, Copy, CheckCircle, Info, Search, X } from 'lucide-react';
+import { Settings2, Type, Link2, Search, X } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 
 interface Props {
@@ -30,7 +28,6 @@ interface Props {
         description?: string;
         keywords?: string[];
       };
-      settings?: { customDomain?: string };
     };
   }) => void;
   isUpdating: boolean;
@@ -39,7 +36,6 @@ interface Props {
 interface PageSettings {
   title: string;
   slug: string;
-  customDomain: string;
   seoTitle: string;
   seoDescription: string;
   seoKeywords: string[];
@@ -54,8 +50,6 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
   isUpdating,
 }) => {
   const { toast } = useToast();
-  const [showDnsInstructions, setShowDnsInstructions] = useState(false);
-  const [copiedField, setCopiedField] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('general');
   const [keywordInput, setKeywordInput] = useState('');
 
@@ -63,14 +57,12 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
     defaultValues: {
       title: form.watch('title') || 'My Lead Page',
       slug: currentPageSlug || '',
-      customDomain: form.watch('customDomain') || '',
       seoTitle: form.watch('seo')?.title || '',
       seoDescription: form.watch('seo')?.description || '',
       seoKeywords: form.watch('seo')?.keywords || [],
     },
   });
 
-  const customDomain = settingsForm.watch('customDomain');
   const seoKeywords = settingsForm.watch('seoKeywords');
   const seoTitle = settingsForm.watch('seoTitle');
   const seoDescription = settingsForm.watch('seoDescription');
@@ -82,13 +74,6 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
   }, [currentPageSlug, settingsForm]);
 
   useEffect(() => {
-    const formCustomDomain = form.watch('customDomain');
-    if (formCustomDomain !== undefined) {
-      settingsForm.setValue('customDomain', formCustomDomain);
-    }
-  }, [form.watch('customDomain'), settingsForm]);
-
-  useEffect(() => {
     const formSeo = form.watch('seo');
     if (formSeo) {
       settingsForm.setValue('seoTitle', formSeo.title || '');
@@ -96,26 +81,6 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
       settingsForm.setValue('seoKeywords', formSeo.keywords || []);
     }
   }, [form.watch('seo'), settingsForm]);
-
-  useEffect(() => {
-    setShowDnsInstructions(!!customDomain?.trim());
-  }, [customDomain]);
-
-  const copyToClipboard = async (text: string, field: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedField(field);
-      toast({
-        description: 'Copied to clipboard',
-      });
-      setTimeout(() => setCopiedField(null), 2000);
-    } catch (err) {
-      toast({
-        variant: 'destructive',
-        description: 'Failed to copy to clipboard',
-      });
-    }
-  };
 
   const addKeyword = () => {
     if (keywordInput.trim() && !seoKeywords.includes(keywordInput.trim())) {
@@ -156,15 +121,9 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
           description: settings.seoDescription?.trim() || undefined,
           keywords: settings.seoKeywords.length > 0 ? settings.seoKeywords : undefined,
         },
-        settings: {
-          customDomain: settings.customDomain?.trim() || undefined,
-        },
       },
     });
   };
-
-  const cnameName = customDomain ? customDomain.replace(/^https?:\/\//, '').replace(/\/$/, '') : '';
-  const cnameValue = 'pages.yourdomain.com';
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
@@ -183,7 +142,7 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
 
         <div className="p-2">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="general" className="flex items-center gap-2">
                 <Type className="w-4 h-4" />
                 General
@@ -191,10 +150,6 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
               <TabsTrigger value="domain" className="flex items-center gap-2">
                 <Link2 className="w-4 h-4" />
                 Domain
-              </TabsTrigger>
-              <TabsTrigger value="custom-domain" className="flex items-center gap-2">
-                <Globe className="w-4 h-4" />
-                Custom Domain
               </TabsTrigger>
             </TabsList>
 
@@ -347,155 +302,6 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
                         hyphens only.
                       </p>
                     </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              <TabsContent value="custom-domain" className="space-y-6">
-                <Card className="border-0 shadow-sm bg-muted/30">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center gap-2">
-                      <Globe className="w-4 h-4 text-primary" />
-                      <CardTitle className="text-base">Custom Domain</CardTitle>
-                      <Badge variant="secondary" className="text-xs">
-                        Optional
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="custom-domain" className="text-sm font-medium">
-                        Custom Subdomain
-                      </Label>
-                      <Input
-                        id="custom-domain"
-                        {...settingsForm.register('customDomain')}
-                        placeholder="leads.yourdomain.com"
-                        className="font-mono text-sm"
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        Use your own domain for this lead page instead of the default URL
-                      </p>
-                    </div>
-
-                    {showDnsInstructions && cnameName && (
-                      <>
-                        <Separator className="my-4" />
-                        <div className="space-y-4">
-                          <div className="flex items-center gap-2 text-sm font-medium">
-                            <Info className="w-4 h-4 text-blue-500" />
-                            <span>DNS Configuration Required</span>
-                          </div>
-
-                          <Alert>
-                            <AlertDescription className="text-sm">
-                              To use your custom domain, add the following CNAME record to your DNS settings:
-                            </AlertDescription>
-                          </Alert>
-
-                          <div className="space-y-3">
-                            <div className="space-y-2">
-                              <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                                Record Type
-                              </Label>
-                              <div className="flex items-center gap-2">
-                                <code className="bg-muted px-3 py-2 rounded text-sm font-mono flex-1">
-                                  CNAME
-                                </code>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => copyToClipboard('CNAME', 'type')}
-                                  className="h-9 w-9 p-0"
-                                >
-                                  {copiedField === 'type' ? (
-                                    <CheckCircle className="h-4 w-4 text-green-500" />
-                                  ) : (
-                                    <Copy className="h-4 w-4" />
-                                  )}
-                                </Button>
-                              </div>
-                            </div>
-
-                            <div className="space-y-2">
-                              <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                                Name
-                              </Label>
-                              <div className="flex items-center gap-2">
-                                <code className="bg-muted px-3 py-2 rounded text-sm font-mono flex-1 break-all">
-                                  {cnameName}
-                                </code>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => copyToClipboard(cnameName, 'name')}
-                                  className="h-9 w-9 p-0"
-                                >
-                                  {copiedField === 'name' ? (
-                                    <CheckCircle className="h-4 w-4 text-green-500" />
-                                  ) : (
-                                    <Copy className="h-4 w-4" />
-                                  )}
-                                </Button>
-                              </div>
-                            </div>
-
-                            <div className="space-y-2">
-                              <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                                Value
-                              </Label>
-                              <div className="flex items-center gap-2">
-                                <code className="bg-muted px-3 py-2 rounded text-sm font-mono flex-1">
-                                  {cnameValue}
-                                </code>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => copyToClipboard(cnameValue, 'value')}
-                                  className="h-9 w-9 p-0"
-                                >
-                                  {copiedField === 'value' ? (
-                                    <CheckCircle className="h-4 w-4 text-green-500" />
-                                  ) : (
-                                    <Copy className="h-4 w-4" />
-                                  )}
-                                </Button>
-                              </div>
-                            </div>
-
-                            <div className="space-y-2">
-                              <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                                TTL
-                              </Label>
-                              <div className="flex items-center gap-2">
-                                <code className="bg-muted px-3 py-2 rounded text-sm font-mono flex-1">
-                                  Auto (or 3600)
-                                </code>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => copyToClipboard('3600', 'ttl')}
-                                  className="h-9 w-9 p-0"
-                                >
-                                  {copiedField === 'ttl' ? (
-                                    <CheckCircle className="h-4 w-4 text-green-500" />
-                                  ) : (
-                                    <Copy className="h-4 w-4" />
-                                  )}
-                                </Button>
-                              </div>
-                            </div>
-                          </div>
-
-                          <Alert>
-                            <AlertDescription className="text-sm">
-                              <strong>Note:</strong> DNS changes can take up to 24-48 hours to propagate. Your
-                              custom domain will be available once the DNS records are properly configured.
-                            </AlertDescription>
-                          </Alert>
-                        </div>
-                      </>
-                    )}
                   </CardContent>
                 </Card>
               </TabsContent>

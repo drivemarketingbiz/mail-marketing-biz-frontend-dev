@@ -226,7 +226,6 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
 
         form.reset({
           title: page.title,
-          customDomain: page.settings?.customDomain || '',
           seo: {
             title: page.seo?.title || '',
             description: page.seo?.description || '',

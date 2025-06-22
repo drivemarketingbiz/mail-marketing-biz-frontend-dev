@@ -153,7 +153,6 @@ export const ElementSchema = z.discriminatedUnion('type', [
 export const LeadsPageFormSchema = z.object({
   title: z.string().min(2).max(100),
   description: z.string().optional(),
-  customDomain: z.string().optional(),
   seo: z.object({
     title: z.string().max(60, 'SEO title must be 60 characters or less').optional(),
     description: z.string().max(160, 'SEO description must be 160 characters or less').optional(),
