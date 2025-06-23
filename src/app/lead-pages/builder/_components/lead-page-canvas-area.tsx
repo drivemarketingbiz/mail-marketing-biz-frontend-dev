@@ -2,7 +2,7 @@ import { Draggable, Droppable } from '@hello-pangea/dnd';
 
 import { UseFormReturn } from 'react-hook-form';
 import { z } from 'zod';
-import { LeadsPageFormSchema } from './schema';
+import { LeadsPageFormSchema } from '@/app/lead-pages/builder/schemas/leads-page';
 
 import { LuLayoutTemplate } from 'react-icons/lu';
 

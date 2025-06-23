@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { DragDropContext, DropResult } from '@hello-pangea/dnd';
-import { LeadsPageFormSchema } from './schema';
+import { LeadsPageFormSchema } from '@/app/lead-pages/builder/schemas/leads-page';
 import LeadPageBuilderHeader from './lead-page-builder-page-header';
 import LeadPageElementSidebar from './lead-page-element-sidebar';
 import LeadPageBuilderLayout from './lead-page-builder-layout';

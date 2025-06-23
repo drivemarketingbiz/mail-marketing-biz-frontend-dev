@@ -13,7 +13,7 @@ import {
   ReviewsElementConfigSchema,
   FAQElementConfigSchema,
   FooterElementConfigSchema,
-} from './schema';
+} from '@/app/lead-pages/builder/schemas/leads-page';
 
 import { Form } from '@/components/ui/form';
 import { ScrollArea } from '@/components/ui/scroll-area';
