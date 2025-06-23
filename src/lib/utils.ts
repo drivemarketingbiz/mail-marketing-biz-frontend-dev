@@ -1,65 +1,48 @@
-import { type ClassValue, clsx } from "clsx"
-import { twMerge } from "tailwind-merge"
-import { format } from "date-fns";
-import { PlanFeatures } from "@/interfaces/billing";
+import { type ClassValue, clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+import { format } from 'date-fns';
+import { PlanFeatures } from '@/interfaces/billing';
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+  return twMerge(clsx(inputs));
 }
 
 export function formatDate(date: Date) {
-  return format(date, "MMM dd, yyyy");
+  return format(date, 'MMM dd, yyyy');
 }
 
 export const getFeaturesList = (features: PlanFeatures): string[] => {
   return [
     `Collect ${features.maxEmails} Emails`,
-    `${features.maxVerifications === -1
-      ? "Unlimited"
-      : features.maxVerifications
-    } Email Verifications`,
-    `${features.maxEmailsSent === -1
-      ? "Unlimited"
-      : features.maxEmailsSent
-    } Email Sent Monthly`,
-    `${features.maxContactLists === -1
-      ? "Unlimited"
-      : features.maxContactLists
-    } Contact List`,
-    `${features.maxDomains === -1
-      ? "Unlimited"
-      : features.maxDomains
-    } Domain Attach`,
-    `${features.maxInboxWarming === -1
-      ? "Unlimited"
-      : features.maxInboxWarming
-    } Inbox Warmup`,
-    "No charge for duplicates",
-    "Export Contacts to CSV",
-    ...(features.hasPremiumSupport
-      ? ["Premium Support"]
-      : ["Standard Support"]),
-    ...(features.hasApiAccess ? ["API Access"] : []),
+    `${features.maxVerifications === -1 ? 'Unlimited' : features.maxVerifications} Email Verifications`,
+    `${features.maxEmailsSent === -1 ? 'Unlimited' : features.maxEmailsSent} Email Sent Monthly`,
+    `${features.maxContactLists === -1 ? 'Unlimited' : features.maxContactLists} Contact List`,
+    `${features.maxDomains === -1 ? 'Unlimited' : features.maxDomains} Domain Attach`,
+    `${features.maxInboxWarming === -1 ? 'Unlimited' : features.maxInboxWarming} Inbox Warmup`,
+    'No charge for duplicates',
+    'Export Contacts to CSV',
+    ...(features.hasPremiumSupport ? ['Premium Support'] : ['Standard Support']),
+    ...(features.hasApiAccess ? ['API Access'] : []),
   ];
 };
 
 export function convertUsernamesToCsv(usernames: { username: string; name: string }[]) {
-  const headers = ["Username", "Name"];
-  const rows = usernames.map(user => [user.username, user.name]);
+  const headers = ['Username', 'Name'];
+  const rows = usernames.map((user) => [user.username, user.name]);
 
   const csvContent = [
-    headers.join(","),
-    ...rows.map(row => row.map(cell => `"${cell || ""}"`).join(","))
-  ].join("\n");
+    headers.join(','),
+    ...rows.map((row) => row.map((cell) => `"${cell || ''}"`).join(',')),
+  ].join('\n');
 
   return csvContent;
 }
 
 export function formatPhoneNumber(value: string): string {
   // Remove all non-digits
-  const numbers = value.replace(/\D/g, "");
+  const numbers = value.replace(/\D/g, '');
 
   // Don't format if empty
-  if (!numbers) return "";
+  if (!numbers) return '';
 
   // Format according to length
   if (numbers.length <= 3) {
@@ -76,24 +59,24 @@ export function formatPhoneNumber(value: string): string {
  */
 export function extractNameFromFields(
   fields: Record<string, { value: any }> | undefined,
-  contact?: { id?: string; name?: string; email?: string; phoneNumber?: string }
+  contact?: { id?: string; name?: string; email?: string; phoneNumber?: string },
 ): string {
   // First check if we have contact data with a name
   if (contact?.name) {
     return contact.name;
   }
 
-  if (!fields) return "Unknown";
+  if (!fields) return 'Unknown';
 
   // Check for various possible name field formats in order of preference
   const nameFields = [
-    "Full Name",
-    "FullName",
-    "Name",
-    "full name",
-    "name",
-    "First Name Last Name",
-    "first name last name"
+    'Full Name',
+    'FullName',
+    'Name',
+    'full name',
+    'name',
+    'First Name Last Name',
+    'first name last name',
   ];
 
   // Try to find a matching field
@@ -104,20 +87,20 @@ export function extractNameFromFields(
   }
 
   // If no direct match, try to combine first name and last name fields if both exist
-  if (fields["First Name"]?.value && fields["Last Name"]?.value) {
-    return `${fields["First Name"].value} ${fields["Last Name"].value}`;
+  if (fields['First Name']?.value && fields['Last Name']?.value) {
+    return `${fields['First Name'].value} ${fields['Last Name'].value}`;
   }
 
-  if (fields["FirstName"]?.value && fields["LastName"]?.value) {
-    return `${fields["FirstName"].value} ${fields["LastName"].value}`;
+  if (fields['FirstName']?.value && fields['LastName']?.value) {
+    return `${fields['FirstName'].value} ${fields['LastName'].value}`;
   }
 
-  if (fields["first name"]?.value && fields["last name"]?.value) {
-    return `${fields["first name"].value} ${fields["last name"].value}`;
+  if (fields['first name']?.value && fields['last name']?.value) {
+    return `${fields['first name'].value} ${fields['last name'].value}`;
   }
 
   // If nothing found, return Unknown
-  return "Unknown";
+  return 'Unknown';
 }
 
 /**
@@ -125,24 +108,17 @@ export function extractNameFromFields(
  */
 export function extractEmailFromFields(
   fields: Record<string, { value: any }> | undefined,
-  contact?: { id?: string; name?: string; email?: string; phoneNumber?: string }
+  contact?: { id?: string; name?: string; email?: string; phoneNumber?: string },
 ): string {
   // First check if we have contact data with an email
   if (contact?.email) {
     return contact.email;
   }
 
-  if (!fields) return "";
+  if (!fields) return '';
 
   // Check for various possible email field formats
-  const emailFields = [
-    "Email Address",
-    "EmailAddress",
-    "Email",
-    "email address",
-    "email",
-    "e-mail"
-  ];
+  const emailFields = ['Email Address', 'EmailAddress', 'Email', 'email address', 'email', 'e-mail'];
 
   // Try to find a matching field
   for (const fieldName of emailFields) {
@@ -151,5 +127,5 @@ export function extractEmailFromFields(
     }
   }
 
-  return "";
+  return '';
 }

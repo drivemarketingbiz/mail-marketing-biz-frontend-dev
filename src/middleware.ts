@@ -76,6 +76,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
    matcher: [
-      "/((?!api|_next/static|_next/image|images|videos|favicon.ico|sign-up|sign-in\\?.*|verify$|forgot-password|reset-password|privacy|terms|about|legal|contact|solutions|faq|terms-compliance|checkout|lifetime|signin-with-link|s/|\\.well-known/).*)",
+      "/((?!api|_next/static|_next/image|images|videos|favicon.ico|sign-up|sign-in\\?.*|verify$|forgot-password|reset-password|privacy|terms|about|legal|contact|solutions|faq|terms-compliance|checkout|lifetime|signin-with-link|s/|p/|\\.well-known/).*)",
    ],
 };
