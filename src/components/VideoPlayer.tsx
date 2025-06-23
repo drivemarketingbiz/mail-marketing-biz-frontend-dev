@@ -64,7 +64,7 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
         video.removeEventListener('play', handlePlay);
         video.removeEventListener('pause', handlePause);
       };
-    }, []);
+    }, [onPlayChange]);
 
     const handleTimeUpdate = () => {
       const video = videoRef.current;
@@ -206,3 +206,5 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
     );
   },
 );
+
+VideoPlayer.displayName = 'VideoPlayer';
