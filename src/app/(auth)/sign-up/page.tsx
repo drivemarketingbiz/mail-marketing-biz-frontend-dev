@@ -196,8 +196,8 @@ export default function SignUp() {
             Create your account
           </h1>
           <p className="text-lg text-gray-600 mb-8">
-            Join hundreds of business owners supercharging their lead generation. Get 100 free SMS
-            conversations!
+            Join hundreds of business owners supercharging their lead generation. Get 1,000 free SMS
+            conversations and 1,000 free emails per month!
           </p>
         </div>
 
