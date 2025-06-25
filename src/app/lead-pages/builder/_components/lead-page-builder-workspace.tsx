@@ -9,7 +9,7 @@ import { LeadsPageFormSchema } from '@/app/lead-pages/builder/schemas/leads-page
 import LeadPageBuilderHeader from './lead-page-builder-page-header';
 import LeadPageElementSidebar from './lead-page-element-sidebar';
 import LeadPageBuilderLayout from './lead-page-builder-layout';
-import LeadPageCanvasArea from './lead-page-canvas-area';
+import LeadPageCanvasArea from './canvas/lead-page-canvas-area';
 import LeadPageSettingsSheet from './lead-page-settings-sheet';
 import { LeadsPageElement, LeadsPageElementTypeEnum } from '@/interfaces/leads-page';
 import defaultConfigMap from './elements/default-config-map';
