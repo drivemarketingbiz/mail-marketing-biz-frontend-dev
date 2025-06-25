@@ -191,7 +191,7 @@ export const LeadsPageFormSchema = z.object({
     })
     .optional(),
   elements: z.array(ElementSchema).default([]),
-  subpages: z.array(LeadsPageSlugSchema).optional(),
+  subpages: z.array(LeadsPageSlugSchema).default([]),
 });
 
 // Type exports
@@ -255,4 +255,5 @@ export type LeadsPageElement =
   | LeadsPageFooterElement;
 
 export type LeadsPage = { id: string } & z.infer<typeof LeadsPageFormSchema>;
+
 export type LeadsPageSlug = { id: string } & z.infer<typeof LeadsPageFormSchema>;

@@ -4,20 +4,23 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { useToast } from '@/components/ui/use-toast';
 import { useErrorToast } from '@/hooks/useErrorToast';
 import { z } from 'zod';
-import { LeadsPageSlugSchema } from '../schema';
-import { useForm } from 'react-hook-form';
+import { LeadsPageFormSchema, LeadsPageSlugSchema } from '../schema';
+import { useForm, UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { LeadsPageElement, LeadsPageSlug } from '@/interfaces/leads-page';
+import { useEffect } from 'react';
 
 interface Props {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
+  leadsPageForm: UseFormReturn<z.infer<typeof LeadsPageFormSchema>>;
 }
 
-const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange }) => {
+const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange, leadsPageForm }) => {
   const form = useForm<z.infer<typeof LeadsPageSlugSchema>>({
     resolver: zodResolver(LeadsPageSlugSchema),
     defaultValues: {
@@ -28,11 +31,18 @@ const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange }) => {
     },
   });
 
+  //const showErrorToast = useErrorToast();
   const { toast } = useToast();
-  const showErrorToast = useErrorToast();
 
   const onSubmit = (values: z.infer<typeof LeadsPageSlugSchema>) => {
-    console.log('values', values);
+    const { elements: copiedElements, subpages: existingSubpages } = leadsPageForm.getValues();
+
+    const newSubpage = {
+      ...values,
+      elements: copiedElements,
+    };
+
+    leadsPageForm.setValue('subpages', [...existingSubpages, { ...newSubpage }]);
     handleSuccess();
   };
 

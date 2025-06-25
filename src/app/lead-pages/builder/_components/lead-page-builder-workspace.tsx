@@ -154,6 +154,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         textColor: '#1F2937',
         // fontFamily: 'Inter, sans-serif',
       },
+      subpages: [],
     },
   });
 
@@ -457,6 +458,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
             editMode={isEditModeActual}
             selectedDevice={selectedDevice}
             onDeviceChange={setSelectedDevice}
+            leadsPageForm={form}
           />
           <div className="flex-1 flex items-center justify-center">
             <div className="text-center">
@@ -482,6 +484,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
           editMode={isEditModeActual}
           selectedDevice={selectedDevice}
           onDeviceChange={setSelectedDevice}
+          leadsPageForm={form}
         />
         <LeadPageBuilderLayout>
           <DragDropContext onDragEnd={onDragEnd}>

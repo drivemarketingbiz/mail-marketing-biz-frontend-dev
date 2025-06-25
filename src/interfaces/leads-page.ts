@@ -10,5 +10,5 @@ export {
   type FooterElementConfig,
   type LeadsPageElement,
   type LeadsPage,
-  type LeadsPageSubpage
+  type LeadsPageSlug,
 } from '@/app/lead-pages/builder/schemas/leads-page';

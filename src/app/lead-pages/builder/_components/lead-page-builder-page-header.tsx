@@ -11,6 +11,9 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import CreateSlugDialog from './subpage/create-slug-dialog';
+import { LeadsPageElement, LeadsPageFormSchema } from '../schemas/leads-page';
+import { UseFormReturn } from 'react-hook-form';
+import { z } from 'zod';
 
 interface Props {
   onSaveOrUpdateForm: () => void;
@@ -22,6 +25,7 @@ interface Props {
   editMode?: boolean;
   selectedDevice: 'desktop' | 'tablet' | 'mobile';
   onDeviceChange: (device: 'desktop' | 'tablet' | 'mobile') => void;
+  leadsPageForm: UseFormReturn<z.infer<typeof LeadsPageFormSchema>>;
 }
 
 const LeadPageBuilderHeader: React.FC<Props> = ({
@@ -34,6 +38,7 @@ const LeadPageBuilderHeader: React.FC<Props> = ({
   editMode = false,
   selectedDevice,
   onDeviceChange,
+  leadsPageForm,
 }) => {
   const [showSlugModal, setShowSlugModal] = useState(false);
 
@@ -120,7 +125,11 @@ const LeadPageBuilderHeader: React.FC<Props> = ({
           {editMode ? 'Update Page' : 'Publish Page'}
         </Button>
       </div>
-      <CreateSlugDialog isOpen={showSlugModal} onOpenChange={setShowSlugModal} />
+      <CreateSlugDialog
+        isOpen={showSlugModal}
+        onOpenChange={setShowSlugModal}
+        leadsPageForm={leadsPageForm}
+      />
     </div>
   );
 };
