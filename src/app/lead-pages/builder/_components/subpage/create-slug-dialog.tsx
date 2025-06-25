@@ -35,15 +35,19 @@ const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange, leadsPageForm
   const { toast } = useToast();
 
   const onSubmit = (values: z.infer<typeof LeadsPageSlugSchema>) => {
-    const { elements: copiedElements, subpages: existingSubpages } = leadsPageForm.getValues();
+    try {
+      const { elements: copiedElements, subpages: existingSubpages } = leadsPageForm.getValues();
 
-    const newSubpage = {
-      ...values,
-      elements: copiedElements,
-    };
+      const newSubpage = {
+        ...values,
+        elements: copiedElements,
+      };
 
-    leadsPageForm.setValue('subpages', [...existingSubpages, { ...newSubpage }]);
-    handleSuccess();
+      leadsPageForm.setValue('subpages', [...existingSubpages, { ...newSubpage }]);
+      handleSuccess();
+    } catch (error) {
+      console.log('Error: ', error);
+    }
   };
 
   function handleSuccess() {

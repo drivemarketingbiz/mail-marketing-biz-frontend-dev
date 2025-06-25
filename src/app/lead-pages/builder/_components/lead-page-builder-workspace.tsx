@@ -135,6 +135,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [currentPageSlug, setCurrentPageSlug] = useState<string | null>(null);
+  const [selectedPage, setSelectedPage] = useState<string>('Main Page');
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -506,6 +507,8 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
               selectedDevice={selectedDevice}
               editingElement={editingElement}
               setEditingElement={setEditingElement}
+              selectedPage={selectedPage}
+              setSelectedPage={setSelectedPage}
             />
           </DragDropContext>
         </LeadPageBuilderLayout>

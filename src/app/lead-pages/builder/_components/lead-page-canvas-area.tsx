@@ -9,10 +9,11 @@ import { LuLayoutTemplate } from 'react-icons/lu';
 import LeadPageBuilderElementPreview from './lead-page-builder-element-preview';
 import { LeadsPageElement, LeadsPageElementTypeEnum } from '@/interfaces/leads-page';
 import { Button } from '@/components/ui/button';
-import { Play, ZoomIn, ZoomOut, RotateCcw, Trash2, X, Move, Pencil } from 'lucide-react';
+import { Play, ZoomIn, ZoomOut, RotateCcw, Trash2, X, Move, Pencil, CirclePlus } from 'lucide-react';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import defaultConfigMap from './elements/default-config-map';
 import clsx from 'clsx';
+import CreateSlugDialog from './subpage/create-slug-dialog';
 
 interface Props {
   form: UseFormReturn<z.infer<typeof LeadsPageFormSchema>>;
@@ -22,6 +23,8 @@ interface Props {
   setSelectedElement: React.Dispatch<React.SetStateAction<LeadsPageElement | null>>;
   setEditingElement: React.Dispatch<React.SetStateAction<LeadsPageElement | null>>;
   selectedDevice: 'desktop' | 'tablet' | 'mobile';
+  selectedPage: string;
+  setSelectedPage: React.Dispatch<React.SetStateAction<string>>;
 }
 
 const LeadPageCanvasArea: React.FC<Props> = ({
@@ -32,6 +35,8 @@ const LeadPageCanvasArea: React.FC<Props> = ({
   selectedDevice,
   editingElement,
   setEditingElement,
+  selectedPage,
+  setSelectedPage,
 }) => {
   const theme = form.watch('theme');
   const [zoomLevel, setZoomLevel] = useState(100);
@@ -42,6 +47,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
   const [lastMousePos, setLastMousePos] = useState({ x: 0, y: 0 });
   const [mouseDownPos, setMouseDownPos] = useState({ x: 0, y: 0 });
   const [_, setHasDragged] = useState(false);
+  const [showSlugModal, setShowSlugModal] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
 
   const getCanvasWidth = () => {
@@ -311,6 +317,53 @@ const LeadPageCanvasArea: React.FC<Props> = ({
       </div>
 
       <div
+        className={clsx(
+          'relative z-10 flex items-center px-4 py-2 bg-background/80 backdrop-blur-sm border-b border-border/30',
+          { 'justify-end': form.getValues('subpages').length <= 1 },
+        )}
+      >
+        {/* Tabs */}
+        {form.getValues('subpages').length >= 1 && (
+          <div className="flex flex-1 justify-center">
+            <div className="flex flex-row gap-1 bg-muted/50 p-1 rounded-full">
+              <Button
+                key="main"
+                variant={selectedPage === 'Main Page' ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setSelectedPage('Main Page')}
+                className="flex items-center gap-2 px-4 py-2 h-8 text-xs font-medium"
+              >
+                <span>Main Page</span>
+              </Button>
+              {form.getValues('subpages').map(({ pageName }) => (
+                <Button
+                  key={pageName}
+                  variant={selectedPage === pageName ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setSelectedPage(pageName)}
+                  className="flex items-center gap-2 px-4 py-2 h-8 text-xs font-medium"
+                >
+                  <span>{pageName}</span>
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Create Subpage Button */}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setShowSlugModal(true)}
+          className="gap-2 font-medium px-4"
+        >
+          <CirclePlus className="w-4 h-4" />
+          <span className="hidden sm:inline">Add Subpage</span>
+        </Button>
+        <CreateSlugDialog isOpen={showSlugModal} onOpenChange={setShowSlugModal} leadsPageForm={form} />
+      </div>
+
+      <div
         ref={canvasRef}
         className="flex-1 relative overflow-auto cursor-grab active:cursor-grabbing"
         onMouseDown={handleMouseDown}
@@ -323,7 +376,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
         }}
       >
         <div
-          className="absolute flex items-start justify-center w-full min-h-full py-12"
+          className="absolute flex items-start justify-center w-full min-h-full py-6"
           style={{
             transform: `translate(${framePosition.x}px, ${framePosition.y}px) scale(${getCanvasScale()})`,
             transformOrigin: 'center top',
