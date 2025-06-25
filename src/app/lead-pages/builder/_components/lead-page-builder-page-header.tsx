@@ -1,5 +1,16 @@
 import { Button } from '@/components/ui/button';
-import { Settings, ArrowLeft, Monitor, Tablet, Smartphone, RotateCcw, ExternalLink } from 'lucide-react';
+import {
+  Settings,
+  ArrowLeft,
+  Monitor,
+  Tablet,
+  Smartphone,
+  RotateCcw,
+  ExternalLink,
+  CirclePlus,
+} from 'lucide-react';
+import { useState } from 'react';
+import CreateSlugDialog from './subpage/create-slug-dialog';
 
 interface Props {
   onSaveOrUpdateForm: () => void;
@@ -24,6 +35,8 @@ const LeadPageBuilderHeader: React.FC<Props> = ({
   selectedDevice,
   onDeviceChange,
 }) => {
+  const [showSlugModal, setShowSlugModal] = useState(false);
+
   const devices = [
     { id: 'desktop' as const, icon: Monitor, label: 'Desktop' },
     { id: 'tablet' as const, icon: Tablet, label: 'Tablet' },
@@ -86,6 +99,17 @@ const LeadPageBuilderHeader: React.FC<Props> = ({
             <span className="hidden sm:inline">View Live</span>
           </Button>
         )}
+
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setShowSlugModal(true)}
+          className="gap-2 font-medium px-4"
+        >
+          <CirclePlus className="w-4 h-4" />
+          <span className="hidden sm:inline">Add Subpage</span>
+        </Button>
+
         <Button
           form="lead-form"
           onClick={onSaveOrUpdateForm}
@@ -96,6 +120,7 @@ const LeadPageBuilderHeader: React.FC<Props> = ({
           {editMode ? 'Update Page' : 'Publish Page'}
         </Button>
       </div>
+      <CreateSlugDialog isOpen={showSlugModal} onOpenChange={setShowSlugModal} />
     </div>
   );
 };
