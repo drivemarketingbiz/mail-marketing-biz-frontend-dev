@@ -7,15 +7,7 @@ import { z } from 'zod';
 import { LeadsPageSlugSchema } from '../schema';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -73,9 +65,11 @@ const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange }) => {
                 <FormItem>
                   <FormLabel>Page Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. Services in New York" {...field} />
+                    <Input
+                      placeholder="What should this page be called? (e.g. Services in New York)"
+                      {...field}
+                    />
                   </FormControl>
-                  <FormDescription>Name this page so it’s easy to recognize</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -89,9 +83,8 @@ const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange }) => {
                 <FormItem>
                   <FormLabel>Page Link (Slug)</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. new-york-services" {...field} />
+                    <Input placeholder="Short URL like new-york-services" {...field} />
                   </FormControl>
-                  <FormDescription>Used in the URL (e.g. /new-york-services). Use dashes.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -106,14 +99,11 @@ const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange }) => {
                   <FormLabel>Description (Optional)</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="e.g. Focused on New York clients or summer offers."
+                      placeholder="Briefly explain what this page is about (e.g. targeted to NYC clients or summer promos)"
                       className="min-h-[100px]"
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription>
-                    Tell us what this page is about — helps create better content.
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}

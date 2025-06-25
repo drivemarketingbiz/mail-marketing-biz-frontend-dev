@@ -160,10 +160,15 @@ export const ElementSchema = z.discriminatedUnion('type', [
 ]);
 
 export const LeadsPageSlugSchema = z.object({
-  slug: z.string(),
-  pageName: z.string(),
+  slug: z
+    .string()
+    .min(1, 'Slug is required')
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, {
+      message: 'Use only lowercase letters, numbers, and dashes',
+    }),
+  pageName: z.string().min(1, 'Page name is required'),
   description: z.string().optional(),
-  elements: z.array(ElementSchema),
+  elements: z.array(ElementSchema).optional().default([]),
 });
 
 export const LeadsPageFormSchema = z.object({
