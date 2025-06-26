@@ -43,7 +43,10 @@ const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange, leadsPageForm
       const newSlug: LeadsPageSlug = {
         id: crypto.randomUUID(),
         ...values,
-        elements: copiedElements,
+        elements: copiedElements.map((el) => ({
+          ...el,
+          id: crypto.randomUUID(),
+        })),
       };
 
       const updatedSlugs = [...(existingSlugs ?? []), newSlug];

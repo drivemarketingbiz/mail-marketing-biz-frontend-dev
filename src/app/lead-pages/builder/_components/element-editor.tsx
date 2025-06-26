@@ -78,11 +78,27 @@ const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onCl
 
   const updateParentForm = useCallback(
     (config: any) => {
-      const elements = parentForm.getValues('elements') || [];
-      const updatedElements = elements.map((el) => (el.id === editingElement.id ? { ...el, config } : el));
-      parentForm.setValue('elements', updatedElements);
+      if (selectedPage === 'Main Page') {
+        // Update main page elements
+        const elements = parentForm.getValues('elements') || [];
+        const updatedElements = elements.map((el) => (el.id === editingElement.id ? { ...el, config } : el));
+        parentForm.setValue('elements', updatedElements, { shouldDirty: true });
+      } else {
+        // Update subpage elements
+        const subpages = parentForm.getValues('subpages') || [];
+        const updatedSubpages = subpages.map((subpage) => {
+          if (subpage.pageName === selectedPage) {
+            const updatedElements = (subpage.elements || []).map((el) =>
+              el.id === editingElement.id ? { ...el, config } : el,
+            );
+            return { ...subpage, elements: updatedElements };
+          }
+          return subpage;
+        });
+        parentForm.setValue('subpages', updatedSubpages, { shouldDirty: true });
+      }
     },
-    [editingElement.id, parentForm],
+    [editingElement.id, parentForm, selectedPage],
   );
 
   // Subscribe to form changes but debounce updates
