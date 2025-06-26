@@ -12,7 +12,8 @@ export interface AdminUser {
 export interface AdminSubscription {
    id: string;
    user: AdminUser;
-   paddleSubscriptionId: string | null;
+   lunarPayCustomerId: number | null;
+   lunarPaySubscriptionId: string | null;
    planId: string;
    planName: string;
    status: SubscriptionStatus;

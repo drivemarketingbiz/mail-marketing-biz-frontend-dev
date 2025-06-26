@@ -14,7 +14,8 @@ export enum BillingInterval {
 
 export interface Subscription {
    id: string;
-   paddleSubscriptionId: string | null;
+   lunarPayCustomerId: number | null;
+   lunarPaySubscriptionId: string | null;
    planId: string;
    status: SubscriptionStatus;
    nextBillDate: string;
@@ -100,7 +101,7 @@ export enum TransactionStatus {
 
 export interface ITransaction {
    id: string;
-   paddleTransactionId: string;
+   lunarPayTransactionId: string;
    amount: number;
    currency: string;
    status: TransactionStatus;
