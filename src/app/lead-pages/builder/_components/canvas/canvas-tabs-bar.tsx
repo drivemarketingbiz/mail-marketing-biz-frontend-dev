@@ -23,17 +23,10 @@ const CanvasTabsBar: React.FC<Props> = ({ subpages, selectedPage, setSelectedPag
     const container = scrollRef.current;
     if (container) {
       const { scrollLeft, scrollWidth, clientWidth } = container;
-
       const scrollRightRemaining = scrollWidth - clientWidth - scrollLeft;
 
       setCanScrollLeft(scrollLeft > 1); // 1 instead of 0 to avoid flicker
       setCanScrollRight(scrollRightRemaining > 1); // 1 to account for precision
-
-      console.log('HERE IN checkScrollButtons', {
-        scrollLeft: container.scrollLeft,
-        scrollWidth: container.scrollWidth,
-        clientWidth: container.clientWidth,
-      });
     }
   };
 

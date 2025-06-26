@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useCallback, useEffect } from 'react';
-import { useErrorToast } from '@/hooks/useErrorToast';
 import getLeadsPageSlugSchemaWithValidation from './getLeadsPageSlugSchemaWithValidation';
 import { LeadsPageSlug } from '@/interfaces/leads-page';
 
@@ -35,34 +34,30 @@ const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange, leadsPageForm
     },
   });
 
-  const showErrorToast = useErrorToast();
   const { toast } = useToast();
 
   const onSubmit = useCallback(
     (values: z.infer<typeof LeadsPageSlugSchema>) => {
-      try {
-        const { elements: copiedElements, subpages: existingSubpages } = leadsPageForm.getValues();
+      const { elements: copiedElements, subpages: existingSlugs } = leadsPageForm.getValues();
 
-        const newSlug: LeadsPageSlug = {
-          id: crypto.randomUUID(),
-          ...values,
-          elements: copiedElements,
-        };
+      const newSlug: LeadsPageSlug = {
+        id: crypto.randomUUID(),
+        ...values,
+        elements: copiedElements,
+      };
 
-        console.log('NEW SLUG: ', newSlug);
+      const updatedSlugs = [...(existingSlugs ?? []), newSlug];
 
-        toast({
-          title: 'Page Created!',
-          description: 'Your new version is ready. You can start customizing the content now.',
-        });
+      leadsPageForm.setValue('subpages', updatedSlugs);
 
-        onOpenChange(false);
-      } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Something Went Wrong!';
-        showErrorToast(errorMessage);
-      }
+      toast({
+        title: 'Subpage Ready!',
+        description: 'The subpage has been successfully created. Go ahead and start editing it.',
+      });
+
+      onOpenChange(false);
     },
-    [leadsPageForm, onOpenChange, showErrorToast, toast],
+    [leadsPageForm, onOpenChange, toast],
   );
 
   const autoGenerateSlugFromPageName = useCallback(() => {

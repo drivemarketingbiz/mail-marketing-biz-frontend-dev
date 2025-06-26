@@ -110,7 +110,7 @@ const LeadPageBuilderHeader: React.FC<Props> = ({
             size="sm"
             className="gap-2 font-medium px-4"
           >
-            {editMode ? 'Update Page' : 'Publish Page'}
+            {editMode ? 'Update' : 'Publish'}
           </Button>
         </div>
       </div>
