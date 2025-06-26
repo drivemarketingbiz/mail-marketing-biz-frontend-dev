@@ -234,6 +234,16 @@ const LeadPageCanvasArea: React.FC<Props> = ({
     form.setValue('elements', quickStartElements);
   };
 
+  const getElementsToPreview = () => {
+    if (selectedPage === 'Main Page') {
+      return form.getValues('elements');
+    }
+
+    const subpages = form.getValues('subpages');
+    const subpageBySelectedPage = subpages.find((subpage) => subpage.pageName === selectedPage);
+    return subpageBySelectedPage?.elements ?? [];
+  };
+
   return (
     <div
       className="flex-1 flex flex-col bg-background relative overflow-hidden h-full"
@@ -319,7 +329,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
                   ) : (
                     <>
                       <LeadPageElementDraggableList
-                        elements={form.watch('elements')}
+                        elements={getElementsToPreview()}
                         selectedElement={selectedElement}
                         setSelectedElement={setSelectedElement}
                         setEditingElement={setEditingElement}
