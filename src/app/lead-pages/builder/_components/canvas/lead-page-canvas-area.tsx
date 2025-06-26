@@ -12,6 +12,7 @@ import CanvasEmptyState from './canvas-empty-state';
 import CanvasTabsBar from './canvas-tabs-bar';
 import CanvasToolbar from './canvas-toolbar';
 import LeadPageElementDraggableList from './lead-page-element-draggable-list';
+import CanvasHeaderBar from './canvas-header-bar';
 
 interface Props {
   form: UseFormReturn<z.infer<typeof LeadsPageFormSchema>>;
@@ -256,7 +257,12 @@ const LeadPageCanvasArea: React.FC<Props> = ({
     >
       <div className="absolute inset-0 bg-background/50 pointer-events-none" />
 
-      <CanvasToolbar
+      <CanvasHeaderBar
+        form={form}
+        selectedPage={selectedPage}
+        setSelectedPage={setSelectedPage}
+        showSlugModal={showSlugModal}
+        setShowSlugModal={setShowSlugModal}
         zoomLevel={zoomLevel}
         onZoomIn={handleZoomIn}
         onZoomOut={handleZoomOut}
@@ -264,15 +270,6 @@ const LeadPageCanvasArea: React.FC<Props> = ({
         selectedElement={selectedElement}
         onDeleteElement={handleDeleteElement}
         onDeselectElement={() => setSelectedElement(null)}
-      />
-
-      <CanvasTabsBar
-        subpages={form.getValues('subpages')}
-        selectedPage={selectedPage}
-        setSelectedPage={setSelectedPage}
-        showSlugModal={showSlugModal}
-        setShowSlugModal={setShowSlugModal}
-        leadsPageForm={form}
       />
 
       <div

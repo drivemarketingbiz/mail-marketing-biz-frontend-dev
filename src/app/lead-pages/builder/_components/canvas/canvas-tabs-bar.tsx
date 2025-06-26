@@ -1,9 +1,5 @@
 import React from 'react';
-
 import { Button } from '@/components/ui/button';
-import { CirclePlus } from 'lucide-react';
-
-import CreateSlugDialog from '../subpage/create-slug-dialog';
 
 interface Subpage {
   pageName: string;
@@ -13,19 +9,9 @@ interface Props {
   subpages: Subpage[];
   selectedPage: string;
   setSelectedPage: (page: string) => void;
-  showSlugModal: boolean;
-  setShowSlugModal: (open: boolean) => void;
-  leadsPageForm: any;
 }
 
-const CanvasTabsBar: React.FC<Props> = ({
-  subpages,
-  selectedPage,
-  setSelectedPage,
-  showSlugModal,
-  setShowSlugModal,
-  leadsPageForm,
-}) => (
+const CanvasTabsBar: React.FC<Props> = ({ subpages, selectedPage, setSelectedPage }) => (
   <div
     className={
       'relative z-10 flex items-center px-4 py-2 bg-background/80 backdrop-blur-sm border-b border-border/30' +
@@ -58,16 +44,6 @@ const CanvasTabsBar: React.FC<Props> = ({
         </div>
       </div>
     )}
-    <Button
-      variant="outline"
-      size="sm"
-      onClick={() => setShowSlugModal(true)}
-      className="gap-2 font-medium px-4"
-    >
-      <CirclePlus className="w-4 h-4" />
-      <span className="hidden sm:inline">Add Subpage</span>
-    </Button>
-    <CreateSlugDialog isOpen={showSlugModal} onOpenChange={setShowSlugModal} leadsPageForm={leadsPageForm} />
   </div>
 );
 
