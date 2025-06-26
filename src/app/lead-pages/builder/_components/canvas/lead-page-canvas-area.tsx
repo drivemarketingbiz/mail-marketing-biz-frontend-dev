@@ -9,8 +9,6 @@ import { LeadsPageElement, LeadsPageElementTypeEnum } from '@/interfaces/leads-p
 import defaultConfigMap from '../elements/default-config-map';
 
 import CanvasEmptyState from './canvas-empty-state';
-import CanvasTabsBar from './canvas-tabs-bar';
-import CanvasToolbar from './canvas-toolbar';
 import LeadPageElementDraggableList from './lead-page-element-draggable-list';
 import CanvasHeaderBar from './canvas-header-bar';
 
@@ -232,17 +230,35 @@ const LeadPageCanvasArea: React.FC<Props> = ({
       },
     ];
 
-    form.setValue('elements', quickStartElements);
+    setActivePageElements(quickStartElements);
   };
 
-  const getElementsToPreview = () => {
+  const getActivePageElements = () => {
     if (selectedPage === 'Main Page') {
       return form.getValues('elements');
     }
 
     const subpages = form.getValues('subpages');
-    const subpageBySelectedPage = subpages.find((subpage) => subpage.pageName === selectedPage);
-    return subpageBySelectedPage?.elements ?? [];
+    const subpage = subpages.find((sp) => sp.pageName === selectedPage);
+    return subpage?.elements ?? [];
+  };
+
+  const setActivePageElements = (newElements: LeadsPageElement[]) => {
+    if (selectedPage === 'Main Page') {
+      form.setValue('elements', newElements);
+    } else {
+      const subpages = form.getValues('subpages');
+      const updatedSubpages = subpages.map((subpage) => {
+        if (subpage.pageName === selectedPage) {
+          return {
+            ...subpage,
+            elements: newElements,
+          };
+        }
+        return subpage;
+      });
+      form.setValue('subpages', updatedSubpages);
+    }
   };
 
   return (
@@ -326,7 +342,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
                   ) : (
                     <>
                       <LeadPageElementDraggableList
-                        elements={getElementsToPreview()}
+                        elements={getActivePageElements()}
                         selectedElement={selectedElement}
                         setSelectedElement={setSelectedElement}
                         setEditingElement={setEditingElement}

@@ -110,17 +110,19 @@ const CanvasHeaderBar: React.FC<Props> = ({
         />
       </div>
       <div className="flex flex-row items-center gap-x-2">
-        <div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setShowSlugModal(true)}
-            className="gap-2 font-medium px-4"
-          >
-            <CirclePlus className="w-4 h-4" />
-            <span className="hidden sm:inline">Add Subpage</span>
-          </Button>
-        </div>
+        {form.getValues().elements.length > 1 && (
+          <div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowSlugModal(true)}
+              className="gap-2 font-medium px-4"
+            >
+              <CirclePlus className="w-4 h-4" />
+              <span className="hidden sm:inline">Add Subpage</span>
+            </Button>
+          </div>
+        )}
         <div>{selectedElement && renderElementActions(selectedElement)}</div>
       </div>
       <CreateSlugDialog isOpen={showSlugModal} onOpenChange={setShowSlugModal} leadsPageForm={form} />

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useForm, UseFormReturn } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -65,9 +65,10 @@ interface Props {
   editingElement: LeadsPageElement;
   form: UseFormReturn<z.infer<typeof LeadsPageFormSchema>>;
   onClose: () => void;
+  selectedPage: string;
 }
 
-const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onClose }) => {
+const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onClose, selectedPage }) => {
   const { schema, Component } = elementEditorMap[editingElement.type];
 
   const editingElementForm = useForm<z.infer<typeof schema>>({

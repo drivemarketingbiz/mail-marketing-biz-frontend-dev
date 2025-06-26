@@ -388,7 +388,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       };
       createLeadPage({ params: {}, body: createData });
     }
-  }, [form, isEditModeActual, pageId, createLeadPage, updateLeadPage]);
+  }, [form, isEditModeActual, pageId, toast, updateLeadPage, createLeadPage]);
 
   const handleLeadPageFormSubmission = useCallback(
     async (e?: React.FormEvent) => {
@@ -410,7 +410,40 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         });
       }
     },
-    [form, submitLeadPageFormData],
+    [form, submitLeadPageFormData, toast],
+  );
+
+  const getActivePageElements = useCallback((): LeadsPageElement[] => {
+    if (selectedPage === 'Main Page') {
+      return form.getValues('elements');
+    }
+
+    const subpages = form.getValues('subpages');
+    const subpage = subpages.find((sp) => sp.pageName === selectedPage);
+    return subpage?.elements ?? [];
+  }, [form, selectedPage]);
+
+  const setActivePageElements = useCallback(
+    (newElements: LeadsPageElement[]) => {
+      if (selectedPage === 'Main Page') {
+        form.setValue('elements', newElements, { shouldDirty: true });
+      } else {
+        const subpages = form.getValues('subpages');
+
+        const updatedSubpages = subpages.map((subpage) => {
+          if (subpage.pageName === selectedPage) {
+            return {
+              ...subpage,
+              elements: newElements,
+            };
+          }
+          return subpage;
+        });
+
+        form.setValue('subpages', updatedSubpages, { shouldDirty: true });
+      }
+    },
+    [form, selectedPage],
   );
 
   const onDragEnd = useCallback(
@@ -418,7 +451,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       const { source, destination, draggableId } = result;
       if (!destination) return;
 
-      const elements = Array.from(form.getValues('elements'));
+      const elements = Array.from(getActivePageElements());
 
       const isDraggingFromSidebar = source.droppableId === 'SIDEBAR';
       const isDroppingToCanvas = destination.droppableId === 'CANVAS';
@@ -431,7 +464,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         } as LeadsPageElement;
 
         elements.splice(destination.index, 0, newElement);
-        form.setValue('elements', elements);
+        setActivePageElements(elements);
 
         return;
       }
@@ -439,10 +472,10 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       if (source.droppableId === 'CANVAS' && destination.droppableId === 'CANVAS') {
         const [moved] = elements.splice(source.index, 1);
         elements.splice(destination.index, 0, moved);
-        form.setValue('elements', elements);
+        setActivePageElements(elements);
       }
     },
-    [form],
+    [getActivePageElements, setActivePageElements],
   );
 
   if (isLoading) {
@@ -495,9 +528,10 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
                 form={form}
                 onClose={() => setEditingElement(null)}
                 editingElement={editingElement}
+                selectedPage={selectedPage}
               />
             ) : (
-              <LeadPageElementSidebar form={form} />
+              <LeadPageElementSidebar form={form} selectedPage={selectedPage} />
             )}
             <LeadPageCanvasArea
               form={form}
