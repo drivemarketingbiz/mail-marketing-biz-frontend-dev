@@ -2,7 +2,6 @@
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useToast } from '@/components/ui/use-toast';
-import { useErrorToast } from '@/hooks/useErrorToast';
 import { z } from 'zod';
 import { LeadsPageFormSchema, LeadsPageSlugSchema } from '../schema';
 import { useForm, UseFormReturn } from 'react-hook-form';
@@ -11,8 +10,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { LeadsPageElement, LeadsPageSlug } from '@/interfaces/leads-page';
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
+import { useErrorToast } from '@/hooks/useErrorToast';
+import getLeadsPageSlugSchemaWithValidation from './getLeadsPageSlugSchemaWithValidation';
+import { LeadsPageSlug } from '@/interfaces/leads-page';
 
 interface Props {
   isOpen: boolean;
@@ -21,8 +22,11 @@ interface Props {
 }
 
 const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange, leadsPageForm }) => {
-  const form = useForm<z.infer<typeof LeadsPageSlugSchema>>({
-    resolver: zodResolver(LeadsPageSlugSchema),
+  const existingSubpages = leadsPageForm.getValues().subpages;
+  const schema = getLeadsPageSlugSchemaWithValidation({ subpages: existingSubpages });
+
+  const form = useForm<z.infer<typeof schema>>({
+    resolver: zodResolver(schema),
     defaultValues: {
       pageName: '',
       description: '',
@@ -31,32 +35,61 @@ const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange, leadsPageForm
     },
   });
 
-  //const showErrorToast = useErrorToast();
+  const showErrorToast = useErrorToast();
   const { toast } = useToast();
 
-  const onSubmit = (values: z.infer<typeof LeadsPageSlugSchema>) => {
-    try {
-      const { elements: copiedElements, subpages: existingSubpages } = leadsPageForm.getValues();
+  const onSubmit = useCallback(
+    (values: z.infer<typeof LeadsPageSlugSchema>) => {
+      try {
+        const { elements: copiedElements, subpages: existingSubpages } = leadsPageForm.getValues();
 
-      const newSubpage = {
-        ...values,
-        elements: copiedElements,
-      };
+        const newSlug: LeadsPageSlug = {
+          id: crypto.randomUUID(),
+          ...values,
+          elements: copiedElements,
+        };
 
-      leadsPageForm.setValue('subpages', [...existingSubpages, { ...newSubpage }]);
-      handleSuccess();
-    } catch (error) {
-      console.log('Error: ', error);
-    }
-  };
+        console.log('NEW SLUG: ', newSlug);
 
-  function handleSuccess() {
-    toast({
-      title: 'Page Created!',
-      description: 'Your new version is ready. You can start customizing the content now.',
+        toast({
+          title: 'Page Created!',
+          description: 'Your new version is ready. You can start customizing the content now.',
+        });
+
+        onOpenChange(false);
+      } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Something Went Wrong!';
+        showErrorToast(errorMessage);
+      }
+    },
+    [leadsPageForm, onOpenChange, showErrorToast, toast],
+  );
+
+  const autoGenerateSlugFromPageName = useCallback(() => {
+    const subscription = form.watch((value, { name }) => {
+      if (name === 'pageName') {
+        const nameValue = value.pageName?.trim() || '';
+
+        if (nameValue === '') {
+          form.setValue('slug', '', { shouldValidate: true });
+        } else {
+          const generatedSlug = nameValue
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+
+          form.setValue('slug', generatedSlug, { shouldValidate: true });
+        }
+      }
     });
-    onOpenChange(false);
-  }
+
+    return () => subscription.unsubscribe();
+  }, [form]);
+
+  useEffect(() => {
+    const unsubscribe = autoGenerateSlugFromPageName();
+    return () => unsubscribe();
+  }, [autoGenerateSlugFromPageName]);
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -71,7 +104,6 @@ const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange, leadsPageForm
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            {/* Page Name */}
             <FormField
               control={form.control}
               name="pageName"
@@ -89,7 +121,6 @@ const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange, leadsPageForm
               )}
             />
 
-            {/* Slug */}
             <FormField
               control={form.control}
               name="slug"
@@ -104,7 +135,6 @@ const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange, leadsPageForm
               )}
             />
 
-            {/* Description */}
             <FormField
               control={form.control}
               name="description"

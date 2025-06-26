@@ -159,15 +159,17 @@ export const ElementSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
+const SLUG_REGEX = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
 export const LeadsPageSlugSchema = z.object({
-  slug: z
-    .string()
-    .min(1, 'Slug is required')
-    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, {
-      message: 'Use only lowercase letters, numbers, and dashes',
-    }),
+  slug: z.string().min(1, 'Slug is required').regex(SLUG_REGEX, {
+    message: 'Use only lowercase letters, numbers, and dashes',
+  }),
+
   pageName: z.string().min(1, 'Page name is required'),
+
   description: z.string().optional(),
+
   elements: z.array(ElementSchema).optional().default([]),
 });
 
@@ -256,4 +258,4 @@ export type LeadsPageElement =
 
 export type LeadsPage = { id: string } & z.infer<typeof LeadsPageFormSchema>;
 
-export type LeadsPageSlug = { id: string } & z.infer<typeof LeadsPageFormSchema>;
+export type LeadsPageSlug = { id: string } & z.infer<typeof LeadsPageSlugSchema>;
