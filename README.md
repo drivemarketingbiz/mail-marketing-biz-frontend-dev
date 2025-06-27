@@ -1,4 +1,4 @@
-# Mail Marketing Biz
+# Mail Marketing Biz!
 
 A comprehensive email marketing platform built with Next.js and NestJS, designed to streamline your email marketing campaigns, subscriber management, and analytics.
 
