@@ -93,17 +93,32 @@ const LeadPageCanvasArea: React.FC<Props> = ({
 
   const handleDeleteElement = useCallback(
     (elementId: string) => {
-      const elements = form.getValues('elements') || [];
-      const updatedElements = elements.filter((el) => el.id !== elementId);
-      form.setValue('elements', updatedElements);
-      setSelectedElement(null);
-
       const isEditingDeletedElement = elementId === editingElement?.id;
+
+      if (selectedPage === 'Main Page') {
+        const elements = form.getValues('elements') || [];
+        const updatedElements = elements.filter((el) => el.id !== elementId);
+        form.setValue('elements', updatedElements, { shouldDirty: true });
+      } else {
+        const subpages = form.getValues('subpages') || [];
+        const updatedSubpages = subpages.map((subpage) => {
+          if (subpage.pageName === selectedPage) {
+            return {
+              ...subpage,
+              elements: subpage.elements.filter((el) => el.id !== elementId),
+            };
+          }
+          return subpage;
+        });
+        form.setValue('subpages', updatedSubpages, { shouldDirty: true });
+      }
+
+      setSelectedElement(null);
       if (isEditingDeletedElement) {
         setEditingElement(null);
       }
     },
-    [form, setSelectedElement, editingElement, setEditingElement],
+    [form, selectedPage, editingElement, setSelectedElement, setEditingElement],
   );
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
