@@ -23,6 +23,8 @@ interface Props {
   selectedDevice: 'desktop' | 'tablet' | 'mobile';
   selectedPage: string;
   setSelectedPage: React.Dispatch<React.SetStateAction<string>>;
+  onGenerateCopy: (element: LeadsPageElement) => void;
+  generatingCopyForElement: string | null;
 }
 
 const LeadPageCanvasArea: React.FC<Props> = ({
@@ -36,6 +38,8 @@ const LeadPageCanvasArea: React.FC<Props> = ({
   selectedPage,
   setSelectedPage,
   activePageElements,
+  onGenerateCopy,
+  generatingCopyForElement,
 }) => {
   const getCurrentPageTheme = () => {
     if (selectedPage === 'Main Page') {
@@ -372,6 +376,8 @@ const LeadPageCanvasArea: React.FC<Props> = ({
                         setEditingElement={setEditingElement}
                         selectedDevice={selectedDevice}
                         theme={theme}
+                        onGenerateCopy={onGenerateCopy}
+                        generatingCopyForElement={generatingCopyForElement}
                       />
                       {provided.placeholder}
                     </>

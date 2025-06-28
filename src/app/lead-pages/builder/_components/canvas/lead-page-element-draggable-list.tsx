@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Draggable } from '@hello-pangea/dnd';
 import clsx from 'clsx';
-import { Pencil } from 'lucide-react';
+import { Pencil, Sparkles } from 'lucide-react';
 
 import { LeadsPageElement } from '@/interfaces/leads-page';
 import LeadPageBuilderElementPreview from '../lead-page-builder-element-preview';
@@ -12,6 +12,8 @@ interface Props {
   selectedElement: LeadsPageElement | null;
   setSelectedElement: (el: LeadsPageElement) => void;
   setEditingElement: (el: LeadsPageElement) => void;
+  onGenerateCopy: (element: LeadsPageElement) => void;
+  generatingCopyForElement: string | null;
   selectedDevice: 'desktop' | 'tablet' | 'mobile';
   theme: any;
 }
@@ -21,6 +23,8 @@ const LeadPageElementDraggableList: React.FC<Props> = ({
   selectedElement,
   setSelectedElement,
   setEditingElement,
+  onGenerateCopy,
+  generatingCopyForElement,
   selectedDevice,
   theme,
 }) => (
@@ -53,14 +57,36 @@ const LeadPageElementDraggableList: React.FC<Props> = ({
               </div>
             )}
             {selectedElement?.id === element.id && (
-              <div
-                className="absolute top-2 right-4 bg-primary text-primary-foreground text-xs p-4 font-medium cursor-pointer rounded-full"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setEditingElement(element);
-                }}
-              >
-                <Pencil />
+              <div className="absolute top-2 right-4 flex gap-2">
+                <div
+                  className={clsx(
+                    'bg-purple-600 hover:bg-purple-700 text-white text-xs p-3 font-medium cursor-pointer rounded-full transition-colors',
+                    {
+                      'animate-pulse bg-purple-700': generatingCopyForElement === element.id,
+                      'opacity-50 cursor-not-allowed':
+                        generatingCopyForElement !== null && generatingCopyForElement !== element.id,
+                    },
+                  )}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (generatingCopyForElement === null) {
+                      onGenerateCopy(element);
+                    }
+                  }}
+                  title={generatingCopyForElement === element.id ? 'Generating copy...' : 'Generate AI copy'}
+                >
+                  <Sparkles className="w-4 h-4" />
+                </div>
+                <div
+                  className="bg-primary text-primary-foreground text-xs p-3 font-medium cursor-pointer rounded-full hover:bg-primary/90 transition-colors"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setEditingElement(element);
+                  }}
+                  title="Edit element"
+                >
+                  <Pencil className="w-4 h-4" />
+                </div>
               </div>
             )}
           </div>

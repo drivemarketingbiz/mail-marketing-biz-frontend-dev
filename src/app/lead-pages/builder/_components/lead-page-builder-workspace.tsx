@@ -18,6 +18,14 @@ import { useApiMutation } from '@/hooks/useApi';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/components/ui/use-toast';
 import { useErrorToast } from '@/hooks/useErrorToast';
+import CopyGenerationDialog from './copy-generation-dialog';
+import { Response as ApiResponse } from '@/interfaces/response';
+import {
+  GenerateCopyRequest,
+  GenerateCopyResponse,
+  CopySuggestions,
+  CopyGenerationError,
+} from '@/interfaces/copy-generation';
 
 interface Props {
   isEditMode?: boolean;
@@ -167,6 +175,21 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [currentPageSlug, setCurrentPageSlug] = useState<string | null>(null);
   const [selectedPage, setSelectedPage] = useState<string>('Main Page');
+
+  // Copy generation states
+  const [generatingCopyForElement, setGeneratingCopyForElement] = useState<string | null>(null);
+  const [copyGenerationDialog, setCopyGenerationDialog] = useState<{
+    isOpen: boolean;
+    element: LeadsPageElement | null;
+    suggestions: CopySuggestions | CopyGenerationError | null;
+    contextSource: 'brand-promise' | 'onboarding' | 'none';
+  }>({
+    isOpen: false,
+    element: null,
+    suggestions: null,
+    contextSource: 'none',
+  });
+  const [regeneratingField, setRegeneratingField] = useState<string | null>(null);
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -686,6 +709,190 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     [onElementsUpdate],
   );
 
+  const { mutate: generateElementCopy } = useApiMutation<Response<GenerateCopyResponse>, GenerateCopyRequest>(
+    '/lead-pages/generate-copy',
+    'POST',
+    {
+      onSuccess: (response, variables) => {
+        if (response.data) {
+          setCopyGenerationDialog((prev) => ({
+            ...prev,
+            suggestions: response.data.suggestions,
+            contextSource: response.data.contextSource,
+          }));
+        }
+        setGeneratingCopyForElement(null);
+      },
+      onError: (error) => {
+        setCopyGenerationDialog((prev) => ({
+          ...prev,
+          suggestions: {
+            error: 'Failed to generate copy suggestions. Please try again.',
+            rawResponse: error.message,
+          },
+          contextSource: 'none',
+        }));
+        setGeneratingCopyForElement(null);
+      },
+    },
+  );
+
+  const deepMergeSuggestions = useCallback(
+    (existing: CopySuggestions, newSuggestions: CopySuggestions): CopySuggestions => {
+      if (!existing) return newSuggestions;
+      if (!newSuggestions) return existing;
+
+      const merged = JSON.parse(JSON.stringify(existing));
+
+      const merge = (target: any, source: any) => {
+        for (const key in source) {
+          if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
+            if (!target[key]) target[key] = {};
+            merge(target[key], source[key]);
+          } else {
+            target[key] = source[key];
+          }
+        }
+      };
+
+      merge(merged, newSuggestions);
+      return merged as CopySuggestions;
+    },
+    [],
+  );
+
+  const { mutate: regenerateFieldCopy } = useApiMutation<Response<GenerateCopyResponse>, GenerateCopyRequest>(
+    '/lead-pages/generate-copy',
+    'POST',
+    {
+      onSuccess: (response) => {
+        setCopyGenerationDialog((prev) => ({
+          ...prev,
+          suggestions:
+            prev.suggestions &&
+            response.data?.suggestions &&
+            !('error' in prev.suggestions) &&
+            !('error' in response.data.suggestions)
+              ? deepMergeSuggestions(
+                  prev.suggestions as CopySuggestions,
+                  response.data.suggestions as CopySuggestions,
+                )
+              : response.data?.suggestions || prev.suggestions,
+        }));
+        setRegeneratingField(null);
+      },
+      onError: (error) => {
+        showErrorToast(error);
+        setRegeneratingField(null);
+      },
+    },
+  );
+
+  const handleGenerateCopy = useCallback(
+    (element: LeadsPageElement) => {
+      setGeneratingCopyForElement(element.id);
+
+      setCopyGenerationDialog({
+        isOpen: true,
+        element,
+        suggestions: null,
+        contextSource: 'none',
+      });
+
+      generateElementCopy({
+        params: {},
+        body: {
+          elementType: element.type,
+          elementConfig: element.config,
+        },
+      });
+    },
+    [generateElementCopy],
+  );
+
+  const handleApplySuggestion = useCallback(
+    (field: string, value: string) => {
+      if (!copyGenerationDialog.element) return;
+
+      const element = copyGenerationDialog.element;
+      const fieldPath = field.split('.');
+
+      const updateElementConfig = (config: any) => {
+        const newConfig = JSON.parse(JSON.stringify(config));
+        let current = newConfig;
+
+        for (let i = 0; i < fieldPath.length - 1; i++) {
+          if (!current[fieldPath[i]]) current[fieldPath[i]] = {};
+          current = current[fieldPath[i]];
+        }
+        current[fieldPath[fieldPath.length - 1]] = value;
+
+        return newConfig;
+      };
+
+      if (selectedPage === 'Main Page') {
+        const elements = form.getValues('elements') || [];
+        const updatedElements = elements.map((el) => {
+          if (el.id === element.id) {
+            return { ...el, config: updateElementConfig(el.config) };
+          }
+          return el;
+        });
+        form.setValue('elements', updatedElements, { shouldDirty: true });
+      } else {
+        const subpages = form.getValues('subpages') || [];
+        const updatedSubpages = subpages.map((subpage) => {
+          if (subpage.pageName === selectedPage) {
+            const updatedElements = (subpage.elements || []).map((el) => {
+              if (el.id === element.id) {
+                return { ...el, config: updateElementConfig(el.config) };
+              }
+              return el;
+            });
+            return { ...subpage, elements: updatedElements };
+          }
+          return subpage;
+        });
+        form.setValue('subpages', updatedSubpages, { shouldDirty: true });
+      }
+
+      toast({
+        title: 'Applied!',
+        description: `Updated ${field.replace(/([A-Z])/g, ' $1').toLowerCase()}`,
+      });
+    },
+    [copyGenerationDialog.element, selectedPage, form, toast],
+  );
+
+  const handleRegenerateForField = useCallback(
+    (field: string) => {
+      if (!copyGenerationDialog.element) return;
+
+      setRegeneratingField(field);
+      regenerateFieldCopy({
+        params: {},
+        body: {
+          elementType: copyGenerationDialog.element.type,
+          elementConfig: copyGenerationDialog.element.config,
+          specificField: field,
+          isRegenerateRequest: true,
+          context: `Regenerate suggestions specifically for the "${field}" field`,
+        },
+      });
+    },
+    [copyGenerationDialog.element, regenerateFieldCopy],
+  );
+
+  const closeCopyGenerationDialog = useCallback(() => {
+    setCopyGenerationDialog({
+      isOpen: false,
+      element: null,
+      suggestions: null,
+      contextSource: 'none',
+    });
+    setGeneratingCopyForElement(null);
+  }, []);
+
   if (isLoading) {
     return (
       <div className="flex flex-col h-screen overflow-hidden">
@@ -752,6 +959,8 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
               setEditingElement={setEditingElement}
               selectedPage={selectedPage}
               setSelectedPage={setSelectedPage}
+              onGenerateCopy={handleGenerateCopy}
+              generatingCopyForElement={generatingCopyForElement}
             />
           </DragDropContext>
         </LeadPageBuilderLayout>
@@ -767,6 +976,17 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         onDeleteSubpage={handleDeleteSubpage}
         isUpdating={updatingSettings || updatingSubpageSettings}
         isDeleting={deletingSubpage}
+      />
+
+      <CopyGenerationDialog
+        isOpen={copyGenerationDialog.isOpen}
+        onClose={closeCopyGenerationDialog}
+        element={copyGenerationDialog.element}
+        suggestions={copyGenerationDialog.suggestions}
+        contextSource={copyGenerationDialog.contextSource}
+        onApplySuggestion={handleApplySuggestion}
+        onRegenerateForField={handleRegenerateForField}
+        isRegenerating={regeneratingField}
       />
     </>
   );
