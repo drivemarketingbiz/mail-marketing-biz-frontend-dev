@@ -104,13 +104,13 @@ const CanvasHeaderBar: React.FC<Props> = ({
       <div>{renderZoomControls()}</div>
       <div className="flex items-center gap-2">
         <CanvasTabsBar
-          subpages={form.getValues('subpages')}
+          subpages={form.getValues('subpages') ?? []}
           selectedPage={selectedPage}
           setSelectedPage={setSelectedPage}
         />
       </div>
       <div className="flex flex-row items-center gap-x-2">
-        {form.getValues().elements.length > 1 && (
+        {form.getValues()?.elements?.length > 1 && (
           <div>
             <Button
               variant="outline"
