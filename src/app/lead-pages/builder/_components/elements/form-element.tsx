@@ -10,12 +10,20 @@ interface Props {
   config: FormElementConfig;
   isPreview?: boolean;
   selectedDevice?: 'desktop' | 'tablet' | 'mobile';
+  theme?: {
+    primaryColor?: string;
+    secondaryColor?: string;
+    backgroundColor?: string;
+    textColor?: string;
+    fontFamily?: string;
+  };
 }
 
 const FormElement: React.FC<Props> = ({
   config = defaultConfigMap['Form'],
   isPreview = false,
   selectedDevice = 'desktop',
+  theme,
 }) => {
   const { data: formData, isFetching: isLoadingForm } = useApiQuery<Response<FormResponse>>(
     ['form', config.formId || ''],
@@ -24,7 +32,7 @@ const FormElement: React.FC<Props> = ({
       enabled: !!config.formId,
     },
   );
-  const showThankYouContent = false
+  const showThankYouContent = false;
 
   const getResponsiveStyles = () => {
     switch (selectedDevice) {
@@ -72,6 +80,28 @@ const FormElement: React.FC<Props> = ({
           compliance: 'text-xs',
         };
     }
+  };
+
+  const buildIframeUrl = (publicId: string) => {
+    const baseUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/public/forms/render/${publicId}`;
+    const params = new URLSearchParams({
+      transparent: 'true',
+    });
+
+    if (theme?.primaryColor) {
+      params.append('primaryColor', theme.primaryColor);
+    }
+    if (theme?.secondaryColor) {
+      params.append('secondaryColor', theme.secondaryColor);
+    }
+    if (theme?.backgroundColor) {
+      params.append('backgroundColor', theme.backgroundColor);
+    }
+    if (theme?.textColor) {
+      params.append('textColor', theme.textColor);
+    }
+
+    return `${baseUrl}?${params.toString()}`;
   };
 
   const styles = getResponsiveStyles();
@@ -131,7 +161,7 @@ const FormElement: React.FC<Props> = ({
 
           <div className="rounded-2xl overflow-hidden bg-transparent">
             <iframe
-              src={`${process.env.NEXT_PUBLIC_API_URL}/api/public/forms/render/${formData.data.form.publicId}?transparent=true`}
+              src={buildIframeUrl(formData.data.form.publicId)}
               className="w-full bg-transparent"
               style={{
                 width: '100%',
@@ -154,23 +184,47 @@ const FormElement: React.FC<Props> = ({
 
   if (!config.formId) {
     return (
-      <div className={`${styles.container} bg-background`}>
+      <div className={`${styles.container}`} style={{ backgroundColor: 'var(--background-color, #ffffff)' }}>
         <div className={`${styles.maxWidth} mx-auto`}>
           {(config.title || config.description) && (
             <div className={`text-center ${styles.titleContainer}`}>
-              {config.title && <h2 className={`${styles.title} text-foreground`}>{config.title}</h2>}
+              {config.title && (
+                <h2 className={`${styles.title}`} style={{ color: 'var(--primary-color, #3b82f6)' }}>
+                  {config.title}
+                </h2>
+              )}
               {config.description && (
-                <p className={`${styles.description} text-muted-foreground`}>{config.description}</p>
+                <p
+                  className={`${styles.description}`}
+                  style={{ color: 'var(--text-color, #1f2937)', opacity: 0.8 }}
+                >
+                  {config.description}
+                </p>
               )}
             </div>
           )}
 
           <div
-            className={`bg-card rounded-2xl shadow-sm border ${styles.form} flex flex-col items-center justify-center min-h-[300px]`}
+            className={`rounded-2xl shadow-sm border ${styles.form} flex flex-col items-center justify-center min-h-[300px]`}
+            style={{
+              backgroundColor: 'var(--background-color, #ffffff)',
+              borderColor: 'var(--primary-color, #3b82f6)20',
+            }}
           >
-            <Mail className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-medium text-muted-foreground mb-2">No Form Selected</h3>
-            <p className="text-sm text-muted-foreground text-center max-w-sm">
+            <Mail
+              className="h-12 w-12 mb-4"
+              style={{ color: 'var(--primary-color, #3b82f6)', opacity: 0.6 }}
+            />
+            <h3
+              className="text-lg font-medium mb-2"
+              style={{ color: 'var(--text-color, #1f2937)', opacity: 0.8 }}
+            >
+              No Form Selected
+            </h3>
+            <p
+              className="text-sm text-center max-w-sm"
+              style={{ color: 'var(--text-color, #1f2937)', opacity: 0.6 }}
+            >
               Please select a form from the form settings to display it here.
             </p>
           </div>
@@ -218,10 +272,10 @@ const FormElement: React.FC<Props> = ({
   }
 
   return (
-    <div className={`${styles.container} bg-background`}>
+    <div className={`${styles.container}`} style={{ backgroundColor: 'var(--background-color, #ffffff)' }}>
       <div className={`${styles.maxWidth} mx-auto`}>
         <div className="text-center">
-          <p className="text-muted-foreground">Unable to load form</p>
+          <p style={{ color: 'var(--text-color, #1f2937)', opacity: 0.6 }}>Unable to load form</p>
         </div>
       </div>
     </div>

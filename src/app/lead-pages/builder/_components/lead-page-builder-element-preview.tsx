@@ -57,6 +57,7 @@ const LeadPageBuilderElementPreview: React.FC<Props> = ({
             config={element.config as FormElementConfig}
             isPreview={isPreview}
             selectedDevice={selectedDevice}
+            theme={theme}
           />
         );
       case LeadsPageElementTypeEnum.Image:
@@ -117,7 +118,6 @@ const LeadPageBuilderElementPreview: React.FC<Props> = ({
           '--secondary-color': theme?.secondaryColor || '#1e40af',
           '--background-color': theme?.backgroundColor || '#ffffff',
           '--text-color': theme?.textColor || '#1f2937',
-          /* '--font-family': theme?.fontFamily || 'Inter, sans-serif', */
         } as React.CSSProperties
       }
     >

@@ -85,7 +85,11 @@ const ReviewsElement: React.FC<Props> = ({ config, isPreview = false, selectedDe
         {[...Array(5)].map((_, i) => (
           <Star
             key={i}
-            className={`w-4 h-4 ${i < rating ? 'text-yellow-500 fill-current' : 'text-muted-foreground/30'}`}
+            className={`w-4 h-4 ${i < rating ? 'fill-current' : ''}`}
+            style={{
+              color: i < rating ? '#fbbf24' : 'var(--text-color, #1f2937)',
+              opacity: i < rating ? 1 : 0.3,
+            }}
           />
         ))}
       </div>
