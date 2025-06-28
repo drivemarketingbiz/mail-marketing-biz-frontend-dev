@@ -18,6 +18,7 @@ interface Props {
   onResetCanvas: () => void;
   onSettingsClick: () => void;
   onViewLive?: () => void;
+  onBackClick: () => void;
   creatingPage: boolean;
   updatingPage: boolean;
   editMode?: boolean;
@@ -32,6 +33,7 @@ const LeadPageBuilderHeader: React.FC<Props> = ({
   onResetCanvas,
   onSettingsClick,
   onViewLive,
+  onBackClick,
   creatingPage,
   updatingPage,
   editMode = false,
@@ -50,7 +52,12 @@ const LeadPageBuilderHeader: React.FC<Props> = ({
     <div className="flex flex-col">
       <div className="flex items-center justify-between px-6 py-3 border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 min-h-[60px]">
         <div className="flex items-center gap-4 flex-1">
-          <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onBackClick}
+            className="gap-2 text-muted-foreground hover:text-foreground"
+          >
             <ArrowLeft className="w-4 h-4" />
             <span className="font-medium">Back</span>
           </Button>

@@ -547,6 +547,10 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     }
   }, [currentPageSlug, selectedPage, form, toast]);
 
+  const handleBackClick = useCallback(() => {
+    router.push('/lead-pages');
+  }, [router]);
+
   const handleResetCanvas = useCallback(() => {
     const elementsCount = form.getValues('elements').length;
 
@@ -947,6 +951,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
           onResetCanvas={handleResetCanvas}
           onSettingsClick={handleSettingsClick}
           onViewLive={handleViewLive}
+          onBackClick={handleBackClick}
           creatingPage={false}
           updatingPage={false}
           editMode={isEditModeActual}
@@ -973,6 +978,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
           onResetCanvas={handleResetCanvas}
           onSettingsClick={handleSettingsClick}
           onViewLive={handleViewLive}
+          onBackClick={handleBackClick}
           creatingPage={creatingPage}
           updatingPage={updatingPage}
           editMode={isEditModeActual}
