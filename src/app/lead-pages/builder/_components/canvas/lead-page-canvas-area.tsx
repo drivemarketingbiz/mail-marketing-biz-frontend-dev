@@ -16,6 +16,7 @@ interface Props {
   form: UseFormReturn<z.infer<typeof LeadsPageFormSchema>>;
   handleBackgroundClick?: (e: React.MouseEvent<HTMLElement>) => void;
   editingElement: LeadsPageElement | null;
+  activePageElements: LeadsPageElement[];
   selectedElement: LeadsPageElement | null;
   setSelectedElement: React.Dispatch<React.SetStateAction<LeadsPageElement | null>>;
   setEditingElement: React.Dispatch<React.SetStateAction<LeadsPageElement | null>>;
@@ -34,6 +35,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
   setEditingElement,
   selectedPage,
   setSelectedPage,
+  activePageElements,
 }) => {
   const theme = form.watch('theme');
   const [zoomLevel, setZoomLevel] = useState(100);
@@ -233,16 +235,6 @@ const LeadPageCanvasArea: React.FC<Props> = ({
     setActivePageElements(quickStartElements);
   };
 
-  const getActivePageElements = () => {
-    if (selectedPage === 'Main Page') {
-      return form.getValues('elements');
-    }
-
-    const subpages = form.getValues('subpages');
-    const subpage = subpages.find((sp) => sp.pageName === selectedPage);
-    return subpage?.elements ?? [];
-  };
-
   const setActivePageElements = (newElements: LeadsPageElement[]) => {
     if (selectedPage === 'Main Page') {
       form.setValue('elements', newElements);
@@ -342,7 +334,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
                   ) : (
                     <>
                       <LeadPageElementDraggableList
-                        elements={getActivePageElements()}
+                        elements={activePageElements}
                         selectedElement={selectedElement}
                         setSelectedElement={setSelectedElement}
                         setEditingElement={setEditingElement}

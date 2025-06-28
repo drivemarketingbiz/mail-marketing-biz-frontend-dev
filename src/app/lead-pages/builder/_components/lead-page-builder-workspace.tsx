@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useState, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useCallback, useState, useEffect, useMemo } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { DragDropContext, DropResult } from '@hello-pangea/dnd';
@@ -289,6 +289,10 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     }
   }, [isEditModeActual, pageId, fetchLeadPage]);
 
+  useEffect(() => {
+    setEditingElement(null);
+  }, [selectedPage]);
+
   const handleSettingsClick = useCallback(() => {
     setIsSettingsOpen(true);
   }, []);
@@ -413,17 +417,25 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     [form, submitLeadPageFormData, toast],
   );
 
-  const getActivePageElements = useCallback((): LeadsPageElement[] => {
+  const watchedElements = useWatch({
+    control: form.control,
+    name: 'elements',
+  });
+
+  const subpages = useWatch({
+    control: form.control,
+    name: 'subpages',
+  });
+
+  const activePageElements = useMemo<LeadsPageElement[]>(() => {
     if (selectedPage === 'Main Page') {
-      return form.getValues('elements');
+      return watchedElements ?? [];
     }
 
-    const subpages = form.getValues('subpages');
-    const subpage = subpages.find((sp) => sp.pageName === selectedPage);
-    return subpage?.elements ?? [];
-  }, [form, selectedPage]);
+    return subpages?.find((sp) => sp.pageName === selectedPage)?.elements ?? [];
+  }, [selectedPage, watchedElements, subpages]);
 
-  const setActivePageElements = useCallback(
+  const onElementsUpdate = useCallback(
     (newElements: LeadsPageElement[]) => {
       if (selectedPage === 'Main Page') {
         form.setValue('elements', newElements, { shouldDirty: true });
@@ -451,7 +463,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       const { source, destination, draggableId } = result;
       if (!destination) return;
 
-      const elements = Array.from(getActivePageElements());
+      const elements = Array.from(activePageElements);
 
       const isDraggingFromSidebar = source.droppableId === 'SIDEBAR';
       const isDroppingToCanvas = destination.droppableId === 'CANVAS';
@@ -464,7 +476,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         } as LeadsPageElement;
 
         elements.splice(destination.index, 0, newElement);
-        setActivePageElements(elements);
+        onElementsUpdate(elements);
 
         return;
       }
@@ -472,10 +484,10 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       if (source.droppableId === 'CANVAS' && destination.droppableId === 'CANVAS') {
         const [moved] = elements.splice(source.index, 1);
         elements.splice(destination.index, 0, moved);
-        setActivePageElements(elements);
+        onElementsUpdate(elements);
       }
     },
-    [getActivePageElements, setActivePageElements],
+    [onElementsUpdate],
   );
 
   if (isLoading) {
@@ -535,6 +547,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
             )}
             <LeadPageCanvasArea
               form={form}
+              activePageElements={activePageElements}
               handleBackgroundClick={handleBackgroundClick}
               selectedElement={selectedElement}
               setSelectedElement={setSelectedElement}
