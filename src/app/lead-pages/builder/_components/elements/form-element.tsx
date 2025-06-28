@@ -2,7 +2,6 @@ import { FormElementConfig } from '@/interfaces/leads-page';
 import { Button } from '@/components/ui/button';
 import { Mail, CircleCheckIcon, Loader2 } from 'lucide-react';
 import defaultConfigMap from './default-config-map';
-import { useLeadPagePreview } from '../context/lead-page-preview-context';
 import { useApiQuery } from '@/hooks/useApi';
 import { Response } from '@/interfaces/response';
 import { FormResponse } from '@/interfaces/form';
@@ -25,6 +24,7 @@ const FormElement: React.FC<Props> = ({
       enabled: !!config.formId,
     },
   );
+  const showThankYouContent = false
 
   const getResponsiveStyles = () => {
     switch (selectedDevice) {
@@ -75,8 +75,6 @@ const FormElement: React.FC<Props> = ({
   };
 
   const styles = getResponsiveStyles();
-  const { showThankYouContent, setShowThankYouContent } = useLeadPagePreview();
-
   const shouldRenderIframe = config.formId && formData?.data?.form;
 
   if (config.formId && isLoadingForm) {
@@ -204,7 +202,6 @@ const FormElement: React.FC<Props> = ({
             </p>
             <div className="mt-6 flex justify-center">
               <Button
-                onClick={() => setShowThankYouContent(false)}
                 style={{
                   backgroundColor: 'var(--primary-color, #3b82f6)',
                   borderColor: 'var(--primary-color, #3b82f6)',
