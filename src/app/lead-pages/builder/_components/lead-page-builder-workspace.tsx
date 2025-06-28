@@ -321,11 +321,27 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
   }, []);
 
   const handleViewLive = useCallback(() => {
-    if (currentPageSlug) {
-      const liveUrl = `${window.location.origin}/p/${currentPageSlug}`;
-      window.open(liveUrl, '_blank');
+    let targetSlug = currentPageSlug;
+
+    if (selectedPage === 'Main Page') {
+      targetSlug = currentPageSlug;
+    } else {
+      const subpages = form.getValues('subpages') || [];
+      const selectedSubpage = subpages.find((sp: any) => sp.pageName === selectedPage);
+      targetSlug = selectedSubpage?.slug || null;
     }
-  }, [currentPageSlug]);
+
+    if (targetSlug) {
+      const liveUrl = `${window.location.origin}/p/${targetSlug}`;
+      window.open(liveUrl, '_blank');
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Cannot view live page: slug not found',
+      });
+    }
+  }, [currentPageSlug, selectedPage, form, toast]);
 
   const handleResetCanvas = useCallback(() => {
     const elementsCount = form.getValues('elements').length;
