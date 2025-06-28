@@ -175,6 +175,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [currentPageSlug, setCurrentPageSlug] = useState<string | null>(null);
   const [selectedPage, setSelectedPage] = useState<string>('Main Page');
+  const [pageStatus, setPageStatus] = useState<'draft' | 'published'>('draft');
 
   // Copy generation states
   const [generatingCopyForElement, setGeneratingCopyForElement] = useState<string | null>(null);
@@ -203,6 +204,11 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     defaultValues: {
       title: 'My Lead Page',
       elements: [],
+      seo: {
+        title: '',
+        description: '',
+        keywords: [],
+      },
       theme: {
         primaryColor: '#3B82F6',
         secondaryColor: '#1E40AF',
@@ -233,6 +239,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         title: 'Success!',
         description: `Lead page created and published successfully! View at: ${publicUrl}`,
       });
+      setPageStatus('published');
       router.push(`/lead-pages/builder?id=${response.data.id}`);
     },
     onError: (error) => {
@@ -252,6 +259,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       if (response.data.slug !== currentPageSlug) {
         setCurrentPageSlug(response.data.slug);
       }
+      setPageStatus('published');
     },
     onError: (error) => {
       showErrorToast(error);
@@ -387,18 +395,55 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       };
     };
   }) => {
-    if (selectedPage === 'Main Page') {
-      updatePageSettings(data);
+    if (pageStatus === 'published') {
+      if (selectedPage === 'Main Page') {
+        updatePageSettings(data);
+      } else {
+        updateSubpageSettings({
+          params: data.params,
+          body: {
+            pageName: data.body.title,
+            slug: data.body.slug,
+            seo: data.body.seo,
+            theme: data.body.theme,
+          },
+        });
+      }
     } else {
-      updateSubpageSettings({
-        params: data.params,
-        body: {
-          pageName: data.body.title,
-          slug: data.body.slug,
-          seo: data.body.seo,
-          theme: data.body.theme,
-        },
-      });
+      if (selectedPage === 'Main Page') {
+        form.setValue('title', data.body.title);
+        if (data.body.seo) {
+          form.setValue('seo', data.body.seo);
+        }
+        if (data.body.theme) {
+          form.setValue('theme', data.body.theme);
+        }
+        setCurrentPageSlug(data.body.slug);
+        toast({
+          title: 'Settings Updated',
+          description: 'Settings saved locally. They will be applied when you publish the page.',
+        });
+      } else {
+        const subpages = form.getValues('subpages') || [];
+        const updatedSubpages = subpages.map((subpage: any) => {
+          if (subpage.pageName === selectedPage) {
+            return {
+              ...subpage,
+              pageName: data.body.title,
+              slug: data.body.slug,
+              seo: data.body.seo || subpage.seo,
+              theme: data.body.theme || subpage.theme,
+            };
+          }
+          return subpage;
+        });
+        form.setValue('subpages', updatedSubpages);
+        toast({
+          title: 'Settings Updated',
+          description: 'Settings saved locally. They will be applied when you publish the page.',
+        });
+      }
+      setIsSettingsOpen(false);
     }
   };
 
@@ -450,6 +495,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         });
 
         setCurrentPageSlug(page.slug);
+        setPageStatus(page.status || 'draft');
         setIsLoading(false);
       },
       onError: () => {
@@ -586,9 +632,9 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         })),
       })),
       seo: {
-        title: currentTitle,
-        description: 'Generated lead page',
-        keywords: [],
+        title: form.getValues('seo')?.title || currentTitle,
+        description: form.getValues('seo')?.description || 'Generated lead page',
+        keywords: form.getValues('seo')?.keywords || [],
       },
       settings: {
         analytics: {},
@@ -974,7 +1020,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         currentPageSlug={currentPageSlug}
         onUpdateSettings={handlePageSettingsUpdate}
         onDeleteSubpage={handleDeleteSubpage}
-        isUpdating={updatingSettings || updatingSubpageSettings}
+        isUpdating={pageStatus === 'published' && (updatingSettings || updatingSubpageSettings)}
         isDeleting={deletingSubpage}
       />
 
