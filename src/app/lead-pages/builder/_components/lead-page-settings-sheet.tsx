@@ -262,58 +262,24 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
       return;
     }
 
-    if (isMainPage) {
-      onUpdateSettings({
-        params: {},
-        body: {
-          title: settings.title,
-          slug: settings.slug.trim(),
-          seo: {
-            title: settings.seoTitle?.trim() || undefined,
-            description: settings.seoDescription?.trim() || undefined,
-            keywords: settings.seoKeywords.length > 0 ? settings.seoKeywords : undefined,
-          },
-          theme: {
-            primaryColor: settings.customColors.primaryColor,
-            secondaryColor: settings.customColors.secondaryColor,
-            backgroundColor: settings.customColors.backgroundColor,
-            textColor: settings.customColors.textColor,
-          },
+    onUpdateSettings({
+      params: {},
+      body: {
+        title: settings.title,
+        slug: settings.slug.trim(),
+        seo: {
+          title: settings.seoTitle?.trim() || undefined,
+          description: settings.seoDescription?.trim() || undefined,
+          keywords: settings.seoKeywords.length > 0 ? settings.seoKeywords : undefined,
         },
-      });
-    } else {
-      const subpages = form.getValues('subpages') || [];
-      const updatedSubpages = subpages.map((subpage: any) => {
-        if (subpage.pageName === selectedPage) {
-          return {
-            ...subpage,
-            pageName: settings.title,
-            slug: settings.slug.trim(),
-            seo: {
-              title: settings.seoTitle?.trim() || undefined,
-              description: settings.seoDescription?.trim() || undefined,
-              keywords: settings.seoKeywords.length > 0 ? settings.seoKeywords : undefined,
-            },
-            theme: {
-              primaryColor: settings.customColors.primaryColor,
-              secondaryColor: settings.customColors.secondaryColor,
-              backgroundColor: settings.customColors.backgroundColor,
-              textColor: settings.customColors.textColor,
-            },
-          };
-        }
-        return subpage;
-      });
-      form.setValue('subpages', updatedSubpages);
-    }
-
-    if (!isMainPage) {
-      toast({
-        title: 'Settings Updated',
-        description: 'Subpage settings have been updated successfully.',
-      });
-      onOpenChange(false);
-    }
+        theme: {
+          primaryColor: settings.customColors.primaryColor,
+          secondaryColor: settings.customColors.secondaryColor,
+          backgroundColor: settings.customColors.backgroundColor,
+          textColor: settings.customColors.textColor,
+        },
+      },
+    });
   };
 
   return (

@@ -267,6 +267,84 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     },
   });
 
+  const { mutate: updateSubpageSettings, isPending: updatingSubpageSettings } = useApiMutation<
+    Response<any>,
+    {
+      pageName: string;
+      slug: string;
+      seo?: { title?: string; description?: string; keywords?: string[] };
+      theme?: {
+        primaryColor: string;
+        secondaryColor: string;
+        backgroundColor: string;
+        textColor: string;
+        fontFamily?: string;
+      };
+    }
+  >(pageId ? `/lead-pages/${pageId}/subpages` : '', 'PUT', {
+    onSuccess: (response) => {
+      toast({
+        title: 'Success!',
+        description: 'Subpage settings updated successfully!',
+      });
+
+      // Update the form with the response data
+      const subpages = form.getValues('subpages') || [];
+      const updatedSubpages = subpages.map((subpage: any) => {
+        if (subpage.pageName === selectedPage) {
+          return {
+            ...subpage,
+            ...response.data,
+          };
+        }
+        return subpage;
+      });
+      form.setValue('subpages', updatedSubpages);
+      setIsSettingsOpen(false);
+    },
+    onError: (error) => {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: error.response?.data?.meta?.errors?.[0] || 'Failed to update subpage settings',
+      });
+    },
+  });
+
+  const handlePageSettingsUpdate = (data: {
+    params: any;
+    body: {
+      title: string;
+      slug: string;
+      seo?: {
+        title?: string;
+        description?: string;
+        keywords?: string[];
+      };
+      theme?: {
+        primaryColor: string;
+        secondaryColor: string;
+        backgroundColor: string;
+        textColor: string;
+        fontFamily?: string;
+      };
+    };
+  }) => {
+    if (selectedPage === 'Main Page') {
+      updatePageSettings(data);
+    } else {
+      updateSubpageSettings({
+        params: data.params,
+        body: {
+          pageName: data.body.title,
+          slug: data.body.slug,
+          seo: data.body.seo,
+          theme: data.body.theme,
+        },
+      });
+    }
+  };
+
   const { mutate: fetchLeadPage } = useApiMutation<Response<LeadPage>, {}>(
     pageId ? `/lead-pages/${pageId}` : '',
     'GET',
@@ -649,8 +727,8 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         form={form}
         selectedPage={selectedPage}
         currentPageSlug={currentPageSlug}
-        onUpdateSettings={updatePageSettings}
-        isUpdating={updatingSettings}
+        onUpdateSettings={handlePageSettingsUpdate}
+        isUpdating={updatingSettings || updatingSubpageSettings}
       />
     </>
   );

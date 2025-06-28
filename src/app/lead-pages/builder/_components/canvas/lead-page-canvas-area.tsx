@@ -37,7 +37,24 @@ const LeadPageCanvasArea: React.FC<Props> = ({
   setSelectedPage,
   activePageElements,
 }) => {
-  const theme = form.watch('theme');
+  const getCurrentPageTheme = () => {
+    if (selectedPage === 'Main Page') {
+      return form.watch('theme');
+    } else {
+      const subpages = form.watch('subpages') || [];
+      const currentSubpage = subpages.find((sp: any) => sp.pageName === selectedPage);
+      return (
+        currentSubpage?.theme || {
+          primaryColor: '#3B82F6',
+          secondaryColor: '#1E40AF',
+          backgroundColor: '#FFFFFF',
+          textColor: '#1F2937',
+        }
+      );
+    }
+  };
+
+  const theme = getCurrentPageTheme();
   const [zoomLevel, setZoomLevel] = useState(100);
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
   const [framePosition, setFramePosition] = useState({ x: 0, y: 0 });
