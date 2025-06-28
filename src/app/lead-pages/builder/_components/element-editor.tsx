@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useForm, UseFormReturn } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -65,9 +65,10 @@ interface Props {
   editingElement: LeadsPageElement;
   form: UseFormReturn<z.infer<typeof LeadsPageFormSchema>>;
   onClose: () => void;
+  selectedPage: string;
 }
 
-const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onClose }) => {
+const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onClose, selectedPage }) => {
   const { schema, Component } = elementEditorMap[editingElement.type];
 
   const editingElementForm = useForm<z.infer<typeof schema>>({
@@ -77,11 +78,27 @@ const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onCl
 
   const updateParentForm = useCallback(
     (config: any) => {
-      const elements = parentForm.getValues('elements') || [];
-      const updatedElements = elements.map((el) => (el.id === editingElement.id ? { ...el, config } : el));
-      parentForm.setValue('elements', updatedElements);
+      if (selectedPage === 'Main Page') {
+        // Update main page elements
+        const elements = parentForm.getValues('elements') || [];
+        const updatedElements = elements.map((el) => (el.id === editingElement.id ? { ...el, config } : el));
+        parentForm.setValue('elements', updatedElements, { shouldDirty: true });
+      } else {
+        // Update subpage elements
+        const subpages = parentForm.getValues('subpages') || [];
+        const updatedSubpages = subpages.map((subpage) => {
+          if (subpage.pageName === selectedPage) {
+            const updatedElements = (subpage.elements || []).map((el) =>
+              el.id === editingElement.id ? { ...el, config } : el,
+            );
+            return { ...subpage, elements: updatedElements };
+          }
+          return subpage;
+        });
+        parentForm.setValue('subpages', updatedSubpages, { shouldDirty: true });
+      }
     },
-    [editingElement.id, parentForm],
+    [editingElement.id, parentForm, selectedPage],
   );
 
   // Subscribe to form changes but debounce updates

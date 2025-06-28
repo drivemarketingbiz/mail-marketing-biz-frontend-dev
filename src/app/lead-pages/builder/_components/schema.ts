@@ -9,4 +9,5 @@ export {
   FooterElementConfigSchema,
   ElementSchema,
   LeadsPageFormSchema,
+  LeadsPageSlugSchema,
 } from '@/app/lead-pages/builder/schemas/leads-page';

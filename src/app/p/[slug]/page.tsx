@@ -7,7 +7,6 @@ import { useApiQuery, useApiMutation } from '@/hooks/useApi';
 import { LeadsPageElement } from '@/interfaces/leads-page';
 import LeadPageBuilderElementPreview from '@/app/lead-pages/builder/_components/lead-page-builder-element-preview';
 import { Response } from '@/interfaces/response';
-import { LeadPagePreviewProvider } from '@/app/lead-pages/builder/_components/context/lead-page-preview-context';
 
 const font = Outfit({
   subsets: ['latin'],
@@ -94,47 +93,46 @@ export default function PublishedLeadPage() {
   }
 
   return (
-    <LeadPagePreviewProvider>
-      <div
-        className={`min-h-screen ${font.className}`}
-        style={{
-          backgroundColor: leadPageData.theme?.backgroundColor || '#ffffff',
-          color: leadPageData.theme?.textColor || '#1f2937',
-          // fontFamily: leadPageData.theme?.fontFamily || 'Inter, sans-serif',
-        }}
-      >
-        <head>
-          <title>{leadPageData.seo?.title || leadPageData.title}</title>
-          <meta name="description" content={leadPageData.seo?.description || leadPageData.description} />
-          {leadPageData.seo?.keywords && (
-            <meta name="keywords" content={leadPageData.seo.keywords.join(', ')} />
-          )}
-          {leadPageData.settings?.favicon && <link rel="icon" href={leadPageData.settings.favicon} />}
-        </head>
+    <div
+      className={`min-h-screen ${font.className}`}
+      style={{
+        backgroundColor: leadPageData.theme?.backgroundColor || '#ffffff',
+        color: leadPageData.theme?.textColor || '#1f2937',
+        // fontFamily: leadPageData.theme?.fontFamily || 'Inter, sans-serif',
+      }}
+    >
+      <head>
+        <title>{leadPageData.seo?.title || leadPageData.title}</title>
+        <meta name="description" content={leadPageData.seo?.description || leadPageData.description} />
+        {leadPageData.seo?.keywords && (
+          <meta name="keywords" content={leadPageData.seo.keywords.join(', ')} />
+        )}
+        {leadPageData.settings?.favicon && <link rel="icon" href={leadPageData.settings.favicon} />}
+      </head>
 
-        {leadPageData.settings?.analytics?.googleAnalytics && (
-          <>
-            <script
-              async
-              src={`https://www.googletagmanager.com/gtag/js?id=${leadPageData.settings.analytics.googleAnalytics}`}
-            />
-            <script
-              dangerouslySetInnerHTML={{
-                __html: `
+      {leadPageData.settings?.analytics?.googleAnalytics && (
+        <>
+          <script
+            async
+            src={`https://www.googletagmanager.com/gtag/js?id=${leadPageData.settings.analytics.googleAnalytics}`}
+          />
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
                 gtag('config', '${leadPageData.settings.analytics.googleAnalytics}');
               `,
-              }}
-            />
-          </>
-        )}
+            }}
+          />
+        </>
+      )}
 
-        {leadPageData.settings?.analytics?.facebookPixel && (
-          <script
-            dangerouslySetInnerHTML={{
-              __html: `
+      {leadPageData.settings?.analytics?.facebookPixel && (
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
               !function(f,b,e,v,n,t,s)
               {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
               n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -146,38 +144,37 @@ export default function PublishedLeadPage() {
               fbq('init', '${leadPageData.settings.analytics.facebookPixel}');
               fbq('track', 'PageView');
             `,
-            }}
-          />
-        )}
+          }}
+        />
+      )}
 
-        <style jsx>{`
-          :root {
-            --primary-color: ${leadPageData.theme?.primaryColor || '#3b82f6'};
-            --secondary-color: ${leadPageData.theme?.secondaryColor || '#1e40af'};
-            --background-color: ${leadPageData.theme?.backgroundColor || '#ffffff'};
-            --text-color: ${leadPageData.theme?.textColor || '#1f2937'};
-            /* --font-family: ${leadPageData.theme?.fontFamily || 'Inter, sans-serif'}; */
-          }
-          body {
-            background-color: var(--background-color);
-            color: var(--text-color);
-            /* font-family: var(--font-family); */
-          }
-        `}</style>
+      <style jsx>{`
+        :root {
+          --primary-color: ${leadPageData.theme?.primaryColor || '#3b82f6'};
+          --secondary-color: ${leadPageData.theme?.secondaryColor || '#1e40af'};
+          --background-color: ${leadPageData.theme?.backgroundColor || '#ffffff'};
+          --text-color: ${leadPageData.theme?.textColor || '#1f2937'};
+          /* --font-family: ${leadPageData.theme?.fontFamily || 'Inter, sans-serif'}; */
+        }
+        body {
+          background-color: var(--background-color);
+          color: var(--text-color);
+          /* font-family: var(--font-family); */
+        }
+      `}</style>
 
-        <div className="w-full max-w-none">
-          {leadPageData.elements.map((element) => (
-            <div key={element.id} className="w-full">
-              <LeadPageBuilderElementPreview
-                element={element}
-                isPreview={false}
-                selectedDevice="desktop"
-                theme={leadPageData.theme}
-              />
-            </div>
-          ))}
-        </div>
+      <div className="w-full max-w-none">
+        {leadPageData.elements.map((element) => (
+          <div key={element.id} className="w-full">
+            <LeadPageBuilderElementPreview
+              element={element}
+              isPreview={false}
+              selectedDevice="desktop"
+              theme={leadPageData.theme}
+            />
+          </div>
+        ))}
       </div>
-    </LeadPagePreviewProvider>
+    </div>
   );
 }

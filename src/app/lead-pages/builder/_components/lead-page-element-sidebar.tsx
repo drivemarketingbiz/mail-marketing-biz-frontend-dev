@@ -3,14 +3,16 @@ import { Draggable, Droppable } from '@hello-pangea/dnd';
 
 import { LuLayoutTemplate, LuPlus } from 'react-icons/lu';
 import { RiDragMove2Line } from 'react-icons/ri';
-import { LeadsPageFormSchema } from '@/app/lead-pages/builder/schemas/leads-page';
+import { LeadsPageElement, LeadsPageFormSchema } from '@/app/lead-pages/builder/schemas/leads-page';
 import { z } from 'zod';
-import { UseFormReturn } from 'react-hook-form';
+import { UseFormReturn, useWatch } from 'react-hook-form';
 import { BookText, CircleHelp, Image, PanelBottom, PanelTop, Star, Video } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { useMemo } from 'react';
 
 interface Props {
   form: UseFormReturn<z.infer<typeof LeadsPageFormSchema>>;
+  selectedPage: string;
 }
 
 const elementIconMap: Record<LeadsPageElementTypeEnum, React.ElementType> = {
@@ -43,8 +45,20 @@ const elementCategories = {
   'Social Proof': [LeadsPageElementTypeEnum.Reviews, LeadsPageElementTypeEnum.FAQ],
 };
 
-const LeadPageElementSidebar: React.FC<Props> = ({ form }) => {
-  const addedElementTypes = form.getValues('elements')?.map((el) => el.type) ?? [];
+const LeadPageElementSidebar: React.FC<Props> = ({ form, selectedPage }) => {
+  const elements = useWatch({ control: form.control, name: 'elements' });
+  const subpages = useWatch({ control: form.control, name: 'subpages' });
+
+  const activePageElements = useMemo(() => {
+    if (selectedPage === 'Main Page') {
+      return elements;
+    }
+
+    const subpage = subpages.find((sp) => sp.pageName === selectedPage);
+    return subpage?.elements ?? [];
+  }, [elements, selectedPage, subpages]);
+
+  const addedElementTypes = activePageElements?.map((el) => el.type) ?? [];
   const isElementAdded = (element: LeadsPageElementTypeEnum) => addedElementTypes.includes(element);
 
   return (

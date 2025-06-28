@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useState, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useCallback, useState, useEffect, useMemo } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { DragDropContext, DropResult } from '@hello-pangea/dnd';
@@ -9,7 +9,7 @@ import { LeadsPageFormSchema } from '@/app/lead-pages/builder/schemas/leads-page
 import LeadPageBuilderHeader from './lead-page-builder-page-header';
 import LeadPageElementSidebar from './lead-page-element-sidebar';
 import LeadPageBuilderLayout from './lead-page-builder-layout';
-import LeadPageCanvasArea from './lead-page-canvas-area';
+import LeadPageCanvasArea from './canvas/lead-page-canvas-area';
 import LeadPageSettingsSheet from './lead-page-settings-sheet';
 import { LeadsPageElement, LeadsPageElementTypeEnum } from '@/interfaces/leads-page';
 import defaultConfigMap from './elements/default-config-map';
@@ -17,7 +17,6 @@ import ElementEditor from './element-editor';
 import { useApiMutation } from '@/hooks/useApi';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/components/ui/use-toast';
-import { LeadPagePreviewProvider } from './context/lead-page-preview-context';
 
 interface Props {
   isEditMode?: boolean;
@@ -135,6 +134,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [currentPageSlug, setCurrentPageSlug] = useState<string | null>(null);
+  const [selectedPage, setSelectedPage] = useState<string>('Main Page');
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -154,6 +154,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         textColor: '#1F2937',
         // fontFamily: 'Inter, sans-serif',
       },
+      subpages: [],
     },
   });
 
@@ -287,6 +288,10 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     }
   }, [isEditModeActual, pageId, fetchLeadPage]);
 
+  useEffect(() => {
+    setEditingElement(null);
+  }, [selectedPage]);
+
   const handleSettingsClick = useCallback(() => {
     setIsSettingsOpen(true);
   }, []);
@@ -386,7 +391,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       };
       createLeadPage({ params: {}, body: createData });
     }
-  }, [form, isEditModeActual, pageId, createLeadPage, updateLeadPage]);
+  }, [form, isEditModeActual, pageId, toast, updateLeadPage, createLeadPage]);
 
   const handleLeadPageFormSubmission = useCallback(
     async (e?: React.FormEvent) => {
@@ -408,7 +413,48 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         });
       }
     },
-    [form, submitLeadPageFormData],
+    [form, submitLeadPageFormData, toast],
+  );
+
+  const watchedElements = useWatch({
+    control: form.control,
+    name: 'elements',
+  });
+
+  const watchedSubpages = useWatch({
+    control: form.control,
+    name: 'subpages',
+  });
+
+  const watchedActivePageElements = useMemo<LeadsPageElement[]>(() => {
+    if (selectedPage === 'Main Page') {
+      return watchedElements ?? [];
+    }
+
+    return watchedSubpages?.find((sp) => sp.pageName === selectedPage)?.elements ?? [];
+  }, [selectedPage, watchedElements, watchedSubpages]);
+
+  const onElementsUpdate = useCallback(
+    (newElements: LeadsPageElement[]) => {
+      if (selectedPage === 'Main Page') {
+        form.setValue('elements', newElements, { shouldDirty: true });
+      } else {
+        const subpages = form.getValues('subpages');
+
+        const updatedSubpages = subpages.map((subpage) => {
+          if (subpage.pageName === selectedPage) {
+            return {
+              ...subpage,
+              elements: newElements,
+            };
+          }
+          return subpage;
+        });
+
+        form.setValue('subpages', updatedSubpages, { shouldDirty: true });
+      }
+    },
+    [form, selectedPage],
   );
 
   const onDragEnd = useCallback(
@@ -429,7 +475,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         } as LeadsPageElement;
 
         elements.splice(destination.index, 0, newElement);
-        form.setValue('elements', elements);
+        onElementsUpdate(elements);
 
         return;
       }
@@ -437,40 +483,39 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       if (source.droppableId === 'CANVAS' && destination.droppableId === 'CANVAS') {
         const [moved] = elements.splice(source.index, 1);
         elements.splice(destination.index, 0, moved);
-        form.setValue('elements', elements);
+        onElementsUpdate(elements);
       }
     },
-    [form],
+    [onElementsUpdate],
   );
 
   if (isLoading) {
     return (
-      <LeadPagePreviewProvider>
-        <div className="flex flex-col h-screen overflow-hidden">
-          <LeadPageBuilderHeader
-            onSaveOrUpdateForm={() => {}}
-            onResetCanvas={handleResetCanvas}
-            onSettingsClick={handleSettingsClick}
-            onViewLive={handleViewLive}
-            creatingPage={false}
-            updatingPage={false}
-            editMode={isEditModeActual}
-            selectedDevice={selectedDevice}
-            onDeviceChange={setSelectedDevice}
-          />
-          <div className="flex-1 flex items-center justify-center">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-              <p className="text-muted-foreground">Loading page data...</p>
-            </div>
+      <div className="flex flex-col h-screen overflow-hidden">
+        <LeadPageBuilderHeader
+          onSaveOrUpdateForm={() => {}}
+          onResetCanvas={handleResetCanvas}
+          onSettingsClick={handleSettingsClick}
+          onViewLive={handleViewLive}
+          creatingPage={false}
+          updatingPage={false}
+          editMode={isEditModeActual}
+          selectedDevice={selectedDevice}
+          onDeviceChange={setSelectedDevice}
+          leadsPageForm={form}
+        />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Loading page data...</p>
           </div>
         </div>
-      </LeadPagePreviewProvider>
+      </div>
     );
   }
 
   return (
-    <LeadPagePreviewProvider>
+    <>
       <div className="flex flex-col h-screen overflow-hidden">
         <LeadPageBuilderHeader
           onSaveOrUpdateForm={handleLeadPageFormSubmission}
@@ -482,6 +527,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
           editMode={isEditModeActual}
           selectedDevice={selectedDevice}
           onDeviceChange={setSelectedDevice}
+          leadsPageForm={form}
         />
         <LeadPageBuilderLayout>
           <DragDropContext onDragEnd={onDragEnd}>
@@ -491,18 +537,22 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
                 form={form}
                 onClose={() => setEditingElement(null)}
                 editingElement={editingElement}
+                selectedPage={selectedPage}
               />
             ) : (
-              <LeadPageElementSidebar form={form} />
+              <LeadPageElementSidebar form={form} selectedPage={selectedPage} />
             )}
             <LeadPageCanvasArea
               form={form}
+              activePageElements={watchedActivePageElements}
               handleBackgroundClick={handleBackgroundClick}
               selectedElement={selectedElement}
               setSelectedElement={setSelectedElement}
               selectedDevice={selectedDevice}
               editingElement={editingElement}
               setEditingElement={setEditingElement}
+              selectedPage={selectedPage}
+              setSelectedPage={setSelectedPage}
             />
           </DragDropContext>
         </LeadPageBuilderLayout>
@@ -516,7 +566,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         onUpdateSettings={updatePageSettings}
         isUpdating={updatingSettings}
       />
-    </LeadPagePreviewProvider>
+    </>
   );
 };
 
