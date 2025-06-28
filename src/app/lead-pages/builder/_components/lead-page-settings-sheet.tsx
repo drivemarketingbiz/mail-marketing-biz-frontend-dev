@@ -174,6 +174,25 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
 
   const currentPageData = getCurrentPageData();
 
+  const getMatchingPalette = (theme: any) => {
+    const currentColors = {
+      primaryColor: theme?.primaryColor || '#3B82F6',
+      secondaryColor: theme?.secondaryColor || '#1E40AF',
+      backgroundColor: theme?.backgroundColor || '#FFFFFF',
+      textColor: theme?.textColor || '#1F2937',
+    };
+
+    const matchingPalette = predefinedPalettes.find(
+      (palette) =>
+        palette.primaryColor === currentColors.primaryColor &&
+        palette.secondaryColor === currentColors.secondaryColor &&
+        palette.backgroundColor === currentColors.backgroundColor &&
+        palette.textColor === currentColors.textColor,
+    );
+
+    return matchingPalette?.id || 'custom';
+  };
+
   const settingsForm = useForm<PageSettings>({
     defaultValues: {
       title: currentPageData.title,
@@ -181,7 +200,7 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
       seoTitle: currentPageData.seo?.title || '',
       seoDescription: currentPageData.seo?.description || '',
       seoKeywords: currentPageData.seo?.keywords || [],
-      selectedPalette: 'modern-blue',
+      selectedPalette: getMatchingPalette(currentPageData.theme),
       customColors: {
         primaryColor: currentPageData.theme?.primaryColor || '#3B82F6',
         secondaryColor: currentPageData.theme?.secondaryColor || '#1E40AF',
@@ -197,13 +216,34 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
   const selectedPalette = settingsForm.watch('selectedPalette');
   const customColors = settingsForm.watch('customColors');
 
+  // Watch for manual color changes and update selectedPalette accordingly
+  useEffect(() => {
+    if (customColors) {
+      const matchingPalette = predefinedPalettes.find(
+        (palette) =>
+          palette.primaryColor === customColors.primaryColor &&
+          palette.secondaryColor === customColors.secondaryColor &&
+          palette.backgroundColor === customColors.backgroundColor &&
+          palette.textColor === customColors.textColor,
+      );
+
+      const shouldBeSelected = matchingPalette?.id || 'custom';
+      if (selectedPalette !== shouldBeSelected) {
+        settingsForm.setValue('selectedPalette', shouldBeSelected);
+      }
+    }
+  }, [customColors, selectedPalette, settingsForm]);
+
   useEffect(() => {
     const pageData = getCurrentPageData();
+    const matchingPalette = getMatchingPalette(pageData.theme);
+
     settingsForm.setValue('title', pageData.title);
     settingsForm.setValue('slug', pageData.slug);
     settingsForm.setValue('seoTitle', pageData.seo?.title || '');
     settingsForm.setValue('seoDescription', pageData.seo?.description || '');
     settingsForm.setValue('seoKeywords', pageData.seo?.keywords || []);
+    settingsForm.setValue('selectedPalette', matchingPalette);
     settingsForm.setValue('customColors', {
       primaryColor: pageData.theme?.primaryColor || '#3B82F6',
       secondaryColor: pageData.theme?.secondaryColor || '#1E40AF',
