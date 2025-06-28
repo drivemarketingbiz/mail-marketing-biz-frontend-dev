@@ -600,7 +600,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         isOpen={isSettingsOpen}
         onOpenChange={setIsSettingsOpen}
         form={form}
-        currentPageSlug={currentPageSlug}
+        selectedPage={selectedPage}
         onUpdateSettings={updatePageSettings}
         isUpdating={updatingSettings}
       />

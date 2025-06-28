@@ -26,7 +26,7 @@ interface Props {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   form: any;
-  currentPageSlug: string | null;
+  selectedPage: string;
   onUpdateSettings: (data: {
     params: any;
     body: {
@@ -135,7 +135,7 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
   isOpen,
   onOpenChange,
   form,
-  currentPageSlug,
+  selectedPage,
   onUpdateSettings,
   isUpdating,
 }) => {
@@ -143,19 +143,43 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
   const [activeTab, setActiveTab] = useState('general');
   const [keywordInput, setKeywordInput] = useState('');
 
+  const isMainPage = selectedPage === 'Main Page';
+
+  const getCurrentPageData = () => {
+    if (isMainPage) {
+      return {
+        title: form.watch('title') || 'My Lead Page',
+        slug: form.watch('slug') || '',
+        seo: form.watch('seo') || {},
+        theme: form.watch('theme') || {},
+      };
+    } else {
+      const subpages = form.watch('subpages') || [];
+      const currentSubpage = subpages.find((sp: any) => sp.pageName === selectedPage);
+      return {
+        title: currentSubpage?.pageName || selectedPage,
+        slug: currentSubpage?.slug || '',
+        seo: currentSubpage?.seo || {},
+        theme: currentSubpage?.theme || form.watch('theme') || {},
+      };
+    }
+  };
+
+  const currentPageData = getCurrentPageData();
+
   const settingsForm = useForm<PageSettings>({
     defaultValues: {
-      title: form.watch('title') || 'My Lead Page',
-      slug: currentPageSlug || '',
-      seoTitle: form.watch('seo')?.title || '',
-      seoDescription: form.watch('seo')?.description || '',
-      seoKeywords: form.watch('seo')?.keywords || [],
+      title: currentPageData.title,
+      slug: currentPageData.slug,
+      seoTitle: currentPageData.seo?.title || '',
+      seoDescription: currentPageData.seo?.description || '',
+      seoKeywords: currentPageData.seo?.keywords || [],
       selectedPalette: 'modern-blue',
       customColors: {
-        primaryColor: form.watch('theme')?.primaryColor || '#3B82F6',
-        secondaryColor: form.watch('theme')?.secondaryColor || '#1E40AF',
-        backgroundColor: form.watch('theme')?.backgroundColor || '#FFFFFF',
-        textColor: form.watch('theme')?.textColor || '#1F2937',
+        primaryColor: currentPageData.theme?.primaryColor || '#3B82F6',
+        secondaryColor: currentPageData.theme?.secondaryColor || '#1E40AF',
+        backgroundColor: currentPageData.theme?.backgroundColor || '#FFFFFF',
+        textColor: currentPageData.theme?.textColor || '#1F2937',
       },
     },
   });
@@ -167,31 +191,27 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
   const customColors = settingsForm.watch('customColors');
 
   useEffect(() => {
-    if (currentPageSlug) {
-      settingsForm.setValue('slug', currentPageSlug);
-    }
-  }, [currentPageSlug, settingsForm]);
-
-  useEffect(() => {
-    const formSeo = form.watch('seo');
-    if (formSeo) {
-      settingsForm.setValue('seoTitle', formSeo.title || '');
-      settingsForm.setValue('seoDescription', formSeo.description || '');
-      settingsForm.setValue('seoKeywords', formSeo.keywords || []);
-    }
-  }, [form.watch('seo'), settingsForm]);
-
-  useEffect(() => {
-    const formTheme = form.watch('theme');
-    if (formTheme) {
-      settingsForm.setValue('customColors', {
-        primaryColor: formTheme.primaryColor || '#3B82F6',
-        secondaryColor: formTheme.secondaryColor || '#1E40AF',
-        backgroundColor: formTheme.backgroundColor || '#FFFFFF',
-        textColor: formTheme.textColor || '#1F2937',
-      });
-    }
-  }, [form.watch('theme'), settingsForm]);
+    const pageData = getCurrentPageData();
+    settingsForm.setValue('title', pageData.title);
+    settingsForm.setValue('slug', pageData.slug);
+    settingsForm.setValue('seoTitle', pageData.seo?.title || '');
+    settingsForm.setValue('seoDescription', pageData.seo?.description || '');
+    settingsForm.setValue('seoKeywords', pageData.seo?.keywords || []);
+    settingsForm.setValue('customColors', {
+      primaryColor: pageData.theme?.primaryColor || '#3B82F6',
+      secondaryColor: pageData.theme?.secondaryColor || '#1E40AF',
+      backgroundColor: pageData.theme?.backgroundColor || '#FFFFFF',
+      textColor: pageData.theme?.textColor || '#1F2937',
+    });
+  }, [
+    selectedPage,
+    form.watch('title'),
+    form.watch('slug'),
+    form.watch('seo'),
+    form.watch('theme'),
+    form.watch('subpages'),
+    settingsForm,
+  ]);
 
   const addKeyword = () => {
     if (keywordInput.trim() && !seoKeywords.includes(keywordInput.trim())) {
@@ -235,25 +255,52 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
       return;
     }
 
-    onUpdateSettings({
-      params: {},
-      body: {
-        title: settings.title,
-        slug: settings.slug.trim(),
-        seo: {
-          title: settings.seoTitle?.trim() || undefined,
-          description: settings.seoDescription?.trim() || undefined,
-          keywords: settings.seoKeywords.length > 0 ? settings.seoKeywords : undefined,
-        },
-        theme: {
-          primaryColor: settings.customColors.primaryColor,
-          secondaryColor: settings.customColors.secondaryColor,
-          backgroundColor: settings.customColors.backgroundColor,
-          textColor: settings.customColors.textColor,
-          // fontFamily: 'Inter, sans-serif', // Default font family
-        },
-      },
+    if (isMainPage) {
+      form.setValue('title', settings.title);
+      form.setValue('slug', settings.slug.trim());
+      form.setValue('seo', {
+        title: settings.seoTitle?.trim() || undefined,
+        description: settings.seoDescription?.trim() || undefined,
+        keywords: settings.seoKeywords.length > 0 ? settings.seoKeywords : undefined,
+      });
+      form.setValue('theme', {
+        primaryColor: settings.customColors.primaryColor,
+        secondaryColor: settings.customColors.secondaryColor,
+        backgroundColor: settings.customColors.backgroundColor,
+        textColor: settings.customColors.textColor,
+      });
+    } else {
+      const subpages = form.getValues('subpages') || [];
+      const updatedSubpages = subpages.map((subpage: any) => {
+        if (subpage.pageName === selectedPage) {
+          return {
+            ...subpage,
+            pageName: settings.title,
+            slug: settings.slug.trim(),
+            seo: {
+              title: settings.seoTitle?.trim() || undefined,
+              description: settings.seoDescription?.trim() || undefined,
+              keywords: settings.seoKeywords.length > 0 ? settings.seoKeywords : undefined,
+            },
+            theme: {
+              primaryColor: settings.customColors.primaryColor,
+              secondaryColor: settings.customColors.secondaryColor,
+              backgroundColor: settings.customColors.backgroundColor,
+              textColor: settings.customColors.textColor,
+            },
+          };
+        }
+        return subpage;
+      });
+      form.setValue('subpages', updatedSubpages);
+    }
+
+    toast({
+      title: 'Settings Updated',
+      description: `${isMainPage ? 'Main page' : 'Subpage'} settings have been updated successfully.`,
     });
+
+    onOpenChange(false);
   };
 
   return (
@@ -263,10 +310,12 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
           <SheetHeader className="p-6 pb-4">
             <div className="flex items-center gap-2">
               <Settings2 className="w-5 h-5 text-primary" />
-              <SheetTitle className="text-xl">Page Settings</SheetTitle>
+              <SheetTitle className="text-xl">
+                {isMainPage ? 'Main Page Settings' : `${selectedPage} Settings`}
+              </SheetTitle>
             </div>
             <p className="text-sm text-muted-foreground mt-1">
-              Customize your lead page settings and appearance
+              Customize your {isMainPage ? 'main' : 'sub'} page settings and appearance
             </p>
           </SheetHeader>
         </div>
@@ -300,15 +349,17 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
                   <CardContent className="space-y-4">
                     <div className="space-y-2">
                       <Label htmlFor="page-title" className="text-sm font-medium">
-                        Page Title
+                        {isMainPage ? 'Page Title' : 'Subpage Name'}
                       </Label>
                       <Input
                         id="page-title"
                         {...settingsForm.register('title')}
-                        placeholder="Enter page title"
+                        placeholder={isMainPage ? 'Enter page title' : 'Enter subpage name'}
                       />
                       <p className="text-xs text-muted-foreground">
-                        This will appear in the browser tab and search results
+                        {isMainPage
+                          ? 'This will appear in the browser tab and search results'
+                          : 'This is the name displayed in the page navigation tabs'}
                       </p>
                     </div>
                   </CardContent>
@@ -408,13 +459,13 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
                   <CardHeader className="pb-3">
                     <div className="flex items-center gap-2">
                       <Link2 className="w-4 h-4 text-primary" />
-                      <CardTitle className="text-base">Page URL</CardTitle>
+                      <CardTitle className="text-base">{isMainPage ? 'Page URL' : 'Subpage URL'}</CardTitle>
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="space-y-2">
                       <Label htmlFor="page-slug" className="text-sm font-medium">
-                        Page Slug
+                        {isMainPage ? 'Page Slug' : 'Subpage Slug'}
                       </Label>
                       <div className="flex items-center gap-2">
                         <span className="text-sm text-muted-foreground whitespace-nowrap">
@@ -423,7 +474,7 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
                         <Input
                           id="page-slug"
                           {...settingsForm.register('slug', { required: 'Slug is required' })}
-                          placeholder="my-awesome-page"
+                          placeholder={isMainPage ? 'my-awesome-page' : 'my-subpage'}
                           className="font-mono text-sm"
                         />
                       </div>
@@ -433,8 +484,9 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
                         </p>
                       )}
                       <p className="text-xs text-muted-foreground">
-                        This will be the URL path for your lead page. Use lowercase letters, numbers, and
-                        hyphens only.
+                        {isMainPage
+                          ? 'This will be the URL path for your lead page. Use lowercase letters, numbers, and hyphens only.'
+                          : 'This will be the URL path for your subpage. Use lowercase letters, numbers, and hyphens only.'}
                       </p>
                     </div>
                   </CardContent>
