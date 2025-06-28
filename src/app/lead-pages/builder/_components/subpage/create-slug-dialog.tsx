@@ -47,6 +47,20 @@ const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange, leadsPageForm
           ...el,
           id: crypto.randomUUID(),
         })),
+        seo: {
+          title: '',
+          description: '',
+          keywords: [],
+        },
+        settings: {
+          analytics: {},
+        },
+        theme: {
+          primaryColor: '#3B82F6',
+          secondaryColor: '#1E40AF',
+          backgroundColor: '#FFFFFF',
+          textColor: '#1F2937',
+        },
       };
 
       const updatedSlugs = [...(existingSlugs ?? []), newSlug];

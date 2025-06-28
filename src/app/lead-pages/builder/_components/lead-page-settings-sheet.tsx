@@ -27,6 +27,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   form: any;
   selectedPage: string;
+  currentPageSlug: string | null;
   onUpdateSettings: (data: {
     params: any;
     body: {
@@ -136,6 +137,7 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
   onOpenChange,
   form,
   selectedPage,
+  currentPageSlug,
   onUpdateSettings,
   isUpdating,
 }) => {
@@ -149,7 +151,7 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
     if (isMainPage) {
       return {
         title: form.watch('title') || 'My Lead Page',
-        slug: form.watch('slug') || '',
+        slug: currentPageSlug || '',
         seo: form.watch('seo') || {},
         theme: form.watch('theme') || {},
       };
@@ -160,7 +162,12 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
         title: currentSubpage?.pageName || selectedPage,
         slug: currentSubpage?.slug || '',
         seo: currentSubpage?.seo || {},
-        theme: currentSubpage?.theme || form.watch('theme') || {},
+        theme: currentSubpage?.theme || {
+          primaryColor: '#3B82F6',
+          secondaryColor: '#1E40AF',
+          backgroundColor: '#FFFFFF',
+          textColor: '#1F2937',
+        },
       };
     }
   };
@@ -206,7 +213,7 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
   }, [
     selectedPage,
     form.watch('title'),
-    form.watch('slug'),
+    currentPageSlug,
     form.watch('seo'),
     form.watch('theme'),
     form.watch('subpages'),
@@ -256,18 +263,23 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
     }
 
     if (isMainPage) {
-      form.setValue('title', settings.title);
-      form.setValue('slug', settings.slug.trim());
-      form.setValue('seo', {
-        title: settings.seoTitle?.trim() || undefined,
-        description: settings.seoDescription?.trim() || undefined,
-        keywords: settings.seoKeywords.length > 0 ? settings.seoKeywords : undefined,
-      });
-      form.setValue('theme', {
-        primaryColor: settings.customColors.primaryColor,
-        secondaryColor: settings.customColors.secondaryColor,
-        backgroundColor: settings.customColors.backgroundColor,
-        textColor: settings.customColors.textColor,
+      onUpdateSettings({
+        params: {},
+        body: {
+          title: settings.title,
+          slug: settings.slug.trim(),
+          seo: {
+            title: settings.seoTitle?.trim() || undefined,
+            description: settings.seoDescription?.trim() || undefined,
+            keywords: settings.seoKeywords.length > 0 ? settings.seoKeywords : undefined,
+          },
+          theme: {
+            primaryColor: settings.customColors.primaryColor,
+            secondaryColor: settings.customColors.secondaryColor,
+            backgroundColor: settings.customColors.backgroundColor,
+            textColor: settings.customColors.textColor,
+          },
+        },
       });
     } else {
       const subpages = form.getValues('subpages') || [];
@@ -295,12 +307,13 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
       form.setValue('subpages', updatedSubpages);
     }
 
-    toast({
-      title: 'Settings Updated',
-      description: `${isMainPage ? 'Main page' : 'Subpage'} settings have been updated successfully.`,
-    });
-
-    onOpenChange(false);
+    if (!isMainPage) {
+      toast({
+        title: 'Settings Updated',
+        description: 'Subpage settings have been updated successfully.',
+      });
+      onOpenChange(false);
+    }
   };
 
   return (

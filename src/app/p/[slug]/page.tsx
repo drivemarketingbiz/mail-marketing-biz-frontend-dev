@@ -47,6 +47,25 @@ interface SubpageData {
   pageName: string;
   description?: string;
   elements: LeadsPageElement[];
+  seo?: {
+    title: string;
+    description: string;
+    keywords: string[];
+  };
+  settings?: {
+    favicon?: string;
+    analytics?: {
+      googleAnalytics?: string;
+      facebookPixel?: string;
+    };
+  };
+  theme?: {
+    primaryColor: string;
+    secondaryColor: string;
+    backgroundColor: string;
+    textColor: string;
+    fontFamily: string;
+  };
   parentPage: {
     id: string;
     title: string;
@@ -120,9 +139,9 @@ export default function PublishedLeadPage() {
           slug: subpage.slug,
           description: subpage.description,
           elements: subpage.elements,
-          seo: subpage.parentPage.seo,
-          settings: subpage.parentPage.settings,
-          theme: subpage.parentPage.theme,
+          seo: subpage.seo,
+          settings: subpage.settings,
+          theme: subpage.theme,
           status: 'published' as const,
         }
       : leadPageData;

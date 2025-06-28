@@ -71,6 +71,26 @@ interface CreateLeadPageSubpageDto {
   pageName: string;
   description?: string;
   elements: CreateLeadPageElementDto[];
+  seo?: {
+    title?: string;
+    description?: string;
+    keywords?: string[];
+  };
+  settings?: {
+    customDomain?: string;
+    favicon?: string;
+    analytics?: {
+      googleAnalytics?: string;
+      facebookPixel?: string;
+    };
+  };
+  theme?: {
+    primaryColor?: string;
+    secondaryColor?: string;
+    backgroundColor?: string;
+    textColor?: string;
+    fontFamily?: string;
+  };
 }
 
 interface CreateLeadPageDto {
@@ -266,6 +286,9 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
             slug: subpage.slug,
             pageName: subpage.pageName,
             description: subpage.description,
+            seo: subpage.seo || {},
+            settings: subpage.settings || {},
+            theme: subpage.theme || {},
             elements:
               subpage.elements?.map((element: any) => ({
                 id: element.id || crypto.randomUUID(),
@@ -410,6 +433,14 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         slug: (subpage as LeadsPageSlug).slug,
         pageName: (subpage as LeadsPageSlug).pageName,
         description: (subpage as LeadsPageSlug).description,
+        seo: (subpage as LeadsPageSlug).seo || {},
+        settings: (subpage as LeadsPageSlug).settings || {},
+        theme: {
+          primaryColor: (subpage as LeadsPageSlug).theme?.primaryColor || '#3B82F6',
+          secondaryColor: (subpage as LeadsPageSlug).theme?.secondaryColor || '#1E40AF',
+          backgroundColor: (subpage as LeadsPageSlug).theme?.backgroundColor || '#FFFFFF',
+          textColor: (subpage as LeadsPageSlug).theme?.textColor || '#1F2937',
+        },
         elements: ((subpage as LeadsPageSlug).elements || []).map((element, index: number) => ({
           type: element.type,
           config: element.config,
@@ -617,6 +648,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         onOpenChange={setIsSettingsOpen}
         form={form}
         selectedPage={selectedPage}
+        currentPageSlug={currentPageSlug}
         onUpdateSettings={updatePageSettings}
         isUpdating={updatingSettings}
       />

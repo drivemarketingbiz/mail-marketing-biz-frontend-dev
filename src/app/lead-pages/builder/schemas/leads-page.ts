@@ -171,6 +171,37 @@ export const LeadsPageSlugSchema = z.object({
   description: z.string().optional(),
 
   elements: z.array(ElementSchema).optional().default([]),
+
+  seo: z
+    .object({
+      title: z.string().max(60, 'SEO title must be 60 characters or less').optional(),
+      description: z.string().max(160, 'SEO description must be 160 characters or less').optional(),
+      keywords: z.array(z.string()).optional(),
+    })
+    .optional(),
+
+  settings: z
+    .object({
+      customDomain: z.string().optional(),
+      favicon: z.string().optional(),
+      analytics: z
+        .object({
+          googleAnalytics: z.string().optional(),
+          facebookPixel: z.string().optional(),
+        })
+        .optional(),
+    })
+    .optional(),
+
+  theme: z
+    .object({
+      primaryColor: z.string().optional(),
+      secondaryColor: z.string().optional(),
+      backgroundColor: z.string().optional(),
+      textColor: z.string().optional(),
+      fontFamily: z.string().optional(),
+    })
+    .optional(),
 });
 
 export const LeadsPageFormSchema = z.object({
