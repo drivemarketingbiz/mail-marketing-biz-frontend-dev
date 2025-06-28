@@ -11,7 +11,7 @@ import LeadPageElementSidebar from './lead-page-element-sidebar';
 import LeadPageBuilderLayout from './lead-page-builder-layout';
 import LeadPageCanvasArea from './canvas/lead-page-canvas-area';
 import LeadPageSettingsSheet from './lead-page-settings-sheet';
-import { LeadsPageElement, LeadsPageElementTypeEnum } from '@/interfaces/leads-page';
+import { LeadsPageElement, LeadsPageElementTypeEnum, LeadsPageSlug } from '@/interfaces/leads-page';
 import defaultConfigMap from './elements/default-config-map';
 import ElementEditor from './element-editor';
 import { useApiMutation } from '@/hooks/useApi';
@@ -28,6 +28,7 @@ interface LeadPage {
   slug: string;
   description?: string;
   elements: LeadsPageElement[];
+  subpages?: LeadsPageSlug[];
   seo?: {
     title?: string;
     description?: string;
@@ -64,11 +65,20 @@ interface CreateLeadPageElementDto {
   styles?: Record<string, any>;
 }
 
+interface CreateLeadPageSubpageDto {
+  id: string;
+  slug: string;
+  pageName: string;
+  description?: string;
+  elements: CreateLeadPageElementDto[];
+}
+
 interface CreateLeadPageDto {
   title: string;
   slug: string;
   description?: string;
   elements: CreateLeadPageElementDto[];
+  subpages?: CreateLeadPageSubpageDto[];
   seo?: {
     title?: string;
     description?: string;
@@ -96,6 +106,7 @@ interface UpdateLeadPageDto {
   slug?: string;
   description?: string;
   elements: CreateLeadPageElementDto[];
+  subpages?: CreateLeadPageSubpageDto[];
   seo?: {
     title?: string;
     description?: string;
@@ -152,7 +163,6 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         secondaryColor: '#1E40AF',
         backgroundColor: '#FFFFFF',
         textColor: '#1F2937',
-        // fontFamily: 'Inter, sans-serif',
       },
       subpages: [],
     },
@@ -250,6 +260,20 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
           config: element.config,
         }));
 
+        const frontendSubpages =
+          (page as any).subpages?.map((subpage: any) => ({
+            id: subpage.id,
+            slug: subpage.slug,
+            pageName: subpage.pageName,
+            description: subpage.description,
+            elements:
+              subpage.elements?.map((element: any) => ({
+                id: element.id || crypto.randomUUID(),
+                type: element.type as LeadsPageElementTypeEnum,
+                config: element.config,
+              })) || [],
+          })) || [];
+
         form.reset({
           title: page.title,
           seo: {
@@ -262,15 +286,15 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
             secondaryColor: page.theme?.secondaryColor || '#1E40AF',
             backgroundColor: page.theme?.backgroundColor || '#FFFFFF',
             textColor: page.theme?.textColor || '#1F2937',
-            // fontFamily: page.theme?.fontFamily || 'Inter, sans-serif',
           },
           elements: frontendElements,
+          subpages: frontendSubpages,
         });
 
         setCurrentPageSlug(page.slug);
         setIsLoading(false);
       },
-      onError: (error) => {
+      onError: () => {
         toast({
           variant: 'destructive',
           title: 'Error',
@@ -338,7 +362,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
   const submitLeadPageFormData = useCallback(() => {
     const elements = form.getValues('elements');
 
-    if (elements.length === 0) {
+    if (!elements || elements.length === 0) {
       toast({
         variant: 'destructive',
         title: 'Error',
@@ -352,6 +376,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     }
 
     const currentTitle = form.getValues('title') || 'My Lead Page';
+    const subpages = form.getValues('subpages') || [];
 
     const basePageData = {
       title: currentTitle,
@@ -363,6 +388,20 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
           order: index,
         },
         styles: {},
+      })),
+      subpages: subpages.map((subpage) => ({
+        id: (subpage as LeadsPageSlug).id,
+        slug: (subpage as LeadsPageSlug).slug,
+        pageName: (subpage as LeadsPageSlug).pageName,
+        description: (subpage as LeadsPageSlug).description,
+        elements: ((subpage as LeadsPageSlug).elements || []).map((element, index: number) => ({
+          type: element.type,
+          config: element.config,
+          position: {
+            order: index,
+          },
+          styles: {},
+        })),
       })),
       seo: {
         title: currentTitle,
@@ -377,7 +416,6 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         secondaryColor: form.getValues('theme')?.secondaryColor || '#1E40AF',
         backgroundColor: form.getValues('theme')?.backgroundColor || '#FFFFFF',
         textColor: form.getValues('theme')?.textColor || '#1F2937',
-        // fontFamily: form.getValues('theme')?.fontFamily || 'Inter, sans-serif',
       },
     };
 
