@@ -422,18 +422,18 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     name: 'elements',
   });
 
-  const subpages = useWatch({
+  const watchedSubpages = useWatch({
     control: form.control,
     name: 'subpages',
   });
 
-  const activePageElements = useMemo<LeadsPageElement[]>(() => {
+  const watchedActivePageElements = useMemo<LeadsPageElement[]>(() => {
     if (selectedPage === 'Main Page') {
       return watchedElements ?? [];
     }
 
-    return subpages?.find((sp) => sp.pageName === selectedPage)?.elements ?? [];
-  }, [selectedPage, watchedElements, subpages]);
+    return watchedSubpages?.find((sp) => sp.pageName === selectedPage)?.elements ?? [];
+  }, [selectedPage, watchedElements, watchedSubpages]);
 
   const onElementsUpdate = useCallback(
     (newElements: LeadsPageElement[]) => {
@@ -463,7 +463,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       const { source, destination, draggableId } = result;
       if (!destination) return;
 
-      const elements = Array.from(activePageElements);
+      const elements = Array.from(form.getValues('elements'));
 
       const isDraggingFromSidebar = source.droppableId === 'SIDEBAR';
       const isDroppingToCanvas = destination.droppableId === 'CANVAS';
@@ -547,7 +547,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
             )}
             <LeadPageCanvasArea
               form={form}
-              activePageElements={activePageElements}
+              activePageElements={watchedActivePageElements}
               handleBackgroundClick={handleBackgroundClick}
               selectedElement={selectedElement}
               setSelectedElement={setSelectedElement}
