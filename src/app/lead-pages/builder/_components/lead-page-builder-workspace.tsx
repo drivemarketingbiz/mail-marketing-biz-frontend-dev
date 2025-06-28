@@ -17,6 +17,7 @@ import ElementEditor from './element-editor';
 import { useApiMutation } from '@/hooks/useApi';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/components/ui/use-toast';
+import { useErrorToast } from '@/hooks/useErrorToast';
 
 interface Props {
   isEditMode?: boolean;
@@ -172,6 +173,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
   const pageId = searchParams.get('id');
   const isEditModeActual = Boolean(pageId);
   const { toast } = useToast();
+  const showErrorToast = useErrorToast();
 
   const form = useForm<z.infer<typeof LeadsPageFormSchema>>({
     resolver: zodResolver(LeadsPageFormSchema),
@@ -201,11 +203,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       router.push(`/lead-pages/builder?id=${response.data.id}`);
     },
     onError: (error) => {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: error.response?.data?.meta?.errors?.[0] || 'Failed to create and publish lead page',
-      });
+      showErrorToast(error);
     },
   });
 
@@ -223,11 +221,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       }
     },
     onError: (error) => {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: error.response?.data?.meta?.errors?.[0] || 'Failed to update lead page',
-      });
+      showErrorToast(error);
     },
   });
 
@@ -259,11 +253,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       setIsSettingsOpen(false);
     },
     onError: (error) => {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: error.response?.data?.meta?.errors?.[0] || 'Failed to update page settings',
-      });
+      showErrorToast(error);
     },
   });
 
@@ -288,7 +278,6 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         description: 'Subpage settings updated successfully!',
       });
 
-      // Update the form with the response data
       const subpages = form.getValues('subpages') || [];
       const updatedSubpages = subpages.map((subpage: any) => {
         if (subpage.pageName === selectedPage) {
@@ -303,13 +292,48 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       setIsSettingsOpen(false);
     },
     onError: (error) => {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: error.response?.data?.meta?.errors?.[0] || 'Failed to update subpage settings',
-      });
+      showErrorToast(error);
     },
   });
+
+  const { mutate: deleteSubpageMutation, isPending: deletingSubpage } = useApiMutation<
+    void,
+    {},
+    { subpageId: string }
+  >(
+    (params: { subpageId: string }) => (pageId ? `/lead-pages/${pageId}/subpages/${params.subpageId}` : ''),
+    'DELETE',
+    {
+      onSuccess: () => {
+        toast({
+          title: 'Success!',
+          description: 'Subpage deleted successfully!',
+        });
+        const subpages = form.getValues('subpages') || [];
+        const updatedSubpages = subpages.filter((subpage: any) => subpage.id !== currentDeletingSubpageId);
+        form.setValue('subpages', updatedSubpages);
+        setSelectedPage('Main Page');
+        setIsSettingsOpen(false);
+        setCurrentDeletingSubpageId(null);
+      },
+      onError: (error) => {
+        showErrorToast(error);
+        setCurrentDeletingSubpageId(null);
+      },
+    },
+  );
+
+  const [currentDeletingSubpageId, setCurrentDeletingSubpageId] = useState<string | null>(null);
+
+  const handleDeleteSubpage = useCallback(
+    (subpageId: string) => {
+      if (!pageId) return;
+
+      setCurrentDeletingSubpageId(subpageId);
+      deleteSubpageMutation({ params: { subpageId }, body: {} });
+    },
+    [pageId, deleteSubpageMutation],
+  );
 
   const handlePageSettingsUpdate = (data: {
     params: any;
@@ -728,7 +752,9 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         selectedPage={selectedPage}
         currentPageSlug={currentPageSlug}
         onUpdateSettings={handlePageSettingsUpdate}
+        onDeleteSubpage={handleDeleteSubpage}
         isUpdating={updatingSettings || updatingSubpageSettings}
+        isDeleting={deletingSubpage}
       />
     </>
   );

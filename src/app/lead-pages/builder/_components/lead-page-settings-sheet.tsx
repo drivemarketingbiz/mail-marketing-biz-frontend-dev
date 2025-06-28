@@ -10,7 +10,18 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Settings2, Type, Link2, Search, X, Palette, Check } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { Settings2, Type, Link2, Search, X, Palette, Check, Trash2 } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 
 interface ColorPalette {
@@ -47,7 +58,9 @@ interface Props {
       };
     };
   }) => void;
+  onDeleteSubpage?: (subpageId: string) => void;
   isUpdating: boolean;
+  isDeleting?: boolean;
 }
 
 interface PageSettings {
@@ -139,11 +152,14 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
   selectedPage,
   currentPageSlug,
   onUpdateSettings,
+  onDeleteSubpage,
   isUpdating,
+  isDeleting = false,
 }) => {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('general');
   const [keywordInput, setKeywordInput] = useState('');
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const isMainPage = selectedPage === 'Main Page';
 
@@ -320,6 +336,17 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
         },
       },
     });
+  };
+
+  const handleDeleteSubpage = () => {
+    if (!isMainPage && onDeleteSubpage) {
+      const subpages = form.watch('subpages') || [];
+      const currentSubpage = subpages.find((sp: any) => sp.pageName === selectedPage);
+      if (currentSubpage?.id) {
+        onDeleteSubpage(currentSubpage.id);
+        setShowDeleteConfirm(false);
+      }
+    }
   };
 
   return (
@@ -692,13 +719,50 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
         </div>
 
         <div className="sticky bottom-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-t p-6">
-          <div className="flex gap-3 items-center justify-end">
-            <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isUpdating}>
-              Cancel
-            </Button>
-            <Button onClick={handleSaveSettings} disabled={isUpdating} loading={isUpdating}>
-              Save Changes
-            </Button>
+          <div className="flex gap-3 items-center justify-between">
+            <div>
+              {!isMainPage && onDeleteSubpage && (
+                <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="destructive" size="sm" disabled={isUpdating || isDeleting}>
+                      <Trash2 className="w-4 h-4 mr-2" />
+                      Delete Subpage
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Delete Subpage</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Are you sure you want to delete "{selectedPage}"? This action cannot be undone. All
+                        content and settings for this subpage will be permanently removed.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={handleDeleteSubpage}
+                        disabled={isDeleting}
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      >
+                        {isDeleting ? 'Deleting...' : 'Delete Subpage'}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              )}
+            </div>
+            <div className="flex gap-3 items-center">
+              <Button
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                disabled={isUpdating || isDeleting}
+              >
+                Cancel
+              </Button>
+              <Button onClick={handleSaveSettings} disabled={isUpdating || isDeleting} loading={isUpdating}>
+                Save Changes
+              </Button>
+            </div>
           </div>
         </div>
       </SheetContent>
