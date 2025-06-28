@@ -7,11 +7,9 @@ import {
   Smartphone,
   RotateCcw,
   ExternalLink,
-  CirclePlus,
+  Edit,
 } from 'lucide-react';
-import { useState } from 'react';
-import CreateSlugDialog from './subpage/create-slug-dialog';
-import { LeadsPageElement, LeadsPageFormSchema } from '../schemas/leads-page';
+import { LeadsPageFormSchema } from '../schemas/leads-page';
 import { UseFormReturn } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -26,6 +24,7 @@ interface Props {
   selectedDevice: 'desktop' | 'tablet' | 'mobile';
   onDeviceChange: (device: 'desktop' | 'tablet' | 'mobile') => void;
   leadsPageForm: UseFormReturn<z.infer<typeof LeadsPageFormSchema>>;
+  currentPageName: string;
 }
 
 const LeadPageBuilderHeader: React.FC<Props> = ({
@@ -39,6 +38,7 @@ const LeadPageBuilderHeader: React.FC<Props> = ({
   selectedDevice,
   onDeviceChange,
   leadsPageForm,
+  currentPageName,
 }) => {
   const devices = [
     { id: 'desktop' as const, icon: Monitor, label: 'Desktop' },
@@ -55,8 +55,16 @@ const LeadPageBuilderHeader: React.FC<Props> = ({
             <span className="font-medium">Back</span>
           </Button>
           <div className="h-5 w-px bg-border/50" />
-          <div>
-            <h1 className="text-lg font-semibold">Lead Page Builder</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-lg font-semibold">{currentPageName}</h1>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onSettingsClick}
+              className="p-1 h-7 w-7 text-muted-foreground hover:text-foreground"
+            >
+              <Edit className="w-4 h-4" />
+            </Button>
           </div>
         </div>
 

@@ -190,6 +190,16 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     },
   });
 
+  const getCurrentPageName = useCallback(() => {
+    if (selectedPage === 'Main Page') {
+      return form.watch('title') || 'My Lead Page';
+    } else {
+      const subpages = form.watch('subpages') || [];
+      const currentSubpage = subpages.find((sp: any) => sp.pageName === selectedPage);
+      return currentSubpage?.pageName || selectedPage;
+    }
+  }, [selectedPage, form]);
+
   const { mutate: createLeadPage, isPending: creatingPage } = useApiMutation<
     Response<LeadPage>,
     CreateLeadPageDto
@@ -690,6 +700,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
           selectedDevice={selectedDevice}
           onDeviceChange={setSelectedDevice}
           leadsPageForm={form}
+          currentPageName={getCurrentPageName()}
         />
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
@@ -715,6 +726,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
           selectedDevice={selectedDevice}
           onDeviceChange={setSelectedDevice}
           leadsPageForm={form}
+          currentPageName={getCurrentPageName()}
         />
         <LeadPageBuilderLayout>
           <DragDropContext onDragEnd={onDragEnd}>
