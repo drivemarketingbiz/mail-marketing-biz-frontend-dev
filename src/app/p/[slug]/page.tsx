@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Outfit } from 'next/font/google';
 import { useApiQuery, useApiMutation } from '@/hooks/useApi';
 import { LeadsPageElement } from '@/interfaces/leads-page';
@@ -41,22 +41,96 @@ interface LeadPage {
   status: 'draft' | 'published';
 }
 
+interface SubpageData {
+  id: string;
+  slug: string;
+  pageName: string;
+  description?: string;
+  elements: LeadsPageElement[];
+  parentPage: {
+    id: string;
+    title: string;
+    slug: string;
+    seo?: {
+      title: string;
+      description: string;
+      keywords: string[];
+    };
+    settings?: {
+      favicon?: string;
+      analytics?: {
+        googleAnalytics?: string;
+        facebookPixel?: string;
+      };
+    };
+    theme?: {
+      primaryColor: string;
+      secondaryColor: string;
+      backgroundColor: string;
+      textColor: string;
+      fontFamily: string;
+    };
+  };
+}
+
 export default function PublishedLeadPage() {
   const params = useParams();
   const slug = params.slug as string;
+  const [isSubpage, setIsSubpage] = useState(false);
+  const [pageNotFound, setPageNotFound] = useState(false);
 
   const {
     data: leadPage,
-    isLoading,
-    error,
+    isLoading: isLoadingMainPage,
+    error: mainPageError,
   } = useApiQuery<Response<LeadPage>>(['published-lead-page', slug], `/lead-pages/public/${slug}`, {
     retry: false,
+    enabled: !isSubpage,
   });
 
+  const {
+    data: subpageData,
+    isLoading: isLoadingSubpage,
+    error: subpageError,
+  } = useApiQuery<Response<SubpageData>>(['published-subpage', slug], `/lead-pages/public/subpage/${slug}`, {
+    retry: false,
+    enabled: isSubpage,
+  });
+
+  useEffect(() => {
+    if (mainPageError && !isSubpage) {
+      setIsSubpage(true);
+    }
+  }, [mainPageError, isSubpage]);
+
+  useEffect(() => {
+    if (subpageError && isSubpage) {
+      setPageNotFound(true);
+    }
+  }, [subpageError, isSubpage]);
+
   const leadPageData = leadPage?.data || null;
+  const subpage = subpageData?.data || null;
+
+  const currentPageData =
+    isSubpage && subpage
+      ? {
+          id: subpage.id,
+          title: subpage.pageName,
+          slug: subpage.slug,
+          description: subpage.description,
+          elements: subpage.elements,
+          seo: subpage.parentPage.seo,
+          settings: subpage.parentPage.settings,
+          theme: subpage.parentPage.theme,
+          status: 'published' as const,
+        }
+      : leadPageData;
+
+  const viewTrackingId = isSubpage && subpage ? subpage.parentPage.id : currentPageData?.id;
 
   const { mutate: recordView } = useApiMutation<void, {}>(
-    leadPageData ? `/lead-pages/${leadPageData.id}/view` : '',
+    viewTrackingId ? `/lead-pages/${viewTrackingId}/view` : '',
     'POST',
     {
       onError: (error) => {
@@ -66,10 +140,12 @@ export default function PublishedLeadPage() {
   );
 
   useEffect(() => {
-    if (leadPageData) {
+    if (viewTrackingId) {
       recordView({ params: {}, body: {} });
     }
-  }, [leadPageData, recordView]);
+  }, [viewTrackingId, recordView]);
+
+  const isLoading = isLoadingMainPage || isLoadingSubpage;
 
   if (isLoading) {
     return (
@@ -79,7 +155,7 @@ export default function PublishedLeadPage() {
     );
   }
 
-  if (error || !leadPageData) {
+  if (pageNotFound || !currentPageData) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
@@ -96,25 +172,25 @@ export default function PublishedLeadPage() {
     <div
       className={`min-h-screen ${font.className}`}
       style={{
-        backgroundColor: leadPageData.theme?.backgroundColor || '#ffffff',
-        color: leadPageData.theme?.textColor || '#1f2937',
-        // fontFamily: leadPageData.theme?.fontFamily || 'Inter, sans-serif',
+        backgroundColor: currentPageData.theme?.backgroundColor || '#ffffff',
+        color: currentPageData.theme?.textColor || '#1f2937',
+        // fontFamily: currentPageData.theme?.fontFamily || 'Inter, sans-serif',
       }}
     >
       <head>
-        <title>{leadPageData.seo?.title || leadPageData.title}</title>
-        <meta name="description" content={leadPageData.seo?.description || leadPageData.description} />
-        {leadPageData.seo?.keywords && (
-          <meta name="keywords" content={leadPageData.seo.keywords.join(', ')} />
+        <title>{currentPageData.seo?.title || currentPageData.title}</title>
+        <meta name="description" content={currentPageData.seo?.description || currentPageData.description} />
+        {currentPageData.seo?.keywords && (
+          <meta name="keywords" content={currentPageData.seo.keywords.join(', ')} />
         )}
-        {leadPageData.settings?.favicon && <link rel="icon" href={leadPageData.settings.favicon} />}
+        {currentPageData.settings?.favicon && <link rel="icon" href={currentPageData.settings.favicon} />}
       </head>
 
-      {leadPageData.settings?.analytics?.googleAnalytics && (
+      {currentPageData.settings?.analytics?.googleAnalytics && (
         <>
           <script
             async
-            src={`https://www.googletagmanager.com/gtag/js?id=${leadPageData.settings.analytics.googleAnalytics}`}
+            src={`https://www.googletagmanager.com/gtag/js?id=${currentPageData.settings.analytics.googleAnalytics}`}
           />
           <script
             dangerouslySetInnerHTML={{
@@ -122,14 +198,14 @@ export default function PublishedLeadPage() {
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
-                gtag('config', '${leadPageData.settings.analytics.googleAnalytics}');
+                gtag('config', '${currentPageData.settings.analytics.googleAnalytics}');
               `,
             }}
           />
         </>
       )}
 
-      {leadPageData.settings?.analytics?.facebookPixel && (
+      {currentPageData.settings?.analytics?.facebookPixel && (
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -141,7 +217,7 @@ export default function PublishedLeadPage() {
               t.src=v;s=b.getElementsByTagName(e)[0];
               s.parentNode.insertBefore(t,s)}(window, document,'script',
               'https://connect.facebook.net/en_US/fbevents.js');
-              fbq('init', '${leadPageData.settings.analytics.facebookPixel}');
+              fbq('init', '${currentPageData.settings.analytics.facebookPixel}');
               fbq('track', 'PageView');
             `,
           }}
@@ -150,11 +226,11 @@ export default function PublishedLeadPage() {
 
       <style jsx>{`
         :root {
-          --primary-color: ${leadPageData.theme?.primaryColor || '#3b82f6'};
-          --secondary-color: ${leadPageData.theme?.secondaryColor || '#1e40af'};
-          --background-color: ${leadPageData.theme?.backgroundColor || '#ffffff'};
-          --text-color: ${leadPageData.theme?.textColor || '#1f2937'};
-          /* --font-family: ${leadPageData.theme?.fontFamily || 'Inter, sans-serif'}; */
+          --primary-color: ${currentPageData.theme?.primaryColor || '#3b82f6'};
+          --secondary-color: ${currentPageData.theme?.secondaryColor || '#1e40af'};
+          --background-color: ${currentPageData.theme?.backgroundColor || '#ffffff'};
+          --text-color: ${currentPageData.theme?.textColor || '#1f2937'};
+          /* --font-family: ${currentPageData.theme?.fontFamily || 'Inter, sans-serif'}; */
         }
         body {
           background-color: var(--background-color);
@@ -164,13 +240,13 @@ export default function PublishedLeadPage() {
       `}</style>
 
       <div className="w-full max-w-none">
-        {leadPageData.elements.map((element) => (
+        {currentPageData.elements.map((element) => (
           <div key={element.id} className="w-full">
             <LeadPageBuilderElementPreview
               element={element}
               isPreview={false}
               selectedDevice="desktop"
-              theme={leadPageData.theme}
+              theme={currentPageData.theme}
             />
           </div>
         ))}
