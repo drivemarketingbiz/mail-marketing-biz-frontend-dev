@@ -21,7 +21,7 @@ interface Props {
 }
 
 const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange, leadsPageForm }) => {
-  const existingSubpages = leadsPageForm.getValues().subpages;
+  const existingSubpages = leadsPageForm.getValues().subpages ?? [];
   const schema = getLeadsPageSlugSchemaWithValidation({ subpages: existingSubpages });
 
   const form = useForm<z.infer<typeof schema>>({
