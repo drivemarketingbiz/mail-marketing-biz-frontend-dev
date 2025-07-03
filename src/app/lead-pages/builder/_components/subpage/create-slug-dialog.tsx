@@ -67,11 +67,6 @@ const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange, leadsPageForm
 
       leadsPageForm.setValue('subpages', updatedSlugs);
 
-      toast({
-        title: 'Subpage Ready!',
-        description: 'The subpage has been successfully created. Go ahead and start editing it.',
-      });
-
       onOpenChange(false);
     },
     [leadsPageForm, onOpenChange, toast],
