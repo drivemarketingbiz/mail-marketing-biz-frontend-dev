@@ -248,15 +248,31 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
   );
 
   const [currentDeletingSubpageId, setCurrentDeletingSubpageId] = useState<string | null>(null);
+  const [originalServerSubpages, setOriginalServerSubpages] = useState<Set<string>>(new Set());
 
   const handleDeleteSubpage = useCallback(
     (subpageId: string) => {
-      if (!pageId) return;
+      const isServerSubpage = originalServerSubpages.has(subpageId);
 
-      setCurrentDeletingSubpageId(subpageId);
-      deleteSubpageMutation({ params: { subpageId }, body: {} });
+      if (isServerSubpage && pageId) {
+        setCurrentDeletingSubpageId(subpageId);
+        deleteSubpageMutation({ params: { subpageId }, body: {} });
+      } else {
+        const subpages = form.getValues('subpages') || [];
+        const updatedSubpages = subpages.filter(
+          (subpage) => (subpage as unknown as { id: string }).id !== subpageId,
+        );
+        form.setValue('subpages', updatedSubpages);
+        setSelectedPage('Main Page');
+        setIsSettingsOpen(false);
+
+        toast({
+          title: 'Success!',
+          description: 'Subpage removed successfully!',
+        });
+      }
     },
-    [pageId, deleteSubpageMutation],
+    [pageId, deleteSubpageMutation, originalServerSubpages, form],
   );
 
   const handlePageSettingsUpdate = (data: LeadPageSettingsUpdateData) => {
@@ -350,7 +366,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         }));
 
         const frontendSubpages =
-          (page as any).subpages?.map((subpage: any) => ({
+          page.subpages?.map((subpage) => ({
             id: subpage.id,
             slug: subpage.slug,
             pageName: subpage.pageName,
@@ -359,12 +375,15 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
             settings: subpage.settings || {},
             theme: subpage.theme || {},
             elements:
-              subpage.elements?.map((element: LeadPageElementResponse) => ({
+              subpage.elements?.map((element) => ({
                 id: element.id || crypto.randomUUID(),
                 type: element.type as LeadsPageElementTypeEnum,
                 config: element.config,
               })) || [],
           })) || [];
+
+        const serverSubpageIds = new Set<string>(frontendSubpages.map((subpage) => subpage.id));
+        setOriginalServerSubpages(serverSubpageIds);
 
         form.reset({
           title: page.title,
@@ -380,7 +399,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
             textColor: page.theme?.textColor || '#1F2937',
           },
           elements: frontendElements,
-          subpages: frontendSubpages,
+          subpages: frontendSubpages as z.infer<typeof LeadsPageFormSchema>['subpages'],
         });
 
         setCurrentPageSlug(page.slug);
