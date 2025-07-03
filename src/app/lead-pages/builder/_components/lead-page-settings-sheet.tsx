@@ -727,7 +727,7 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
                 <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
                   <AlertDialogTrigger asChild>
                     <Button variant="destructive" size="sm" disabled={isUpdating || isDeleting}>
-                      <Trash2 className="w-4 h-4 mr-2" />
+                      <Trash2 className="w-4 h-4" />
                       Delete Subpage
                     </Button>
                   </AlertDialogTrigger>

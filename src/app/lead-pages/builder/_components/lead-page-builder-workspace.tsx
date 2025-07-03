@@ -80,6 +80,9 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
   const [generatingCopyForSubpageElements, setGeneratingCopyForSubpageElements] = useState<Set<string>>(
     new Set(),
   );
+  const [activeAbortControllers, setActiveAbortControllers] = useState<Map<string, AbortController>>(
+    new Map(),
+  );
   const router = useRouter();
   const searchParams = useSearchParams();
   const pageId = searchParams.get('id');
@@ -252,24 +255,35 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
 
   const handleDeleteSubpage = useCallback(
     (subpageId: string) => {
+      const subpages = form.getValues('subpages') || [];
+      const subpageToDelete = subpages.find(
+        (subpage) => (subpage as unknown as { id: string }).id === subpageId,
+      );
+
+      if (subpageToDelete) {
+        const subpageElements =
+          (subpageToDelete as unknown as { elements: LeadsPageElement[] }).elements || [];
+        const elementIds = subpageElements.map((element) => element.id);
+
+        setGeneratingCopyForSubpageElements((prev) => {
+          const newSet = new Set(prev);
+          elementIds.forEach((elementId) => newSet.delete(elementId));
+          return newSet;
+        });
+      }
+
       const isServerSubpage = originalServerSubpages.has(subpageId);
 
       if (isServerSubpage && pageId) {
         setCurrentDeletingSubpageId(subpageId);
         deleteSubpageMutation({ params: { subpageId }, body: {} });
       } else {
-        const subpages = form.getValues('subpages') || [];
         const updatedSubpages = subpages.filter(
           (subpage) => (subpage as unknown as { id: string }).id !== subpageId,
         );
         form.setValue('subpages', updatedSubpages);
         setSelectedPage('Main Page');
         setIsSettingsOpen(false);
-
-        toast({
-          title: 'Success!',
-          description: 'Subpage removed successfully!',
-        });
       }
     },
     [pageId, deleteSubpageMutation, originalServerSubpages, form],
