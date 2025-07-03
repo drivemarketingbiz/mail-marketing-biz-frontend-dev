@@ -3,9 +3,10 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Play } from 'lucide-react';
 import { LuLayoutTemplate } from 'react-icons/lu';
+import { RequiredLeadPageTheme } from '@/interfaces/lead-page-builder';
 
 interface Props {
-  theme: any;
+  theme: RequiredLeadPageTheme;
   onQuickStart: () => void;
 }
 

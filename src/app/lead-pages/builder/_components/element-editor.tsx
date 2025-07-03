@@ -2,7 +2,6 @@ import { useCallback, useEffect } from 'react';
 import { useForm, UseFormReturn } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-
 import { LeadsPageElement, LeadsPageElementTypeEnum } from '@/interfaces/leads-page';
 import {
   LeadsPageFormSchema,
@@ -14,7 +13,6 @@ import {
   FAQElementConfigSchema,
   FooterElementConfigSchema,
 } from '@/app/lead-pages/builder/schemas/leads-page';
-
 import { Form } from '@/components/ui/form';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -77,19 +75,19 @@ const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onCl
   });
 
   const updateParentForm = useCallback(
-    (config: any) => {
+    (config: Record<string, unknown>) => {
       if (selectedPage === 'Main Page') {
-        // Update main page elements
         const elements = parentForm.getValues('elements') || [];
-        const updatedElements = elements.map((el) => (el.id === editingElement.id ? { ...el, config } : el));
+        const updatedElements = elements.map((el) =>
+          el.id === editingElement.id ? ({ ...el, config } as LeadsPageElement) : el,
+        );
         parentForm.setValue('elements', updatedElements, { shouldDirty: true });
       } else {
-        // Update subpage elements
         const subpages = parentForm.getValues('subpages') || [];
         const updatedSubpages = subpages.map((subpage) => {
           if (subpage.pageName === selectedPage) {
             const updatedElements = (subpage.elements || []).map((el) =>
-              el.id === editingElement.id ? { ...el, config } : el,
+              el.id === editingElement.id ? ({ ...el, config } as LeadsPageElement) : el,
             );
             return { ...subpage, elements: updatedElements };
           }
@@ -101,10 +99,8 @@ const ElementEditor: React.FC<Props> = ({ editingElement, form: parentForm, onCl
     [editingElement.id, parentForm, selectedPage],
   );
 
-  // Subscribe to form changes but debounce updates
   useEffect(() => {
     const subscription = editingElementForm.watch((values) => {
-      // Use requestAnimationFrame to debounce updates
       requestAnimationFrame(() => {
         updateParentForm(values);
       });

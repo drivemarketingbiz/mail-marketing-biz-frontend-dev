@@ -1,7 +1,9 @@
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { useForm, UseFormReturn } from 'react-hook-form';
 import { useEffect, useState } from 'react';
+import { z } from 'zod';
+import { LeadsPageFormSchema } from '@/app/lead-pages/builder/schemas/leads-page';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
@@ -36,11 +38,11 @@ interface ColorPalette {
 interface Props {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  form: any;
+  form: UseFormReturn<z.infer<typeof LeadsPageFormSchema>>;
   selectedPage: string;
   currentPageSlug: string | null;
   onUpdateSettings: (data: {
-    params: any;
+    params: Record<string, unknown>;
     body: {
       title: string;
       slug: string;
@@ -190,7 +192,7 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
 
   const currentPageData = getCurrentPageData();
 
-  const getMatchingPalette = (theme: any) => {
+  const getMatchingPalette = (theme: Record<string, unknown>) => {
     const currentColors = {
       primaryColor: theme?.primaryColor || '#3B82F6',
       secondaryColor: theme?.secondaryColor || '#1E40AF',
@@ -342,7 +344,7 @@ const LeadPageSettingsSheet: React.FC<Props> = ({
     if (!isMainPage && onDeleteSubpage) {
       const subpages = form.watch('subpages') || [];
       const currentSubpage = subpages.find((sp: any) => sp.pageName === selectedPage);
-      if (currentSubpage?.id) {
+      if (currentSubpage && 'id' in currentSubpage && typeof currentSubpage.id === 'string') {
         onDeleteSubpage(currentSubpage.id);
         setShowDeleteConfirm(false);
       }

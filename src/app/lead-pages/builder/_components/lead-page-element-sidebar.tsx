@@ -1,9 +1,8 @@
 import { LeadsPageElementTypeEnum } from '@/interfaces/leads-page';
 import { Draggable, Droppable } from '@hello-pangea/dnd';
-
 import { LuLayoutTemplate, LuPlus } from 'react-icons/lu';
 import { RiDragMove2Line } from 'react-icons/ri';
-import { LeadsPageElement, LeadsPageFormSchema } from '@/app/lead-pages/builder/schemas/leads-page';
+import { LeadsPageFormSchema } from '@/app/lead-pages/builder/schemas/leads-page';
 import { z } from 'zod';
 import { UseFormReturn, useWatch } from 'react-hook-form';
 import { BookText, CircleHelp, Image, PanelBottom, PanelTop, Star, Video } from 'lucide-react';

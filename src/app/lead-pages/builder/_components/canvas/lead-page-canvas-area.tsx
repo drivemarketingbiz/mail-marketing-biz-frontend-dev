@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 import { LeadsPageFormSchema } from '@/app/lead-pages/builder/schemas/leads-page';
 import { LeadsPageElement, LeadsPageElementTypeEnum } from '@/interfaces/leads-page';
+import { RequiredLeadPageTheme } from '@/interfaces/lead-page-builder';
 import defaultConfigMap from '../elements/default-config-map';
 
 import CanvasEmptyState from './canvas-empty-state';
@@ -45,20 +46,34 @@ const LeadPageCanvasArea: React.FC<Props> = ({
   onGenerateCopyForSubpage,
   generatingCopyForSubpageElements,
 }) => {
-  const getCurrentPageTheme = () => {
+  const getCurrentPageTheme = (): RequiredLeadPageTheme => {
+    const defaultTheme: RequiredLeadPageTheme = {
+      primaryColor: '#3B82F6',
+      secondaryColor: '#1E40AF',
+      backgroundColor: '#FFFFFF',
+      textColor: '#1F2937',
+    };
+
     if (selectedPage === 'Main Page') {
-      return form.watch('theme');
+      const theme = form.watch('theme');
+      return {
+        primaryColor: theme?.primaryColor || defaultTheme.primaryColor,
+        secondaryColor: theme?.secondaryColor || defaultTheme.secondaryColor,
+        backgroundColor: theme?.backgroundColor || defaultTheme.backgroundColor,
+        textColor: theme?.textColor || defaultTheme.textColor,
+        fontFamily: theme?.fontFamily,
+      };
     } else {
       const subpages = form.watch('subpages') || [];
-      const currentSubpage = subpages.find((sp: any) => sp.pageName === selectedPage);
-      return (
-        currentSubpage?.theme || {
-          primaryColor: '#3B82F6',
-          secondaryColor: '#1E40AF',
-          backgroundColor: '#FFFFFF',
-          textColor: '#1F2937',
-        }
-      );
+      const currentSubpage = subpages.find((sp: { pageName: string }) => sp.pageName === selectedPage);
+      const theme = currentSubpage?.theme;
+      return {
+        primaryColor: theme?.primaryColor || defaultTheme.primaryColor,
+        secondaryColor: theme?.secondaryColor || defaultTheme.secondaryColor,
+        backgroundColor: theme?.backgroundColor || defaultTheme.backgroundColor,
+        textColor: theme?.textColor || defaultTheme.textColor,
+        fontFamily: theme?.fontFamily,
+      };
     }
   };
 
@@ -171,7 +186,6 @@ const LeadPageCanvasArea: React.FC<Props> = ({
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
 
-      // Check if we've dragged more than a few pixels
       const dragDistance = Math.sqrt(Math.pow(x - mouseDownPos.x, 2) + Math.pow(y - mouseDownPos.y, 2));
       if (dragDistance > 3) {
         setHasDragged(true);
@@ -213,11 +227,9 @@ const LeadPageCanvasArea: React.FC<Props> = ({
 
   const handleCanvasClick = useCallback(
     (e: React.MouseEvent) => {
-      // Only deselect if clicking outside any element
       if (selectedElement) {
         const target = e.target as HTMLElement;
 
-        // Check if click is outside any element
         if (!target.closest('[data-element-container]')) {
           setSelectedElement(null);
         }

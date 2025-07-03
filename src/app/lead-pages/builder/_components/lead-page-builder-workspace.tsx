@@ -19,17 +19,24 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/components/ui/use-toast';
 import { useErrorToast } from '@/hooks/useErrorToast';
 import CopyGenerationDialog from './copy-generation-dialog';
-import { Response as ApiResponse } from '@/interfaces/response';
+import { Response } from '@/interfaces/response';
 import {
   GenerateCopyRequest,
   GenerateCopyResponse,
   CopySuggestions,
   CopyGenerationError,
-  GenerateSubpageCopyRequest,
-  GenerateSubpageCopyResponse,
   GenerateElementCopyDirectRequest,
   GenerateElementCopyDirectResponse,
 } from '@/interfaces/copy-generation';
+import {
+  LeadPageTheme,
+  LeadPageSEOSettings,
+  LeadPageSettings,
+  CreateLeadPageDto,
+  UpdateLeadPageDto,
+  LeadPageElementResponse,
+  LeadPageSettingsUpdateData,
+} from '@/interfaces/lead-page-builder';
 
 interface Props {
   isEditMode?: boolean;
@@ -42,133 +49,10 @@ interface LeadPage {
   description?: string;
   elements: LeadsPageElement[];
   subpages?: LeadsPageSlug[];
-  seo?: {
-    title?: string;
-    description?: string;
-    keywords?: string[];
-  };
-  settings?: {
-    customDomain?: string;
-    favicon?: string;
-    analytics?: {
-      googleAnalytics?: string;
-      facebookPixel?: string;
-    };
-  };
-  theme?: {
-    primaryColor: string;
-    secondaryColor: string;
-    backgroundColor: string;
-    textColor: string;
-    fontFamily?: string;
-  };
+  seo?: LeadPageSEOSettings;
+  settings?: LeadPageSettings;
+  theme?: LeadPageTheme;
   status: 'draft' | 'published';
-}
-
-interface CreateLeadPageElementDto {
-  type: string;
-  config: any;
-  position: {
-    order: number;
-    x?: number;
-    y?: number;
-    width?: string;
-    height?: string;
-  };
-  styles?: Record<string, any>;
-}
-
-interface CreateLeadPageSubpageDto {
-  id: string;
-  slug: string;
-  pageName: string;
-  description?: string;
-  elements: CreateLeadPageElementDto[];
-  seo?: {
-    title?: string;
-    description?: string;
-    keywords?: string[];
-  };
-  settings?: {
-    customDomain?: string;
-    favicon?: string;
-    analytics?: {
-      googleAnalytics?: string;
-      facebookPixel?: string;
-    };
-  };
-  theme?: {
-    primaryColor?: string;
-    secondaryColor?: string;
-    backgroundColor?: string;
-    textColor?: string;
-    fontFamily?: string;
-  };
-}
-
-interface CreateLeadPageDto {
-  title: string;
-  slug: string;
-  description?: string;
-  elements: CreateLeadPageElementDto[];
-  subpages?: CreateLeadPageSubpageDto[];
-  seo?: {
-    title?: string;
-    description?: string;
-    keywords?: string[];
-  };
-  settings?: {
-    customDomain?: string;
-    favicon?: string;
-    analytics?: {
-      googleAnalytics?: string;
-      facebookPixel?: string;
-    };
-  };
-  theme?: {
-    primaryColor: string;
-    secondaryColor: string;
-    backgroundColor: string;
-    textColor: string;
-    fontFamily?: string;
-  };
-}
-
-interface UpdateLeadPageDto {
-  title: string;
-  slug?: string;
-  description?: string;
-  elements: CreateLeadPageElementDto[];
-  subpages?: CreateLeadPageSubpageDto[];
-  seo?: {
-    title?: string;
-    description?: string;
-    keywords?: string[];
-  };
-  settings?: {
-    customDomain?: string;
-    favicon?: string;
-    analytics?: {
-      googleAnalytics?: string;
-      facebookPixel?: string;
-    };
-  };
-  theme?: {
-    primaryColor: string;
-    secondaryColor: string;
-    backgroundColor: string;
-    textColor: string;
-    fontFamily?: string;
-  };
-}
-
-interface Response<T> {
-  success: boolean;
-  data: T;
-  meta?: {
-    status: number;
-    timestamp: string;
-  };
 }
 
 const LeadPageBuilderWorkspace: React.FC<Props> = () => {
@@ -180,8 +64,6 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
   const [currentPageSlug, setCurrentPageSlug] = useState<string | null>(null);
   const [selectedPage, setSelectedPage] = useState<string>('Main Page');
   const [pageStatus, setPageStatus] = useState<'draft' | 'published'>('draft');
-
-  // Copy generation states
   const [generatingCopyForElement, setGeneratingCopyForElement] = useState<string | null>(null);
   const [copyGenerationDialog, setCopyGenerationDialog] = useState<{
     isOpen: boolean;
@@ -195,12 +77,9 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     contextSource: 'none',
   });
   const [regeneratingField, setRegeneratingField] = useState<string | null>(null);
-  // Subpage copy generation tracking
   const [generatingCopyForSubpageElements, setGeneratingCopyForSubpageElements] = useState<Set<string>>(
     new Set(),
   );
-  const [subpageCopyContext, setSubpageCopyContext] = useState<string>('');
-
   const router = useRouter();
   const searchParams = useSearchParams();
   const pageId = searchParams.get('id');
@@ -243,11 +122,6 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     CreateLeadPageDto
   >('/lead-pages', 'POST', {
     onSuccess: (response) => {
-      const publicUrl = `${window.location.origin}/p/${response.data.slug}`;
-      toast({
-        title: 'Success!',
-        description: `Lead page created and published successfully! View at: ${publicUrl}`,
-      });
       setPageStatus('published');
       router.push(`/lead-pages/builder?id=${response.data.id}`);
     },
@@ -385,28 +259,26 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     [pageId, deleteSubpageMutation],
   );
 
-  const handlePageSettingsUpdate = (data: {
-    params: any;
-    body: {
-      title: string;
-      slug: string;
-      seo?: {
-        title?: string;
-        description?: string;
-        keywords?: string[];
-      };
-      theme?: {
-        primaryColor: string;
-        secondaryColor: string;
-        backgroundColor: string;
-        textColor: string;
-        fontFamily?: string;
-      };
-    };
-  }) => {
+  const handlePageSettingsUpdate = (data: LeadPageSettingsUpdateData) => {
     if (pageStatus === 'published') {
       if (selectedPage === 'Main Page') {
-        updatePageSettings(data);
+        updatePageSettings({
+          params: data.params,
+          body: {
+            title: data.body.title,
+            slug: data.body.slug,
+            seo: data.body.seo,
+            theme: data.body.theme
+              ? {
+                  primaryColor: data.body.theme.primaryColor || '#3B82F6',
+                  secondaryColor: data.body.theme.secondaryColor || '#1E40AF',
+                  backgroundColor: data.body.theme.backgroundColor || '#FFFFFF',
+                  textColor: data.body.theme.textColor || '#1F2937',
+                  fontFamily: data.body.theme.fontFamily,
+                }
+              : undefined,
+          },
+        });
       } else {
         updateSubpageSettings({
           params: data.params,
@@ -414,7 +286,15 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
             pageName: data.body.title,
             slug: data.body.slug,
             seo: data.body.seo,
-            theme: data.body.theme,
+            theme: data.body.theme
+              ? {
+                  primaryColor: data.body.theme.primaryColor || '#3B82F6',
+                  secondaryColor: data.body.theme.secondaryColor || '#1E40AF',
+                  backgroundColor: data.body.theme.backgroundColor || '#FFFFFF',
+                  textColor: data.body.theme.textColor || '#1F2937',
+                  fontFamily: data.body.theme.fontFamily,
+                }
+              : undefined,
           },
         });
       }
@@ -479,7 +359,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
             settings: subpage.settings || {},
             theme: subpage.theme || {},
             elements:
-              subpage.elements?.map((element: any) => ({
+              subpage.elements?.map((element: LeadPageElementResponse) => ({
                 id: element.id || crypto.randomUUID(),
                 type: element.type as LeadsPageElementTypeEnum,
                 config: element.config,
@@ -554,7 +434,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         description: 'Cannot view live page: slug not found',
       });
     }
-  }, [currentPageSlug, selectedPage, form, toast]);
+  }, [currentPageSlug, selectedPage, form]);
 
   const handleBackClick = useCallback(() => {
     router.push('/lead-pages');
@@ -670,7 +550,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       };
       createLeadPage({ params: {}, body: createData });
     }
-  }, [form, isEditModeActual, pageId, toast, updateLeadPage, createLeadPage]);
+  }, [form, isEditModeActual, pageId, updateLeadPage, createLeadPage]);
 
   const handleLeadPageFormSubmission = useCallback(
     async (e?: React.FormEvent) => {
@@ -692,7 +572,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         });
       }
     },
-    [form, submitLeadPageFormData, toast],
+    [form, submitLeadPageFormData],
   );
 
   const watchedElements = useWatch({
@@ -772,13 +652,10 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     Response<GenerateElementCopyDirectResponse>,
     GenerateElementCopyDirectRequest
   >('/lead-pages/generate-element-copy-direct', 'POST', {
-    onSuccess: (response, variables) => {
+    onSuccess: (response) => {
       const { element } = response.data;
-
-      // Update the specific element in the form
       const subpages = form.getValues('subpages') || [];
       const updatedSubpages = subpages.map((sp) => {
-        // Find the subpage that contains this element
         const hasElement = sp.elements.some((el) => el.id === element.id);
         if (hasElement) {
           return {
@@ -799,7 +676,6 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
 
       form.setValue('subpages', updatedSubpages, { shouldDirty: true });
 
-      // Remove this element from the generating set
       setGeneratingCopyForSubpageElements((prev) => {
         const newSet = new Set(prev);
         newSet.delete(element.id);
@@ -807,7 +683,6 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       });
     },
     onError: (error, variables) => {
-      // Remove this element from the generating set even on error
       setGeneratingCopyForSubpageElements((prev) => {
         const newSet = new Set(prev);
         newSet.delete(variables.body.elementData.id);
@@ -821,7 +696,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     '/lead-pages/generate-copy',
     'POST',
     {
-      onSuccess: (response, variables) => {
+      onSuccess: (response) => {
         if (response.data) {
           setCopyGenerationDialog((prev) => ({
             ...prev,
@@ -925,13 +800,13 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       const element = copyGenerationDialog.element;
       const fieldPath = field.split('.');
 
-      const updateElementConfig = (config: any) => {
+      const updateElementConfig = (config: Record<string, unknown>): Record<string, unknown> => {
         const newConfig = JSON.parse(JSON.stringify(config));
-        let current = newConfig;
+        let current: Record<string, unknown> = newConfig;
 
         for (let i = 0; i < fieldPath.length - 1; i++) {
           if (!current[fieldPath[i]]) current[fieldPath[i]] = {};
-          current = current[fieldPath[i]];
+          current = current[fieldPath[i]] as Record<string, unknown>;
         }
         current[fieldPath[fieldPath.length - 1]] = value;
 
@@ -942,11 +817,14 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         const elements = form.getValues('elements') || [];
         const updatedElements = elements.map((el) => {
           if (el.id === element.id) {
-            return { ...el, config: updateElementConfig(el.config) };
+            return {
+              ...el,
+              config: updateElementConfig(el.config as Record<string, unknown>) as typeof el.config,
+            };
           }
           return el;
         });
-        form.setValue('elements', updatedElements, { shouldDirty: true });
+        form.setValue('elements', updatedElements as LeadsPageElement[], { shouldDirty: true });
       } else {
         const subpages = form.getValues('subpages') || [];
         const updatedSubpages = subpages.map((subpage) => {
@@ -961,7 +839,7 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
           }
           return subpage;
         });
-        form.setValue('subpages', updatedSubpages, { shouldDirty: true });
+        form.setValue('subpages', updatedSubpages as LeadsPageSlug[], { shouldDirty: true });
       }
 
       toast({
@@ -999,14 +877,11 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         return;
       }
 
-      setSubpageCopyContext(subpageContext);
       const elementIds = new Set(elementsNeedingCopy.map((el) => el.id));
       setGeneratingCopyForSubpageElements(elementIds);
 
-      // Check if the page is published (has an ID)
       const isPublished = Boolean(pageId);
 
-      // Start parallel API calls for each element
       const copyPromises = elementsNeedingCopy.map((element) => {
         const requestData: GenerateElementCopyDirectRequest = {
           elementData: {
@@ -1017,10 +892,8 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
           context: subpageContext,
         };
 
-        // Add appropriate IDs based on publish state
         if (isPublished && pageId) {
           requestData.leadPageId = pageId || undefined;
-          // Note: We don't have elementId for unpublished subpage elements
         }
 
         return generateElementCopyDirect({
@@ -1032,7 +905,6 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
       try {
         await Promise.allSettled(copyPromises);
       } catch (error) {
-        // This shouldn't happen with Promise.allSettled, but just in case
         console.error('Error in copy generation:', error);
       }
     },

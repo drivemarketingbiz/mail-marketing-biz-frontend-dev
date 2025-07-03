@@ -5,6 +5,7 @@ import clsx from 'clsx';
 import { Pencil, Sparkles } from 'lucide-react';
 
 import { LeadsPageElement } from '@/interfaces/leads-page';
+import { RequiredLeadPageTheme } from '@/interfaces/lead-page-builder';
 import LeadPageBuilderElementPreview from '../lead-page-builder-element-preview';
 
 interface Props {
@@ -16,7 +17,7 @@ interface Props {
   generatingCopyForElement: string | null;
   generatingCopyForSubpageElements?: Set<string>;
   selectedDevice: 'desktop' | 'tablet' | 'mobile';
-  theme: any;
+  theme: RequiredLeadPageTheme;
 }
 
 const LeadPageElementDraggableList: React.FC<Props> = ({
@@ -105,7 +106,6 @@ const LeadPageElementDraggableList: React.FC<Props> = ({
                   </div>
                 </div>
               )}
-              {/* Show loading overlay when generating copy for subpage */}
               {generatingCopyForSubpageElements && generatingCopyForSubpageElements.has(element.id) && (
                 <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center rounded">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">

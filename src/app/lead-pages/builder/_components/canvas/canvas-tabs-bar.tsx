@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -25,8 +25,8 @@ const CanvasTabsBar: React.FC<Props> = ({ subpages, selectedPage, setSelectedPag
       const { scrollLeft, scrollWidth, clientWidth } = container;
       const scrollRightRemaining = scrollWidth - clientWidth - scrollLeft;
 
-      setCanScrollLeft(scrollLeft > 1); // 1 instead of 0 to avoid flicker
-      setCanScrollRight(scrollRightRemaining > 1); // 1 to account for precision
+      setCanScrollLeft(scrollLeft > 1);
+      setCanScrollRight(scrollRightRemaining > 1);
     }
   };
 
@@ -59,12 +59,11 @@ const CanvasTabsBar: React.FC<Props> = ({ subpages, selectedPage, setSelectedPag
           window.removeEventListener('resize', checkScrollButtons);
         };
       } else {
-        // Retry after next frame if not ready
         requestAnimationFrame(waitForContainer);
       }
     };
 
-    waitForContainer(); // <--- Start waiting
+    waitForContainer();
   }, []);
 
   if (!subpages.length) return null;
@@ -72,7 +71,6 @@ const CanvasTabsBar: React.FC<Props> = ({ subpages, selectedPage, setSelectedPag
   return (
     <div className="relative z-10 w-full px-4 bg-background/80 backdrop-blur-sm">
       <div className="relative max-w-[500px] mx-auto w-full">
-        {/* Left Button */}
         {canScrollLeft && (
           <Button
             variant="ghost"
@@ -84,7 +82,6 @@ const CanvasTabsBar: React.FC<Props> = ({ subpages, selectedPage, setSelectedPag
           </Button>
         )}
 
-        {/* Right Button */}
         {canScrollRight && (
           <Button
             variant="ghost"
@@ -96,7 +93,6 @@ const CanvasTabsBar: React.FC<Props> = ({ subpages, selectedPage, setSelectedPag
           </Button>
         )}
 
-        {/* Scrollable Tab List */}
         <div className="md:px-10">
           <div
             ref={scrollRef}

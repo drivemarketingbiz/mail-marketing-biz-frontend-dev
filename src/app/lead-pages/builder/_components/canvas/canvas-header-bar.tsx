@@ -5,7 +5,7 @@ import { UseFormReturn } from 'react-hook-form';
 import { LeadsPageElement } from '@/interfaces/leads-page';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
-import { Move, RotateCcw, Trash2, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { RotateCcw, Trash2, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { CirclePlus } from 'lucide-react';
 import CreateSlugDialog from '../subpage/create-slug-dialog';
 
