@@ -25,6 +25,10 @@ import {
   GenerateCopyResponse,
   CopySuggestions,
   CopyGenerationError,
+  GenerateSubpageCopyRequest,
+  GenerateSubpageCopyResponse,
+  GenerateElementCopyDirectRequest,
+  GenerateElementCopyDirectResponse,
 } from '@/interfaces/copy-generation';
 
 interface Props {
@@ -191,6 +195,11 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     contextSource: 'none',
   });
   const [regeneratingField, setRegeneratingField] = useState<string | null>(null);
+  // Subpage copy generation tracking
+  const [generatingCopyForSubpageElements, setGeneratingCopyForSubpageElements] = useState<Set<string>>(
+    new Set(),
+  );
+  const [subpageCopyContext, setSubpageCopyContext] = useState<string>('');
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -759,6 +768,55 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     [onElementsUpdate],
   );
 
+  const { mutate: generateElementCopyDirect } = useApiMutation<
+    Response<GenerateElementCopyDirectResponse>,
+    GenerateElementCopyDirectRequest
+  >('/lead-pages/generate-element-copy-direct', 'POST', {
+    onSuccess: (response, variables) => {
+      const { element } = response.data;
+
+      // Update the specific element in the form
+      const subpages = form.getValues('subpages') || [];
+      const updatedSubpages = subpages.map((sp) => {
+        // Find the subpage that contains this element
+        const hasElement = sp.elements.some((el) => el.id === element.id);
+        if (hasElement) {
+          return {
+            ...sp,
+            elements: sp.elements.map((el) => {
+              if (el.id === element.id) {
+                return {
+                  ...el,
+                  config: element.config,
+                };
+              }
+              return el;
+            }),
+          };
+        }
+        return sp;
+      });
+
+      form.setValue('subpages', updatedSubpages, { shouldDirty: true });
+
+      // Remove this element from the generating set
+      setGeneratingCopyForSubpageElements((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(element.id);
+        return newSet;
+      });
+    },
+    onError: (error, variables) => {
+      // Remove this element from the generating set even on error
+      setGeneratingCopyForSubpageElements((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(variables.body.elementData.id);
+        return newSet;
+      });
+      console.error('Failed to generate copy for element:', error);
+    },
+  });
+
   const { mutate: generateElementCopy } = useApiMutation<Response<GenerateCopyResponse>, GenerateCopyRequest>(
     '/lead-pages/generate-copy',
     'POST',
@@ -914,6 +972,73 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     [copyGenerationDialog.element, selectedPage, form, toast],
   );
 
+  const handleGenerateCopyForSubpageElements = useCallback(
+    async (subpageName: string, subpageContext: string) => {
+      const subpages = form.getValues('subpages') || [];
+      const subpage = subpages.find((sp) => sp.pageName === subpageName);
+
+      if (!subpage || !subpage.elements) return;
+
+      const elementsNeedingCopy = subpage.elements.filter((element) => {
+        const elementTypesWithCopy = [
+          LeadsPageElementTypeEnum.Header,
+          LeadsPageElementTypeEnum.Form,
+          LeadsPageElementTypeEnum.Reviews,
+          LeadsPageElementTypeEnum.FAQ,
+          LeadsPageElementTypeEnum.Video,
+          LeadsPageElementTypeEnum.Footer,
+        ];
+        return elementTypesWithCopy.includes(element.type);
+      });
+
+      if (elementsNeedingCopy.length === 0) {
+        toast({
+          title: 'No elements to update',
+          description: 'This subpage has no elements that need AI copy generation.',
+        });
+        return;
+      }
+
+      setSubpageCopyContext(subpageContext);
+      const elementIds = new Set(elementsNeedingCopy.map((el) => el.id));
+      setGeneratingCopyForSubpageElements(elementIds);
+
+      // Check if the page is published (has an ID)
+      const isPublished = Boolean(pageId);
+
+      // Start parallel API calls for each element
+      const copyPromises = elementsNeedingCopy.map((element) => {
+        const requestData: GenerateElementCopyDirectRequest = {
+          elementData: {
+            id: element.id,
+            type: element.type,
+            config: element.config,
+          },
+          context: subpageContext,
+        };
+
+        // Add appropriate IDs based on publish state
+        if (isPublished && pageId) {
+          requestData.leadPageId = pageId || undefined;
+          // Note: We don't have elementId for unpublished subpage elements
+        }
+
+        return generateElementCopyDirect({
+          params: {},
+          body: requestData,
+        });
+      });
+
+      try {
+        await Promise.allSettled(copyPromises);
+      } catch (error) {
+        // This shouldn't happen with Promise.allSettled, but just in case
+        console.error('Error in copy generation:', error);
+      }
+    },
+    [form, toast, pageId, generateElementCopyDirect],
+  );
+
   const handleRegenerateForField = useCallback(
     (field: string) => {
       if (!copyGenerationDialog.element) return;
@@ -1013,6 +1138,8 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
               setSelectedPage={setSelectedPage}
               onGenerateCopy={handleGenerateCopy}
               generatingCopyForElement={generatingCopyForElement}
+              onGenerateCopyForSubpage={handleGenerateCopyForSubpageElements}
+              generatingCopyForSubpageElements={generatingCopyForSubpageElements}
             />
           </DragDropContext>
         </LeadPageBuilderLayout>

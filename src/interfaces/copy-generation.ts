@@ -17,6 +17,50 @@ export interface CopyGenerationError {
    rawResponse?: string;
 }
 
+export interface GenerateSubpageCopyRequest {
+   subpageId?: string;
+   leadPageId?: string;
+   subpageData?: {
+      id: string;
+      slug: string;
+      pageName: string;
+      description?: string;
+      elements: Array<{
+         id: string;
+         type: string;
+         config: any;
+         position?: any;
+         styles?: any;
+      }>;
+      seo?: any;
+      settings?: any;
+      theme?: any;
+   };
+   context: string;
+}
+
+export interface GenerateSubpageCopyResponse {
+   subpage: {
+      id: string;
+      slug: string;
+      pageName: string;
+      description?: string;
+      elements: Array<{
+         id: string;
+         type: string;
+         config: any;
+         position: any;
+         styles: any;
+      }>;
+      seo: any;
+      settings: any;
+      theme: any;
+   };
+   contextSource: 'brand-promise' | 'onboarding' | 'none';
+   processingTimeMs: number;
+   elementsUpdated: number;
+}
+
 export type ElementConfig =
    | HeaderElementConfig
    | FormElementConfig
@@ -163,4 +207,30 @@ export interface FooterCopySuggestions {
    companyName?: string[];
    description?: string[];
    links?: FooterLink[];
+}
+
+export interface GenerateElementCopyDirectRequest {
+   elementId?: string;
+   leadPageId?: string;
+   subpageId?: string;
+   elementData: {
+      id: string;
+      type: string;
+      config: any;
+      position?: any;
+      styles?: any;
+   };
+   context: string;
+}
+
+export interface GenerateElementCopyDirectResponse {
+   element: {
+      id: string;
+      type: string;
+      config: any;
+      position?: any;
+      styles?: any;
+   };
+   contextSource: 'brand-promise' | 'onboarding' | 'none';
+   processingTimeMs: number;
 } 

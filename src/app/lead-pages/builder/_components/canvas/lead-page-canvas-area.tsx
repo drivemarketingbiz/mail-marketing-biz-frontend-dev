@@ -25,6 +25,8 @@ interface Props {
   setSelectedPage: React.Dispatch<React.SetStateAction<string>>;
   onGenerateCopy: (element: LeadsPageElement) => void;
   generatingCopyForElement: string | null;
+  onGenerateCopyForSubpage?: (subpageName: string, subpageContext: string) => Promise<void>;
+  generatingCopyForSubpageElements?: Set<string>;
 }
 
 const LeadPageCanvasArea: React.FC<Props> = ({
@@ -40,6 +42,8 @@ const LeadPageCanvasArea: React.FC<Props> = ({
   activePageElements,
   onGenerateCopy,
   generatingCopyForElement,
+  onGenerateCopyForSubpage,
+  generatingCopyForSubpageElements,
 }) => {
   const getCurrentPageTheme = () => {
     if (selectedPage === 'Main Page') {
@@ -314,6 +318,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
         selectedElement={selectedElement}
         onDeleteElement={handleDeleteElement}
         onDeselectElement={() => setSelectedElement(null)}
+        onGenerateCopyForSubpage={onGenerateCopyForSubpage}
       />
 
       <div
@@ -378,6 +383,7 @@ const LeadPageCanvasArea: React.FC<Props> = ({
                         theme={theme}
                         onGenerateCopy={onGenerateCopy}
                         generatingCopyForElement={generatingCopyForElement}
+                        generatingCopyForSubpageElements={generatingCopyForSubpageElements}
                       />
                       {provided.placeholder}
                     </>

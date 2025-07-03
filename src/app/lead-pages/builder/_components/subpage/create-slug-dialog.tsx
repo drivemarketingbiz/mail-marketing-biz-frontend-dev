@@ -18,9 +18,15 @@ interface Props {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   leadsPageForm: UseFormReturn<z.infer<typeof LeadsPageFormSchema>>;
+  onGenerateCopyForSubpage?: (subpageName: string, subpageContext: string) => Promise<void>;
 }
 
-const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange, leadsPageForm }) => {
+const CreateSlugDialog: React.FC<Props> = ({
+  isOpen,
+  onOpenChange,
+  leadsPageForm,
+  onGenerateCopyForSubpage,
+}) => {
   const existingSubpages = leadsPageForm.getValues().subpages ?? [];
   const schema = getLeadsPageSlugSchemaWithValidation({ subpages: existingSubpages });
 
@@ -37,7 +43,7 @@ const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange, leadsPageForm
   const { toast } = useToast();
 
   const onSubmit = useCallback(
-    (values: z.infer<typeof LeadsPageSlugSchema>) => {
+    async (values: z.infer<typeof LeadsPageSlugSchema>) => {
       const { elements: copiedElements, subpages: existingSlugs } = leadsPageForm.getValues();
 
       const newSlug: LeadsPageSlug = {
@@ -67,9 +73,14 @@ const CreateSlugDialog: React.FC<Props> = ({ isOpen, onOpenChange, leadsPageForm
 
       leadsPageForm.setValue('subpages', updatedSlugs);
 
+      if (onGenerateCopyForSubpage) {
+        const context = values.description || values.pageName;
+        await onGenerateCopyForSubpage(values.pageName, context);
+      }
+
       onOpenChange(false);
     },
-    [leadsPageForm, onOpenChange, toast],
+    [leadsPageForm, onOpenChange, toast, onGenerateCopyForSubpage],
   );
 
   const autoGenerateSlugFromPageName = useCallback(() => {

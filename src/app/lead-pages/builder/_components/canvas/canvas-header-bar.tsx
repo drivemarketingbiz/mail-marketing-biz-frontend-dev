@@ -22,6 +22,7 @@ interface Props {
   setSelectedPage: React.Dispatch<React.SetStateAction<string>>;
   showSlugModal: boolean;
   setShowSlugModal: React.Dispatch<React.SetStateAction<boolean>>;
+  onGenerateCopyForSubpage?: (subpageName: string, subpageContext: string) => Promise<void>;
 }
 
 const CanvasHeaderBar: React.FC<Props> = ({
@@ -37,6 +38,7 @@ const CanvasHeaderBar: React.FC<Props> = ({
   setSelectedPage,
   showSlugModal,
   setShowSlugModal,
+  onGenerateCopyForSubpage,
 }) => {
   const renderElementActions = (element: LeadsPageElement) => {
     return (
@@ -125,7 +127,12 @@ const CanvasHeaderBar: React.FC<Props> = ({
         )}
         <div>{selectedElement && renderElementActions(selectedElement)}</div>
       </div>
-      <CreateSlugDialog isOpen={showSlugModal} onOpenChange={setShowSlugModal} leadsPageForm={form} />
+      <CreateSlugDialog
+        isOpen={showSlugModal}
+        onOpenChange={setShowSlugModal}
+        leadsPageForm={form}
+        onGenerateCopyForSubpage={onGenerateCopyForSubpage}
+      />
     </div>
   );
 };
