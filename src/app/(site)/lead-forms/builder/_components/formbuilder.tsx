@@ -659,10 +659,6 @@ export default function FormBuilder({ editMode = false }: { editMode?: boolean }
     // Clear selected element before applying template
     setSelectedElement(null);
     form.setValue('elements', template.elements);
-    toast({
-      title: 'Template Applied',
-      description: `Applied the ${template.name} template to your form.`,
-    });
   };
 
   // Add this useEffect to update CSS variables when theme changes

@@ -138,10 +138,6 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     UpdateLeadPageDto
   >(pageId ? `/lead-pages/${pageId}` : '', 'PUT', {
     onSuccess: (response) => {
-      toast({
-        title: 'Success!',
-        description: 'Lead page updated successfully!',
-      });
       if (response.data.slug !== currentPageSlug) {
         setCurrentPageSlug(response.data.slug);
       }
@@ -585,27 +581,179 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
     }
   }, [form, isEditModeActual, pageId, updateLeadPage, createLeadPage]);
 
+  const sanitizeElementConfig = useCallback((element: LeadsPageElement) => {
+    let config = { ...element.config } as any;
+
+    if (element.type === LeadsPageElementTypeEnum.Footer) {
+      if ((config as any).links && Array.isArray((config as any).links)) {
+        (config as any).links = (config as any).links.filter(
+          (link: any) =>
+            link &&
+            typeof link === 'object' &&
+            link.label &&
+            typeof link.label === 'string' &&
+            link.label.trim() !== '' &&
+            link.url &&
+            typeof link.url === 'string' &&
+            link.url.trim() !== '',
+        );
+      }
+    }
+
+    if (element.type === LeadsPageElementTypeEnum.Reviews) {
+      if ((config as any).reviews && Array.isArray((config as any).reviews)) {
+        (config as any).reviews = (config as any).reviews.filter(
+          (review: any) =>
+            review &&
+            typeof review === 'object' &&
+            review.name &&
+            typeof review.name === 'string' &&
+            review.name.trim() !== '' &&
+            review.comment &&
+            typeof review.comment === 'string' &&
+            review.comment.trim() !== '' &&
+            typeof review.rating === 'number',
+        );
+      }
+    }
+
+    if (element.type === LeadsPageElementTypeEnum.FAQ) {
+      if ((config as any).questions && Array.isArray((config as any).questions)) {
+        (config as any).questions = (config as any).questions.filter(
+          (question: any) =>
+            question &&
+            typeof question === 'object' &&
+            question.question &&
+            typeof question.question === 'string' &&
+            question.question.trim() !== '' &&
+            question.answer &&
+            typeof question.answer === 'string' &&
+            question.answer.trim() !== '',
+        );
+      }
+    }
+
+    return config;
+  }, []);
+
+  const validateAndSanitizeSubpages = useCallback(() => {
+    const subpages = form.getValues('subpages') || [];
+    let hasChanges = false;
+
+    const sanitizedSubpages = subpages.map((subpage) => {
+      const sanitizedSubpage = { ...subpage };
+
+      if (!sanitizedSubpage.pageName || sanitizedSubpage.pageName.trim() === '') {
+        sanitizedSubpage.pageName = 'Untitled Page';
+        hasChanges = true;
+      }
+
+      if (!sanitizedSubpage.slug || sanitizedSubpage.slug.trim() === '') {
+        sanitizedSubpage.slug = sanitizedSubpage.pageName
+          .toLowerCase()
+          .replace(/[^a-z0-9\s-]/g, '')
+          .replace(/\s+/g, '-')
+          .replace(/-+/g, '-')
+          .replace(/^-|-$/g, '');
+        hasChanges = true;
+      } else {
+        const sanitizedSlug = sanitizedSubpage.slug
+          .toLowerCase()
+          .replace(/[^a-z0-9\s-]/g, '')
+          .replace(/\s+/g, '-')
+          .replace(/-+/g, '-')
+          .replace(/^-|-$/g, '');
+
+        if (sanitizedSlug !== sanitizedSubpage.slug) {
+          sanitizedSubpage.slug = sanitizedSlug;
+          hasChanges = true;
+        }
+      }
+
+      if (!sanitizedSubpage.slug) {
+        sanitizedSubpage.slug = 'page-' + Date.now();
+        hasChanges = true;
+      }
+
+      if (sanitizedSubpage.elements && Array.isArray(sanitizedSubpage.elements)) {
+        sanitizedSubpage.elements = sanitizedSubpage.elements.map((element) => {
+          const sanitizedConfig = sanitizeElementConfig(element);
+          if (JSON.stringify(sanitizedConfig) !== JSON.stringify(element.config)) {
+            hasChanges = true;
+            return { ...element, config: sanitizedConfig };
+          }
+          return element;
+        });
+      }
+
+      return sanitizedSubpage;
+    });
+
+    if (hasChanges) {
+      form.setValue('subpages', sanitizedSubpages, { shouldDirty: true });
+    }
+
+    return sanitizedSubpages;
+  }, [form]);
+
   const handleLeadPageFormSubmission = useCallback(
     async (e?: React.FormEvent) => {
       if (e) {
         e.preventDefault();
       }
 
-      form.setValue('title', 'My Lead Page');
+      if (!isEditModeActual && !form.getValues('title')) {
+        form.setValue('title', 'My Lead Page');
+      }
 
-      const isValid = await form.trigger();
+      const mainElements = form.getValues('elements') || [];
+      const sanitizedMainElements = mainElements.map((element) => {
+        const sanitizedConfig = sanitizeElementConfig(element);
+        if (JSON.stringify(sanitizedConfig) !== JSON.stringify(element.config)) {
+          return { ...element, config: sanitizedConfig };
+        }
+        return element;
+      });
+      form.setValue('elements', sanitizedMainElements, { shouldDirty: true });
 
-      if (isValid) {
+      validateAndSanitizeSubpages();
+
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      try {
+        const formData = form.getValues();
+        console.log('Form data before validation:', formData);
+
+        const validationResult = LeadsPageFormSchema.safeParse(formData);
+        console.log('Schema validation result:', validationResult);
+
+        if (!validationResult.success) {
+          console.log('Schema validation errors:', validationResult.error.issues);
+
+          const errorMessages = validationResult.error.issues.map((issue) => {
+            const path = issue.path.join('.');
+            return `${path}: ${issue.message}`;
+          });
+
+          toast({
+            variant: 'destructive',
+            title: 'Form Validation Error',
+            description: `Validation errors: ${errorMessages.join(', ')}`,
+          });
+          return;
+        }
+
         submitLeadPageFormData();
-      } else {
+      } catch (error) {
+        console.error('Validation error:', error);
         toast({
           variant: 'destructive',
-          title: 'Error',
-          description: 'Please fix form errors before publishing',
+          title: 'Form Validation Error',
+          description: 'An error occurred during form validation',
         });
       }
     },
-    [form, submitLeadPageFormData],
+    [form, submitLeadPageFormData, isEditModeActual, validateAndSanitizeSubpages, sanitizeElementConfig],
   );
 
   const watchedElements = useWatch({
