@@ -88,6 +88,7 @@ export const VideoElementConfigSchema = z.object({
 
 export const FooterElementConfigSchema = z.object({
   logoSrc: z.string().optional(),
+  logoFile: z.string().optional(),
   showLogo: z.boolean().optional(),
   companyName: z.string().optional(),
   companyDescriptionText: z.string().optional(),

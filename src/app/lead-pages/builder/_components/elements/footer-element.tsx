@@ -104,8 +104,12 @@ const FooterElement: React.FC<Props> = ({ config, isPreview = false, selectedDev
           <div className={styles.companySection}>
             {config.showLogo && (
               <div className="flex items-center gap-3 mb-4 justify-center md:justify-start">
-                {config.logoSrc ? (
-                  <img src={config.logoSrc} alt="Logo" className={`${styles.logo} w-auto max-w-48`} />
+                {config.logoFile || config.logoSrc ? (
+                  <img
+                    src={config.logoFile || config.logoSrc}
+                    alt="Logo"
+                    className={`${styles.logo} w-auto max-w-48`}
+                  />
                 ) : (
                   <div className="flex items-center gap-2">
                     <div

@@ -1,7 +1,7 @@
 import React from 'react';
 import { z } from 'zod';
 import { UseFormReturn } from 'react-hook-form';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, Upload } from 'lucide-react';
 
 import { FooterElementConfigSchema } from '../../schema';
 
@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { fileToBase64 } from '@/components/minimal-tiptap/utils';
 
 type Props = {
   form: UseFormReturn<z.infer<typeof FooterElementConfigSchema>>;
@@ -16,6 +17,43 @@ type Props = {
 
 const FooterElementFormFields: React.FC<Props> = ({ form }) => {
   const links = form.watch('links') || [];
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFile = React.useCallback(
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        if (!file.type.startsWith('image/')) {
+          alert('Please select an image file');
+          return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+          alert('File size must be less than 5MB');
+          return;
+        }
+
+        form.setValue('logoSrc', undefined);
+        form.setValue('logoFile', await fileToBase64(file));
+
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
+      }
+    },
+    [form],
+  );
+
+  const handleRemoveLogo = React.useCallback(() => {
+    form.setValue('logoFile', undefined);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  }, [form]);
 
   return (
     <div className="space-y-4">
@@ -33,19 +71,62 @@ const FooterElementFormFields: React.FC<Props> = ({ form }) => {
         )}
       />
       {form.watch('showLogo') && (
-        <FormField
-          control={form.control}
-          name="logoSrc"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Logo URL</FormLabel>
-              <FormControl>
-                <Input placeholder="Enter logo URL" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <>
+          <div>
+            {form.watch('logoFile') ? (
+              <div className="flex flex-row gap-3">
+                <Button variant="outline" onClick={handleUploadClick} className="flex-1">
+                  <Upload className="w-4 h-4 mr-2" />
+                  Replace Logo
+                </Button>
+                <Button variant="destructive" onClick={handleRemoveLogo} className="">
+                  Remove Logo
+                </Button>
+              </div>
+            ) : (
+              <>
+                <Button variant="outline" onClick={handleUploadClick} className="flex-1 w-full">
+                  <Upload className="w-4 h-4 mr-2" />
+                  Upload Logo
+                </Button>
+              </>
+            )}
+            <input
+              type="file"
+              accept="image/*"
+              ref={fileInputRef}
+              multiple
+              className="hidden"
+              onChange={handleFile}
+            />
+          </div>
+          <div className="flex items-center justify-center">
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <div className="h-px bg-border flex-1 w-20"></div>
+              <span className="text-sm">or</span>
+              <div className="h-px bg-border flex-1 w-20"></div>
+            </div>
+          </div>
+          <FormField
+            control={form.control}
+            name="logoSrc"
+            render={({ field }) => (
+              <FormItem>
+                <FormControl>
+                  <Input
+                    placeholder="Enter logo URL"
+                    {...field}
+                    onChange={(e) => {
+                      field.onChange(e);
+                      form.setValue('logoFile', undefined);
+                    }}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </>
       )}
       <FormField
         control={form.control}
