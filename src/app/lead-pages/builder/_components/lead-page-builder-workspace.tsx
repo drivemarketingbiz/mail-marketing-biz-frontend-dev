@@ -891,8 +891,10 @@ const LeadPageBuilderWorkspace: React.FC<Props> = () => {
         setCopyGenerationDialog((prev) => ({
           ...prev,
           suggestions: {
-            error: 'Failed to generate copy suggestions. Please try again.',
-            rawResponse: error.message,
+            error:
+              error.response?.data?.meta?.errors?.[0] ||
+              'Failed to generate copy suggestions. Please try again.',
+            rawResponse: error.response?.data?.meta?.errors?.[0] || error.message,
           },
           contextSource: 'none',
         }));
