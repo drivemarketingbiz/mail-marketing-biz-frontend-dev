@@ -24,7 +24,10 @@ export const customerProfileSchema = z.object({
       })
       .optional(),
    businessIndustry: z.string().min(1, "Business industry is required"),
-   website: z.string().url("Please enter a valid URL").min(1, "Website is required"),
+   website: z.string().optional().refine(
+      (val) => !val || val.trim() === "" || z.string().url().safeParse(val).success,
+      "Please enter a valid URL"
+   ),
    businessRegions: z.array(z.string()).min(1, "At least one business region is required"),
 });
 
