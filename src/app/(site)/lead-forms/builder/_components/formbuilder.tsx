@@ -21,13 +21,13 @@ import * as z from 'zod';
 import { useToast } from '@/components/ui/use-toast';
 import { LuLayoutTemplate, LuSettings2, LuCode2 } from 'react-icons/lu';
 import { RiDragMove2Line } from 'react-icons/ri';
-import { HiOutlineTemplate, HiOutlineHome } from 'react-icons/hi';
+import { HiOutlineHome } from 'react-icons/hi';
 import { IoTextOutline, IoMailOutline } from 'react-icons/io5';
 import { BsListCheck } from 'react-icons/bs';
 import { FiPhone, FiCalendar } from 'react-icons/fi';
 import { ElementPreview } from './elementPreviews';
 import { ElementProperties, ElementType } from './elementProperties';
-import { Eye } from 'lucide-react';
+import { Eye, ChevronDown } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useApiMutation, useApiQuery } from '@/hooks/useApi';
 import { useErrorToast } from '@/hooks/useErrorToast';
@@ -54,8 +54,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Info } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { TeamSummary } from '@/interfaces/team';
 import { TextRemindersConfig } from './textRemindersConfig';
+import { useTheme } from '@/contexts/theme-context';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Form name must be at least 2 characters'),
@@ -64,7 +64,7 @@ const formSchema = z.object({
   elements: z.array(
     z.object({
       id: z.string(),
-      type: z.enum(['text', 'email', 'multipleChoice', 'phone', 'calendar', 'address']),
+      type: z.enum(['text', 'email', 'multipleChoice', 'phone', 'calendar', 'address', 'select']),
       label: z.string(),
       required: z.boolean(),
       placeholder: z.string().optional(),
@@ -156,6 +156,12 @@ const ELEMENT_TYPES = [
     description: 'Multiple choice selection field',
   },
   {
+    type: 'select',
+    label: 'Dropdown Select',
+    icon: ChevronDown,
+    description: 'Dropdown selection field',
+  },
+  {
     type: 'phone',
     label: 'Phone Number',
     icon: FiPhone,
@@ -171,174 +177,32 @@ const ELEMENT_TYPES = [
     type: 'address',
     label: 'Address Input',
     icon: HiOutlineHome,
-    description: 'Full address input with multiple fields',
+    description: 'Address input with multiple fields',
   },
 ];
 
-const FORM_TEMPLATES = [
-  {
-    id: 'basic',
-    name: 'Basic Contact',
-    icon: HiOutlineTemplate,
-    description: 'Name, email, phone, and message fields',
-    elements: [
-      {
-        id: crypto.randomUUID(),
-        type: 'text' as const,
-        label: 'Full Name',
-        required: true,
-        placeholder: 'Enter your full name',
-      },
-      {
-        id: crypto.randomUUID(),
-        type: 'email' as const,
-        label: 'Email Address',
-        required: true,
-        placeholder: 'your@email.com',
-      },
-      {
-        id: crypto.randomUUID(),
-        type: 'phone' as const,
-        label: 'Phone Number',
-        required: true,
-        placeholder: '(555) 000-0000',
-      },
-    ],
-  },
-  {
-    id: 'consultation',
-    name: 'Consultation Booking',
-    icon: HiOutlineTemplate,
-    description: 'Contact info with calendar booking',
-    elements: [
-      {
-        id: crypto.randomUUID(),
-        type: 'text' as const,
-        label: 'Full Name',
-        required: true,
-        placeholder: 'Enter your full name',
-      },
-      {
-        id: crypto.randomUUID(),
-        type: 'email' as const,
-        label: 'Email Address',
-        required: true,
-        placeholder: 'your@email.com',
-      },
-      {
-        id: crypto.randomUUID(),
-        type: 'phone' as const,
-        label: 'Phone Number',
-        required: true,
-        placeholder: '(555) 000-0000',
-      },
-      {
-        id: crypto.randomUUID(),
-        type: 'calendar' as const,
-        label: 'Schedule Consultation',
-        required: true,
-        calendarConfig: {
-          duration: 30,
-          description: 'Book a consultation call with our team',
-          availableDays: [0, 1, 2, 3, 4, 5, 6],
-          availableHours: {
-            start: '09:00',
-            end: '17:00',
-          },
-        },
-      },
-    ],
-  },
-  {
-    id: 'survey',
-    name: 'Feedback Survey',
-    icon: HiOutlineTemplate,
-    description: 'Multiple choice questions with contact info',
-    elements: [
-      {
-        id: crypto.randomUUID(),
-        type: 'text' as const,
-        label: 'Full Name',
-        required: true,
-      },
-      {
-        id: crypto.randomUUID(),
-        type: 'email' as const,
-        label: 'Email Address',
-        required: true,
-      },
-      {
-        id: crypto.randomUUID(),
-        type: 'multipleChoice' as const,
-        label: 'How did you hear about us?',
-        required: true,
-        options: ['Search Engine', 'Social Media', 'Friend/Referral', 'Advertisement', 'Other'],
-      },
-      {
-        id: crypto.randomUUID(),
-        type: 'multipleChoice' as const,
-        label: 'What best describes your needs?',
-        required: true,
-        options: ['Product Information', 'Sales Inquiry', 'Technical Support', 'Partnership Opportunity'],
-      },
-    ],
-  },
-  {
-    id: 'minimal',
-    name: 'Quick Lead',
-    icon: HiOutlineTemplate,
-    description: 'Just name and phone number',
-    elements: [
-      {
-        id: crypto.randomUUID(),
-        type: 'text' as const,
-        label: 'Name',
-        required: true,
-        placeholder: 'Enter your name',
-      },
-      {
-        id: crypto.randomUUID(),
-        type: 'phone' as const,
-        label: 'Phone Number',
-        required: true,
-        placeholder: '(555) 000-0000',
-      },
-    ],
-  },
-];
+const getAppThemeColors = () => {
+  if (typeof window !== 'undefined') {
+    const computedStyles = getComputedStyle(document.documentElement);
+    const primary = computedStyles.getPropertyValue('--primary').trim();
+    const secondary = computedStyles.getPropertyValue('--secondary').trim();
 
-const COLOR_THEMES = [
-  {
-    id: 'blue',
-    name: 'Ocean Blue',
-    colors: {
-      primary: '#3B82F6',
-      secondary: '#60A5FA',
-    },
-  },
-  {
-    id: 'green',
-    name: 'Forest Green',
-    colors: {
-      primary: '#10B981',
-      secondary: '#34D399',
-    },
-  },
-  {
-    id: 'purple',
-    name: 'Royal Purple',
-    colors: {
-      primary: '#8B5CF6',
-      secondary: '#A78BFA',
-    },
-  },
-];
+    return {
+      primary: primary ? `hsl(${primary})` : '#FF7800',
+      secondary: secondary ? `hsl(${secondary})` : '#212121',
+    };
+  }
+  return {
+    primary: '#FF7800',
+    secondary: '#212121',
+  };
+};
 
 export default function FormBuilder({ editMode = false }: { editMode?: boolean }) {
   const router = useRouter();
   const [selectedElement, setSelectedElement] = useState<string | null>(null);
   const { toast } = useToast();
-  const [selectedTheme, setSelectedTheme] = useState(COLOR_THEMES[0]);
+  const { preferences } = useTheme();
   const [embedCode, setEmbedCode] = useState<string>('');
   const [popupCode, setPopupCode] = useState<string>('');
   const [showEmbedDialog, setShowEmbedDialog] = useState(false);
@@ -361,8 +225,6 @@ export default function FormBuilder({ editMode = false }: { editMode?: boolean }
   );
 
   const contactLists = useApiQuery<Response<ContactList[]>>(['contact-lists'], '/contacts');
-
-  const teamsList = useApiQuery<Response<TeamSummary[]>>(['teams'], '/teams');
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -460,7 +322,6 @@ export default function FormBuilder({ editMode = false }: { editMode?: boolean }
       setPopupCode(response.data.popupCode);
       setShowEmbedDialog(true);
 
-      // Invalidate the forms query to refresh the dashboard
       queryClient.invalidateQueries({ queryKey: ['forms'] });
     },
     onError(error) {
@@ -500,19 +361,9 @@ export default function FormBuilder({ editMode = false }: { editMode?: boolean }
     setSmsBannerDismissed(true);
   };
 
-  useEffect(() => {
-    if (editMode) {
-      setSelectedTheme(
-        COLOR_THEMES.find(
-          (theme) =>
-            theme.colors.primary === formData?.data?.form.theme.primary &&
-            theme.colors.secondary === formData?.data?.form.theme.secondary,
-        ) ?? COLOR_THEMES[0],
-      );
-    }
-  }, [editMode, formData]);
-
   const onSubmit = (data: z.infer<typeof formSchema>) => {
+    const themeColors = getAppThemeColors();
+
     const payload = {
       name: data.name,
       elements: data.elements.map((element, index) => ({
@@ -557,8 +408,8 @@ export default function FormBuilder({ editMode = false }: { editMode?: boolean }
             : undefined,
       })),
       theme: {
-        primary: selectedTheme.colors.primary,
-        secondary: selectedTheme.colors.secondary,
+        primary: themeColors.primary,
+        secondary: themeColors.secondary,
       },
       settings: {
         complianceMessage: data.complianceMessage,
@@ -599,11 +450,12 @@ export default function FormBuilder({ editMode = false }: { editMode?: boolean }
 
     const newElement = {
       id: crypto.randomUUID(),
-      type: elementType as 'text' | 'multipleChoice' | 'phone' | 'calendar',
+      type: elementType as 'text' | 'multipleChoice' | 'phone' | 'calendar' | 'select',
       label: `New ${elementType} field`,
-      required: false,
+      required: true,
       placeholder: elementType !== 'calendar' ? `Enter ${elementType}` : undefined,
-      options: elementType === 'multipleChoice' ? ['Option 1', 'Option 2'] : undefined,
+      options:
+        elementType === 'multipleChoice' || elementType === 'select' ? ['Option 1', 'Option 2'] : undefined,
       calendarConfig:
         elementType === 'calendar'
           ? {
@@ -647,26 +499,18 @@ export default function FormBuilder({ editMode = false }: { editMode?: boolean }
     setSelectedElement(null);
   };
 
-  // Add this function to handle clicks outside elements
   const handleBackgroundClick = (e: React.MouseEvent) => {
-    // Check if the click was directly on the droppable area
     if ((e.target as HTMLElement).getAttribute('data-droppable-area') === 'true') {
       setSelectedElement(null);
     }
   };
 
-  const applyTemplate = (template: (typeof FORM_TEMPLATES)[0]) => {
-    // Clear selected element before applying template
-    setSelectedElement(null);
-    form.setValue('elements', template.elements);
-  };
-
-  // Add this useEffect to update CSS variables when theme changes
   useEffect(() => {
+    const themeColors = getAppThemeColors();
     const root = document.documentElement;
-    root.style.setProperty('--theme-primary', selectedTheme.colors.primary);
-    root.style.setProperty('--theme-secondary', selectedTheme.colors.secondary);
-  }, [selectedTheme]);
+    root.style.setProperty('--theme-primary', themeColors.primary);
+    root.style.setProperty('--theme-secondary', themeColors.secondary);
+  }, [preferences]);
 
   const handlePreviewClick = () => {
     const elements = form.getValues('elements');
@@ -680,7 +524,6 @@ export default function FormBuilder({ editMode = false }: { editMode?: boolean }
       return;
     }
 
-    // Create preview data with step numbers
     const previewData = {
       name: form.getValues('name'),
       elements: elements.map((element, index) => ({
@@ -692,16 +535,16 @@ export default function FormBuilder({ editMode = false }: { editMode?: boolean }
           linkTarget: element.linkTarget,
         },
       })),
-      theme: selectedTheme,
+      theme: {
+        colors: getAppThemeColors(),
+      },
       complianceMessage: form.getValues('complianceMessage'),
       showTitle: form.getValues('settings.showTitle'),
       description: form.getValues('settings.description'),
     };
 
-    // Store preview data in localStorage
     localStorage.setItem('formPreview', JSON.stringify(previewData));
 
-    // Open preview in new tab
     window.open('/preview', '_blank');
   };
 
@@ -715,16 +558,13 @@ export default function FormBuilder({ editMode = false }: { editMode?: boolean }
     stepConfig: { [key: string]: number },
     trackingPixels: { [key: string]: string },
   ) => {
-    // Get current elements
     const elements = form.getValues('elements');
 
-    // Create updated elements array with step numbers
     const updatedElements = elements.map((element) => ({
       ...element,
       stepNumber: stepConfig[element.id] || 1,
     }));
 
-    // Update the form with the updated elements and tracking pixels
     form.setValue('elements', updatedElements);
     form.setValue('settings.trackingPixels', trackingPixels);
   };
@@ -744,7 +584,6 @@ export default function FormBuilder({ editMode = false }: { editMode?: boolean }
         </div>
 
         <div className="grid grid-cols-12 gap-6 h-[calc(100vh-12rem)] bg-gradient-to-b from-muted/50 to-muted/30 rounded-lg">
-          {/* Left Sidebar Skeleton */}
           <div className="col-span-3 bg-background/60 backdrop-blur rounded-lg border overflow-hidden">
             <div className="p-4 border-b bg-background">
               <div className="flex items-center gap-2">
@@ -790,7 +629,6 @@ export default function FormBuilder({ editMode = false }: { editMode?: boolean }
             </div>
           </div>
 
-          {/* Center Content Skeleton */}
           <div className="col-span-6 bg-background/60 backdrop-blur rounded-lg border overflow-hidden">
             <div className="p-4 border-b bg-background">
               <div className="space-y-2">
@@ -811,7 +649,6 @@ export default function FormBuilder({ editMode = false }: { editMode?: boolean }
             </div>
           </div>
 
-          {/* Right Sidebar Skeleton */}
           <div className="col-span-3 bg-background/60 backdrop-blur rounded-lg border overflow-hidden">
             <div className="p-4 border-b bg-background">
               <div className="flex items-center gap-2">
@@ -1044,59 +881,6 @@ export default function FormBuilder({ editMode = false }: { editMode?: boolean }
                     })()}
                   </div>
                 )}
-
-                <div className="p-4 space-y-3">
-                  <h4 className="font-medium text-sm text-muted-foreground mb-2">Templates</h4>
-                  {FORM_TEMPLATES.map((template) => (
-                    <div
-                      key={template.id}
-                      className="group relative p-3 border rounded-lg cursor-pointer hover:border-primary/50 hover:shadow-sm hover:bg-background transition-all duration-200"
-                      onClick={() => applyTemplate(template)}
-                    >
-                      <div className="flex items-start gap-3">
-                        <div className="p-2 rounded-md bg-primary/10 text-primary">
-                          <template.icon className="w-4 h-4" />
-                        </div>
-                        <div className="flex-1">
-                          <p className="font-medium text-sm">{template.name}</p>
-                          <p className="text-xs text-muted-foreground">{template.description}</p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="p-4 space-y-3">
-                  <h4 className="font-medium text-sm text-muted-foreground mb-2">Color Theme</h4>
-                  <div className="grid grid-cols-2 gap-2">
-                    {COLOR_THEMES.map((theme) => (
-                      <div
-                        key={theme.id}
-                        className={`p-3 border rounded-lg cursor-pointer hover:border-primary/50 transition-all duration-200 ${
-                          selectedTheme.id === theme.id ? 'border-primary bg-primary/5' : ''
-                        }`}
-                        onClick={() => setSelectedTheme(theme)}
-                      >
-                        <div className="flex items-center gap-2 mb-2">
-                          <div
-                            className="w-4 h-4 rounded-full"
-                            style={{ backgroundColor: theme.colors.primary }}
-                          />
-                          <span className="text-sm font-medium">{theme.name}</span>
-                        </div>
-                        <div className="flex gap-1">
-                          {Object.entries(theme.colors).map(([key, color]) => (
-                            <div
-                              key={key}
-                              className="h-1 flex-1 rounded-full"
-                              style={{ backgroundColor: color }}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
               </div>
             </Card>
 
@@ -1104,8 +888,8 @@ export default function FormBuilder({ editMode = false }: { editMode?: boolean }
               className="col-span-6 overflow-hidden bg-background/60 backdrop-blur supports-[backdrop-filter]:bg-background/60 overflow-y-auto"
               style={
                 {
-                  '--form-accent-color': 'var(--theme-primary)',
-                  '--form-accent-color-light': 'var(--theme-secondary)',
+                  '--form-accent-color': 'hsl(var(--primary))',
+                  '--form-accent-color-light': 'hsl(var(--secondary))',
                 } as React.CSSProperties
               }
             >
